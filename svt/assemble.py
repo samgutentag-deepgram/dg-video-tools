@@ -66,7 +66,9 @@ def load_takes_file(path, data):
       raise SystemExit(f'takes.toml: {take["beat"]} is not a section in the shot list')
     takes.setdefault((take['beat'], angle), []).append({
       'file': clip['file'], 'in': float(take['in']), 'out': float(take['out']),
-      'focus_x': float(take.get('focus_x', 0.5)), 'zoom': float(take.get('zoom', 1.0)),
+      # a clip-level zoom or focus_x is the default for every take of that clip
+      'focus_x': float(take.get('focus_x', clip.get('focus_x', 0.5))),
+      'zoom': float(take.get('zoom', clip.get('zoom', 1.0))),
       'note': take.get('note', '')})
   return takes
 
