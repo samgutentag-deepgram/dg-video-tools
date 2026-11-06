@@ -1,0 +1,72 @@
+# The look and format rules as data. The renderer and the Resolve builder read this file;
+# docs/RULES.md explains each value. Change a rule here, not in code.
+# Palette and type from the Deepgram brand starter kit 2026, p12-13.
+
+[palette]
+fuchsia = "#E042FF"     # hero color
+off_white = "#FCFAF8"
+off_black = "#1D1D1D"
+brass = "#F7F300"
+bakelite = "#FA8100"
+clay = "#EB2A2E"
+led = "#7F39FF"
+glass = "#00B2FF"
+phosphor = "#7CD941"
+pure_black = "#000000"
+light_gray = "#C4C4C4"
+pure_white = "#FFFFFF"
+
+[fonts]
+# Perfektta is design-team only, so Work Sans stands in for headlines (kit p12)
+headline = "WorkSans-Medium.ttf"
+body = "WorkSans-Regular.ttf"
+mono = "AzeretMono-Medium.ttf"
+mono_bold = "AzeretMono-Bold.ttf"
+
+[logo]
+on_dark = "deepgram-logo-dark.png"    # off-white wordmark
+on_light = "deepgram-logo-light.png"  # off-black wordmark
+
+# Angle letter -> color, used on placeholder cards, clip colors and track names.
+# Resolve clip colors are a fixed list, so each angle maps to its nearest one.
+[angle_colors]
+A = { hex = "fuchsia", resolve = "Pink" }     # face cam
+S = { hex = "glass", resolve = "Blue" }       # screen capture
+W = { hex = "brass", resolve = "Yellow" }     # wide
+B = { hex = "phosphor", resolve = "Lime" }    # b-roll
+G = { hex = "led", resolve = "Violet" }       # graphics
+default = { hex = "bakelite", resolve = "Orange" }
+
+# Beat kind -> timeline marker color
+[marker_colors]
+P = "Fuchsia"    # prompter piece, read verbatim (cold open, closer)
+B = "Sky"        # bulleted beat, spoken from the skeleton
+demo = "Mint"    # a [PLAY] cue: something runs or plays on screen
+cue = "Lemon"    # a [CUE] direction change inside a beat
+bumper = "Cream"
+
+[formats.landscape]
+label = "16x9"
+width = 3840
+height = 2160
+fps = "29.97"
+# Resolve: how a clip whose size differs from the timeline is placed
+mismatch = "scaleToFit"
+
+[formats.vertical]
+label = "9x16"
+width = 1080
+height = 1920
+fps = "29.97"
+mismatch = "scaleToCrop"   # fill the frame, crop the sides: the center 9:16 slice survives
+
+[safe]
+# fraction of the frame kept clear at each edge for anything that must be read
+action = 0.05
+title = 0.10
+
+[audio]
+sample_rate = 48000
+scratch_voice = "flux-haley-en"
+demo_gap_seconds = 6.0     # silence left in the scratch read for each [PLAY] cue
+handle_seconds = 0.25      # kept before and after speech when conform trims a real take

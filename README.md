@@ -1,0 +1,74 @@
+# sam-video-tools
+
+Hand it a script and a shot list. It builds a branded placeholder edit in DaVinci
+Resolve, with every camera angle on its own track, a scratch read from Flux TTS, and a
+16:9 and a 9:16 timeline. Record the real takes with the names the cards tell you, run
+`conform`, and the real footage lands in new timelines next to the placeholders, trimmed.
+
+```
+script.md ──plan──▶ shotlist.toml ──render──▶ placeholders/*.mov ──build──▶ Resolve: v1
+                                                                            │
+                         real takes named 01_B03_S.mov ──conform──▶ Resolve: v2-conformed
+```
+
+The look and the naming rules are in [docs/RULES.md](docs/RULES.md).
+
+## Needs
+
+- DaVinci Resolve Studio 21.1+, running, with **Preferences > System > General >
+  External scripting using: Local**
+- `ffmpeg` and `ffprobe` (Homebrew), Python 3.11+, Pillow
+- `DEEPGRAM_API_KEY` in the environment, in `.env` here, or in a file passed with `--env`
+
+## Use
+
+```sh
+# 1. draft a shot list from a script, then edit it: primary angles, lengths, bumpers
+python3 -m svt plan ~/LABS/tts-video-series/videos/01-what-is-flux-tts/script.md \
+  -o examples/01-what-is-flux-tts.shotlist.toml \
+  --out ~/LABS/tts-video-series/takes/01-concept/placeholders \
+  --opener ~/LABS/tts-video-series/takes/bumpers/opener-01.mp4 \
+  --closer ~/LABS/tts-video-series/takes/bumpers/closer.mp4
+
+# 2. cards + scratch read -> one .mov per beat per angle (about a minute for 3 min of video)
+python3 -m svt render examples/01-what-is-flux-tts.shotlist.toml --env ~/LABS/tts-video-series/.env
+
+# 3. Resolve project "svt 01 what-is-flux-tts" with bins and both timelines
+python3 -m svt build examples/01-what-is-flux-tts.shotlist.toml
+
+# 4. later: which beats have real takes, then swap them in
+python3 -m svt status  examples/01-what-is-flux-tts.shotlist.toml --takes ~/Movies/takes/01
+python3 -m svt conform examples/01-what-is-flux-tts.shotlist.toml --takes ~/Movies/takes/01
+```
+
+No script in the tts-video-series format? Write the shot list by hand from
+`examples/01-what-is-flux-tts.shotlist.toml`, leave out the `[[beat.part]]` blocks, set
+`est` per beat, and render with `--no-tts`.
+
+## Script format `plan` reads
+
+`## [P] Title · 0:00-0:12` for a piece read verbatim (its **Prompter** blockquote), and
+`## [B] Title · 0:12-0:37` for a beat (its **Spoken** blockquote). A `**Cue:**` line
+picks the primary angle: "to camera" is A, "screen", "terminal" or "code" is S. Inside
+the blockquote, `[PLAY · ...]` leaves room for a demo and `[CUE · ...]` drops a marker.
+
+## Driving it from Claude Code
+
+The official Blackmagic MCP server (File > Setup AI Assistants in Resolve) exposes
+`run_script` against the live project. The build itself stays in this repo so it can be
+rerun and diffed; use the MCP to inspect a timeline, fix one clip, or try an API call
+before it goes into `svt/resolve_build.py`.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `svt/script.py` | script.md to beats |
+| `svt/shotlist.py` | shot list draft, load, and the file-name contract |
+| `svt/tts.py` | Flux TTS batch requests, cached, joined per beat |
+| `svt/cards.py` | placeholder card drawing |
+| `svt/render.py` | cards and audio to .mov, writes `manifest.json` |
+| `svt/resolve_build.py` | Resolve project, bins, timelines, markers |
+| `svt/cli.py` | the commands |
+| `brand/` | `brand.toml` (the rules as data), fonts (OFL), logos from the 2026 kit |
+| `examples/` | a shot list per video built so far |

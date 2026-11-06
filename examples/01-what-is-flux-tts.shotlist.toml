@@ -1,0 +1,133 @@
+# Shot list. Written by `svt plan`, then yours to edit.
+# Source: /Users/samgutentag/LABS/tts-video-series/videos/01-what-is-flux-tts/script.md
+
+[video]
+id = "01"
+slug = "what-is-flux-tts"
+title = "What is Flux TTS"
+script = "/Users/samgutentag/LABS/tts-video-series/videos/01-what-is-flux-tts/script.md"
+out = "/Users/samgutentag/LABS/tts-video-series/takes/01-concept/placeholders"
+
+[bumpers]
+opener = "/Users/samgutentag/LABS/tts-video-series/takes/bumpers/opener-01.mp4"
+closer = "/Users/samgutentag/LABS/tts-video-series/takes/bumpers/closer.mp4"
+
+[angles.A]
+name = "Face cam"
+source = "OBS Branch Output, camera"
+vertical = "fill"   # fill | skip: how the 9:16 cut uses this angle
+audio = true   # carries the scratch read, and the real mic later
+
+[angles.S]
+name = "Screen"
+source = "OBS Branch Output, display at 4K"
+vertical = "fill"   # fill | skip: how the 9:16 cut uses this angle
+audio = false   # carries the scratch read, and the real mic later
+
+[angles.W]
+name = "Wide"
+source = "Second camera, loose framing"
+vertical = "skip"   # fill | skip: how the 9:16 cut uses this angle
+audio = false   # carries the scratch read, and the real mic later
+
+[[beat]]
+id = "P01"
+kind = "P"
+title = "Cold open"
+cue = "to camera · terminal up"
+primary = "A"
+angles = ["A", "S", "W"]
+est = 12.0
+[[beat.part]]
+type = "say"
+text = "this is flux tts, deepgram's text to speech. have a listen."
+[[beat.part]]
+type = "play"
+text = "python play.py ../../../takes/01-concept/cold-open-haley.wav"
+[[beat.part]]
+type = "say"
+text = "so what is it, and what can you actually do with it? let's look."
+
+[[beat]]
+id = "B02"
+kind = "B"
+title = "What it is"
+cue = "to camera · terminal still up"
+primary = "A"
+angles = ["A", "S", "W"]
+est = 25.0
+[[beat.part]]
+type = "say"
+text = "okay so the thing that makes this its own product, and not just a new voice pack, is that it's built for conversation. it starts talking while your llm is still writing the reply, and it carries the tone from one turn to the next. it went GA in august, and it all lives at one endpoint, v2 speak. and there are two ways in. open a websocket and the audio streams right back, or post some text and get a file. let's do both."
+
+[[beat]]
+id = "B03"
+kind = "B"
+title = "The socket"
+cue = "code on screen, smallest.py"
+primary = "S"
+angles = ["A", "S", "W"]
+est = 43.0
+[[beat.part]]
+type = "say"
+text = "here's the streaming side. one short python file."
+[[beat.part]]
+type = "cue"
+text = "code on screen, 1 · connect"
+[[beat.part]]
+type = "say"
+text = "section one opens the socket, and the model string is the voice. that's flux-haley-en. section two listens, and the audio comes back as raw bytes."
+[[beat.part]]
+type = "cue"
+text = "code on screen, 3 · speak, then flush"
+[[beat.part]]
+type = "say"
+text = "section three sends a speak message with some text, then a flush, which says that's it for this turn. let's run it."
+[[beat.part]]
+type = "play"
+text = "python smallest.py && python play.py out.wav"
+[[beat.part]]
+type = "cue"
+text = "code on screen, 4 · save it"
+[[beat.part]]
+type = "say"
+text = "so that's three messages. speak carries the text, flush ends the turn, close hangs up. it's python on screen, but it's the same three messages in any programming language. and what comes back is raw audio, not a file, so section four just wraps it in a wav so we can hear it."
+
+[[beat]]
+id = "B04"
+kind = "B"
+title = "The file"
+cue = "code on screen, batch.py"
+primary = "S"
+angles = ["A", "S", "W"]
+est = 30.0
+[[beat.part]]
+type = "say"
+text = "now the other way in. the docs call this batch. same v2 speak path, but over a plain http post instead of a websocket, so in the sdk it's generate instead of connect. text goes in, a file comes back, mp3 by default. this is the one you want when you're making a file, not holding a conversation. a greeting, a notification, anything you render once and play later. let's run it."
+[[beat.part]]
+type = "play"
+text = "python batch.py && afplay out.mp3"
+
+[[beat]]
+id = "B05"
+kind = "B"
+title = "Where it goes from here"
+cue = "to camera"
+primary = "A"
+angles = ["A", "S", "W"]
+est = 29.0
+[[beat.part]]
+type = "say"
+text = "that one's a file you make once. when somebody's actually waiting on a reply, you want the socket. say you're building a phone agent. the voice can start before the llm has even finished writing the sentence, and that's where most of this series lives. there are dials for speed and expressivity, thirty six voices, english only for now, and messages for handling interruptions. we'll get to all of it. next up: your first streaming connection. speak, flush, audio."
+
+[[beat]]
+id = "P06"
+kind = "P"
+title = "Closer"
+cue = "to camera · closer, same every video, own clip"
+primary = "A"
+angles = ["A", "S", "W"]
+est = 11.0
+[[beat.part]]
+type = "say"
+text = "code and docs are linked below. if something here didn't click, or there's a piece you want me to dig into next, tell me in the comments and let's get it built."
