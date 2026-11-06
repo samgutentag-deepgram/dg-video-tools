@@ -6,6 +6,7 @@
   svt ingest   SHOTLIST   --clips DIR            transcribe recordings, contact sheet, draft takes.toml
   svt assemble SHOTLIST   [--takes-file T] [--takes DIR]
                                                  real takes in, new 16x9 and 9x16 timelines beside v1
+  svt shorts   SHOTLIST   [--only ID]            9:16 shorts from shorts.toml: pieces, captions, headline
   svt status   SHOTLIST   [--takes-file T] [--takes DIR]
                                                  which sections have real takes yet
   svt doctor                                     is everything this needs reachable
@@ -83,7 +84,8 @@ def cmd_build(args):
   manifest = _manifest(data)
   rb, resolve, project = _open(args, data, brand)
   plan = placeholder_plan(rb, project, data, manifest)
-  made, fps = rb.build_timelines(resolve, project, brand, data, plan, args.version, args.replace)
+  made, fps = rb.build_timelines(resolve, project, brand, data, plan, args.version, args.replace,
+                                 full_vertical=args.full_vertical)
   for timeline, frames in made:
     print(f'  {timeline}: {float(frames / fps):.1f}s')
 
@@ -108,9 +110,42 @@ def cmd_assemble(args):
     print(f'  {beat_id}  {title[:28]:<28}  {summary}')
     if detail:
       print(f'        {detail}')
-  made, fps = rb.build_timelines(resolve, project, brand, data, plan, args.version, args.replace)
+  made, fps = rb.build_timelines(resolve, project, brand, data, plan, args.version, args.replace,
+                                 full_vertical=args.full_vertical)
   for timeline, frames in made:
     print(f'  {timeline}: {float(frames / fps):.1f}s')
+
+
+def cmd_shorts(args):
+  from . import shorts as sh
+  from .assemble import build_plan
+  brand = load_brand()
+  data = shotlist.load(args.shotlist)
+  project_dir = pathlib.Path(data['video']['out']).parent
+  shorts_file = pathlib.Path(args.shorts_file or project_dir / 'shorts.toml')
+  if not shorts_file.is_file():
+    raise SystemExit(f'No {shorts_file}. Write one (see svt/shorts.py for the format).')
+  wanted = sh.load(shorts_file)
+  if args.only:
+    wanted = [s for s in wanted if s['id'] in args.only]
+  takes, _ = _gather_takes(data, args)
+  rb, resolve, project = _open(args, data, brand)
+  fps = rb.fps_fraction(brand['formats']['vertical']['fps'])
+  plan, _ = build_plan(rb, project, data, _manifest(data), takes, fps, trim=True,
+                       handle=brand['audio']['handle_seconds'])
+  transcripts = sh.Transcripts(project_dir / 'ingest', env_files=args.env or [])
+  low, high = sh.TARGET
+  first = None
+  for short in wanted:
+    name, seconds, count = sh.build_short(rb, project, brand, data, plan, short, transcripts, fps,
+                                          project_dir / 'shorts', args.replace)
+    first = first or name
+    flag = '' if low <= seconds <= high else f'  outside {low:.0f}-{high:.0f}s'
+    print(f'  {name}: {seconds:.1f}s from {count} piece(s){flag}')
+  for index in range(1, project.GetTimelineCount() + 1):
+    if project.GetTimelineByIndex(index).GetName() == first:
+      project.SetCurrentTimeline(project.GetTimelineByIndex(index))
+  resolve.GetProjectManager().SaveProject()
 
 
 def cmd_status(args):
@@ -192,6 +227,8 @@ def main(argv=None):
     p.add_argument('--project', help='Resolve project name, default: "svt <id> <slug>"')
     p.add_argument('--version', default=default, help=f'timeline name suffix, default {default}')
     p.add_argument('--replace', action='store_true', help='replace timelines with the same name')
+    p.add_argument('--full-vertical', action='store_true',
+                   help='also build the whole video at 9:16 (to check the crop; shorts are the deliverable)')
     if command == 'build':
       p.add_argument('--fresh', action='store_true',
                      help='delete this video\'s svt project first and build it again from scratch')
@@ -200,6 +237,17 @@ def main(argv=None):
       p.add_argument('--takes', help='folder of real takes named by stem, e.g. 01_B03_S.mov')
       p.add_argument('--no-trim', dest='trim', action='store_false', help='keep named takes whole')
     p.set_defaults(func=func)
+
+  p = sub.add_parser('shorts', help='build the 9:16 shorts listed in shorts.toml')
+  p.add_argument('shotlist')
+  p.add_argument('--shorts-file', help='default: <project>/shorts.toml')
+  p.add_argument('--only', action='append', help='build just this short id (repeatable)')
+  p.add_argument('--takes-file')
+  p.add_argument('--takes')
+  p.add_argument('--project')
+  p.add_argument('--replace', action='store_true')
+  p.add_argument('--env', action='append')
+  p.set_defaults(func=cmd_shorts)
 
   p = sub.add_parser('ingest', help='transcribe a folder of clips and draft takes.toml')
   p.add_argument('shotlist')

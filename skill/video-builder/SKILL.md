@@ -1,6 +1,6 @@
 ---
 name: video-builder
-description: Turn a script and a folder of recordings into DaVinci Resolve timelines, 16:9 for YouTube and 9:16 for social, using Sam's svt tool. Also builds the placeholder template and the shoot sheet before anything is recorded. Use when Sam says "make the video from these clips", "build the template for this script", "what do I need to shoot", "shot list for this script", "assemble this", "cut this video", or hands over a script with a clips folder.
+description: Turn a script and a folder of recordings into DaVinci Resolve timelines: the 16:9 video for YouTube and 30-second 9:16 shorts for Reels and Shorts, using Sam's svt tool. Also builds the placeholder template and the shoot sheet before anything is recorded. Use when Sam says "make the video from these clips", "build the template for this script", "what do I need to shoot", "shot list for this script", "assemble this", "cut this video", or hands over a script with a clips folder.
 ---
 
 # Video builder
@@ -102,18 +102,33 @@ not assemble until he has seen it, unless he said to go straight through.
 ## 7. Assemble
 
 `python3 -m svt assemble <shotlist>` (reads `ingest/takes.toml`; add `--takes <dir>` for
-files already named by stem). It builds `<id> <slug> 16x9 v2` and `9x16 v2` beside the
-placeholder `v1` timelines. Use `--version v3` for a new pass, `--replace` to redo one.
+files already named by stem). It builds `<id> <slug> 16x9 v2` beside the placeholder
+`v1` timeline. The vertical deliverables are shorts (7b). Use `--version v3` for a new pass, `--replace` to redo one.
 
 Sections without a real take keep their placeholder card and scratch read, and get a
 red **MISSING** marker naming the angle, or `A-voice` when narration is missing.
 
+## 7b. Shorts
+
+The vertical deliverables are shorts, 20 to 45 seconds (aim for about 30), cut from the
+sections that have real narration. Rules are in RULES.md section 1b.
+
+1. Read the transcripts of the assembled sections (`clips.md`, `clips.json`) and the
+   script. Propose 2 or 3 shorts in `~/VideoContent/projects/<id>/shorts.toml` (format
+   at the top of `svt/shorts.py`). Each one: a standalone idea, the strongest line first,
+   an ending that leaves something open, a sentence-case headline, and a `why`.
+2. `from` and `to` are phrases as actually spoken (from the transcript, not the script).
+3. Show Sam the list (id, headline, length estimate, why) and wait for his OK.
+4. `python3 -m svt shorts <shotlist>` (`--only <id>` to rebuild one, `--replace` to redo).
+   It prints each short's length and flags anything outside 20 to 45 s.
+
 ## 8. Check your own work
 
-Export a still from the middle of every section in both timelines through the Resolve
+Export a still from the middle of every section in every timeline (the 16x9 and each short) through the Resolve
 MCP (`project.ExportCurrentFrameAsStill`) or a short svt-side script, and look at them.
-Check: the 9:16 crop shows the subject, no frame is black or Media Offline, and the
-picture matches what the narration says. Fix `takes.toml` and reassemble with
+Check: the 9:16 crop shows the subject, no frame is black or Media Offline, the
+picture matches what the narration says, and in shorts the captions and headline sit in
+their bands without covering the subject. Fix `takes.toml` and reassemble with
 `--replace` until it holds.
 
 ## 9. Report

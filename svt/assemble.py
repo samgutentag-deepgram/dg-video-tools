@@ -153,3 +153,10 @@ def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
     gap = f'  MISSING {", ".join(beat["missing"])}' if beat['missing'] else ''
     report.append((beat['id'], beat['title'], f'picture {beat["primary"]}, audio {beat["audio_angle"]}, {seconds:.1f}s{gap}', detail))
   return report
+
+
+def build_plan(rb, project, data, manifest, takes, fps, trim=True, handle=0.25):
+  """Placeholders, then real takes over them. What assemble and shorts both start from."""
+  plan = placeholder_plan(rb, project, data, manifest)
+  report = apply_takes(rb, project, data, plan, takes, fps, trim=trim, handle=handle) if takes else []
+  return plan, report

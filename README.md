@@ -33,7 +33,7 @@ python3 -m svt plan ~/LABS/tts-video-series/videos/01-what-is-flux-tts/script.md
 # 2. cards + scratch read -> one .mov per beat per angle (about a minute for 3 min of video)
 python3 -m svt render examples/01-what-is-flux-tts.shotlist.toml --env ~/LABS/tts-video-series/.env
 
-# 3. Resolve project "svt 01 what-is-flux-tts" with bins and both timelines
+# 3. Resolve project "svt 01 what-is-flux-tts" with bins and the 16x9 timeline
 python3 -m svt build examples/01-what-is-flux-tts.shotlist.toml
 
 # 4. after the shoot: transcribe a folder of clips, draft which clip covers which section
@@ -43,6 +43,9 @@ python3 -m svt assemble examples/01-what-is-flux-tts.shotlist.toml
 #    or, for files already named 01_B03_S.mov and so on
 python3 -m svt assemble examples/01-what-is-flux-tts.shotlist.toml --takes ~/Movies/takes/01
 python3 -m svt status   examples/01-what-is-flux-tts.shotlist.toml
+
+# 5. vertical shorts, about 30 s each, from <project>/shorts.toml
+python3 -m svt shorts   examples/01-what-is-flux-tts.shotlist.toml
 ```
 
 No script in the tts-video-series format? Write the shot list by hand from
@@ -61,7 +64,7 @@ the blockquote, `[PLAY · ...]` leaves room for a demo and `[CUE · ...]` drops 
 `skill/video-builder/SKILL.md`, linked at `~/.claude/skills/video-builder`, walks Claude
 through the whole thing: ask for the script and clips folder, plan, ingest, pick the
 keepers and cut the flubs in `takes.toml`, set the 9:16 crop per take, assemble, then
-check stills from both timelines before reporting.
+build the shorts, and check stills from every timeline before reporting.
 
 Working files for each video go in `~/VideoContent/projects/<id>/`, not in this repo.
 
@@ -84,6 +87,7 @@ before it goes into `svt/resolve_build.py`.
 | `svt/resolve_build.py` | Resolve project, bins, timelines, markers |
 | `svt/ingest.py` | clip inventory, Deepgram transcripts, contact sheet, script matching, takes draft |
 | `svt/assemble.py` | placeholders plus real takes: picture, audio and length rules per section |
+| `svt/shorts.py` | shorts: pieces by spoken phrase, captions and headline overlay, `.srt` |
 | `svt/cli.py` | the commands |
 | `skill/video-builder/` | the Claude skill that drives all of it |
 | `brand/` | `brand.toml` (the rules as data), fonts (OFL), logos from the 2026 kit |

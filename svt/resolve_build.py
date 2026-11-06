@@ -149,6 +149,23 @@ def place(media_pool, clip, track, record, start, end, media_type):
   return items[0]
 
 
+def place_segments(media_pool, segments, track, start, length, media_type):
+  """Place segments back to back from `start`, stopping at `length` frames.
+  Several segments are jump cuts: the flubs between them are left out.
+  A segment is (clip, in, out) or (clip, in, out, (focus_x, zoom))."""
+  pos, items = 0, []
+  for segment in segments:
+    clip, src_in, src_out = segment[:3]
+    framing = segment[3] if len(segment) > 3 else (0.5, 1.0)
+    src_out = min(src_out, src_in + (length - pos))
+    if src_out <= src_in:
+      break
+    item = place(media_pool, clip, track, start + pos, src_in, src_out, media_type)
+    items.append((item, framing))
+    pos += item.GetDuration()
+  return pos, items
+
+
 def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
   """Put every beat of `plan` on `timeline`.
 
@@ -175,19 +192,7 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
   bumper(plan['opener'], 'Opener')
 
   def lay_segments(segments, track, start, length, media_type):
-    """Place segments back to back from `start`, stopping at `length` frames.
-    Several segments are jump cuts: the flubs between them are left out."""
-    pos, items = 0, []
-    for segment in segments:
-      clip, src_in, src_out = segment[:3]
-      framing = segment[3] if len(segment) > 3 else (0.5, 1.0)
-      src_out = min(src_out, src_in + (length - pos))
-      if src_out <= src_in:
-        break
-      item = place(media_pool, clip, track, start + pos, src_in, src_out, media_type)
-      items.append((item, framing))
-      pos += item.GetDuration()
-    return pos, items
+    return place_segments(media_pool, segments, track, start, length, media_type)
 
   for beat in plan['beats']:
     length = beat['frames']
@@ -227,7 +232,7 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
   return cursor
 
 
-def build_timelines(resolve, project, brand, data, plan, version, replace):
+def build_timelines(resolve, project, brand, data, plan, version, replace, full_vertical=False):
   media_pool = project.GetMediaPool()
   video = data['video']
   fps = fps_fraction(brand['formats']['landscape']['fps'])
@@ -244,14 +249,16 @@ def build_timelines(resolve, project, brand, data, plan, version, replace):
   length = lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical=False)
   made.append((name, length))
 
-  vert = brand['formats']['vertical']
-  name = f'{video["id"]} {video["slug"]} {vert["label"]} {version}'
-  timeline = new_timeline(project, media_pool, name, vert, replace)
-  ensure_tracks(timeline, 'video', 2, ['Picture', 'GFX captions'])
-  ensure_tracks(timeline, 'audio', 1, ['Dialog'])
-  vertical_plan = dict(plan, opener=None, closer=None)
-  length = lay_out(timeline, media_pool, brand, vertical_plan, fps, tracks, vertical=True)
-  made.append((name, length))
+  if full_vertical:
+    # the whole video at 9:16, for checking the crop. The vertical deliverables are shorts.
+    vert = brand['formats']['vertical']
+    name = f'{video["id"]} {video["slug"]} {vert["label"]} {version}'
+    timeline = new_timeline(project, media_pool, name, vert, replace)
+    ensure_tracks(timeline, 'video', 2, ['Picture', 'GFX captions'])
+    ensure_tracks(timeline, 'audio', 1, ['Dialog'])
+    vertical_plan = dict(plan, opener=None, closer=None)
+    length = lay_out(timeline, media_pool, brand, vertical_plan, fps, tracks, vertical=True)
+    made.append((name, length))
 
   project.SetCurrentTimeline(landscape)
   resolve.GetProjectManager().SaveProject()

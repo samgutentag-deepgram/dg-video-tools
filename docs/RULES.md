@@ -12,7 +12,7 @@ p18-19), with the Deepgram decks skill as the model for how strictly to hold the
 | Cut | Frame | Rate | Where it goes |
 |---|---|---|---|
 | Landscape master | 3840x2160 (16:9) | 29.97 | YouTube |
-| Vertical | 1080x1920 (9:16) | 29.97 | Shorts, Reels, TikTok, LinkedIn |
+| Vertical shorts | 1080x1920 (9:16) | 29.97 | YouTube Shorts, Instagram Reels |
 
 - 29.97 matches what OBS records today. Bumpers at 30 fps are fine, Resolve conforms them.
 - Screen capture is recorded at 4K or better. A 9:16 crop out of a 16:9 frame is only
@@ -20,6 +20,23 @@ p18-19), with the Deepgram decks skill as the model for how strictly to hold the
   upscaling (`tts-video-series/capture-setup.md` has the math).
 - The vertical timeline uses `scaleToCrop`: the clip fills the frame and the sides are cut.
   What survives is the center 9:16 column, the dashed lines on every placeholder card.
+
+## 1b. Shorts
+
+The vertical deliverables are **shorts cut from the video**, not the whole video at 9:16.
+
+- **20 to 45 seconds, aim for about 30.** `svt shorts` flags anything outside that.
+- **Stands alone.** Someone who never sees the long video gets one complete idea.
+- **Ends with a reason to keep watching**, an open question or the next step left
+  hanging, so viewers go to the full video or the channel. No spoken or on-screen call
+  to action.
+- **The hook comes first.** Pieces play in the order listed, so a short can open on its
+  strongest line from later in the section.
+- **Captions burned in**, from the real transcript, 1 to 3 words at a time, in the middle
+  band (60% down). Work Sans SemiBold, off-white on an off-black box.
+- **Optional headline** in the top band (13% down): sentence case, off-black on a fuchsia
+  box, the frame's one fuchsia moment. It names the idea; it is not clickbait.
+- No bumpers. An `.srt` is written next to each short for platforms that take one.
 
 ## 2. Angles
 
@@ -62,8 +79,11 @@ Landscape:
 | A1 | `Dialog`: the audio angle, scratch read now, real mic later |
 | A2 | `Music` |
 
-Vertical: V1 `Picture` (the beat's primary angle if it fills 9:16, else the first angle
-that does), V2 `GFX captions`, A1 `Dialog`. No bumpers in the vertical cut.
+Shorts (`<id> <slug> short <short id>`): V1 `Picture` (the section's primary angle if it
+fills 9:16, else the first angle that does, framed by each take's `focus_x`), V2
+`Captions` (one alpha overlay with the captions and headline), A1 `Dialog`.
+`--full-vertical` on build or assemble also makes the whole video at 9:16, only for
+checking the crop.
 
 Markers, one per beat at its first frame and one per cue inside it:
 
