@@ -27,14 +27,16 @@ mono_bold = "AzeretMono-Bold.ttf"
 on_dark = "deepgram-logo-dark.png"    # off-white wordmark
 on_light = "deepgram-logo-light.png"  # off-black wordmark
 
-# Angle letter -> color, used on placeholder cards, clip colors and track names.
+# Angle -> color, used on placeholder cards and clip colors.
 # Resolve clip colors are a fixed list, so each angle maps to its nearest one.
 [angle_colors]
-A = { hex = "fuchsia", resolve = "Pink" }     # face cam
-S = { hex = "glass", resolve = "Blue" }       # screen capture
-W = { hex = "brass", resolve = "Yellow" }     # wide
-B = { hex = "phosphor", resolve = "Lime" }    # b-roll
-G = { hex = "led", resolve = "Violet" }       # graphics
+face = { hex = "fuchsia", resolve = "Pink" }
+screen = { hex = "glass", resolve = "Blue" }
+terminal = { hex = "glass", resolve = "Teal" }
+editor = { hex = "led", resolve = "Violet" }
+browser = { hex = "bakelite", resolve = "Apricot" }
+wide = { hex = "brass", resolve = "Yellow" }
+broll = { hex = "phosphor", resolve = "Lime" }
 default = { hex = "bakelite", resolve = "Orange" }
 
 # Beat kind -> timeline marker color

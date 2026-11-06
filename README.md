@@ -8,7 +8,7 @@ Resolve, with every camera angle on its own track, a scratch read from Flux TTS,
 ```
 script.md ──plan──▶ shotlist.toml ──render──▶ placeholders/*.mov ──build──▶ Resolve: v1
                                                                             │
-                         real takes named 01_B03_S.mov ──conform──▶ Resolve: v2-conformed
+                         real takes named 01_B03_screen.mov ──conform──▶ Resolve: v2-conformed
 ```
 
 The look and the naming rules are in [docs/RULES.md](docs/RULES.md).
@@ -40,7 +40,7 @@ python3 -m svt build examples/01-what-is-flux-tts.shotlist.toml
 python3 -m svt ingest  examples/01-what-is-flux-tts.shotlist.toml --clips ~/Movies/takes/01
 #    review <project>/ingest/takes.toml (angles, keepers, jump cuts, 9:16 focus), then
 python3 -m svt assemble examples/01-what-is-flux-tts.shotlist.toml
-#    or, for files already named 01_B03_S.mov and so on
+#    or, for files already named 01_B03_screen.mov and so on
 python3 -m svt assemble examples/01-what-is-flux-tts.shotlist.toml --takes ~/Movies/takes/01
 python3 -m svt status   examples/01-what-is-flux-tts.shotlist.toml
 
@@ -56,7 +56,9 @@ No script in the tts-video-series format? Write the shot list by hand from
 
 `## [P] Title · 0:00-0:12` for a piece read verbatim (its **Prompter** blockquote), and
 `## [B] Title · 0:12-0:37` for a beat (its **Spoken** blockquote). A `**Cue:**` line
-picks the primary angle: "to camera" is A, "screen", "terminal" or "code" is S. Inside
+picks the primary angle: "to camera" is `face`, "terminal" is `terminal`, "code" or a
+file name is `editor`, "browser" is `browser`, "screen" is `screen`. Role headings
+(`## CAMERA ·`, `## SCREEN ·`) work too. Inside
 the blockquote, `[PLAY · ...]` leaves room for a demo and `[CUE · ...]` drops a marker.
 
 ## The skill

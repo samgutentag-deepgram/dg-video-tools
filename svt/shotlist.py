@@ -11,11 +11,18 @@ import tomllib
 
 from . import script
 
-DEFAULT_ANGLES = {
-  'A': {'name': 'Face cam', 'source': 'OBS Branch Output, camera', 'vertical': 'fill', 'audio': True},
-  'S': {'name': 'Screen', 'source': 'OBS Branch Output, display at 4K', 'vertical': 'fill', 'audio': False},
-  'W': {'name': 'Wide', 'source': 'Second camera, loose framing', 'vertical': 'skip', 'audio': False},
+# Angles are named with words. The name is in every file name, track, bin and card.
+KNOWN_ANGLES = {
+  'face': {'name': 'Face cam', 'source': 'Camera pass, reading the whole script', 'vertical': 'fill', 'audio': True},
+  'screen': {'name': 'Screen', 'source': 'Screen pass', 'vertical': 'fill', 'audio': False},
+  'terminal': {'name': 'Terminal', 'source': 'Screen pass, terminal', 'vertical': 'fill', 'audio': False},
+  'editor': {'name': 'Editor', 'source': 'Screen pass, code editor', 'vertical': 'fill', 'audio': False},
+  'browser': {'name': 'Browser', 'source': 'Screen pass, browser', 'vertical': 'fill', 'audio': False},
+  'wide': {'name': 'Wide', 'source': 'Second camera, loose framing', 'vertical': 'skip', 'audio': False},
+  'broll': {'name': 'B-roll', 'source': 'Short cutaway shots', 'vertical': 'fill', 'audio': False},
 }
+DEFAULT_ANGLES = ['face', 'screen', 'wide']
+SCREEN_ANGLES = ('terminal', 'editor', 'browser', 'screen')
 
 
 def _q(value):
@@ -38,6 +45,9 @@ def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, ang
   slug = _slug(title)
   out_dir = out_dir or str(script_path.parent / 'placeholders')
   letters = angles or list(DEFAULT_ANGLES)
+  unknown = [a for a in letters if a not in KNOWN_ANGLES]
+  if unknown:
+    raise SystemExit(f'Unknown angle(s) {", ".join(unknown)}. Known: {", ".join(KNOWN_ANGLES)}')
 
   lines = [
     '# Shot list. Written by `svt plan`, then yours to edit.',
@@ -58,7 +68,7 @@ def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, ang
     '',
   ]
   for letter in letters:
-    angle = DEFAULT_ANGLES.get(letter, {'name': letter, 'source': '', 'vertical': 'skip', 'audio': False})
+    angle = KNOWN_ANGLES[letter]
     lines += [
       f'[angles.{letter}]',
       f'name = {_q(angle["name"])}',
@@ -68,7 +78,11 @@ def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, ang
       '',
     ]
   for beat in beats:
-    primary = beat['primary'] if beat['primary'] in letters else letters[0]
+    primary = beat['primary']
+    if primary not in letters:
+      # a screen-type cue ("terminal", "code") falls to whichever screen angle this video has
+      screens = [a for a in letters if a in SCREEN_ANGLES]
+      primary = screens[0] if primary in SCREEN_ANGLES and screens else letters[0]
     lines += [
       '[[beat]]',
       f'id = {_q(beat["id"])}',

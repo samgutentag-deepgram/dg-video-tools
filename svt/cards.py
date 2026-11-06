@@ -80,7 +80,7 @@ def render(brand, out_path, *, video, beat, angle_letter, angle, primary, start_
 
   # angle pill, top left
   pill_font = _font(brand, 'mono_bold', int(54 * unit))
-  pill_text = f'{angle_letter}  {angle["name"].upper()}'
+  pill_text = angle['name'].upper()
   pad = 26 * unit
   text_w = draw.textlength(pill_text, font=pill_font)
   pill_h = 54 * unit + pad * 2

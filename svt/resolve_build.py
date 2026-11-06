@@ -246,7 +246,7 @@ def build_timelines(resolve, project, brand, data, plan, version, replace, full_
   name = f'{video["id"]} {video["slug"]} {land["label"]} {version}'
   timeline = landscape = new_timeline(project, media_pool, name, land, replace)
   ensure_tracks(timeline, 'video', len(letters) + 1,
-                [f'{l} {data["angles"][l]["name"]}' for l in letters] + ['GFX titles'])
+                [data['angles'][l]['name'] for l in letters] + ['GFX titles'])
   ensure_tracks(timeline, 'audio', 2, ['Dialog', 'Music'])
   length = lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical=False)
   made.append((name, length))

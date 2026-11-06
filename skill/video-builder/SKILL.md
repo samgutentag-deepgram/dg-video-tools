@@ -32,13 +32,14 @@ it and set Preferences > System > General > External scripting using: Local, the
 
 ## 2. Shot list
 
-`python3 -m svt plan <script> --id <id> -o ~/VideoContent/projects/<id>/shotlist.toml --out ~/VideoContent/projects/<id>/placeholders --angles <letters>`
+`python3 -m svt plan <script> --id <id> -o ~/VideoContent/projects/<id>/shotlist.toml --out ~/VideoContent/projects/<id>/placeholders --angles <names>`
 
 - The parser reads two script shapes: tts-video-series (`## [P]`/`## [B]` with
   **Prompter**/**Spoken** blocks) and role headings (`## CAMERA · title`,
   `## SCREEN · title`, `## BROLL · title`). If the script is neither, convert a copy into
   role headings in the project folder and plan from that. Never edit Sam's script.
-- Angles: A face cam, S screen, W wide by default. Pass only the ones this video uses.
+- Angles are words: `face`, `screen`, `wide` by default; also `terminal`, `editor`,
+  `browser`, `broll`. Pass only the ones this video uses (`--angles face,terminal,browser`).
 - Open the shot list and check each section's `primary` against the script's intent.
   Fix it by hand. Sam records **one pass per angle** (face cam reading everything, then
   one screen pass per app, then b-roll), mic on in every pass.
@@ -81,21 +82,21 @@ carry them) and plan from the version that matches. Say so to Sam.
 
 Read `clips.md`, look at `sheet.png`, and edit `takes.toml`:
 
-1. **Angle per clip** in `[clips]`. A face on screen is A. An app on screen is S (or the
-   app's own letter if the shot list has one). Ingest guesses A only for clips that read
-   camera sections.
+1. **Angle per clip** in `[clips]`. A face on screen is `face`. An app on screen is
+   `screen`, or `terminal`/`editor`/`browser` if the shot list splits them. Ingest guesses
+   `face` only for clips that read camera sections.
 2. **Keeper per section.** Prefer the last complete read. Remove flubs and retakes by
    splitting a take into several `[[take]]` blocks for the same section and angle; they
    play in order as jump cuts. Use the word times in `clips.json` for in and out points,
    with about 0.3s of air before and 0.4s after.
-3. **Screen sections** take two kinds of entries: the narration (angle A, from the face
-   cam pass) and the picture (angle S, from the screen pass). Pick the stretch of the
+3. **Screen sections** take two kinds of entries: the narration (angle `face`, from the
+   face cam pass) and the picture (the screen angle, from the screen pass). Pick the stretch of the
    screen pass that shows what the script says must be in frame.
 4. **Framing** per take or per clip, for shorts: `focus_x` and `focus_y` (0 to 1) put
    the subject in the middle of the crop, `zoom` tightens it, and `content = [x0, y0, x1,
    y1]` (fractions) marks the picture when a recording is inset on a desktop, so no crop
-   ever shows wallpaper. Read them off the frames: the face for A, the part of the app the
-   script is about for S.
+   ever shows wallpaper. Read them off the frames: the face for `face`, the part of the
+   app the script is about for a screen angle.
 5. Leave a `note` on every take saying why it was picked.
 
 Then show Sam a short table: section, picture, audio, length, and anything missing. Do
@@ -108,7 +109,7 @@ files already named by stem). It builds `<id> <slug> 16x9 v2` beside the placeho
 `v1` timeline. The vertical deliverables are shorts (7b). Use `--version v3` for a new pass, `--replace` to redo one.
 
 Sections without a real take keep their placeholder card and scratch read, and get a
-red **MISSING** marker naming the angle, or `A-voice` when narration is missing.
+red **MISSING** marker naming the angle, or `face-voice` when narration is missing.
 
 ## 7b. Shorts
 

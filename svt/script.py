@@ -9,18 +9,21 @@ import re
 HEADING = re.compile(r'^##\s*\[(?P<kind>[PB])\]\s*(?P<title>[^·]+?)\s*(?:·\s*(?P<start>\d+:\d{2})\s*-\s*(?P<end>\d+:\d{2}))?\s*(?:·.*)?$')
 # jev-lab style: `## CAMERA &middot; cold open`, `## SCREEN · the loud room`, `## BROLL · ...`
 ROLE_HEADING = re.compile(r'^##\s*(?P<role>CAMERA|SCREEN|B-?ROLL)\s*(?:·|&middot;)\s*(?P<title>.+?)\s*$', re.I)
-ROLE_KIND = {'CAMERA': ('C', 'A'), 'SCREEN': ('S', 'S'), 'BROLL': ('R', 'R'), 'B-ROLL': ('R', 'R')}
+ROLE_KIND = {'CAMERA': ('C', 'face'), 'SCREEN': ('S', 'screen'), 'BROLL': ('R', 'broll'), 'B-ROLL': ('R', 'broll')}
 # blockquote paragraphs that are production notes, not lines to say
 NOTE = re.compile(r'^(NOTE|DECIDED|OPTION|TODO)\b', re.I)
 INLINE = re.compile(r'^\[(?P<what>PLAY|CUE)\s*·\s*(?P<body>.*)\]$')
 WORDS_PER_SECOND = 2.6
 
-# cue phrase -> angle letter. First match in the cue line is the primary angle.
+# cue phrase -> angle name. First match in the cue line is the primary angle.
 CUE_ANGLES = [
-  (re.compile(r'to camera|face|talking head', re.I), 'A'),
-  (re.compile(r'screen|terminal|code|editor|browser|demo', re.I), 'S'),
-  (re.compile(r'wide', re.I), 'W'),
-  (re.compile(r'b-?roll|cutaway', re.I), 'B'),
+  (re.compile(r'to camera|face|talking head', re.I), 'face'),
+  (re.compile(r'terminal', re.I), 'terminal'),
+  (re.compile(r'code|editor|\.py\b|\.ts\b|\.js\b', re.I), 'editor'),
+  (re.compile(r'browser|website|docs page', re.I), 'browser'),
+  (re.compile(r'screen|demo', re.I), 'screen'),
+  (re.compile(r'wide', re.I), 'wide'),
+  (re.compile(r'b-?roll|cutaway', re.I), 'broll'),
 ]
 
 
@@ -29,7 +32,7 @@ def _seconds(stamp):
   return int(minutes) * 60 + int(seconds)
 
 
-def _primary_angle(cue, default='A'):
+def _primary_angle(cue, default='face'):
   hits = []
   for pattern, letter in CUE_ANGLES:
     match = pattern.search(cue or '')

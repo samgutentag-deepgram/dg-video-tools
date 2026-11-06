@@ -26,7 +26,7 @@ def placeholder_plan(rb, project, data, manifest):
   for letter in data['angles']:
     paths = [b['clips'][letter] for b in manifest['beats'] if letter in b['clips']]
     if paths:
-      bin_ = rb.folder(media_pool, holder, f'{letter} {data["angles"][letter]["name"]}')
+      bin_ = rb.folder(media_pool, holder, data['angles'][letter]['name'])
       clips.update(rb.import_into(media_pool, bin_, paths))
   opener = closer = None
   bumpers = [p for p in (data['bumpers']['opener'], data['bumpers']['closer']) if p]

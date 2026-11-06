@@ -211,7 +211,8 @@ def main(argv=None):
   p.add_argument('--out', help='where placeholders go, default: placeholders/ next to the script')
   p.add_argument('--opener')
   p.add_argument('--closer')
-  p.add_argument('--angles', help='comma list of angle letters, default A,S,W')
+  p.add_argument('--angles', help='comma list of angle names, default face,screen,wide '
+                 '(also terminal, editor, browser, broll)')
   p.add_argument('--force', action='store_true')
   p.set_defaults(func=cmd_plan)
 

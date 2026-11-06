@@ -229,11 +229,12 @@ def _draft_takes(clips, data):
   lines = ['# Takes: which clip covers which section. Drafted by `svt ingest`, then reviewed.',
            '# in/out are seconds into the clip. focus_x (0 left .. 1 right) places the 9:16 crop.',
            '# Set angle per clip in [clips]; a take inherits it unless it sets its own.', '', '[clips]']
-  camera_beats = {b['id'] for b in data['beat'] if b['primary'] == 'A'}
+  face = next((a for a, v in data['angles'].items() if v.get('audio')), 'face')
+  camera_beats = {b['id'] for b in data['beat'] if b['primary'] == face}
   guesses = {}
   for clip in clips:
     reads_camera = any(b in camera_beats and c >= 0.5 for b, (c, _, _) in clip['matches'].items())
-    guesses[clip['id']] = 'A' if reads_camera else '?'
+    guesses[clip['id']] = face if reads_camera else '?'
     lines.append(f'{clip["id"]} = {{ angle = {_q(guesses[clip["id"]])}, file = {_q(clip["path"])} }}')
   lines.append('')
   for beat in data['beat']:

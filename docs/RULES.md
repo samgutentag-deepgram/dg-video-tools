@@ -86,30 +86,38 @@ The shoot sheet (work item W2) carries this list for each pass.
 
 ## 2. Angles
 
-One letter per camera or source. The letter is in every file name, track name and card.
+Angles are named with words, never letter codes. The name is in every file name, and
+its display name is on every track, bin and card.
 
-| Letter | Angle | Card and clip color | 9:16 |
+| Name | Display name | Card and clip color | 9:16 |
 |---|---|---|---|
-| A | Face cam | Fuchsia / Pink | fill |
-| S | Screen | Glass / Blue | fill |
-| W | Wide | Brass / Yellow | skip |
-| B | B-roll | Phosphor / Lime | per shot list |
-| G | Graphics | LED / Violet | per shot list |
+| `face` | Face cam | Fuchsia / Pink | fill |
+| `screen` | Screen | Glass / Blue | fill |
+| `terminal` | Terminal | Glass / Teal | fill |
+| `editor` | Editor | LED / Violet | fill |
+| `browser` | Browser | Bakelite / Apricot | fill |
+| `wide` | Wide | Brass / Yellow | skip |
+| `broll` | B-roll | Phosphor / Lime | fill |
 
-- One angle per video carries audio (`audio = true`, normally A). The scratch read rides
-  on it, and the real mic replaces it.
-- Every angle is recorded for every beat when OBS Branch Output is running. The shot
-  list marks one **primary** per beat. Alternates sit on their own tracks, disabled, so
-  switching angle in the edit is a click, not a re-import.
+- Use `screen` when one screen pass covers everything, or `terminal`, `editor` and
+  `browser` when each app gets its own pass.
+- One angle per video carries audio (`audio = true`, normally `face`). The scratch read
+  rides on it, and the real mic replaces it. Screen passes are recorded with the mic on
+  too, but only to line them up; their audio stays off the cut.
+- Sam records one pass per angle: the face cam reading everything, then each screen
+  pass. The shot list marks one **primary** per section. Alternates sit on their own
+  tracks, disabled, so switching angle in the edit is a click, not a re-import.
 
 ## 3. Names: the swap contract
 
 ```
-<video id>_<beat id>_<angle letter>.<ext>       01_B03_S.mov
+<video id>_<section id>_<angle>.<ext>       01_B03_screen.mov
 ```
 
 - The placeholder and the real take share the stem. `svt conform` matches on it.
-- Anything after the stem is ignored, so `01_B03_S take 4.mov` works. The newest file wins.
+- Anything after the stem is ignored, so `01_B03_screen take 4.mov` works. The newest file wins.
+- One long recording per pass is fine too: `svt ingest` finds each section in it by
+  matching the transcript to the script, and `takes.toml` records the in and out points.
 - Beat ids come from the script: `P` for a prompter piece read verbatim, `B` for a
   beat spoken from bullets, numbered in script order. They never get renumbered once
   takes exist. Add a beat with a new number at the end, or with a suffix (`B03b`).
