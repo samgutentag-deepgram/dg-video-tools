@@ -90,6 +90,9 @@ before it goes into `svt/resolve_build.py`.
 | `svt/ingest.py` | clip inventory, Deepgram transcripts, contact sheet, script matching, takes draft |
 | `svt/assemble.py` | placeholders plus real takes: picture, audio and length rules per section |
 | `svt/shorts.py` | shorts: pieces by spoken phrase, captions and headline overlay, `.srt` |
+| `svt/music.py` | music bed: library, loudness under the voice, license record |
+| `svt/layout.py` | calibrated placement of a source rectangle into a vertical frame |
+| `svt/sheet.py` | print-ready shoot sheet, pass by pass |
 | `svt/cli.py` | the commands |
 | `skill/video-builder/` | the Claude skill that drives all of it |
 | `brand/` | `brand.toml` (the rules as data), fonts (OFL), logos from the 2026 kit |

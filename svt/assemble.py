@@ -92,12 +92,46 @@ def find_named_takes(data, folder):
   return found
 
 
+def _mic_tracks(data):
+  """The mic track ingest found for each clip, by path."""
+  import json
+  path = pathlib.Path(data['video']['out']).parent / 'ingest' / 'clips.json'
+  if not path.is_file():
+    return {}
+  return {c['path']: c['mic_track'] for c in json.loads(path.read_text()) if c.get('mic_track') is not None}
+
+
+def keep_only_mic(clip, path, mics):
+  """OBS writes several audio tracks (mic, desktop, ...). Map the clip to the mic alone,
+  or Resolve spreads the others over the next audio tracks and buries the music."""
+  import json
+  try:
+    mapping = json.loads(clip.GetAudioMapping() or '{}')
+  except ValueError:
+    return
+  tracks = mapping.get('track_mapping', {})
+  if len(tracks) <= 1:
+    return
+  track = mics.get(path)
+  if track is None:
+    from .ingest import audio_tracks, loudest_track
+    track, _ = loudest_track(pathlib.Path(path), audio_tracks(pathlib.Path(path)))
+  chosen = tracks.get(str(track + 1))
+  if not chosen:
+    return
+  mapping['track_mapping'] = {'1': chosen}
+  if not clip.SetAudioMapping(json.dumps(mapping)):
+    print(f'  warning: could not map {pathlib.Path(path).name} to its mic track')
+
+
 def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
   media_pool = project.GetMediaPool()
   takes_bin = rb.folder(media_pool, media_pool.GetRootFolder(), 'Takes')
   real = rb.import_into(media_pool, takes_bin, sorted({seg['file'] for segs in takes.values() for seg in segs}))
-  for clip in real.values():
+  mics = _mic_tracks(data)
+  for path, clip in real.items():
     clip.SetClipColor('Green')
+    keep_only_mic(clip, path, mics)
   audio_angles = [l for l, a in data['angles'].items() if a.get('audio')]
   report = []
   for beat in plan['beats']:
@@ -112,7 +146,8 @@ def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
           start, end = speech_bounds(seg['file'], handle) if trim and info['audio'] else (0.0, info['duration'])
           seg['in'], seg['out'] = start, end
         clip = real[seg['file']]
-        placed.append((clip, rb.to_frames(seg['in'], fps), min(rb.to_frames(seg['out'], fps), rb.clip_frames(clip)),
+        own = rb.clip_fps(clip)
+        placed.append((clip, rb.to_frames(seg['in'], own), min(rb.to_frames(seg['out'], own), rb.clip_frames(clip)),
                        seg['framing']))
       beat['clips'][angle] = placed
     recorded = list(mine)
@@ -132,7 +167,7 @@ def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
       if voiced:
         beat['audio_angle'] = voiced[0]
     def frames_of(letter):
-      return sum(seg[2] - seg[1] for seg in beat['clips'][letter])
+      return sum(rb.to_timeline(seg[0], seg[2] - seg[1]) for seg in beat['clips'][letter])
     if beat['audio_angle'] in recorded:
       beat['frames'], beat['length_from'] = frames_of(beat['audio_angle']), 'audio'
     elif beat['audio_angle'] in beat['clips']:
@@ -146,6 +181,7 @@ def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
       if letter in recorded:
         short = beat['frames'] - frames_of(letter)
         clip, start, end = held
+        short = rb.to_source(clip, short) if short > 0 else short
         if short > 0 and end - start > 0:
           beat['clips'][letter] = beat['clips'][letter] + [(clip, start, min(end, start + short))]
     beat['cues'] = []

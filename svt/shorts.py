@@ -22,6 +22,7 @@ screen -> screen_full; only the face -> face_full, with a punch-in every few sec
 """
 import hashlib
 import json
+import math
 import pathlib
 import re
 import tomllib
@@ -81,9 +82,11 @@ def beat_words(beat, transcripts, fps):
   Follows the audio angle's segments, so jump cuts are already accounted for."""
   out, offset = [], 0.0
   for segment in beat['clips'].get(beat['audio_angle'], []):
+    from .resolve_build import clip_fps
     clip, src_in, src_out = segment[:3]
     path = clip.GetClipProperty('File Path')
-    start, end = float(src_in / fps), float(src_out / fps)
+    own = clip_fps(clip)
+    start, end = float(src_in / own), float(src_out / own)
     if '/placeholders/' not in path:
       for word in transcripts.words(path):
         if start <= word['start'] and word['end'] <= end + 0.05:
@@ -107,13 +110,17 @@ def _find(words, phrase, after=0.0, last=False):
 
 def slice_segments(segments, start, end):
   """The part of a segment list between two frame offsets from its start."""
+  from .resolve_build import TIMELINE_FPS, clip_fps, to_source, to_timeline
   out, pos = [], 0
   for segment in segments:
     clip, src_in, src_out = segment[:3]
-    length = src_out - src_in
+    length = to_timeline(clip, src_out - src_in)
     lo, hi = max(start, pos), min(end, pos + length)
     if hi > lo:
-      out.append((clip, src_in + (lo - pos), src_in + (hi - pos), *segment[3:]))
+      # the start rounds down and the length rounds up, so a slice that runs to the end of
+      # its segment still places at full length
+      new_in = src_in + math.floor((lo - pos) * clip_fps(clip) / TIMELINE_FPS)
+      out.append((clip, new_in, min(src_out, new_in + to_source(clip, hi - lo)), *segment[3:]))
     pos += length
   return out
 
@@ -379,7 +386,7 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
   name = f'{video["id"]} {video["slug"]} short {short["id"]}'
   timeline = rb.new_timeline(project, media_pool, name, fmt, replace)
   rb.ensure_tracks(timeline, 'video', 3, ['Screen', 'Face', 'Captions'])
-  rb.ensure_tracks(timeline, 'audio', 1, ['Dialog'])
+  rb.ensure_tracks(timeline, 'audio', 2, ['Dialog', 'Music'])
   base, pos = timeline.GetStartFrame(), 0
   track = {'screen': 1, 'face': 2}
   for shot in shots:
@@ -397,4 +404,8 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
                          f'{shot["beat"]["id"]} {shot["beat"]["title"]}', shot['layout'], 1)
     pos += shot['frames']
   rb.place(media_pool, overlay_clip, 3, base, 0, min(pos, rb.clip_frames(overlay_clip)), 1)
+  from . import music
+  stretches = music.stretches_from([s['audio'] for s in shots if s.get('audio')], fps)
+  music.add_bed(rb, project, timeline, 0, pos, fps, short.get('music', 'default'), stretches,
+                out_dir.parent, brand)
   return name, duration, len(short['piece'])

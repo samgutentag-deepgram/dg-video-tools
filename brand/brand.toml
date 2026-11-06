@@ -75,6 +75,7 @@ sample_rate = 48000
 scratch_voice = "flux-haley-en"
 demo_gap_seconds = 6.0     # silence left in the scratch read for each [PLAY] cue
 handle_seconds = 0.25      # kept before and after speech when conform trims a real take
+music_offset_db = 18       # music bed sits this far under the measured narration loudness
 
 # Vertical shorts. Numbers from docs/research/2026-11-06-shorts.md: the safe rectangle is
 # the intersection of Meta's Reels zone (14% top, 35% bottom, 6% sides) and the YouTube

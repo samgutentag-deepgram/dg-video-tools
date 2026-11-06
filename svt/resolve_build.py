@@ -3,6 +3,7 @@
 Runs against a live Resolve Studio through the scripting API, so Resolve must be open
 with Preferences > System > General > External scripting using set to Local.
 """
+import math
 import os
 import sys
 from fractions import Fraction
@@ -97,6 +98,34 @@ def clip_frames(clip):
   return int(clip.GetClipProperty('Frames') or 0)
 
 
+TIMELINE_FPS = Fraction(30000, 1001)
+_FPS = {}
+
+
+def clip_fps(clip):
+  """A clip's own frame rate. Source in and out points are in the clip's frames, so a
+  30 fps take on a 29.97 timeline drifts 0.1% if they're treated as timeline frames."""
+  key = clip.GetMediaId()
+  if key not in _FPS:
+    try:
+      value = float(clip.GetClipProperty('FPS') or 0)
+    except (TypeError, ValueError):
+      value = 0.0
+    _FPS[key] = Fraction(30000, 1001) if abs(value - 29.97) < 0.01 else (
+      Fraction(24000, 1001) if abs(value - 23.976) < 0.01 else Fraction(value).limit_denominator(1001) if value else TIMELINE_FPS)
+  return _FPS[key]
+
+
+def to_timeline(clip, source_frames):
+  """Timeline frames Resolve gives N source frames: measured on 21.1, it floors."""
+  return math.floor(source_frames * TIMELINE_FPS / clip_fps(clip) + Fraction(1, 10**6))
+
+
+def to_source(clip, timeline_frames):
+  """The fewest source frames that place as exactly `timeline_frames`."""
+  return math.ceil(timeline_frames * clip_fps(clip) / TIMELINE_FPS - Fraction(1, 10**6))
+
+
 # ---------------------------------------------------------------- timelines
 
 def _find_timeline(project, name):
@@ -158,7 +187,7 @@ def place_segments(media_pool, segments, track, start, length, media_type):
   for segment in segments:
     clip, src_in, src_out = segment[:3]
     framing = segment[3] if len(segment) > 3 else {}
-    src_out = min(src_out, src_in + (length - pos))
+    src_out = min(src_out, src_in + to_source(clip, length - pos))
     if src_out <= src_in:
       break
     item = place(media_pool, clip, track, start + pos, src_in, src_out, media_type)
@@ -191,6 +220,7 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
     cursor += placed
 
   bumper(plan['opener'], 'Opener')
+  plan['span'] = [cursor, cursor]
 
   def lay_segments(segments, track, start, length, media_type):
     return place_segments(media_pool, segments, track, start, length, media_type)
@@ -230,6 +260,7 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
         timeline.AddMarker(frame, colors['demo' if cue['type'] == 'play' else 'cue'],
                            f'{beat["id"]} {label}', cue['text'], 1)
     cursor += length
+  plan['span'][1] = cursor
   bumper(plan['closer'], 'Closer')
   return cursor
 
@@ -250,6 +281,7 @@ def build_timelines(resolve, project, brand, data, plan, version, replace, full_
   ensure_tracks(timeline, 'audio', 2, ['Dialog', 'Music'])
   length = lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical=False)
   made.append((name, length))
+  plan['landscape'] = timeline
 
   if full_vertical:
     # the whole video at 9:16, for checking the crop. The vertical deliverables are shorts.

@@ -78,6 +78,21 @@ def _open(args, data, brand):
   return rb, resolve, project
 
 
+def _music_16x9(rb, project, brand, data, plan, fps, wanted):
+  from . import music
+  wanted = wanted or data['video'].get('music', 'default')
+  if wanted == 'none' or 'landscape' not in plan:
+    return
+  start, end = plan['span']
+  stretches = music.stretches_from([b['clips'].get(b['audio_angle'], []) for b in plan['beats']], fps)
+  used = music.add_bed(rb, project, plan['landscape'], start, end - start, fps, wanted, stretches,
+                       pathlib.Path(data['video']['out']).parent, brand)
+  if used:
+    print(f'  music: {used["file"]} at {used["music_lufs"]} LUFS under a {used["voice_lufs"]} LUFS voice'
+          + ('' if used['url'] else '  (no Pixabay URL in music.toml yet)'))
+  project.SetCurrentTimeline(plan['landscape'])
+
+
 def cmd_build(args):
   from .assemble import placeholder_plan
   brand = load_brand()
@@ -89,6 +104,8 @@ def cmd_build(args):
                                  full_vertical=args.full_vertical)
   for timeline, frames in made:
     print(f'  {timeline}: {float(frames / fps):.1f}s')
+  _music_16x9(rb, project, brand, data, plan, fps, args.music)
+  resolve.GetProjectManager().SaveProject()
 
 
 def cmd_assemble(args):
@@ -115,6 +132,8 @@ def cmd_assemble(args):
                                  full_vertical=args.full_vertical)
   for timeline, frames in made:
     print(f'  {timeline}: {float(frames / fps):.1f}s')
+  _music_16x9(rb, project, brand, data, plan, fps, args.music)
+  resolve.GetProjectManager().SaveProject()
 
 
 def cmd_shorts(args):
@@ -240,6 +259,8 @@ def main(argv=None):
     p.add_argument('--project', help='Resolve project name, default: "svt <id> <slug>"')
     p.add_argument('--version', default=default, help=f'timeline name suffix, default {default}')
     p.add_argument('--replace', action='store_true', help='replace timelines with the same name')
+    p.add_argument('--music', help='music track by use tag or file name (default: the shot list\'s '
+                   'music, else "default"); "none" for no bed')
     p.add_argument('--full-vertical', action='store_true',
                    help='also build the whole video at 9:16 (to check the crop; shorts are the deliverable)')
     if command == 'build':

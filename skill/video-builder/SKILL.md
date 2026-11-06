@@ -126,6 +126,13 @@ sections that have real narration. Rules are in RULES.md section 1b.
 4. `python3 -m svt shorts <shotlist>` (`--only <id>` to rebuild one, `--replace` to redo).
    It prints each short's length and flags anything outside 20 to 45 s.
 
+## 7c. Music
+
+`assemble`, `build` and `shorts` put a bed on A2 from `~/VideoContent/music/music.toml`
+(RULES.md section 11). Choose the tag from the content: `default` for most, `montage` for
+quick-cut sequences, `fast` for fast-moving demos; set it per short in `shorts.toml`. If
+a track has no `url` in the library, say so in the report: it is the license record.
+
 ## 8. Check your own work
 
 Export a still from the middle of every section in every timeline (the 16x9 and each short) through the Resolve

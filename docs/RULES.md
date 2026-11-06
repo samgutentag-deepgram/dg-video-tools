@@ -206,3 +206,19 @@ From the kit's voice rules (p18-19) and the decks skill:
   `demo_seconds` if set, so the placeholder runs at roughly the real pace.
 - Conform trims each real take to its speech plus `handle_seconds` (0.25 s) at each end,
   measured on the audio angle and applied to every angle of that beat.
+
+## 11. Music
+
+- Library: `~/VideoContent/music/music.toml`, tracks downloaded by hand (Pixabay forbids
+  scripted downloads). Each track has a `use` tag: `default` (upbeat, not over the top),
+  `montage`, `fast`. Its Pixabay page URL is the license record.
+- Every 16:9 cut and every short gets a bed on A2 `Music`: the track looped to length,
+  faded in over 1 s and out over 2.5 s, leveled 18 dB under the measured loudness of the
+  narration (`music_offset_db`). The research range is 15 to 20 dB.
+- Pick per video with `music = "<tag>"` in the shot list's `[video]`, per short with
+  `music = "<tag>"` in `shorts.toml`, or `--music none`.
+- `<project>/music-used.json` records which track went into which timeline, with its URL.
+- Final master on export: -14 LUFS integrated, -1 dBTP true peak.
+- Takes recorded by OBS carry several audio tracks. svt maps each take to its mic track
+  only, so nothing but the voice lands on A1.
+
