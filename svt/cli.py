@@ -7,6 +7,7 @@
   svt assemble SHOTLIST   [--takes-file T] [--takes DIR]
                                                  real takes in, new 16x9 and 9x16 timelines beside v1
   svt shorts   SHOTLIST   [--only ID]            9:16 shorts from shorts.toml: pieces, captions, headline
+  svt sheet    SHOTLIST                       print-ready shoot sheet, organized by pass
   svt status   SHOTLIST   [--takes-file T] [--takes DIR]
                                                  which sections have real takes yet
   svt doctor                                     is everything this needs reachable
@@ -149,6 +150,16 @@ def cmd_shorts(args):
   resolve.GetProjectManager().SaveProject()
 
 
+def cmd_sheet(args):
+  from . import sheet
+  data = shotlist.load(args.shotlist)
+  project_dir = pathlib.Path(data['video']['out']).parent
+  out = pathlib.Path(args.output or project_dir / 'shoot-sheet.html')
+  notes = pathlib.Path(args.notes or project_dir / 'sheet-notes.md')
+  sheet.write(data, out, notes if notes.is_file() else None)
+  print(f'wrote {out}' + ('' if notes.is_file() else f'  (no {notes.name}: add one for this video\'s own notes)'))
+
+
 def cmd_status(args):
   data = shotlist.load(args.shotlist)
   takes, _ = _gather_takes(data, args)
@@ -257,6 +268,12 @@ def main(argv=None):
   p.add_argument('--work', help='where clips.json, sheet.png and takes.toml go')
   p.add_argument('--env', action='append')
   p.set_defaults(func=cmd_ingest)
+
+  p = sub.add_parser('sheet', help='print-ready shoot sheet, pass by pass')
+  p.add_argument('shotlist')
+  p.add_argument('-o', '--output', help='default: <project>/shoot-sheet.html')
+  p.add_argument('--notes', help='markdown notes for this video, default: <project>/sheet-notes.md')
+  p.set_defaults(func=cmd_sheet)
 
   p = sub.add_parser('status', help='which sections have real takes')
   p.add_argument('shotlist')

@@ -90,13 +90,25 @@ def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, ang
       f'title = {_q(beat["title"])}',
       f'cue = {_q(beat["cue"])}',
       f'primary = {_q(primary)}',
-      f'angles = {_q(letters)}',
+      f'angles = {_q(_beat_angles(primary, letters))}',
       f'est = {beat["est"]}',
     ]
     for part in beat['parts']:
       lines += ['[[beat.part]]', f'type = {_q(part["type"])}', f'text = {_q(part["text"])}']
     lines.append('')
   return '\n'.join(lines)
+
+
+def _beat_angles(primary, letters):
+  """What a section needs recorded: its primary angle, the narration angle (the face cam
+  reads every section, on camera or as voice-over), and the wide shot for face sections."""
+  voice = next((a for a in letters if KNOWN_ANGLES[a]['audio']), None)
+  wanted = [primary]
+  if voice and voice not in wanted:
+    wanted.append(voice)
+  if 'wide' in letters and primary == voice:
+    wanted.append('wide')
+  return [a for a in letters if a in wanted]
 
 
 def load(path):

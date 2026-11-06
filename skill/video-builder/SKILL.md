@@ -54,18 +54,17 @@ hang Resolve.
 
 ## 4. Shoot sheet (before a shoot)
 
-A print-ready HTML page from Sam's template (`~/Developer/gutils/templates/print-ready-html-doc.html`,
-per his global document rules) at `~/VideoContent/projects/<id>/shoot-sheet.html`,
-organized **by pass, not by section**:
-
-- Pass 1, face cam: every section in order, with the file name stem for each.
-- One pass per screen app: only the sections that need it, with the exact action,
-  command, or `[PLAY]`/`[CUE]` to perform, and what must be in frame.
-- B-roll: one checkbox per shot with a target length.
-- Top of the page: the naming rule, "mic on in every pass", and the script's own
-  pre-shoot notes.
-
-Open it in Chrome once; after that, say "refresh the tab".
+1. Write `~/VideoContent/projects/<id>/sheet-notes.md`: only what applies to this video.
+   Pull it from the script's own notes and any shot list next to it (setup, what must be
+   in frame per screen section, retake words, room or demo conditions), plus the moments
+   the shorts will want, each with a 1 s hold. Markdown: `###` headings, lists, bold,
+   `code`. Never restate RULES.md; the sheet includes its recording list itself.
+2. `python3 -m svt sheet <shotlist>` writes `shoot-sheet.html` from Sam's print-ready
+   template: how the shoot works, the notes, "Recording for vertical", then one checklist
+   per pass (screen passes first, then the face cam), each row with the file name and a
+   length.
+3. Open it in Chrome once (`open -a "Google Chrome" <file>`); after that, say "refresh
+   the tab".
 
 ## 5. Ingest (after a shoot)
 

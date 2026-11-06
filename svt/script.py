@@ -54,6 +54,7 @@ def parse(text):
   current = None
   block = None
   skipping = False
+  in_cue = False
   for raw in text.splitlines():
     line = raw.rstrip()
     heading = HEADING.match(line)
@@ -89,8 +90,13 @@ def parse(text):
       # role-style sections: every blockquote line is spoken, except NOTE/DECIDED paragraphs
       # and a bold direction line, which becomes the cue
       if line.startswith('**') and not current['cue']:
-        current['cue'] = line.strip('*').strip()
+        current['cue'] = line.replace('**', '').strip()
+        in_cue = True
         continue
+      if in_cue and line.strip() and not line.startswith('>'):
+        current['cue'] += ' ' + line.replace('**', '').strip()
+        continue
+      in_cue = False
       if not line.startswith('>'):
         skipping = False
         continue
