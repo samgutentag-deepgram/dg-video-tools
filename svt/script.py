@@ -7,6 +7,11 @@ something that runs on screen and `[CUE · ...]` marks a change of direction.
 import re
 
 HEADING = re.compile(r'^##\s*\[(?P<kind>[PB])\]\s*(?P<title>[^·]+?)\s*(?:·\s*(?P<start>\d+:\d{2})\s*-\s*(?P<end>\d+:\d{2}))?\s*(?:·.*)?$')
+# jev-lab style: `## CAMERA &middot; cold open`, `## SCREEN · the loud room`, `## BROLL · ...`
+ROLE_HEADING = re.compile(r'^##\s*(?P<role>CAMERA|SCREEN|B-?ROLL)\s*(?:·|&middot;)\s*(?P<title>.+?)\s*$', re.I)
+ROLE_KIND = {'CAMERA': ('C', 'A'), 'SCREEN': ('S', 'S'), 'BROLL': ('R', 'R'), 'B-ROLL': ('R', 'R')}
+# blockquote paragraphs that are production notes, not lines to say
+NOTE = re.compile(r'^(NOTE|DECIDED|OPTION|TODO)\b', re.I)
 INLINE = re.compile(r'^\[(?P<what>PLAY|CUE)\s*·\s*(?P<body>.*)\]$')
 WORDS_PER_SECOND = 2.6
 
@@ -45,9 +50,11 @@ def parse(text):
   beats = []
   current = None
   block = None
+  skipping = False
   for raw in text.splitlines():
     line = raw.rstrip()
     heading = HEADING.match(line)
+    role = ROLE_HEADING.match(line)
     if heading:
       current = {
         'kind': heading['kind'],
@@ -55,13 +62,47 @@ def parse(text):
         'cue': '',
         'parts': [],
         'est': None,
+        'angle': None,
       }
       if heading['start'] and heading['end']:
         current['est'] = float(_seconds(heading['end']) - _seconds(heading['start']))
       beats.append(current)
       block = None
       continue
+    if role:
+      kind, angle = ROLE_KIND[role['role'].upper()]
+      current = {'kind': kind, 'title': role['title'].strip(), 'cue': '', 'parts': [],
+                 'est': None, 'angle': angle}
+      beats.append(current)
+      block = 'any'
+      skipping = False
+      continue
+    if line.startswith('## ') or line.startswith('# '):
+      current = None
+      continue
     if current is None:
+      continue
+    if block == 'any':
+      # role-style sections: every blockquote line is spoken, except NOTE/DECIDED paragraphs
+      # and a bold direction line, which becomes the cue
+      if line.startswith('**') and not current['cue']:
+        current['cue'] = line.strip('*').strip()
+        continue
+      if not line.startswith('>'):
+        skipping = False
+        continue
+      content = line[1:].strip()
+      if not content:
+        skipping = False
+        continue
+      if NOTE.match(content):
+        skipping = True
+      if skipping:
+        continue
+      if current['parts'] and current['parts'][-1]['type'] == 'say':
+        current['parts'][-1]['text'] += ' ' + content
+      else:
+        current['parts'].append({'type': 'say', 'text': content})
       continue
     if line.strip() == '---':
       current = None
@@ -92,10 +133,8 @@ def parse(text):
     else:
       current['parts'].append({'type': 'say', 'text': content})
 
-  counts = {'P': 0, 'B': 0}
   out = []
   for number, beat in enumerate(beats, start=1):
-    counts[beat['kind']] += 1
     words = sum(len(p['text'].split()) for p in beat['parts'] if p['type'] == 'say')
     est = beat['est'] or round(words / WORDS_PER_SECOND, 1)
     out.append({
@@ -103,7 +142,7 @@ def parse(text):
       'kind': beat['kind'],
       'title': beat['title'],
       'cue': beat['cue'],
-      'primary': _primary_angle(beat['cue']),
+      'primary': beat['angle'] or _primary_angle(beat['cue']),
       'est': est,
       'parts': beat['parts'],
     })

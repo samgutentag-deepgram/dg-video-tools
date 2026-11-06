@@ -1,0 +1,155 @@
+"""Assemble: placeholders plus whatever real takes exist, into new 16x9 and 9x16 timelines.
+
+Real takes come from two places, and both can be used at once:
+  takes.toml   explicit: this clip, this section, this angle, from in to out (svt ingest drafts it)
+  --takes DIR  by name: 01_B03_S.mov is section B03, angle S, trimmed to its own speech
+
+Rules, per section:
+  picture  the primary angle's real take; else any real take; else the primary placeholder
+  audio    the primary's take if that angle carries audio; else the audio angle's real take
+           (the face cam reading the narration over a screen pass); else the scratch read
+  length   the audio take's length when there is one, so the narration is never cut
+"""
+import pathlib
+import re
+import tomllib
+
+from . import shotlist
+from .media import VIDEO_EXTS, probe, speech_bounds
+
+
+def placeholder_plan(rb, project, data, manifest):
+  media_pool = project.GetMediaPool()
+  root = media_pool.GetRootFolder()
+  holder = rb.folder(media_pool, root, 'Placeholders')
+  clips = {}
+  for letter in data['angles']:
+    paths = [b['clips'][letter] for b in manifest['beats'] if letter in b['clips']]
+    if paths:
+      bin_ = rb.folder(media_pool, holder, f'{letter} {data["angles"][letter]["name"]}')
+      clips.update(rb.import_into(media_pool, bin_, paths))
+  opener = closer = None
+  bumpers = [p for p in (data['bumpers']['opener'], data['bumpers']['closer']) if p]
+  if bumpers:
+    imported = rb.import_into(media_pool, rb.folder(media_pool, root, 'Bumpers'), bumpers)
+    if data['bumpers']['opener']:
+      opener = (imported[data['bumpers']['opener']], rb.clip_frames(imported[data['bumpers']['opener']]))
+    if data['bumpers']['closer']:
+      closer = (imported[data['bumpers']['closer']], rb.clip_frames(imported[data['bumpers']['closer']]))
+  beats = []
+  for entry in manifest['beats']:
+    beat_clips = {l: [(clips[p], 0, rb.clip_frames(clips[p]))] for l, p in entry['clips'].items()}
+    beats.append(dict(entry, frames=rb.clip_frames(clips[entry['clips'][entry['primary']]]),
+                      clips=beat_clips, missing=[],
+                      vertical_angle=rb.vertical_angle(data, entry, list(entry['clips']))))
+  return {'opener': opener, 'closer': closer, 'beats': beats}
+
+
+def load_takes_file(path, data):
+  """takes.toml -> {(beat, angle): [segment, ...]}. Several [[take]] blocks for the same
+  section and angle are played in order: jump cuts that leave the flubs out."""
+  with open(path, 'rb') as f:
+    raw = tomllib.load(f)
+  clips = raw.get('clips', {})
+  takes = {}
+  beat_ids = {b['id'] for b in data['beat']}
+  for take in raw.get('take', []):
+    clip = clips.get(take['clip'])
+    if not clip:
+      raise SystemExit(f'takes.toml: take for {take["beat"]} names clip {take["clip"]}, which is not in [clips]')
+    angle = take.get('angle') or clip.get('angle')
+    if not angle or angle == '?':
+      raise SystemExit(f'takes.toml: clip {take["clip"]} has no angle. Set angle in [clips] or on the take.')
+    if angle not in data['angles']:
+      raise SystemExit(f'takes.toml: angle {angle} is not in the shot list angles')
+    if take['beat'] not in beat_ids:
+      raise SystemExit(f'takes.toml: {take["beat"]} is not a section in the shot list')
+    takes.setdefault((take['beat'], angle), []).append({
+      'file': clip['file'], 'in': float(take['in']), 'out': float(take['out']),
+      'focus_x': float(take.get('focus_x', 0.5)), 'zoom': float(take.get('zoom', 1.0)),
+      'note': take.get('note', '')})
+  return takes
+
+
+def find_named_takes(data, folder):
+  """Files named <stem>[anything].ext, newest wins. Trimmed later, each on its own audio."""
+  wanted = {shotlist.stem(data, b, l): (b['id'], l) for b in data['beat'] for l in data['angles']}
+  found = {}
+  for path in sorted(pathlib.Path(folder).expanduser().rglob('*')):
+    if path.suffix.lower() not in VIDEO_EXTS or path.name.startswith('.'):
+      continue
+    for stem, key in wanted.items():
+      if re.match(rf'{re.escape(stem)}(?![A-Za-z0-9])', path.stem, re.I):
+        if key not in found or path.stat().st_mtime > pathlib.Path(found[key][0]['file']).stat().st_mtime:
+          found[key] = [{'file': str(path), 'in': None, 'out': None, 'focus_x': 0.5, 'zoom': 1.0,
+                         'note': 'by name'}]
+  return found
+
+
+def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
+  media_pool = project.GetMediaPool()
+  takes_bin = rb.folder(media_pool, media_pool.GetRootFolder(), 'Takes')
+  real = rb.import_into(media_pool, takes_bin, sorted({seg['file'] for segs in takes.values() for seg in segs}))
+  for clip in real.values():
+    clip.SetClipColor('Green')
+  audio_angles = [l for l, a in data['angles'].items() if a.get('audio')]
+  report = []
+  for beat in plan['beats']:
+    mine = {angle: segs for (beat_id, angle), segs in takes.items() if beat_id == beat['id']}
+    placeholder_frames = beat['frames']
+    placeholders = {l: segs[0] for l, segs in beat['clips'].items()}
+    for angle, segs in mine.items():
+      placed = []
+      for seg in segs:
+        info = probe(seg['file'])
+        if seg['in'] is None:
+          start, end = speech_bounds(seg['file'], handle) if trim and info['audio'] else (0.0, info['duration'])
+          seg['in'], seg['out'] = start, end
+        clip = real[seg['file']]
+        placed.append((clip, rb.to_frames(seg['in'], fps), min(rb.to_frames(seg['out'], fps), rb.clip_frames(clip)),
+                       (seg['focus_x'], seg['zoom'])))
+      beat['clips'][angle] = placed
+    recorded = list(mine)
+    if not recorded:
+      beat['missing'] = [beat['primary']]
+      report.append((beat['id'], beat['title'], 'placeholder only', ''))
+      continue
+    planned_primary = beat['primary']
+    if beat['primary'] not in recorded:
+      # prefer a picture-only pass (a screen take) over the narration angle as the stand-in
+      silent = [l for l in recorded if l not in audio_angles]
+      beat['primary'] = (silent or recorded)[0]
+    if beat['primary'] in audio_angles and beat['primary'] in recorded:
+      beat['audio_angle'] = beat['primary']
+    else:
+      voiced = [l for l in audio_angles if l in recorded]
+      if voiced:
+        beat['audio_angle'] = voiced[0]
+    def frames_of(letter):
+      return sum(seg[2] - seg[1] for seg in beat['clips'][letter])
+    if beat['audio_angle'] in recorded:
+      beat['frames'], beat['length_from'] = frames_of(beat['audio_angle']), 'audio'
+    elif beat['audio_angle'] in beat['clips']:
+      # no real narration yet: keep the scratch read's length, real picture underneath
+      beat['frames'], beat['length_from'] = placeholder_frames, 'audio'
+    else:
+      beat['frames'], beat['length_from'] = frames_of(beat['primary']), 'primary'
+    # a real take shorter than the section runs out into its own placeholder, so the
+    # gap shows as a card instead of black
+    for letter, held in placeholders.items():
+      if letter in recorded:
+        short = beat['frames'] - frames_of(letter)
+        clip, start, end = held
+        if short > 0 and end - start > 0:
+          beat['clips'][letter] = beat['clips'][letter] + [(clip, start, min(end, start + short))]
+    beat['cues'] = []
+    beat['missing'] = [planned_primary] if planned_primary not in recorded else []
+    if audio_angles and not any(l in recorded for l in audio_angles):
+      beat['missing'].append(f'{audio_angles[0]}-voice')
+    beat['vertical_angle'] = rb.vertical_angle(data, beat, [beat['primary']] + [l for l in beat['clips'] if l != beat['primary']])
+    seconds = float(beat['frames'] / fps)
+    detail = '; '.join(f'{a} ' + ' + '.join(f'{pathlib.Path(t["file"]).name} {t["in"]:.1f}-{t["out"]:.1f}s' for t in segs)
+                       for a, segs in mine.items())
+    gap = f'  MISSING {", ".join(beat["missing"])}' if beat['missing'] else ''
+    report.append((beat['id'], beat['title'], f'picture {beat["primary"]}, audio {beat["audio_angle"]}, {seconds:.1f}s{gap}', detail))
+  return report

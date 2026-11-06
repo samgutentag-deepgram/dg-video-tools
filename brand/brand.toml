@@ -41,6 +41,9 @@ default = { hex = "bakelite", resolve = "Orange" }
 [marker_colors]
 P = "Fuchsia"    # prompter piece, read verbatim (cold open, closer)
 B = "Sky"        # bulleted beat, spoken from the skeleton
+C = "Fuchsia"    # CAMERA section, to camera
+S = "Sky"        # SCREEN section, the screen is the proof
+R = "Sand"       # B-ROLL section
 demo = "Mint"    # a [PLAY] cue: something runs or plays on screen
 cue = "Lemon"    # a [CUE] direction change inside a beat
 bumper = "Cream"

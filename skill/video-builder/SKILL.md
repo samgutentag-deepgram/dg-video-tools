@@ -1,0 +1,122 @@
+---
+name: video-builder
+description: Turn a script and a folder of recordings into DaVinci Resolve timelines, 16:9 for YouTube and 9:16 for social, using Sam's svt tool. Also builds the placeholder template and the shoot sheet before anything is recorded. Use when Sam says "make the video from these clips", "build the template for this script", "what do I need to shoot", "shot list for this script", "assemble this", "cut this video", or hands over a script with a clips folder.
+---
+
+# Video builder
+
+Drives `svt` in `~/VideoContent/sam-video-tools`. Every step is a command there; this
+skill supplies the judgment between commands: which clip is which angle, which take is
+the keeper, where the flubs are, and where the vertical crop should sit.
+
+Rules for the look and the file names live in `~/VideoContent/sam-video-tools/docs/RULES.md`.
+Read it once per session before reviewing takes. Do not restate it to Sam.
+
+Run every command from `~/VideoContent/sam-video-tools` as `python3 -m svt ...`.
+
+## 0. Ask for what is missing
+
+You need a script and, after a shoot, a folder of clips. If Sam did not give a path for
+either, ask with AskUserQuestion: one question for the script file, one for the clips
+folder, with any likely candidates you can find as options (`ls` the folders he named,
+recent folders in `~/Downloads`, `~/Movies`, `~/Desktop`). Also ask for the video id
+(a short slug, like `jev` or `01`) if the script's folder name does not start with one.
+
+Project working folder: `~/VideoContent/projects/<id>/`. The shot list, placeholders and
+ingest output go there, never into the clips folder and never into a code repo.
+
+## 1. Preflight
+
+`python3 -m svt doctor`. Every line must say ok. If Resolve is missing, tell Sam to open
+it and set Preferences > System > General > External scripting using: Local, then wait.
+
+## 2. Shot list
+
+`python3 -m svt plan <script> --id <id> -o ~/VideoContent/projects/<id>/shotlist.toml --out ~/VideoContent/projects/<id>/placeholders --angles <letters>`
+
+- The parser reads two script shapes: tts-video-series (`## [P]`/`## [B]` with
+  **Prompter**/**Spoken** blocks) and role headings (`## CAMERA · title`,
+  `## SCREEN · title`, `## BROLL · title`). If the script is neither, convert a copy into
+  role headings in the project folder and plan from that. Never edit Sam's script.
+- Angles: A face cam, S screen, W wide by default. Pass only the ones this video uses.
+- Open the shot list and check each section's `primary` against the script's intent.
+  Fix it by hand. Sam records **one pass per angle** (face cam reading everything, then
+  one screen pass per app, then b-roll), mic on in every pass.
+
+## 3. Placeholder template (before a shoot, or to fill gaps after one)
+
+`python3 -m svt render <shotlist>` then `python3 -m svt build <shotlist>`.
+
+If a placeholder changed after a build, `render` says so: rebuild with `build --fresh`.
+Never overwrite a media file Resolve already has open; it shows Media Offline and can
+hang Resolve.
+
+## 4. Shoot sheet (before a shoot)
+
+A print-ready HTML page from Sam's template (`~/Developer/gutils/templates/print-ready-html-doc.html`,
+per his global document rules) at `~/VideoContent/projects/<id>/shoot-sheet.html`,
+organized **by pass, not by section**:
+
+- Pass 1, face cam: every section in order, with the file name stem for each.
+- One pass per screen app: only the sections that need it, with the exact action,
+  command, or `[PLAY]`/`[CUE]` to perform, and what must be in frame.
+- B-roll: one checkbox per shot with a target length.
+- Top of the page: the naming rule, "mic on in every pass", and the script's own
+  pre-shoot notes.
+
+Open it in Chrome once; after that, say "refresh the tab".
+
+## 5. Ingest (after a shoot)
+
+`python3 -m svt ingest <shotlist> --clips <folder>`
+
+Writes `~/VideoContent/projects/<id>/ingest/`: `clips.json`, `clips.md` (transcripts and
+script matches), `sheet.png` (three frames per clip) and a drafted `takes.toml`.
+
+If no clip matches the script, the takes may have been read against an older version
+of it. Check the script's git history around the recording dates (the clip file names
+carry them) and plan from the version that matches. Say so to Sam.
+
+## 6. Review the takes (the part only you can do)
+
+Read `clips.md`, look at `sheet.png`, and edit `takes.toml`:
+
+1. **Angle per clip** in `[clips]`. A face on screen is A. An app on screen is S (or the
+   app's own letter if the shot list has one). Ingest guesses A only for clips that read
+   camera sections.
+2. **Keeper per section.** Prefer the last complete read. Remove flubs and retakes by
+   splitting a take into several `[[take]]` blocks for the same section and angle; they
+   play in order as jump cuts. Use the word times in `clips.json` for in and out points,
+   with about 0.3s of air before and 0.4s after.
+3. **Screen sections** take two kinds of entries: the narration (angle A, from the face
+   cam pass) and the picture (angle S, from the screen pass). Pick the stretch of the
+   screen pass that shows what the script says must be in frame.
+4. **focus_x** per take, for the 9:16 crop: where the subject sits, 0 at the left edge
+   and 1 at the right. Read it off the frames: the face for A, the part of the app the
+   script is about for S.
+5. Leave a `note` on every take saying why it was picked.
+
+Then show Sam a short table: section, picture, audio, length, and anything missing. Do
+not assemble until he has seen it, unless he said to go straight through.
+
+## 7. Assemble
+
+`python3 -m svt assemble <shotlist>` (reads `ingest/takes.toml`; add `--takes <dir>` for
+files already named by stem). It builds `<id> <slug> 16x9 v2` and `9x16 v2` beside the
+placeholder `v1` timelines. Use `--version v3` for a new pass, `--replace` to redo one.
+
+Sections without a real take keep their placeholder card and scratch read, and get a
+red **MISSING** marker naming the angle, or `A-voice` when narration is missing.
+
+## 8. Check your own work
+
+Export a still from the middle of every section in both timelines through the Resolve
+MCP (`project.ExportCurrentFrameAsStill`) or a short svt-side script, and look at them.
+Check: the 9:16 crop shows the subject, no frame is black or Media Offline, and the
+picture matches what the narration says. Fix `takes.toml` and reassemble with
+`--replace` until it holds.
+
+## 9. Report
+
+Lead with the timeline names to open. Then: what is real, what is placeholder, every
+MISSING marker as a reshoot list grouped by pass, and any script-version mismatch.

@@ -36,9 +36,13 @@ python3 -m svt render examples/01-what-is-flux-tts.shotlist.toml --env ~/LABS/tt
 # 3. Resolve project "svt 01 what-is-flux-tts" with bins and both timelines
 python3 -m svt build examples/01-what-is-flux-tts.shotlist.toml
 
-# 4. later: which beats have real takes, then swap them in
-python3 -m svt status  examples/01-what-is-flux-tts.shotlist.toml --takes ~/Movies/takes/01
-python3 -m svt conform examples/01-what-is-flux-tts.shotlist.toml --takes ~/Movies/takes/01
+# 4. after the shoot: transcribe a folder of clips, draft which clip covers which section
+python3 -m svt ingest  examples/01-what-is-flux-tts.shotlist.toml --clips ~/Movies/takes/01
+#    review <project>/ingest/takes.toml (angles, keepers, jump cuts, 9:16 focus), then
+python3 -m svt assemble examples/01-what-is-flux-tts.shotlist.toml
+#    or, for files already named 01_B03_S.mov and so on
+python3 -m svt assemble examples/01-what-is-flux-tts.shotlist.toml --takes ~/Movies/takes/01
+python3 -m svt status   examples/01-what-is-flux-tts.shotlist.toml
 ```
 
 No script in the tts-video-series format? Write the shot list by hand from
@@ -51,6 +55,15 @@ No script in the tts-video-series format? Write the shot list by hand from
 `## [B] Title · 0:12-0:37` for a beat (its **Spoken** blockquote). A `**Cue:**` line
 picks the primary angle: "to camera" is A, "screen", "terminal" or "code" is S. Inside
 the blockquote, `[PLAY · ...]` leaves room for a demo and `[CUE · ...]` drops a marker.
+
+## The skill
+
+`skill/video-builder/SKILL.md`, linked at `~/.claude/skills/video-builder`, walks Claude
+through the whole thing: ask for the script and clips folder, plan, ingest, pick the
+keepers and cut the flubs in `takes.toml`, set the 9:16 crop per take, assemble, then
+check stills from both timelines before reporting.
+
+Working files for each video go in `~/VideoContent/projects/<id>/`, not in this repo.
 
 ## Driving it from Claude Code
 
@@ -69,6 +82,9 @@ before it goes into `svt/resolve_build.py`.
 | `svt/cards.py` | placeholder card drawing |
 | `svt/render.py` | cards and audio to .mov, writes `manifest.json` |
 | `svt/resolve_build.py` | Resolve project, bins, timelines, markers |
+| `svt/ingest.py` | clip inventory, Deepgram transcripts, contact sheet, script matching, takes draft |
+| `svt/assemble.py` | placeholders plus real takes: picture, audio and length rules per section |
 | `svt/cli.py` | the commands |
+| `skill/video-builder/` | the Claude skill that drives all of it |
 | `brand/` | `brand.toml` (the rules as data), fonts (OFL), logos from the 2026 kit |
 | `examples/` | a shot list per video built so far |

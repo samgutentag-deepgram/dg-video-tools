@@ -173,6 +173,22 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
     cursor += placed
 
   bumper(plan['opener'], 'Opener')
+
+  def lay_segments(segments, track, start, length, media_type):
+    """Place segments back to back from `start`, stopping at `length` frames.
+    Several segments are jump cuts: the flubs between them are left out."""
+    pos, items = 0, []
+    for segment in segments:
+      clip, src_in, src_out = segment[:3]
+      framing = segment[3] if len(segment) > 3 else (0.5, 1.0)
+      src_out = min(src_out, src_in + (length - pos))
+      if src_out <= src_in:
+        break
+      item = place(media_pool, clip, track, start + pos, src_in, src_out, media_type)
+      items.append((item, framing))
+      pos += item.GetDuration()
+    return pos, items
+
   for beat in plan['beats']:
     length = beat['frames']
     letters = [beat['vertical_angle']] if vertical else list(beat['clips'])
@@ -181,20 +197,25 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
     for letter in letters:
       if letter is None:
         continue
-      clip, src_in, src_out = beat['clips'][letter]
-      src_out = min(src_out, src_in + length)
-      item = place(media_pool, clip, 1 if vertical else tracks[letter], base + cursor, src_in, src_out, 1)
-      if letter == letters[0]:
-        length = item.GetDuration()
-      item.SetClipColor(angle_color(brand, letter)[1])
-      if not vertical and letter != beat['primary']:
-        item.SetClipEnabled(False)
+      track = 1 if vertical else tracks[letter]
+      placed, items = lay_segments(beat['clips'][letter], track, base + cursor, length, 1)
+      if letter == letters[0] and beat.get('length_from', 'primary') == 'primary':
+        length = placed
+      for item, (focus_x, zoom) in items:
+        item.SetClipColor(angle_color(brand, letter)[1])
+        if not vertical and letter != beat['primary']:
+          item.SetClipEnabled(False)
+        if vertical:
+          frame_vertical(item, item.GetMediaPoolItem(), brand['formats']['vertical'], focus_x, zoom)
     audio = beat['clips'].get(beat['audio_angle'])
     if audio:
-      clip, src_in, src_out = audio
-      place(media_pool, clip, 1, base + cursor, src_in, min(src_out, src_in + length), 2)
+      lay_segments(audio, 1, base + cursor, length, 2)
     note = beat['cue'] or ''
-    timeline.AddMarker(cursor, colors[beat['kind']], f'{beat["id"]} {beat["title"]}', note, 1)
+    timeline.AddMarker(cursor, colors.get(beat['kind'], 'Blue'), f'{beat["id"]} {beat["title"]}', note, 1)
+    if beat.get('missing'):
+      # a second marker on the next frame, so it doesn't replace the section marker
+      timeline.AddMarker(cursor + 1, 'Red', f'{beat["id"]} MISSING {" ".join(beat["missing"])}',
+                         'No real take yet for: ' + ', '.join(beat['missing']), 1)
     for cue in beat.get('cues', []):
       frame = cursor + to_frames(cue['offset'], fps)
       if frame < cursor + length:
@@ -235,6 +256,29 @@ def build_timelines(resolve, project, brand, data, plan, version, replace):
   project.SetCurrentTimeline(landscape)
   resolve.GetProjectManager().SaveProject()
   return made, fps
+
+
+def frame_vertical(item, clip, fmt, focus_x=0.5, zoom=1.0):
+  """Slide a scaleToCrop clip sideways so `focus_x` (0 left .. 1 right of the source)
+  sits in the middle of the 9:16 frame, then zoom in if asked."""
+  if focus_x == 0.5 and zoom == 1.0:
+    return
+  try:
+    width, height = (int(v) for v in clip.GetClipProperty('Resolution').split('x'))
+  except (ValueError, AttributeError):
+    return
+  scale = max(fmt['width'] / width, fmt['height'] / height) * zoom
+  scaled = width * scale
+  room = max(0.0, (scaled - fmt['width']) / 2)
+  shift = max(-room, min(room, (0.5 - focus_x) * scaled))
+  # Pan is not in timeline pixels. Measured in 21.1 on a 1080x1920 scaleToCrop timeline,
+  # with 1080p and with 4K sources: 1 unit of Pan moves the picture 3.16 px, which is
+  # scaled width / timeline width. So convert the pixel shift into those units.
+  pan = shift * fmt['width'] / scaled
+  if zoom != 1.0:
+    item.SetProperty('ZoomX', zoom)
+    item.SetProperty('ZoomY', zoom)
+  item.SetProperty('Pan', pan)
 
 
 def vertical_angle(data, beat, letters):
