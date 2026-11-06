@@ -14,6 +14,7 @@ import pathlib
 import re
 import subprocess
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from PIL import Image, ImageDraw, ImageFont
@@ -49,16 +50,19 @@ def loudest_track(path, count):
   return best, best_db
 
 
-def transcribe(path, track, key, cache):
+def transcribe(path, track, key, cache, keyterms=()):
+  """Nova-3 with keyterm prompting, so product names come back spelled right."""
   cache.mkdir(parents=True, exist_ok=True)
-  digest = hashlib.sha1(f'{path}|{path.stat().st_size}|{path.stat().st_mtime}|{track}'.encode()).hexdigest()[:16]
+  terms = '|'.join(sorted(keyterms))
+  digest = hashlib.sha1(f'{path}|{path.stat().st_size}|{path.stat().st_mtime}|{track}|{terms}'.encode()).hexdigest()[:16]
   out = cache / f'{digest}.json'
   if out.is_file():
     return json.loads(out.read_text())
   audio = cache / f'{digest}.flac'
   run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', str(path), '-map', f'0:a:{track}',
        '-ac', '1', '-ar', '16000', '-c:a', 'flac', str(audio)])
-  request = urllib.request.Request(LISTEN, data=audio.read_bytes(), method='POST',
+  url = LISTEN + ''.join(f'&keyterm={urllib.parse.quote(t)}' for t in sorted(keyterms))
+  request = urllib.request.Request(url, data=audio.read_bytes(), method='POST',
                                    headers={'Authorization': f'Token {key}', 'Content-Type': 'audio/flac'})
   try:
     with urllib.request.urlopen(request, timeout=300) as response:
@@ -176,7 +180,8 @@ def ingest(folder, data, work, env_files=()):
     tracks = audio_tracks(path)
     if tracks:
       clip['mic_track'], clip['mic_db'] = loudest_track(path, tracks)
-      transcript = transcribe(path, clip['mic_track'], key, work / '.cache' / 'listen')
+      transcript = transcribe(path, clip['mic_track'], key, work / '.cache' / 'listen',
+                              keyterms=data['video'].get('keyterms', []))
       clip['text'], clip['words'] = transcript['text'], transcript['words']
     clip['frames'] = [str(f) for f in _frames(path, info['duration'], work, clip['id'])]
     clip['matches'] = match_sections(data['beat'], clip['words'])

@@ -133,7 +133,8 @@ def cmd_shorts(args):
   fps = rb.fps_fraction(brand['formats']['vertical']['fps'])
   plan, _ = build_plan(rb, project, data, _manifest(data), takes, fps, trim=True,
                        handle=brand['audio']['handle_seconds'])
-  transcripts = sh.Transcripts(project_dir / 'ingest', env_files=args.env or [])
+  transcripts = sh.Transcripts(project_dir / 'ingest', env_files=args.env or [],
+                               keyterms=data['video'].get('keyterms', []))
   low, high = 20.0, float(brand['shorts']['hard_max_seconds'])
   first = None
   for short in wanted:

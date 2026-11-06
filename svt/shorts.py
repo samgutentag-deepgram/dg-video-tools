@@ -54,9 +54,10 @@ def load(path):
 class Transcripts:
   """Word times per source file: from ingest's clips.json, else transcribed now."""
 
-  def __init__(self, ingest_dir, env_files=()):
+  def __init__(self, ingest_dir, env_files=(), keyterms=()):
     self.ingest_dir = pathlib.Path(ingest_dir)
     self.env_files = env_files
+    self.keyterms = keyterms
     self.by_path = {}
     clips = self.ingest_dir / 'clips.json'
     if clips.is_file():
@@ -69,7 +70,8 @@ class Transcripts:
       from .ingest import audio_tracks, loudest_track, transcribe
       file = pathlib.Path(path)
       track, _ = loudest_track(file, audio_tracks(file))
-      result = transcribe(file, track, deepgram_key(self.env_files), self.ingest_dir / '.cache' / 'listen')
+      result = transcribe(file, track, deepgram_key(self.env_files), self.ingest_dir / '.cache' / 'listen',
+                          keyterms=self.keyterms)
       self.by_path[path] = result['words']
     return self.by_path[path]
 
@@ -386,7 +388,7 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
       _, items = rb.place_segments(media_pool, segments, track[role], base + pos, shot['frames'], 1)
       for item, framing in items:
         framing = dict(framing or {})
-        framing['zoom'] = framing.get('zoom', 1.0) * shot['tight']
+        framing['zoom'] = framing.get('zoom', 1.0) * shot['tight'] * (layout.get(f'{role}_tight', 1.0))
         frame_item(item, tuple(layout[role]), fmt, framing)
     if shot.get('audio'):
       rb.place_segments(media_pool, shot['audio'], 1, base + pos, shot['audio_frames'], 2)

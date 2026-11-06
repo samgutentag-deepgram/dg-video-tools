@@ -49,6 +49,8 @@ def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, ang
     f'title = {_q(title)}',
     f'script = {_q(str(script_path))}',
     f'out = {_q(out_dir)}',
+    '# words the transcriber should spell exactly: product and people names',
+    'keyterms = ["Deepgram"]',
     '',
     '[bumpers]',
     f'opener = {_q(opener or "")}',
