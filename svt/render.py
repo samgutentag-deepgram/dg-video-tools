@@ -1,4 +1,5 @@
 """Render placeholders: a card and a scratch read per beat, one .mov per beat per angle."""
+import hashlib
 import json
 import pathlib
 from concurrent.futures import ThreadPoolExecutor
@@ -11,7 +12,27 @@ from .media import probe, run
 CARD_SIZE = (1920, 1080)
 
 
+def _fingerprint(card_png, audio_wav, duration, fps):
+  digest = hashlib.sha1(pathlib.Path(card_png).read_bytes())
+  if audio_wav:
+    digest.update(pathlib.Path(audio_wav).read_bytes())
+  digest.update(f'{duration:.3f} {fps}'.encode())
+  return digest.hexdigest()[:16]
+
+
 def _encode(card_png, audio_wav, duration, fps, out_path):
+  """Encode one placeholder, unless the same inputs already made the file on disk.
+
+  Rewriting a file Resolve has already imported leaves its decoder stale, and every
+  frame of that clip shows Media Offline until the project is rebuilt. So an unchanged
+  placeholder is never rewritten, and a changed one is reported back.
+  """
+  out_path = pathlib.Path(out_path)
+  stamp = out_path.with_suffix('.sha')
+  fingerprint = _fingerprint(card_png, audio_wav, duration, fps)
+  if out_path.is_file() and stamp.is_file() and stamp.read_text() == fingerprint:
+    return 'same'
+  existed = out_path.is_file()
   cmd = ['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error',
          '-loop', '1', '-framerate', fps, '-i', str(card_png)]
   if audio_wav:
@@ -25,6 +46,8 @@ def _encode(card_png, audio_wav, duration, fps, out_path):
   cmd += ['-af', 'apad', '-c:a', 'pcm_s24le'] if audio_wav else ['-an']
   cmd.append(str(out_path))
   run(cmd)
+  stamp.write_text(fingerprint)
+  return 'changed' if existed else 'new'
 
 
 def render_all(data, brand, use_tts=True, env_files=()):
@@ -39,6 +62,7 @@ def render_all(data, brand, use_tts=True, env_files=()):
 
   manifest = {'video': video, 'fps': fps_text, 'beats': []}
   start = 0.0
+  changed = 0
   for beat in data['beat']:
     if use_tts:
       wav, duration, timeline = tts.beat_read(
@@ -58,7 +82,8 @@ def render_all(data, brand, use_tts=True, env_files=()):
       jobs.append((card, wav if letter == audio_letter else None, duration, fps, mov))
       clips[letter] = str(mov)
     with ThreadPoolExecutor(max_workers=3) as pool:
-      list(pool.map(lambda job: _encode(*job), jobs))
+      outcomes = list(pool.map(lambda job: _encode(*job), jobs))
+    changed += sum(1 for o in outcomes if o == 'changed')
     manifest['beats'].append({
       'id': beat['id'], 'kind': beat['kind'], 'title': beat['title'], 'cue': beat['cue'],
       'primary': beat['primary'], 'audio_angle': audio_letter, 'start': start,
@@ -70,4 +95,7 @@ def render_all(data, brand, use_tts=True, env_files=()):
     start += duration
   (out / 'manifest.json').write_text(json.dumps(manifest, indent=2))
   print(f'  total {start:.1f}s  ->  {out}')
+  if changed:
+    print(f'  {changed} placeholder(s) changed on disk. If this video is already built in Resolve,\n'
+          f'  run `svt build SHOTLIST --fresh`, or those clips will show Media Offline.')
   return manifest

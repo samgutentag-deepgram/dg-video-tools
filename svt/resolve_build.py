@@ -57,6 +57,18 @@ def open_project(resolve, name, brand):
   return project, True
 
 
+def delete_project(resolve, name):
+  """Remove a generated project so it can be rebuilt. Only ever called on svt's own projects."""
+  if not name.startswith('svt '):
+    raise SystemExit(f'Refusing to delete "{name}": --fresh only deletes projects named "svt ..."')
+  manager = resolve.GetProjectManager()
+  current = manager.GetCurrentProject()
+  if current and current.GetName() == name:
+    manager.CloseProject(current)
+  if manager.DeleteProject(name):
+    print(f'deleted project "{name}"')
+
+
 def folder(media_pool, parent, name):
   for sub in parent.GetSubFolderList() or []:
     if sub.GetName() == name:

@@ -83,6 +83,8 @@ def cmd_build(args):
   data = shotlist.load(args.shotlist)
   resolve = rb.connect()
   name = _project_name(data, args.project)
+  if args.fresh:
+    rb.delete_project(resolve, name)
   project, created = rb.open_project(resolve, name, brand)
   print(f'{"created" if created else "opened"} project "{name}"')
   plan = _placeholder_plan(rb, project, data)
@@ -187,6 +189,9 @@ def main(argv=None):
     p.add_argument('--project', help='Resolve project name, default: "svt <id> <slug>"')
     p.add_argument('--version', default=default, help=f'timeline name suffix, default {default}')
     p.add_argument('--replace', action='store_true', help='replace timelines with the same name')
+    if command == 'build':
+      p.add_argument('--fresh', action='store_true',
+                     help='delete this video\'s svt project first and build it again from scratch')
     if command == 'conform':
       p.add_argument('--takes', required=True, help='folder of real takes named by stem')
       p.add_argument('--no-trim', dest='trim', action='store_false', help='keep the full take, no silence trim')
