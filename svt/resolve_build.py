@@ -8,6 +8,7 @@ import sys
 from fractions import Fraction
 
 from .config import angle_color
+from .layout import frame_item
 
 API = '/Library/Application Support/Blackmagic Design/DaVinci Resolve/Developer/Scripting'
 LIB = '/Applications/DaVinci Resolve/DaVinci Resolve.app/Contents/Libraries/Fusion/fusionscript.so'
@@ -156,7 +157,7 @@ def place_segments(media_pool, segments, track, start, length, media_type):
   pos, items = 0, []
   for segment in segments:
     clip, src_in, src_out = segment[:3]
-    framing = segment[3] if len(segment) > 3 else (0.5, 1.0)
+    framing = segment[3] if len(segment) > 3 else {}
     src_out = min(src_out, src_in + (length - pos))
     if src_out <= src_in:
       break
@@ -206,12 +207,13 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
       placed, items = lay_segments(beat['clips'][letter], track, base + cursor, length, 1)
       if letter == letters[0] and beat.get('length_from', 'primary') == 'primary':
         length = placed
-      for item, (focus_x, zoom) in items:
+      for item, framing in items:
         item.SetClipColor(angle_color(brand, letter)[1])
         if not vertical and letter != beat['primary']:
           item.SetClipEnabled(False)
         if vertical:
-          frame_vertical(item, item.GetMediaPoolItem(), brand['formats']['vertical'], focus_x, zoom)
+          fmt = brand['formats']['vertical']
+          frame_item(item, (0, 0, fmt['width'], fmt['height']), fmt, framing)
     audio = beat['clips'].get(beat['audio_angle'])
     if audio:
       lay_segments(audio, 1, base + cursor, length, 2)
@@ -263,29 +265,6 @@ def build_timelines(resolve, project, brand, data, plan, version, replace, full_
   project.SetCurrentTimeline(landscape)
   resolve.GetProjectManager().SaveProject()
   return made, fps
-
-
-def frame_vertical(item, clip, fmt, focus_x=0.5, zoom=1.0):
-  """Slide a scaleToCrop clip sideways so `focus_x` (0 left .. 1 right of the source)
-  sits in the middle of the 9:16 frame, then zoom in if asked."""
-  if focus_x == 0.5 and zoom == 1.0:
-    return
-  try:
-    width, height = (int(v) for v in clip.GetClipProperty('Resolution').split('x'))
-  except (ValueError, AttributeError):
-    return
-  scale = max(fmt['width'] / width, fmt['height'] / height) * zoom
-  scaled = width * scale
-  room = max(0.0, (scaled - fmt['width']) / 2)
-  shift = max(-room, min(room, (0.5 - focus_x) * scaled))
-  # Pan is not in timeline pixels. Measured in 21.1 on a 1080x1920 scaleToCrop timeline,
-  # with 1080p and with 4K sources: 1 unit of Pan moves the picture 3.16 px, which is
-  # scaled width / timeline width. So convert the pixel shift into those units.
-  pan = shift * fmt['width'] / scaled
-  if zoom != 1.0:
-    item.SetProperty('ZoomX', zoom)
-    item.SetProperty('ZoomY', zoom)
-  item.SetProperty('Pan', pan)
 
 
 def vertical_angle(data, beat, letters):

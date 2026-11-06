@@ -15,7 +15,12 @@ shorts.toml:
   section = "C02"
   from = "Voice input works"      # first words of the piece, as spoken
   to = "the wrong speaker."       # last words, as spoken. Either can be left out
+  layout = "stacked_face_top"     # optional; see [shorts.layouts] in brand.toml
+
+Layout, when not set: face and screen both recorded -> stacked_face_top; only the
+screen -> screen_full; only the face -> face_full, with a punch-in every few seconds.
 """
+import hashlib
 import json
 import pathlib
 import re
@@ -24,9 +29,10 @@ import tomllib
 from PIL import Image, ImageDraw, ImageFont
 
 from .config import BRAND_DIR, color
+from .layout import frame_item
 from .media import run
 
-TARGET = (20.0, 45.0)
+TARGET = (20.0, 45.0)   # overridden by brand.toml [shorts]
 
 
 def _tokens(text):
@@ -129,100 +135,138 @@ def resolve_piece(beat, piece, transcripts, fps, lead=0.12, tail=0.35):
 
 # ---------------------------------------------------------------- captions
 
-def chunk_words(words, max_words=3, max_chars=18):
-  """Short caption chunks, broken at punctuation, shown until the next chunk starts."""
+def chunk_words(words, rules):
+  """Caption chunks of 2-4 words, broken at punctuation and at the line length."""
+  low, high = rules['words_per_chunk']
+  limit = rules['max_chars_per_line']
   chunks, current = [], []
   for word in words:
-    current.append(word)
+    current.append(dict(word, w=word['w'].replace('!', '.')))
     text = ' '.join(w['w'] for w in current)
-    if len(current) >= max_words or len(text) >= max_chars or re.search(r'[.,?;:]$', word['w']):
+    if len(current) >= high or len(text) >= limit or re.search(r'[.,?;:]$', word['w']):
       chunks.append(current)
       current = []
   if current:
-    chunks.append(current)
-  out = []
-  for index, chunk in enumerate(chunks):
-    start = chunk[0]['start']
-    end = chunks[index + 1][0]['start'] if index + 1 < len(chunks) else chunk[-1]['end'] + 0.3
-    end = min(end, chunk[-1]['end'] + 0.6)
-    out.append({'text': ' '.join(w['w'] for w in chunk).replace('!', '.'), 'start': start, 'end': end})
-  return out
+    if chunks and len(current) < low and len(' '.join(w['w'] for w in chunks[-1] + current)) <= limit * 1.5:
+      chunks[-1] += current
+    else:
+      chunks.append(current)
+  return chunks
 
 
-def _wrap(draw, text, font, width):
-  lines, line = [], ''
-  for word in text.split():
+def _font(name, size):
+  return ImageFont.truetype(str(BRAND_DIR / 'fonts' / name), size)
+
+
+def _caption(draw, brand, rules, words, active, treatment, width):
+  font = _font(rules['font'], rules['size'])
+  space = draw.textlength(' ', font=font)
+  lines, line, line_w = [], [], 0
+  for index, word in enumerate(words):
+    w = draw.textlength(word['w'], font=font)
+    if line and line_w + space + w > width - 200:
+      lines.append((line, line_w))
+      line, line_w = [], 0
+    line_w = line_w + (space if line else 0) + w
+    line.append((index, word['w'], w))
+  if line:
+    lines.append((line, line_w))
+  lines = lines[:rules['max_lines']]
+  base, active_rgb = color(brand, rules['color']), color(brand, rules['active_color'])
+  stroke = color(brand, rules['stroke_color'])
+  height = rules['size'] + 28
+  y = rules['center_y'] - (len(lines) * height) / 2
+  for words_in_line, line_w in lines:
+    x = (width - line_w) / 2
+    if treatment == 'box':
+      alpha = int(255 * rules['box_opacity'])
+      draw.rounded_rectangle([x - 30, y - 10, x + line_w + 30, y + height - 4], radius=18, fill=(*stroke, alpha))
+    for index, text, w in words_in_line:
+      fill = active_rgb if index == active else base
+      kwargs = {'stroke_width': rules['stroke'], 'stroke_fill': (*stroke, 255)} if treatment == 'stroke' else {}
+      draw.text((x, y + height / 2 - 6), text, font=font, fill=(*fill, 255), anchor='lm', **kwargs)
+      x += w + space
+    y += height
+
+
+def _headline(draw, brand, rules, text, center_y, width):
+  font = _font(rules['font'], rules['size'])
+  words, lines, line = text.split(), [], ''
+  for word in words:
     trial = f'{line} {word}'.strip()
-    if line and draw.textlength(trial, font=font) > width:
+    if line and draw.textlength(trial, font=font) > width - 260:
       lines.append(line)
       line = word
     else:
       line = trial
   if line:
     lines.append(line)
-  return lines
+  height = rules['size'] + 30
+  y = center_y - (len(lines) * height) / 2
+  fill, ink = color(brand, rules['fill']), color(brand, rules['text'])
+  for line in lines:
+    w = draw.textlength(line, font=font)
+    draw.rounded_rectangle([width / 2 - w / 2 - 28, y, width / 2 + w / 2 + 28, y + height - 8], radius=16,
+                           fill=(*fill, 245))
+    draw.text((width / 2, y + (height - 8) / 2), line, font=font, fill=(*ink, 255), anchor='mm')
+    y += height
 
 
-def _frame(brand, size, headline, caption):
-  width, height = size
-  image = Image.new('RGBA', size, (0, 0, 0, 0))
-  draw = ImageDraw.Draw(image)
-  off_white, off_black, fuchsia = (color(brand, k) for k in ('off_white', 'off_black', 'fuchsia'))
-  fonts = BRAND_DIR / 'fonts'
-  if headline:
-    # top band, below the platform's own header; the frame's one fuchsia moment
-    font = ImageFont.truetype(str(fonts / 'WorkSans-SemiBold.ttf'), 58)
-    lines = _wrap(draw, headline, font, width - 220)
-    y = int(height * 0.13)
-    for line in lines:
-      w = draw.textlength(line, font=font)
-      draw.rounded_rectangle([width / 2 - w / 2 - 26, y - 12, width / 2 + w / 2 + 26, y + 74],
-                             radius=16, fill=(*fuchsia, 255))
-      draw.text((width / 2, y + 31), line, font=font, fill=(*off_black, 255), anchor='mm')
-      y += 92
-  if caption:
-    # middle band: clear of the bottom fifth and the right edge, where the apps draw their UI
-    font = ImageFont.truetype(str(fonts / 'WorkSans-SemiBold.ttf'), 78)
-    lines = _wrap(draw, caption, font, width - 260)
-    y = int(height * 0.60)
-    for line in lines:
-      w = draw.textlength(line, font=font)
-      draw.rounded_rectangle([width / 2 - w / 2 - 28, y - 14, width / 2 + w / 2 + 28, y + 94],
-                             radius=18, fill=(*off_black, 205))
-      draw.text((width / 2, y + 40), line, font=font, fill=(*off_white, 255), anchor='mm')
-      y += 116
-  return image
-
-
-def render_overlay(brand, out_dir, short_id, headline, chunks, duration, fps_text):
-  """One ProRes 4444 clip with alpha: the headline throughout, captions as they are said."""
+def render_overlay(brand, out_dir, short_id, headline, chunks, layouts_at, duration):
+  """One ProRes 4444 clip with alpha: the headline throughout, captions word by word with
+  the word being said in the accent color. `layouts_at(t)` -> the layout's settings at t."""
+  cfg = brand['shorts']
   fmt = brand['formats']['vertical']
   size = (fmt['width'], fmt['height'])
   frames_dir = pathlib.Path(out_dir) / f'{short_id}-frames'
   frames_dir.mkdir(parents=True, exist_ok=True)
-  timeline, cursor = [], 0.0
-  for index, chunk in enumerate(chunks):
-    if chunk['start'] > cursor + 0.01:
-      timeline.append((None, chunk['start'] - cursor))
-    timeline.append((chunk['text'], chunk['end'] - max(chunk['start'], cursor)))
-    cursor = chunk['end']
-  if duration > cursor:
-    timeline.append((None, duration - cursor))
-  listing, cache = [], {}
-  for index, (text, length) in enumerate(timeline):
-    if length <= 0:
+  for old in frames_dir.glob('*.png'):
+    old.unlink()
+
+  events = []   # (start, words or None, active index)
+  for chunk in chunks:
+    for index, word in enumerate(chunk):
+      events.append((chunk[0]['start'] if index == 0 else word['start'], chunk, index))
+    events.append((chunk[-1]['end'] + 0.25, None, None))
+  events.sort(key=lambda e: e[0])
+  cleaned = []
+  for start, chunk, active in events:
+    if cleaned and chunk is None and any(c[0] > start - 0.001 and c[1] is not None for c in cleaned[-1:]):
       continue
-    key = text or ''
+    cleaned.append((max(0.0, start), chunk, active))
+  if not cleaned or cleaned[0][0] > 0:
+    cleaned.insert(0, (0.0, None, None))
+
+  listing, cache = [], {}
+  for index, (start, chunk, active) in enumerate(cleaned):
+    end = cleaned[index + 1][0] if index + 1 < len(cleaned) else duration
+    if end <= start:
+      continue
+    layout = layouts_at(start)
+    key = (id(chunk) if chunk else None, active, layout['name'])
     if key not in cache:
+      image = Image.new('RGBA', size, (0, 0, 0, 0))
+      draw = ImageDraw.Draw(image)
+      if headline:
+        _headline(draw, brand, cfg['headline'], headline, layout['headline_y'], size[0])
+      if chunk:
+        _caption(draw, brand, cfg['captions'], chunk, active, layout['caption'], size[0])
       path = frames_dir / f'{len(cache):04d}.png'
-      _frame(brand, size, headline, text).save(path)
+      image.save(path)
       cache[key] = path
-    listing.append(f"file '{cache[key]}'\nduration {length:.3f}")
+    listing.append(f"file '{cache[key]}'\nduration {end - start:.3f}")
   listing.append(f"file '{cache[key]}'")
   concat = frames_dir / 'concat.txt'
   concat.write_text('\n'.join(listing) + '\n')
-  out = pathlib.Path(out_dir) / f'{short_id}-overlay.mov'
-  fps = '30000/1001' if fps_text == '29.97' else fps_text
+  # a new name for every distinct overlay: overwriting a file Resolve already imported
+  # leaves it showing Media Offline over the whole short
+  digest = hashlib.sha1('\n'.join(listing).encode())
+  for path in sorted(set(cache.values())):
+    digest.update(path.read_bytes())
+  out = pathlib.Path(out_dir) / f'{short_id}-overlay-{digest.hexdigest()[:8]}.mov'
+  if out.is_file():
+    return out
+  fps = '30000/1001' if fmt['fps'] == '29.97' else fmt['fps']
   run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', str(concat),
        '-vf', f'fps={fps}', '-t', f'{duration:.3f}', '-c:v', 'prores_ks', '-profile:v', '4444',
        '-pix_fmt', 'yuva444p10le', str(out)])
@@ -231,40 +275,98 @@ def render_overlay(brand, out_dir, short_id, headline, chunks, duration, fps_tex
 
 def write_srt(chunks, path):
   def stamp(t):
-    ms = int(round(t * 1000))
+    ms = int(round(max(0.0, t) * 1000))
     return f'{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}'
   lines = []
   for index, chunk in enumerate(chunks, start=1):
-    lines += [str(index), f'{stamp(chunk["start"])} --> {stamp(chunk["end"])}', chunk['text'], '']
+    text = ' '.join(w['w'] for w in chunk)
+    lines += [str(index), f'{stamp(chunk[0]["start"])} --> {stamp(chunk[-1]["end"] + 0.25)}', text, '']
   pathlib.Path(path).write_text('\n'.join(lines))
 
 
-# ---------------------------------------------------------------- timeline
+# ---------------------------------------------------------------- layout and timeline
+
+def _is_real(segments):
+  return any(len(seg) > 3 for seg in segments)
+
+
+def roles(data, beat):
+  """Which recorded angle plays the face and which the screen, in this section."""
+  face = screen = None
+  for letter, angle in data['angles'].items():
+    segments = beat['clips'].get(letter, [])
+    if not _is_real(segments) or angle.get('vertical') == 'skip':
+      continue
+    if angle.get('audio') and face is None:
+      face = letter
+    elif not angle.get('audio') and screen is None:
+      screen = letter
+  return face, screen
+
+
+def pick_layout(spec, face, screen, beat_id):
+  wanted = spec.get('layout')
+  if not wanted:
+    wanted = 'stacked_face_top' if face and screen else 'screen_full' if screen else 'face_full' if face else None
+  if wanted is None:
+    raise SystemExit(f'{beat_id}: no real face or screen take to put in a short')
+  return wanted
+
+
+def punch_points(words, length, every):
+  """Word starts roughly `every` seconds apart, where a full-frame face reframes."""
+  points, last = [], 0.0
+  for word in words:
+    if word['start'] - last >= every and length - word['start'] >= 1.0:
+      points.append(word['start'])
+      last = word['start']
+  return points
+
 
 def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir, replace):
+  cfg = brand['shorts']
+  fmt = brand['formats']['vertical']
+  layouts = cfg['layouts']
   beats = {b['id']: b for b in plan['beats']}
-  pieces, words, cursor = [], [], 0
+  shots, words, spans, cursor = [], [], [], 0
   for spec in short['piece']:
     beat = beats.get(spec['section'])
     if not beat:
       raise SystemExit(f'short "{short["id"]}": no section {spec["section"]}')
-    angle = beat['vertical_angle']
-    if angle is None:
-      raise SystemExit(f'short "{short["id"]}": section {beat["id"]} has no angle that fills 9:16')
     start, end, heard = resolve_piece(beat, spec, transcripts, fps)
-    pieces.append({'beat': beat, 'angle': angle, 'start': start, 'end': end,
-                   'picture': slice_segments(beat['clips'][angle], start, end),
-                   'audio': slice_segments(beat['clips'][beat['audio_angle']], start, end)})
+    face, screen = roles(data, beat)
+    name = pick_layout(spec, face, screen, beat['id'])
+    layout = layouts[name]
+    for role in ('face', 'screen'):
+      if role in layout and not {'face': face, 'screen': screen}[role]:
+        raise SystemExit(f'{beat["id"]}: layout {name} needs a real {role} take')
+    length = end - start
+    cuts = [0] + ([round(t * fps) for t in punch_points(heard, float(length / fps), cfg['punch_every_seconds'])]
+                  if name == 'face_full' else []) + [length]
+    for n, (a, b) in enumerate(zip(cuts, cuts[1:])):
+      parts = {role: slice_segments(beat['clips'][{'face': face, 'screen': screen}[role]], start + a, start + b)
+               for role in ('face', 'screen') if role in layout}
+      shots.append({'beat': beat, 'layout': name, 'frames': b - a, 'parts': parts,
+                    'tight': cfg['punch_tight'] if n % 2 else 1.0, 'marker': n == 0})
+    first = shots[-(len(cuts) - 1)]
+    first['audio'] = slice_segments(beat['clips'][beat['audio_angle']], start, end)
+    first['audio_frames'] = length
     shift = float(cursor / fps)
     words += [dict(w, start=w['start'] + shift, end=w['end'] + shift) for w in heard]
-    cursor += end - start
+    spans.append((shift, shift + float(length / fps), name))
+    cursor += length
   duration = float(cursor / fps)
+
+  def layouts_at(t):
+    for a, b, name in spans:
+      if a <= t < b:
+        return dict(layouts[name], name=name)
+    return dict(layouts[spans[-1][2]], name=spans[-1][2])
 
   out_dir = pathlib.Path(out_dir)
   out_dir.mkdir(parents=True, exist_ok=True)
-  chunks = chunk_words(words)
-  overlay = render_overlay(brand, out_dir, short['id'], short.get('headline', ''), chunks, duration,
-                           brand['formats']['vertical']['fps'])
+  chunks = chunk_words(words, cfg['captions'])
+  overlay = render_overlay(brand, out_dir, short['id'], short.get('headline', ''), chunks, layouts_at, duration)
   write_srt(chunks, out_dir / f'{short["id"]}.srt')
 
   media_pool = project.GetMediaPool()
@@ -273,18 +375,24 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
 
   video = data['video']
   name = f'{video["id"]} {video["slug"]} short {short["id"]}'
-  timeline = rb.new_timeline(project, media_pool, name, brand['formats']['vertical'], replace)
-  rb.ensure_tracks(timeline, 'video', 2, ['Picture', 'Captions'])
+  timeline = rb.new_timeline(project, media_pool, name, fmt, replace)
+  rb.ensure_tracks(timeline, 'video', 3, ['Screen', 'Face', 'Captions'])
   rb.ensure_tracks(timeline, 'audio', 1, ['Dialog'])
   base, pos = timeline.GetStartFrame(), 0
-  for piece in pieces:
-    length = piece['end'] - piece['start']
-    placed, items = rb.place_segments(media_pool, piece['picture'], 1, base + pos, length, 1)
-    for item, (focus_x, zoom) in items:
-      rb.frame_vertical(item, item.GetMediaPoolItem(), brand['formats']['vertical'], focus_x, zoom)
-    rb.place_segments(media_pool, piece['audio'], 1, base + pos, length, 2)
-    timeline.AddMarker(pos, brand['marker_colors'].get(piece['beat']['kind'], 'Blue'),
-                       f'{piece["beat"]["id"]} {piece["beat"]["title"]}', '', 1)
-    pos += length
-  rb.place(media_pool, overlay_clip, 2, base, 0, min(pos, rb.clip_frames(overlay_clip)), 1)
-  return name, duration, len(pieces)
+  track = {'screen': 1, 'face': 2}
+  for shot in shots:
+    layout = layouts[shot['layout']]
+    for role, segments in shot['parts'].items():
+      _, items = rb.place_segments(media_pool, segments, track[role], base + pos, shot['frames'], 1)
+      for item, framing in items:
+        framing = dict(framing or {})
+        framing['zoom'] = framing.get('zoom', 1.0) * shot['tight']
+        frame_item(item, tuple(layout[role]), fmt, framing)
+    if shot.get('audio'):
+      rb.place_segments(media_pool, shot['audio'], 1, base + pos, shot['audio_frames'], 2)
+    if shot['marker']:
+      timeline.AddMarker(pos, brand['marker_colors'].get(shot['beat']['kind'], 'Blue'),
+                         f'{shot["beat"]["id"]} {shot["beat"]["title"]}', shot['layout'], 1)
+    pos += shot['frames']
+  rb.place(media_pool, overlay_clip, 3, base, 0, min(pos, rb.clip_frames(overlay_clip)), 1)
+  return name, duration, len(short['piece'])

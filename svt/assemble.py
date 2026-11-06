@@ -66,9 +66,14 @@ def load_takes_file(path, data):
       raise SystemExit(f'takes.toml: {take["beat"]} is not a section in the shot list')
     takes.setdefault((take['beat'], angle), []).append({
       'file': clip['file'], 'in': float(take['in']), 'out': float(take['out']),
-      # a clip-level zoom or focus_x is the default for every take of that clip
-      'focus_x': float(take.get('focus_x', clip.get('focus_x', 0.5))),
-      'zoom': float(take.get('zoom', clip.get('zoom', 1.0))),
+      # framing for vertical: where the subject is, how tight, and for a recording inset
+      # on a desktop, the box that holds the picture. A clip-level value is the default.
+      'framing': {
+        'focus_x': float(take.get('focus_x', clip.get('focus_x', 0.5))),
+        'focus_y': float(take.get('focus_y', clip.get('focus_y', 0.5))),
+        'zoom': float(take.get('zoom', clip.get('zoom', 1.0))),
+        'content': tuple(take.get('content', clip.get('content', (0.0, 0.0, 1.0, 1.0)))),
+      },
       'note': take.get('note', '')})
   return takes
 
@@ -83,8 +88,7 @@ def find_named_takes(data, folder):
     for stem, key in wanted.items():
       if re.match(rf'{re.escape(stem)}(?![A-Za-z0-9])', path.stem, re.I):
         if key not in found or path.stat().st_mtime > pathlib.Path(found[key][0]['file']).stat().st_mtime:
-          found[key] = [{'file': str(path), 'in': None, 'out': None, 'focus_x': 0.5, 'zoom': 1.0,
-                         'note': 'by name'}]
+          found[key] = [{'file': str(path), 'in': None, 'out': None, 'framing': {}, 'note': 'by name'}]
   return found
 
 
@@ -109,7 +113,7 @@ def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
           seg['in'], seg['out'] = start, end
         clip = real[seg['file']]
         placed.append((clip, rb.to_frames(seg['in'], fps), min(rb.to_frames(seg['out'], fps), rb.clip_frames(clip)),
-                       (seg['focus_x'], seg['zoom'])))
+                       seg['framing']))
       beat['clips'][angle] = placed
     recorded = list(mine)
     if not recorded:

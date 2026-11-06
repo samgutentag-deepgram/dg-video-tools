@@ -32,11 +32,57 @@ The vertical deliverables are **shorts cut from the video**, not the whole video
   to action.
 - **The hook comes first.** Pieces play in the order listed, so a short can open on its
   strongest line from later in the section.
-- **Captions burned in**, from the real transcript, 1 to 3 words at a time, in the middle
-  band (60% down). Work Sans SemiBold, off-white on an off-black box.
-- **Optional headline** in the top band (13% down): sentence case, off-black on a fuchsia
-  box, the frame's one fuchsia moment. It names the idea; it is not clickbait.
-- No bumpers. An `.srt` is written next to each short for platforms that take one.
+- **Hook in 2 seconds.** The first frame shows the problem or the payoff, never a
+  greeting or a face alone with nothing happening.
+- **Reframe every 3 to 4 seconds.** A full-frame face gets an automatic punch-in at a
+  word boundary every 3.5 s; a layout change counts as a reframe.
+- **One safe rectangle for both platforms:** x 65-960, y 270-1248 on 1080x1920. It is
+  where Instagram's Reels zone (14% top, 35% bottom, 6% sides) and YouTube's Shorts zone
+  (10% top, 25% bottom, 10% right) overlap. Anything that must be read sits inside it.
+- **Captions burned in** on both platforms, from the real transcript: 2 to 4 words at a
+  time, at most 2 lines of about 20 characters, Work Sans ExtraBold 74 px, centered at
+  y 1100. The word being said is fuchsia, the rest off-white. Over a face: a 7 px
+  off-black outline. Over a screen: an 80% off-black box. Upload the `.srt` to YouTube
+  too; turn Instagram's auto captions off so they don't double up.
+- **Headline, optional, at most 7 words**, sentence case, off-black on an off-white box.
+  Centered at y 330 for full-frame layouts and on the seam (y 640) for face-on-top, so
+  it never covers the face. Fuchsia is kept for the active caption word.
+- **Set the Related video** on every YouTube Short. It is the only official link from a
+  short to the full video.
+- No bumpers. Every value above lives in `brand.toml` `[shorts]`.
+
+### Layouts
+
+| Layout | Frame | When |
+|---|---|---|
+| `face_full` | face fills the frame, punch-ins every 3.5 s | a section with only the face recorded |
+| `screen_full` | screen region fills the frame | only the screen recorded, or a dense demo |
+| `stacked_face_top` | face 1080x640 on top, screen 1080x1280 below | face and screen both recorded (the default) |
+| `stacked_screen_top` | screen 1080x1350 on top, face 1080x570 below | code that needs the height; Instagram's UI covers part of the face |
+
+`svt shorts` picks the layout from what was recorded; a piece can set its own.
+
+## 1c. Recording for vertical
+
+The screen region in a short is about 1080 px wide or narrower, so code must be large
+in the recording. Glyphs need to be at least 36 px tall in the final frame (a derived
+figure, not a published one: check on a phone at arm's length).
+
+1. Record at 1920x1080 or 2560x1440. Keep the active code in a column of 45 characters
+   or fewer.
+2. Editor: font 20-24 px, line height 1.4, high-contrast theme; minimap, sidebar and
+   breadcrumbs off.
+3. Terminal: font 22-26 px, a short prompt, about 45 columns used.
+4. Browser: 125-150% zoom, the demo in a window about 1000 px wide, centered.
+5. Keep each step's action in one quadrant of the screen, so one crop holds it.
+6. Big cursor with a highlight. Hold about 1 s after each result appears.
+7. 30 fps for UI work; 60 if scrolling judders.
+8. Face cam fills the OBS canvas (no inset on the desktop), framed with headroom so it
+   can crop to 1080x640 for the stacked layout.
+9. Mic on in every pass.
+10. Say the result out loud as it appears; that line becomes a caption and a cut point.
+
+The shoot sheet (work item W2) carries this list for each pass.
 
 ## 2. Angles
 

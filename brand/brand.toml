@@ -73,3 +73,43 @@ sample_rate = 48000
 scratch_voice = "flux-haley-en"
 demo_gap_seconds = 6.0     # silence left in the scratch read for each [PLAY] cue
 handle_seconds = 0.25      # kept before and after speech when conform trims a real take
+
+# Vertical shorts. Numbers from docs/research/2026-11-06-shorts.md: the safe rectangle is
+# the intersection of Meta's Reels zone (14% top, 35% bottom, 6% sides) and the YouTube
+# Shorts zone (10% top, 25% bottom, 10% right), so one master works on both.
+[shorts]
+target_seconds = [25, 35]
+hard_max_seconds = 45
+safe = { left = 65, right = 960, top = 270, bottom = 1248 }
+punch_every_seconds = 3.5     # reframe a full-frame face this often, at a word boundary
+punch_tight = 1.18            # how far the punch-in pushes past the wide framing
+
+[shorts.layouts]
+# target rectangles on the 1080x1920 frame: [x, y, width, height]
+# headline_y: center of the headline. Stacked layouts put it on the seam, off the face.
+# caption: "stroke" over a face, "box" over a screen.
+face_full = { face = [0, 0, 1080, 1920], headline_y = 330, caption = "stroke" }
+screen_full = { screen = [0, 0, 1080, 1920], headline_y = 330, caption = "box" }
+stacked_face_top = { face = [0, 0, 1080, 640], screen = [0, 640, 1080, 1280], headline_y = 640, caption = "box" }
+stacked_screen_top = { screen = [0, 0, 1080, 1350], face = [0, 1350, 1080, 570], headline_y = 330, caption = "box" }
+
+[shorts.captions]
+font = "WorkSans-ExtraBold.ttf"
+size = 74
+words_per_chunk = [2, 4]
+max_chars_per_line = 20
+max_lines = 2
+center_y = 1100               # inside the safe rectangle, above Instagram's bottom 35%
+active_color = "fuchsia"      # the word being said
+color = "off_white"
+stroke = 7                    # over a face: outline, no box
+stroke_color = "off_black"
+box_opacity = 0.80            # over a screen: solid box behind the line
+
+[shorts.headline]
+font = "WorkSans-Bold.ttf"
+size = 54
+max_words = 7
+top_y = 290                   # below the 270 px top band
+fill = "off_white"            # fuchsia is reserved for the active caption word
+text = "off_black"

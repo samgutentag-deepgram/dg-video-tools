@@ -134,7 +134,7 @@ def cmd_shorts(args):
   plan, _ = build_plan(rb, project, data, _manifest(data), takes, fps, trim=True,
                        handle=brand['audio']['handle_seconds'])
   transcripts = sh.Transcripts(project_dir / 'ingest', env_files=args.env or [])
-  low, high = sh.TARGET
+  low, high = 20.0, float(brand['shorts']['hard_max_seconds'])
   first = None
   for short in wanted:
     name, seconds, count = sh.build_short(rb, project, brand, data, plan, short, transcripts, fps,

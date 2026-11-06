@@ -91,8 +91,10 @@ Read `clips.md`, look at `sheet.png`, and edit `takes.toml`:
 3. **Screen sections** take two kinds of entries: the narration (angle A, from the face
    cam pass) and the picture (angle S, from the screen pass). Pick the stretch of the
    screen pass that shows what the script says must be in frame.
-4. **focus_x** per take, for the 9:16 crop: where the subject sits, 0 at the left edge
-   and 1 at the right. Read it off the frames: the face for A, the part of the app the
+4. **Framing** per take or per clip, for shorts: `focus_x` and `focus_y` (0 to 1) put
+   the subject in the middle of the crop, `zoom` tightens it, and `content = [x0, y0, x1,
+   y1]` (fractions) marks the picture when a recording is inset on a desktop, so no crop
+   ever shows wallpaper. Read them off the frames: the face for A, the part of the app the
    script is about for S.
 5. Leave a `note` on every take saying why it was picked.
 
@@ -113,6 +115,8 @@ red **MISSING** marker naming the angle, or `A-voice` when narration is missing.
 The vertical deliverables are shorts, 20 to 45 seconds (aim for about 30), cut from the
 sections that have real narration. Rules are in RULES.md section 1b.
 
+0. Read RULES.md sections 1b and 1c first: hook, reframing, safe rectangle, captions,
+   headline and layouts. Pick the layout per piece only when the automatic one is wrong.
 1. Read the transcripts of the assembled sections (`clips.md`, `clips.json`) and the
    script. Propose 2 or 3 shorts in `~/VideoContent/projects/<id>/shorts.toml` (format
    at the top of `svt/shorts.py`). Each one: a standalone idea, the strongest line first,
