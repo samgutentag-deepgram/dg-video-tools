@@ -154,6 +154,14 @@ def cmd_conform(args):
       clip = real[str(found[(beat['id'], letter)])]
       beat['clips'][letter] = (clip, src_in, min(src_out, rb.clip_frames(clip)))
       clip.SetClipColor('Green')
+    # real footage beats a placeholder: if the planned primary or audio angle was not
+    # recorded, the recorded one takes its place, so the cut never shows a card or plays
+    # the scratch read over a real take
+    if beat['primary'] not in letters:
+      beat['primary'] = lead
+    if beat['audio_angle'] not in letters and info['audio']:
+      beat['audio_angle'] = lead
+    beat['vertical_angle'] = rb.vertical_angle(data, beat, letters) or beat['vertical_angle']
     print(f'  {beat["id"]}  {", ".join(letters)} real  {head:5.2f}s -> {tail:6.2f}s  ({tail - head:.1f}s)')
 
   made, fps = rb.build_timelines(resolve, project, brand, data, plan, args.version, args.replace)
