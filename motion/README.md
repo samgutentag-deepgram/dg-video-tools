@@ -19,3 +19,13 @@ npx hyperframes render --format mov --fps 30000/1001 -o ../renders/x.mov \
 ```
 
 Docs: https://hyperframes.heygen.com/introduction
+
+## Next for the code pop-over (Sam, 2026-11-06)
+
+- The card covers the face on purpose. Center it in the frame and blur the talking head
+  behind it while it is up.
+- Captions move below the card while it is up. The card has to stay short enough that
+  the captions still sit above y 1248 (the bottom of the Reels/Shorts safe area).
+- Blur options to try: Resolve ResolveFX blur on a split of the face clip (if the
+  scripting API can add it), or render the blurred stretch with ffmpeg, or render the
+  face stretch inside HyperFrames as a blurred video under the card.

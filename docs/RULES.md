@@ -80,7 +80,7 @@ figure, not a published one: check on a phone at arm's length).
 7. 30 fps for UI work; 60 if scrolling judders.
 8. Face cam fills the OBS canvas (no inset on the desktop, and not mirrored), face
    centered horizontally, whole head inside the stacked face band. `svt guide` writes
-   `brand/obs/face-safe-area.png`: add it in OBS as an image source over the camera,
+   `brand/obs/face-safe-area.png` (setup steps: `docs/obs-setup.md`): add it in OBS as an image source over the camera,
    visible in the preview only. Keep your whole head in its fuchsia box, eyes on its
    line: that keeps the face clear of the headline and the captions, even on a punch-in.
 9. Mic on in every pass.
