@@ -248,7 +248,8 @@ From the kit's voice rules (p18-19) and the decks skill:
 
 - Library: `~/VideoContent/music/music.toml`, tracks downloaded by hand (Pixabay forbids
   scripted downloads). Each track has a `use` tag: `default` (upbeat, not over the top),
-  `montage`, `fast`. Its Pixabay page URL is the license record.
+  `montage`, `fast`, `broll` (lofi, heavier bass), `intro` (establishing setup shots,
+  like walking over to the desk, at the top of a video). Its Pixabay page URL is the license record.
 - Every 16:9 cut and every short gets a bed on A2 `Music`: the track looped to length,
   faded in over 1 s and out over 2.5 s, leveled 18 dB under the measured loudness of the
   narration (`music_offset_db`). The research range is 15 to 20 dB.
