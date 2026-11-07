@@ -4,7 +4,8 @@
   {"id":"code","type":"string","label":"Code","default":"with client.speak.v2.connect(\n    model=\"flux-haley-en\",\n    sample_rate=24000,\n) as conn:\n    conn.send_speak(text)\n    conn.send_flush()  # speak now\n    conn.send_close()"},
   {"id":"highlight","type":"string","label":"Lines to highlight, like 5-6","default":"5-6"},
   {"id":"seconds","type":"number","label":"On screen, seconds","default":6},
-  {"id":"center_y","type":"number","label":"Card center, px (between headline and captions)","default":731}
+  {"id":"top","type":"number","label":"Card top, px (svt sets it so the captions fit below)","default":560},
+  {"id":"font_px","type":"number","label":"Code size, px (svt shrinks it to fit the longest line)","default":38}
 ]'>
 <head>
 <meta charset="utf-8">
@@ -14,18 +15,19 @@
   @font-face { font-family: 'Work Sans'; src: url('assets/fonts/WorkSans-Bold.ttf'); font-weight: 700; }
   html, body { margin: 0; background: transparent; }
   #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
-  /* the card sits inside the Reels/Shorts safe rectangle, x 65-1015 */
+  /* centered on the frame and inside the Reels/Shorts safe rectangle (x 65-960): x 120-960.
+     Every height is fixed so svt can predict the card's size and put the captions under it. */
   .card {
-    position: absolute; left: 65px; width: 950px; box-sizing: border-box;
+    position: absolute; left: 120px; width: 840px; box-sizing: border-box;
     background: rgba(29, 29, 29, 0.94); border: 3px solid #E042FF; border-radius: 30px;
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55); opacity: 0; transform-origin: 50% 60%;
   }
-  .bar { display: flex; align-items: center; gap: 14px; padding: 24px 30px 10px; }
+  .bar { display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 30px; box-sizing: border-box; }
   .dot { width: 18px; height: 18px; border-radius: 50%; background: #C4C4C4; opacity: 0.5; }
-  .name { margin-left: 10px; font: 700 30px 'Work Sans', sans-serif; color: #FCFAF8; opacity: 0.85; }
-  pre { margin: 0; padding: 14px 0 30px; font: 500 38px/1.45 'Azeret Mono', monospace; color: #FCFAF8; }
+  .name { margin-left: 10px; font: 700 30px/1 'Work Sans', sans-serif; color: #FCFAF8; opacity: 0.85; }
+  pre { position: relative; margin: 0; padding: 0 0 30px; font-family: 'Azeret Mono', monospace; font-weight: 500; color: #FCFAF8; }
   .line { position: relative; padding: 0 30px; white-space: pre; opacity: 0; }
-  .line .hl { position: absolute; inset: 0 12px; border-radius: 10px; background: rgba(224, 66, 255, 0.22);
+  .hl { position: absolute; left: 12px; right: 12px; border-radius: 10px; background: rgba(224, 66, 255, 0.22);
               transform-origin: 0 50%; transform: scaleX(0); }
   .line span { position: relative; }
   .kw { color: #E042FF; font-weight: 700; } .str { color: #7CD941; } .num { color: #F7F300; }
@@ -68,15 +70,27 @@
   document.getElementById('name').textContent = v.filename
   document.getElementById('code').innerHTML = lines.map((l, i) => {
     const n = i + 1
-    const hl = hlFrom && n >= hlFrom && n <= (hlTo || hlFrom) ? '<div class="hl"></div>' : ''
-    return `<div class="line">${hl}<span>${paint(l) || ' '}</span></div>`
+    return `<div class="line"><span>${paint(l) || ' '}</span></div>`
   }).join('')
 
   const card = document.getElementById('card')
   const total = Number(v.seconds)
+  const size = Number(v.font_px) || 38
+  const pre = document.getElementById('code')
+  pre.style.fontSize = `${size}px`
+  pre.style.lineHeight = `${Math.round(size * 1.45)}px`
+  card.style.top = `${Number(v.top)}px`
+  // one band over the whole highlighted range, so neighboring lines don't show a seam
+  if (hlFrom) {
+    const row = Math.round(size * 1.45)
+    const last = Math.min(hlTo || hlFrom, lines.length)
+    const band = document.createElement('div')
+    band.className = 'hl'
+    band.style.top = `${(hlFrom - 1) * row}px`
+    band.style.height = `${(last - hlFrom + 1) * row}px`
+    pre.prepend(band)
+  }
   const tl = gsap.timeline({ paused: true })
-  // place the card by its center, after layout
-  card.style.top = `${Number(v.center_y) - card.offsetHeight / 2}px`
   tl.fromTo(card, { opacity: 0, scale: 0.88, y: 60 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: 'back.out(1.6)' }, 0)
   tl.to('.line', { opacity: 1, duration: 0.18, stagger: 0.07 }, 0.2)
   tl.to('.hl', { scaleX: 1, duration: 0.35, ease: 'power2.out' }, 0.25 + lines.length * 0.07)

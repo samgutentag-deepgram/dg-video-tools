@@ -10,7 +10,7 @@ with alpha, so Resolve layers them over the picture.
 
 | Composition | What | Variables |
 |---|---|---|
-| `code-popover/` | 9:16 code card that pops over a short, lines reveal, highlighted lines sweep in | `filename`, `code`, `highlight` (`5-6`), `seconds`, `center_y` |
+| `code-popover/` | 9:16 code card that pops over a short, lines reveal, highlighted lines sweep in | `filename`, `code`, `highlight` (`5-6`), `seconds`, `top`, `font_px` |
 
 ```
 cd motion/code-popover
@@ -20,12 +20,18 @@ npx hyperframes render --format mov --fps 30000/1001 -o ../renders/x.mov \
 
 Docs: https://hyperframes.heygen.com/introduction
 
-## Next for the code pop-over (Sam, 2026-11-06)
+## The code pop-over in a short
 
-- The card covers the face on purpose. Center it in the frame and blur the talking head
-  behind it while it is up.
-- Captions move below the card while it is up. The card has to stay short enough that
-  the captions still sit above y 1248 (the bottom of the Reels/Shorts safe area).
-- Blur options to try: Resolve ResolveFX blur on a split of the face clip (if the
-  scripting API can add it), or render the blurred stretch with ffmpeg, or render the
-  face stretch inside HyperFrames as a blurred video under the card.
+`svt shorts` renders it when a piece in `shorts.toml` has a `[short.piece.popover]` table
+(format in `svt/popover.py`). While the card is up:
+
+- It sits centered on the frame (x 120-960) and as close to y 960 as the captions allow:
+  the captions hang 36 px under it and must end above y 1248, so a taller card rises.
+- The picture behind it is blurred: ffmpeg renders a blurred copy of the same source
+  frames, with alpha fading in and out with the card, and Resolve lays it on the `Blur`
+  track with the sharp clip's framing. No punch-ins within a second of it.
+- The headline moves to y 330. Code sizes down from 38 px to fit the longest line and
+  refuses below 28 px (about 33 characters); more than 8 lines is refused too.
+
+The numbers live in `brand/brand.toml` `[shorts.popover]`; the card's fixed heights in
+`index.html` have to match them.

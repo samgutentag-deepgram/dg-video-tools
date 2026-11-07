@@ -17,6 +17,12 @@ shorts.toml:
   to = "the wrong speaker."       # last words, as spoken. Either can be left out
   layout = "stacked_face_top"     # optional; see [shorts.layouts] in brand.toml
 
+  [short.piece.popover]           # optional: a code card over the picture (svt/popover.py)
+  filename = "first_stream.py"
+  code = '''...'''
+  highlight = "2-3"
+  from = "three speak messages"   # optional, when it pops in; `to` when it leaves
+
 Layout, when not set: face and screen both recorded -> stacked_face_top; only the
 screen -> screen_full; only the face -> face_full, with a punch-in every few seconds.
 """
@@ -31,6 +37,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from .config import BRAND_DIR, color
 from .layout import frame_item
+from . import popover
 from .media import run
 
 TARGET = (20.0, 45.0)   # overridden by brand.toml [shorts]
@@ -209,7 +216,8 @@ def _caption(draw, brand, rules, words, active, treatment, width):
   base, active_rgb = color(brand, rules['color']), color(brand, rules['active_color'])
   stroke = color(brand, rules['stroke_color'])
   height = rules['size'] + 28
-  y = rules['center_y'] - (len(lines) * height) / 2
+  # under a code pop-over the captions hang from the card's bottom edge instead
+  y = rules['top_y'] if rules.get('top_y') else rules['center_y'] - (len(lines) * height) / 2
   for words_in_line, line_w in lines:
     x = (width - line_w) / 2
     if treatment == 'box':
@@ -284,7 +292,8 @@ def render_overlay(brand, out_dir, short_id, headline, chunks, layouts_at, durat
       if headline:
         _headline(draw, brand, cfg['headline'], headline, layout['headline_y'], size[0])
       if chunk:
-        rules = dict(cfg['captions'], center_y=layout.get('caption_y', cfg['captions']['center_y']))
+        rules = dict(cfg['captions'], center_y=layout.get('caption_y', cfg['captions']['center_y']),
+                     top_y=layout.get('caption_top'))
         _caption(draw, brand, rules, chunk, active, layout['caption'], size[0])
       path = frames_dir / f'{len(cache):04d}.png'
       image.save(path)
@@ -361,14 +370,51 @@ def pick_layout(spec, face, screen, beat_id):
   return wanted
 
 
-def punch_points(words, length, every):
-  """Word starts roughly `every` seconds apart, where a full-frame face reframes."""
+def punch_points(words, length, every, quiet=None):
+  """Word starts roughly `every` seconds apart, where a full-frame face reframes.
+  None inside `quiet` (start, end) seconds: the pop-over is the reframe there."""
   points, last = [], 0.0
   for word in words:
+    if quiet and quiet[0] - 1.0 < word['start'] < quiet[1] + 1.0:
+      continue
     if word['start'] - last >= every and length - word['start'] >= 1.0:
       points.append(word['start'])
       last = word['start']
   return points
+
+
+def _frame(item, role, framing, shot, layout, fmt):
+  framing = dict(framing or {})
+  if role == 'face' and framing.get('face_box') and shot['parts'].get('screen') is not None:
+    # composite: the face band shows the camera inset, already tight, not the screen
+    # focus is in frame fractions: aim at the face, a little below the box's middle,
+    # so a band wider than the inset keeps eyes and chin
+    x0, y0, x1, y1 = framing['face_box']
+    framing.update(content=framing['face_box'], focus_x=(x0 + x1) / 2,
+                   focus_y=y0 + framing.get('face_focus_y', 0.45) * (y1 - y0), zoom=shot['tight'])
+  else:
+    framing['zoom'] = framing.get('zoom', 1.0) * shot['tight'] * layout.get(f'{role}_tight', 1.0)
+  frame_item(item, tuple(layout[role]), fmt, framing)
+
+
+def _blur_under(rb, media_pool, bin_, shot, layout, fmt, pop, lo, hi, pos, base, fps, cfg, out_dir, short_id):
+  """Blurred copies of the shot's picture from frame lo to hi (from the shot's start),
+  framed like the sharp clips under them, fading in and out at the pop-over's edges."""
+  from .resolve_build import clip_fps, to_timeline
+  rules = cfg['popover']
+  for role, segments in shot['parts'].items():
+    at = lo
+    for segment in slice_segments(segments, lo, hi):
+      clip, src_in, src_out = segment[:3]
+      length = to_timeline(clip, src_out - src_in)
+      fade_in = rules['fade_in'] if pos + at == pop['start'] else 0
+      fade_out = rules['fade_out'] if pos + at + length >= pop['end'] else 0
+      path = popover.render_blur(clip.GetClipProperty('File Path'), clip_fps(clip), src_in, src_out,
+                                 fade_in, fade_out, rules, out_dir, short_id)
+      blurred = rb.import_into(media_pool, bin_, [str(path)])[str(path)]
+      item = rb.place(media_pool, blurred, 3, base + pos + at, 0, min(src_out - src_in, rb.clip_frames(blurred)), 1)
+      _frame(item, role, segment[3] if len(segment) > 3 else {}, shot, layout, fmt)
+      at += length
 
 
 def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir, replace):
@@ -376,7 +422,7 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
   fmt = brand['formats']['vertical']
   layouts = cfg['layouts']
   beats = {b['id']: b for b in plan['beats']}
-  shots, words, spans, cursor = [], [], [], 0
+  shots, words, spans, cursor, popovers = [], [], [], 0, []
   for spec in short['piece']:
     beat = beats.get(spec['section'])
     if not beat:
@@ -400,7 +446,14 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
       if role in layout and not {'face': face, 'screen': screen}[role]:
         raise SystemExit(f'{beat["id"]}: layout {name} needs a real {role} take')
     length = end - start
-    cuts = [0] + ([round(t * fps) for t in punch_points(heard, float(length / fps), cfg['punch_every_seconds'])]
+    quiet = None
+    if spec.get('popover'):
+      a, b = popover.window(spec['popover'], heard, length, fps, _find)
+      lines = popover.code_lines(spec['popover'])
+      popovers.append({'spec': spec['popover'], 'start': cursor + a, 'end': cursor + b, 'lines': lines,
+                       'geo': popover.geometry(lines, cfg['popover'], cfg['captions'])})
+      quiet = (float(a / fps), float(b / fps))
+    cuts = [0] + ([round(t * fps) for t in punch_points(heard, float(length / fps), cfg['punch_every_seconds'], quiet)]
                   if name == 'face_full' else []) + [length]
     for n, (a, b) in enumerate(zip(cuts, cuts[1:])):
       parts = {role: slice_segments(beat['clips'][{'face': face, 'screen': screen}[role]], start + a, start + b)
@@ -417,10 +470,12 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
   duration = float(cursor / fps)
 
   def layouts_at(t):
-    for a, b, name in spans:
-      if a <= t < b:
-        return dict(layouts[name], name=name)
-    return dict(layouts[spans[-1][2]], name=spans[-1][2])
+    name = next((n for a, b, n in spans if a <= t < b), spans[-1][2])
+    for index, pop in enumerate(popovers):
+      if pop['start'] / fps <= t < pop['end'] / fps:
+        return dict(layouts[name], name=f'{name}+popover{index}', headline_y=cfg['popover']['headline_y'],
+                    caption_top=pop['geo']['caption_top'])
+    return dict(layouts[name], name=name)
 
   out_dir = pathlib.Path(out_dir)
   out_dir.mkdir(parents=True, exist_ok=True)
@@ -436,7 +491,7 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
   video = data['video']
   name = f'{video["id"]} {video["slug"]} short {short["id"]}'
   timeline = rb.new_timeline(project, media_pool, name, fmt, replace)
-  rb.ensure_tracks(timeline, 'video', 3, ['Screen', 'Face', 'Captions'])
+  rb.ensure_tracks(timeline, 'video', 5, ['Screen', 'Face', 'Blur', 'Captions', 'Pop-over'])
   rb.ensure_tracks(timeline, 'audio', 2, ['Dialog', 'Music'])
   base, pos = timeline.GetStartFrame(), 0
   track = {'screen': 1, 'face': 2}
@@ -445,24 +500,25 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
     for role, segments in shot['parts'].items():
       _, items = rb.place_segments(media_pool, segments, track[role], base + pos, shot['frames'], 1)
       for item, framing in items:
-        framing = dict(framing or {})
-        if role == 'face' and framing.get('face_box') and shot['parts'].get('screen') is not None:
-          # composite: the face band shows the camera inset, already tight, not the screen
-          # focus is in frame fractions: aim at the face, a little below the box's middle,
-          # so a band wider than the inset keeps eyes and chin
-          x0, y0, x1, y1 = framing['face_box']
-          framing.update(content=framing['face_box'], focus_x=(x0 + x1) / 2,
-                         focus_y=y0 + framing.get('face_focus_y', 0.45) * (y1 - y0), zoom=shot['tight'])
-        else:
-          framing['zoom'] = framing.get('zoom', 1.0) * shot['tight'] * layout.get(f'{role}_tight', 1.0)
-        frame_item(item, tuple(layout[role]), fmt, framing)
+        _frame(item, role, framing, shot, layout, fmt)
+    for pop in popovers:
+      lo, hi = max(pos, pop['start']), min(pos + shot['frames'], pop['end'])
+      if hi > lo:
+        _blur_under(rb, media_pool, overlay_bin, shot, layout, fmt, pop, lo - pos, hi - pos, pos, base, fps, cfg,
+                    out_dir, short['id'])
     if shot.get('audio'):
       rb.place_segments(media_pool, shot['audio'], 1, base + pos, shot['audio_frames'], 2)
     if shot['marker']:
       timeline.AddMarker(pos, brand['marker_colors'].get(shot['beat']['kind'], 'Blue'),
                          f'{shot["beat"]["id"]} {shot["beat"]["title"]}', shot['layout'], 1)
     pos += shot['frames']
-  rb.place(media_pool, overlay_clip, 3, base, 0, min(pos, rb.clip_frames(overlay_clip)), 1)
+  rb.place(media_pool, overlay_clip, 4, base, 0, min(pos, rb.clip_frames(overlay_clip)), 1)
+  for pop in popovers:
+    card = popover.render_card(pop['spec'], pop['lines'], pop['geo'], float((pop['end'] - pop['start']) / fps),
+                               out_dir, short['id'])
+    card_clip = rb.import_into(media_pool, overlay_bin, [str(card)])[str(card)]
+    rb.place(media_pool, card_clip, 5, base + pop['start'], 0,
+             min(pop['end'] - pop['start'], rb.clip_frames(card_clip)), 1)
   from . import music
   stretches = music.stretches_from([s['audio'] for s in shots if s.get('audio')], fps)
   music.add_bed(rb, project, timeline, 0, pos, fps, short.get('music', 'default'), stretches,

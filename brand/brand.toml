@@ -118,3 +118,24 @@ max_words = 7
 top_y = 290                   # below the 270 px top band
 fill = "off_white"            # fuchsia is reserved for the active caption word
 text = "off_black"
+
+[shorts.popover]
+# the code card (W14): centered on the frame, the picture behind it blurred, the captions
+# moved under it. The card's own look is motion/code-popover/index.html; these numbers
+# must match its fixed heights.
+width = 840                   # x 120-960: centered, inside the safe rectangle's right edge
+pad_x = 30
+bar = 76                      # the title bar with the dots and the file name
+pad_bottom = 30
+border = 3
+max_font = 38
+min_font = 28                 # below this the code is too small on a phone: shorten the lines
+center_y = 960                # where the card centers when the captions still fit under it
+min_top = 420                 # clear of a two-line headline at y 330
+gap = 36                      # card bottom to caption top
+safe_bottom = 1248
+headline_y = 330              # the headline moves to the top while the card is up
+blur_sigma = 40               # source pixels
+blur_dim = 0.06               # darken the blurred picture a little, so the card reads
+fade_in = 0.35                # matches the card's pop-in
+fade_out = 0.25
