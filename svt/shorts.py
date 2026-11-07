@@ -381,10 +381,19 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
     if not beat:
       raise SystemExit(f'short "{short["id"]}": no section {spec["section"]}')
     start, end, heard = resolve_piece(beat, spec, transcripts, fps)
+    if beat['audio_angle'] not in beat.get('recorded', []):
+      raise SystemExit(f'short "{short["id"]}": {beat["id"]} has no real narration. Shorts never use the scratch read.')
     face, screen = roles(data, beat)
-    if face is None and spec.get('layout', '').startswith('stacked'):
+    opening = not spans
+    if face is None and (opening or spec.get('layout', '').startswith('stacked')):
       face = composite_face(beat, screen)
     name = pick_layout(spec, face, screen, beat['id'])
+    if opening and 'face' not in layouts[name]:
+      # RULES 1d: every video opens on the talking head
+      if face is None:
+        raise SystemExit(f'short "{short["id"]}": the first piece ({beat["id"]}) has no face take, and a short '
+                         'must open on your face (RULES 1d). Start it on a section you recorded on camera.')
+      name = 'stacked_face_top' if screen else 'face_full'
     layout = layouts[name]
     for role in ('face', 'screen'):
       if role in layout and not {'face': face, 'screen': screen}[role]:
@@ -438,8 +447,11 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
         framing = dict(framing or {})
         if role == 'face' and framing.get('face_box') and shot['parts'].get('screen') is not None:
           # composite: the face band shows the camera inset, already tight, not the screen
-          framing.update(content=framing['face_box'], focus_x=0.5, focus_y=framing.get('face_focus_y', 0.6),
-                         zoom=shot['tight'])
+          # focus is in frame fractions: aim at the face, a little below the box's middle,
+          # so a band wider than the inset keeps eyes and chin
+          x0, y0, x1, y1 = framing['face_box']
+          framing.update(content=framing['face_box'], focus_x=(x0 + x1) / 2,
+                         focus_y=y0 + framing.get('face_focus_y', 0.45) * (y1 - y0), zoom=shot['tight'])
         else:
           framing['zoom'] = framing.get('zoom', 1.0) * shot['tight'] * layout.get(f'{role}_tight', 1.0)
         frame_item(item, tuple(layout[role]), fmt, framing)

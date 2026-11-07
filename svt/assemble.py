@@ -42,7 +42,26 @@ def placeholder_plan(rb, project, data, manifest):
     beats.append(dict(entry, frames=rb.clip_frames(clips[entry['clips'][entry['primary']]]),
                       clips=beat_clips, missing=[],
                       vertical_angle=rb.vertical_angle(data, entry, list(entry['clips']))))
-  return {'opener': opener, 'closer': closer, 'beats': beats}
+  return {'opener': opener, 'closer': closer, 'beats': beats,
+          'opener_after': data['bumpers'].get('opener_after') or None}
+
+
+def opening_issue(data, beats):
+  """RULES 1d: a video opens on the talking head, in Sam's own voice. Returns what is wrong
+  with the first section of `beats`, or None. Placeholder sections are judged too: a
+  template that opens on the scratch read is fine to look at, but not to publish."""
+  if not beats:
+    return None
+  beat = beats[0]
+  angle = data['angles'].get(beat['primary'], {})
+  on_camera = angle.get('role') == 'face' or beat['primary'] == 'composite'
+  if not on_camera:
+    return f'{beat["id"]} opens on {beat["primary"]}, not on camera. Open on a face section.'
+  if 'recorded' in beat and beat['audio_angle'] not in beat['recorded']:
+    return f'{beat["id"]} has no real take yet, so the video opens on the AI scratch read.'
+  if 'recorded' not in beat:
+    return f'{beat["id"]} is a placeholder: the scratch read opens this template until your take replaces it.'
+  return None
 
 
 def load_takes_file(path, data):

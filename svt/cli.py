@@ -140,6 +140,10 @@ def cmd_assemble(args):
     print(f'  real-only cut: left out {", ".join(dropped) or "nothing"}')
   elif args.sections:
     plan['beats'] = [b for b in plan['beats'] if b['id'] in args.sections.split(',')]
+  from .assemble import opening_issue
+  plan['opening_issue'] = opening_issue(data, plan['beats'])
+  if plan['opening_issue']:
+    print(f'  WARNING (RULES 1d): {plan["opening_issue"]}')
   made, fps = rb.build_timelines(resolve, project, brand, data, plan, args.version, args.replace,
                                  full_vertical=args.full_vertical)
   for timeline, frames in made:

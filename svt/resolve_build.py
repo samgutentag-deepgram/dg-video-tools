@@ -219,8 +219,15 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
     timeline.AddMarker(cursor, colors['bumper'], label, '', 1)
     cursor += placed
 
-  bumper(plan['opener'], 'Opener')
+  # RULES 1d: the video opens on the talking head, and the title card (the opener bumper,
+  # an AI voice) comes after the intro section, never first
+  ids = [b['id'] for b in plan['beats']]
+  opener_after = plan.get('opener_after') if plan.get('opener_after') in ids else (ids[0] if ids else None)
+  if opener_after is None:
+    bumper(plan['opener'], 'Opener')
   plan['span'] = [cursor, cursor]
+  if plan.get('opening_issue'):
+    timeline.AddMarker(cursor + 2, 'Red', 'OPENS WITHOUT YOUR FACE', plan['opening_issue'], 1)
 
   def lay_segments(segments, track, start, length, media_type):
     return place_segments(media_pool, segments, track, start, length, media_type)
@@ -260,6 +267,8 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
         timeline.AddMarker(frame, colors['demo' if cue['type'] == 'play' else 'cue'],
                            f'{beat["id"]} {label}', cue['text'], 1)
     cursor += length
+    if beat['id'] == opener_after:
+      bumper(plan['opener'], 'Opener (title card)')
   plan['span'][1] = cursor
   bumper(plan['closer'], 'Closer')
   return cursor

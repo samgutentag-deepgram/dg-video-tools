@@ -32,8 +32,9 @@ The vertical deliverables are **shorts cut from the video**, not the whole video
   to action.
 - **The hook comes first.** Pieces play in the order listed, so a short can open on its
   strongest line from later in the section.
-- **Hook in 2 seconds.** The first frame shows the problem or the payoff, never a
-  greeting or a face alone with nothing happening.
+- **Hook in 2 seconds, on your face.** The first frame is you on camera saying the
+  hook (RULES 1d), never a greeting. With a screen take, the stacked layout shows the
+  problem or the payoff under your face from the first frame.
 - **Reframe every 3 to 4 seconds.** A full-frame face gets an automatic punch-in at a
   word boundary every 3.5 s; a layout change counts as a reframe.
 - **One safe rectangle for both platforms:** x 65-960, y 270-1248 on 1080x1920. It is
@@ -81,8 +82,32 @@ figure, not a published one: check on a phone at arm's length).
    can crop to 1080x640 for the stacked layout.
 9. Mic on in every pass.
 10. Say the result out loud as it appears; that line becomes a caption and a cut point.
+11. The cold open is to camera, in the face pass: every cut and every short opens on it
+    (1d).
 
 The shoot sheet (work item W2) carries this list for each pass.
+
+## 1d. Open on the talking head, never on an AI voice
+
+Every format, every cut: the long video, every short, every version.
+
+- **The first thing a viewer sees and hears is you, on camera, in your own voice.**
+  Videos that open on an AI voice get skipped.
+- **The AI-voiced title card comes after the intro.** In a 16:9 cut the opener bumper
+  (the Flux TTS read of the title) plays after the first section, not before it. Set
+  `opener_after = "<section id>"` under `[bumpers]` to hold it for a later section;
+  the default is the first one.
+- **The first section is on camera.** Its primary angle is `face` (or a composite with
+  the camera inset), and it has a real take. `svt assemble` warns and drops a red
+  `OPENS WITHOUT YOUR FACE` marker when it does not, for example when the scratch read
+  still stands in for it. A placeholder template opens on the scratch read until the
+  take lands; that is fine to watch, not to publish.
+- **Shorts open on a layout that shows your face**, and never use the scratch read at
+  all. A short whose first piece has no face take is refused: start it on a section you
+  recorded on camera. Footage with only a camera inset (tts01) opens stacked, with the
+  inset in the top band, then goes to full-screen code.
+- **Shoot for it:** script the cold open as a to-camera line, and record it first in
+  the face pass.
 
 ## 2. Angles
 
@@ -147,7 +172,8 @@ Markers, one per beat at its first frame and one per cue inside it:
 | Sky | `[B]` beat |
 | Mint | `[PLAY]`: something runs or plays on screen |
 | Lemon | `[CUE]`: direction changes |
-| Cream | Bumper |
+| Cream | Bumper. The opener (AI title card) sits after the first section (1d) |
+| Red | Missing take, or `OPENS WITHOUT YOUR FACE` |
 
 Timelines are named `<id> <slug> <16x9|9x16> <version>`. `v1` is placeholders,
 `v2-conformed` is the first pass with real takes. A rebuild never overwrites a version

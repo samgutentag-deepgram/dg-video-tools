@@ -18,7 +18,7 @@ Run every command from `~/VideoContent/sam-video-tools` as `python3 -m svt ...`.
 
 You need a script and, after a shoot, a folder of clips. If Sam did not give a path for
 either, ask with AskUserQuestion: one question for the script file, one for the clips
-folder, with any likely candidates you can find as options (`ls` the folders he named,
+folder, with any likely candidates you can find as options (`ls` the folders Sam named,
 recent folders in `~/Downloads`, `~/Movies`, `~/Desktop`). Also ask for the video id
 (a short slug, like `jev` or `01`) if the script's folder name does not start with one.
 
@@ -110,13 +110,17 @@ Read `clips.md`, look at `sheet.png`, and edit `takes.toml`:
    list's `caption_fixes`; captions and the transcript both apply them.
 
 Then show Sam a short table: section, picture, audio, length, and anything missing. Do
-not assemble until he has seen it, unless he said to go straight through.
+not assemble until Sam has seen it, unless Sam said to go straight through.
 
 ## 7. Assemble
 
 `python3 -m svt assemble <shotlist>` (reads `ingest/takes.toml`; add `--takes <dir>` for
 files already named by stem). It builds `<id> <slug> 16x9 v2` beside the placeholder
 `v1` timeline. The vertical deliverables are shorts (7b). Use `--version v3` for a new pass, `--replace` to redo one.
+
+Every cut opens on Sam on camera, never on an AI voice (RULES 1d): the opener bumper
+plays after the first section. Clear any `WARNING (RULES 1d)` or red `OPENS WITHOUT
+YOUR FACE` marker before reporting a cut as ready.
 
 Sections without a real take keep their placeholder card and scratch read, and get a
 red **MISSING** marker naming the angle, or `face-voice` when narration is missing.
@@ -128,7 +132,7 @@ red **MISSING** marker naming the angle, or `face-voice` when narration is missi
 The vertical deliverables are shorts, 20 to 45 seconds (aim for about 30), cut from the
 sections that have real narration. Rules are in RULES.md section 1b.
 
-0. Read RULES.md sections 1b and 1c first: hook, reframing, safe rectangle, captions,
+0. Read RULES.md sections 1b, 1c and 1d first: hook, reframing, safe rectangle, captions,
    headline and layouts. Pick the layout per piece only when the automatic one is wrong.
 1. Read the transcripts of the assembled sections (`clips.md`, `clips.json`) and the
    script. Propose 2 or 3 shorts in `~/VideoContent/projects/<id>/shorts.toml` (format
@@ -138,7 +142,7 @@ sections that have real narration. Rules are in RULES.md section 1b.
    Then `python3 -m svt transcript <shotlist> --shorts` and read every short as a viewer
    who never saw the video: does the first line make sense cold, does it end on
    something open rather than a misstatement, is it 20 to 45 s.
-3. Show Sam the list (id, headline, length estimate, why) and wait for his OK.
+3. Show Sam the list (id, headline, length estimate, why) and wait for Sam's OK.
 4. `python3 -m svt shorts <shotlist>` (`--only <id>` to rebuild one, `--replace` to redo).
    It prints each short's length and flags anything outside 20 to 45 s.
 

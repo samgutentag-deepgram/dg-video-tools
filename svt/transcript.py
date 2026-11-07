@@ -51,7 +51,11 @@ def _join(words, fixes=None):
 def long_form(data, takes):
   words_by_path = _words_by_path(data)
   lines, total = [], 0.0
+  ids = [b['id'] for b in data['beat']]
+  after = data['bumpers'].get('opener_after') if data['bumpers'].get('opener_after') in ids else ids[0]
   for beat in data['beat']:
+    if lines and lines[-1] == '' and data['bumpers'].get('opener') and lines[-3].startswith(f'## {after} '):
+      lines += ['## [title card: opener bumper, AI voice]', '']
     angle, words = section_words(data, beat, takes, words_by_path)
     if angle is None:
       lines.append(f'## {beat["id"]} {beat["title"]}  [no take: placeholder and scratch read, ~{beat["est"]:.0f}s]')
