@@ -174,11 +174,8 @@ def cmd_shorts(args):
   low, high = 20.0, float(brand['shorts']['hard_max_seconds'])
   first = None
   for short in wanted:
-    sync = args.beat_sync or short.get('beat_sync', False)
-    if args.suffix:
-      short = dict(short, id=f'{short["id"]}-{args.suffix}')
     name, seconds, count = sh.build_short(rb, project, brand, data, plan, short, transcripts, fps,
-                                          project_dir / 'shorts', args.replace, beat_sync=sync)
+                                          project_dir / 'shorts', args.replace)
     first = first or name
     flag = '' if low <= seconds <= high else f'  outside {low:.0f}-{high:.0f}s'
     print(f'  {name}: {seconds:.1f}s from {count} piece(s){flag}')
@@ -315,9 +312,6 @@ def main(argv=None):
   p.add_argument('shotlist')
   p.add_argument('--shorts-file', help='default: <project>/shorts.toml')
   p.add_argument('--only', action='append', help='build just this short id (repeatable)')
-  p.add_argument('--beat-sync', action='store_true',
-                 help='put cuts on the music beat (a short can also set beat_sync = true)')
-  p.add_argument('--suffix', help='append to each short id, to build a variant beside the original')
   p.add_argument('--takes-file')
   p.add_argument('--takes')
   p.add_argument('--project')

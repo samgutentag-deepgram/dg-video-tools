@@ -1,10 +1,12 @@
-"""A recording guide for the face cam: a transparent 1920x1080 PNG to lay over the
-camera in OBS (as an image source, hidden from the recording), showing what each
-vertical layout keeps. Computed from brand.toml, so it follows any layout change.
+"""A recording guide for the face cam: a transparent 1920x1080 PNG to lay over the camera
+in OBS (an image source shown in the preview, not recorded). It maps the full-frame short
+back onto the camera, so the head lands between the headline and the captions. Computed
+from brand.toml, so it follows any layout change.
 
-  white dashed  the 9:16 column a full-frame short keeps (and its punch-in)
-  fuchsia       the face band of the stacked layout: the whole head must fit inside
-  eye line      where the eyes sit for headroom that survives every crop
+  dashed white   the 9:16 column a full-frame short keeps
+  gray bands     where the headline and the captions sit, in camera pixels
+  fuchsia box    where the whole head goes, clear of both, even on a punch-in
+  eye line       the middle of that box
 """
 import pathlib
 
@@ -24,32 +26,51 @@ def _dashed_rect(draw, box, fill, width=4, dash=24):
     draw.line([(x1, y), (x1, min(y + dash, y1))], fill=fill, width=width)
 
 
-def face_guide(brand, out_path, width=1920, height=1080):
+def zones(brand, height=1080):
+  """Camera-pixel rows of the headline, the captions, and the head, for face_full."""
   cfg = brand['shorts']
-  fmt = brand['formats']['vertical']
-  stacked = cfg['layouts']['stacked_face_top']
-  band_w, band_h = stacked['face'][2], stacked['face'][3]
+  vert = brand['formats']['vertical']
+  layout = cfg['layouts']['face_full']
+  scale = vert['height'] / height
+  caps, head = cfg['captions'], cfg['headline']
+  cap_half = caps['max_lines'] * (caps['size'] + 28) / 2
+  head_half = 2 * (head['size'] + 30) / 2
+  cap_y = layout.get('caption_y', caps['center_y'])
+  headline = ((layout['headline_y'] - head_half) / scale, (layout['headline_y'] + head_half) / scale)
+  captions = ((cap_y - cap_half) / scale, (cap_y + cap_half) / scale)
+  # a punch-in zooms about the middle, so in camera pixels both bands reach further in
+  # toward the face: keep the head clear in both framings
+  mid, tight = height / 2, cfg['punch_tight']
+  top = max(headline[1], mid + (headline[1] - mid) / tight)
+  bottom = min(captions[0], mid + (captions[0] - mid) / tight)
+  return {'headline': headline, 'captions': captions, 'head': (top, bottom)}
+
+
+def face_guide(brand, out_path, width=1920, height=1080):
+  vert = brand['formats']['vertical']
   image = Image.new('RGBA', (width, height), (0, 0, 0, 0))
   draw = ImageDraw.Draw(image)
-  font = ImageFont.truetype(str(BRAND_DIR / 'fonts' / 'WorkSans-Bold.ttf'), 28)
+  font = ImageFont.truetype(str(BRAND_DIR / 'fonts' / 'WorkSans-Bold.ttf'), 26)
   white = (255, 255, 255, 220)
   fuchsia = tuple(color(brand, 'fuchsia')) + (255,)
+  z = zones(brand, height)
 
-  column = choose_rect(width, height, fmt['width'] / fmt['height'])
-  x, y, w, h = column
-  _dashed_rect(draw, (x, y, x + w, y + h - 1), white)
-  draw.text((x + 12, y + 10), '9:16 full-frame short', font=font, fill=white)
-  x, y, w, h = choose_rect(width, height, fmt['width'] / fmt['height'], tight=cfg['punch_tight'])
-  _dashed_rect(draw, (x, y, x + w, y + h), (255, 255, 255, 120), width=2, dash=12)
-  draw.text((x + 12, y + h - 40), 'punch-in', font=font, fill=(255, 255, 255, 160))
+  x, _, w, _ = choose_rect(width, height, vert['width'] / vert['height'])
+  x0, x1 = x, x + w
+  for name, label in (('headline', 'headline'), ('captions', 'captions')):
+    a, b = z[name]
+    draw.rectangle((x0, a, x1, b), fill=(255, 255, 255, 60))
+    draw.text((x0 + 12, a + 6), label, font=font, fill=white)
+  _dashed_rect(draw, (x0, 0, x1, height - 1), white)
+  draw.text((x0 + 12, height - 40), '9:16 short', font=font, fill=white)
 
-  x, y, w, h = choose_rect(width, height, band_w / band_h, tight=stacked.get('face_tight', 1.0))
-  draw.rectangle((x, y, x + w, y + h), outline=fuchsia, width=5)
-  draw.text((x + 12, y + 10), 'stacked face band: whole head inside', font=font, fill=fuchsia)
-  eyes = y + h * 0.4
-  draw.line([(x, eyes), (x + w, eyes)], fill=fuchsia, width=2)
-  draw.text((x + w - 170, eyes - 38), 'eyes here', font=font, fill=fuchsia)
-  draw.line([(width / 2, eyes - 60), (width / 2, eyes + 60)], fill=white, width=2)
+  top, bottom = z['head']
+  draw.rectangle((x0 + 30, top, x1 - 30, bottom), outline=fuchsia, width=5)
+  draw.text((x0 + 42, top + 8), 'whole head inside', font=font, fill=fuchsia)
+  eyes = (top + bottom) / 2
+  draw.line([(x0 + 30, eyes), (x1 - 30, eyes)], fill=fuchsia, width=2)
+  draw.text((x1 + 14, eyes - 16), 'eyes', font=font, fill=fuchsia)
+  draw.line([(width / 2, top - 40), (width / 2, bottom + 40)], fill=white, width=2)
 
   out_path = pathlib.Path(out_path)
   out_path.parent.mkdir(parents=True, exist_ok=True)

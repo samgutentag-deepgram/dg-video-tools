@@ -92,7 +92,8 @@ punch_tight = 1.18            # how far the punch-in pushes past the wide framin
 # headline_y: center of the headline. Face-on-top puts it just under the seam, off the face.
 # caption: "stroke" over a face, "box" over a screen. face_tight: how close a short face
 # band crops in on the head (1 = the whole camera frame squeezed into the band).
-face_full = { face = [0, 0, 1080, 1920], headline_y = 330, caption = "stroke" }
+# caption_y: a face layout keeps its captions low, on the chest, under the chin
+face_full = { face = [0, 0, 1080, 1920], headline_y = 330, caption = "stroke", caption_y = 1150 }
 screen_full = { screen = [0, 0, 1080, 1920], headline_y = 330, caption = "box" }
 stacked_face_top = { face = [0, 0, 1080, 640], screen = [0, 640, 1080, 1280], headline_y = 740, caption = "box", face_tight = 1.4 }
 stacked_screen_top = { screen = [0, 0, 1080, 1350], face = [0, 1350, 1080, 570], headline_y = 330, caption = "box", face_tight = 1.8 }

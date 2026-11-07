@@ -42,7 +42,7 @@ The vertical deliverables are **shorts cut from the video**, not the whole video
   (10% top, 25% bottom, 10% right) overlap. Anything that must be read sits inside it.
 - **Captions burned in** on both platforms, from the real transcript: 2 to 4 words at a
   time, at most 2 lines of about 20 characters, Work Sans ExtraBold 74 px, centered at
-  y 1100. The word being said is fuchsia, the rest off-white. Over a face: a 7 px
+  y 1100, or y 1150 over a full-frame face so they sit under the chin. The word being said is fuchsia, the rest off-white. Over a face: a 7 px
   off-black outline. Over a screen: an 80% off-black box. Upload the `.srt` to YouTube
   too; turn Instagram's auto captions off so they don't double up.
 - **Headline, optional, at most 7 words**, sentence case, off-black on an off-white box.
@@ -81,7 +81,8 @@ figure, not a published one: check on a phone at arm's length).
 8. Face cam fills the OBS canvas (no inset on the desktop, and not mirrored), face
    centered horizontally, whole head inside the stacked face band. `svt guide` writes
    `brand/obs/face-safe-area.png`: add it in OBS as an image source over the camera,
-   visible in the preview only, and line your eyes up with its eye line.
+   visible in the preview only. Keep your whole head in its fuchsia box, eyes on its
+   line: that keeps the face clear of the headline and the captions, even on a punch-in.
 9. Mic on in every pass.
 10. Say the result out loud as it appears; that line becomes a caption and a cut point.
 11. The cold open is to camera, in the face pass: every cut and every short opens on it
@@ -256,9 +257,6 @@ From the kit's voice rules (p18-19) and the decks skill:
 - Pick per video with `music = "<tag>"` in the shot list's `[video]`, per short with
   `music = "<tag>"` in `shorts.toml`, or `--music none`.
 - `<project>/music-used.json` records which track went into which timeline, with its URL.
-- **Beat sync (on trial):** `svt shorts --beat-sync` measures the track's beat grid,
-  starts the bed at the offset that puts the piece boundaries on beats, and moves each
-  face punch-in to the word start nearest a beat. `beat_sync = true` per short.
 - Final master on export: -14 LUFS integrated, -1 dBTP true peak.
 - Takes recorded by OBS carry several audio tracks. svt maps each take to its mic track
   only, so nothing but the voice lands on A1.
