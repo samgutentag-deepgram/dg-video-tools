@@ -93,6 +93,30 @@ def _frames(path, duration, work, clip_id, count=3):
   return frames
 
 
+def content_box(frame_path, threshold=50):
+  """Where the picture sits when a recording is inset on a colorful desktop wallpaper:
+  the low-saturation box around the center, as fractions, pulled in 1% for rounded
+  corners. None when the picture already fills the frame."""
+  image = Image.open(frame_path).convert('RGB')
+  width, height = image.size
+  px = image.load()
+
+  def span(values):
+    inside = [n for n, v in enumerate(values) if v < threshold]
+    return (inside[0], inside[-1]) if inside else (0, len(values) - 1)
+
+  sat = lambda p: max(p) - min(p)
+  ys = [span([sat(px[x, y]) for y in range(height)]) for x in (width // 3, width // 2)]
+  xs = [span([sat(px[x, y]) for x in range(width)]) for y in (height // 3, height // 2)]
+  x0, x1 = max(a for a, _ in xs) / width, min(b for _, b in xs) / width
+  y0, y1 = max(a for a, _ in ys) / height, min(b for _, b in ys) / height
+  if x0 < 0.015 and y0 < 0.015 and x1 > 0.985 and y1 > 0.985:
+    return None
+  if x1 - x0 < 0.5 or y1 - y0 < 0.5:
+    return None   # not a clean inset; leave it to review
+  return [round(x0 + 0.01, 3), round(y0 + 0.012, 3), round(x1 - 0.01, 3), round(y1 - 0.012, 3)]
+
+
 def contact_sheet(clips, out_path):
   font = ImageFont.truetype(str(BRAND_DIR / 'fonts' / 'AzeretMono-Medium.ttf'), 18)
   rows = []
@@ -184,6 +208,7 @@ def ingest(folder, data, work, env_files=()):
                               keyterms=data['video'].get('keyterms', []))
       clip['text'], clip['words'] = transcript['text'], transcript['words']
     clip['frames'] = [str(f) for f in _frames(path, info['duration'], work, clip['id'])]
+    clip['content'] = content_box(clip['frames'][1])
     clip['matches'] = match_sections(data['beat'], clip['words'])
     clips.append(clip)
     best = max(clip['matches'].items(), key=lambda kv: kv[1][0], default=None)
@@ -213,7 +238,8 @@ def _write_clips_md(clips, data, out):
     matches = ', '.join(f'{b} {c:.0%} at {s:.1f}-{e:.1f}s' for b, (c, s, e) in
                         sorted(clip['matches'].items(), key=lambda kv: -kv[1][0])) or 'none'
     lines += [f'### {clip["id"]} · {clip["name"]}',
-              f'{clip["duration"]:.1f}s, {clip["width"]}x{clip["height"]} at {clip["fps"]} fps, mic track {clip["mic_track"]} ({clip["mic_db"]} dB)',
+              f'{clip["duration"]:.1f}s, {clip["width"]}x{clip["height"]} at {clip["fps"]} fps, mic track {clip["mic_track"]} ({clip["mic_db"]} dB)'
+              + (f', picture inset at {clip["content"]}' if clip.get('content') else ''),
               f'Script matches: {matches}',
               '', f'> {clip["text"][:900]}{" ..." if len(clip["text"]) > 900 else ""}', '']
   out.write_text('\n'.join(lines))
@@ -235,7 +261,8 @@ def _draft_takes(clips, data):
   for clip in clips:
     reads_camera = any(b in camera_beats and c >= 0.5 for b, (c, _, _) in clip['matches'].items())
     guesses[clip['id']] = face if reads_camera else '?'
-    lines.append(f'{clip["id"]} = {{ angle = {_q(guesses[clip["id"]])}, file = {_q(clip["path"])} }}')
+    box = f', content = {_q(clip["content"])}' if clip.get('content') else ''
+    lines.append(f'{clip["id"]} = {{ angle = {_q(guesses[clip["id"]])}{box}, file = {_q(clip["path"])} }}')
   lines.append('')
   for beat in data['beat']:
     candidates = [(clip['matches'][beat['id']], clip) for clip in clips if beat['id'] in clip['matches']]

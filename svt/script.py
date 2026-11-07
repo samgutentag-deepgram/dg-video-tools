@@ -6,7 +6,7 @@ something that runs on screen and `[CUE · ...]` marks a change of direction.
 """
 import re
 
-HEADING = re.compile(r'^##\s*\[(?P<kind>[PB])\]\s*(?P<title>[^·]+?)\s*(?:·\s*(?P<start>\d+:\d{2})\s*-\s*(?P<end>\d+:\d{2}))?\s*(?:·.*)?$')
+HEADING = re.compile(r'^##\s*\[(?P<kind>[PB])\]\s*(?P<title>[^·]+?)\s*(?:·\s*(?P<start>\d+:\d{2})\s*(?:-|to)\s*(?P<end>\d+:\d{2}))?\s*(?:·.*)?$')
 # jev-lab style: `## CAMERA &middot; cold open`, `## SCREEN · the loud room`, `## BROLL · ...`
 ROLE_HEADING = re.compile(r'^##\s*(?P<role>CAMERA|SCREEN|B-?ROLL)\s*(?:·|&middot;)\s*(?P<title>.+?)\s*$', re.I)
 ROLE_KIND = {'CAMERA': ('C', 'face'), 'SCREEN': ('S', 'screen'), 'BROLL': ('R', 'broll'), 'B-ROLL': ('R', 'broll')}
@@ -122,7 +122,7 @@ def parse(text):
     if line.startswith('**Prompter:**'):
       block = 'prompter'
       continue
-    if line.startswith('**Spoken:**'):
+    if line.startswith('**Spoken'):   # "**Spoken:**" or an older "**Spoken draft (96 words):**"
       block = 'spoken'
       current['parts'] = []
       continue

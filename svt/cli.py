@@ -8,6 +8,7 @@
                                                  real takes in, new 16x9 and 9x16 timelines beside v1
   svt shorts   SHOTLIST   [--only ID]            9:16 shorts from shorts.toml: pieces, captions, headline
   svt sheet    SHOTLIST                       print-ready shoot sheet, organized by pass
+  svt transcript SHOTLIST [--shorts]          the cut as text, to read for flow
   svt status   SHOTLIST   [--takes-file T] [--takes DIR]
                                                  which sections have real takes yet
   svt doctor                                     is everything this needs reachable
@@ -128,6 +129,17 @@ def cmd_assemble(args):
     print(f'  {beat_id}  {title[:28]:<28}  {summary}')
     if detail:
       print(f'        {detail}')
+  if args.real_only:
+    # real-only: the section's voice is a real take, not the scratch read
+    def real(b):
+      return b.get('recorded') and b['audio_angle'] in b['recorded']
+    dropped = [b['id'] for b in plan['beats'] if not real(b)]
+    plan['beats'] = [b for b in plan['beats'] if real(b)]
+    if args.sections:
+      plan['beats'] = [b for b in plan['beats'] if b['id'] in args.sections.split(',')]
+    print(f'  real-only cut: left out {", ".join(dropped) or "nothing"}')
+  elif args.sections:
+    plan['beats'] = [b for b in plan['beats'] if b['id'] in args.sections.split(',')]
   made, fps = rb.build_timelines(resolve, project, brand, data, plan, args.version, args.replace,
                                  full_vertical=args.full_vertical)
   for timeline, frames in made:
@@ -177,6 +189,18 @@ def cmd_sheet(args):
   notes = pathlib.Path(args.notes or project_dir / 'sheet-notes.md')
   sheet.write(data, out, notes if notes.is_file() else None)
   print(f'wrote {out}' + ('' if notes.is_file() else f'  (no {notes.name}: add one for this video\'s own notes)'))
+
+
+def cmd_transcript(args):
+  from . import transcript
+  data = shotlist.load(args.shotlist)
+  takes, _ = _gather_takes(data, args)
+  if args.shorts:
+    from . import shorts as sh
+    project_dir = pathlib.Path(data['video']['out']).parent
+    print(transcript.shorts_text(data, takes, sh.load(args.shorts_file or project_dir / 'shorts.toml')))
+  else:
+    print(transcript.long_form(data, takes))
 
 
 def cmd_status(args):
@@ -270,6 +294,9 @@ def main(argv=None):
       p.add_argument('--takes-file', help='takes.toml, default: <project>/ingest/takes.toml if it exists')
       p.add_argument('--takes', help='folder of real takes named by stem, e.g. 01_B03_S.mov')
       p.add_argument('--no-trim', dest='trim', action='store_false', help='keep named takes whole')
+      p.add_argument('--real-only', action='store_true',
+                     help='leave out sections whose voice is not a real take: a cut of only what was recorded')
+      p.add_argument('--sections', help='comma list of section ids to keep, in shot-list order')
     p.set_defaults(func=func)
 
   p = sub.add_parser('shorts', help='build the 9:16 shorts listed in shorts.toml')
@@ -295,6 +322,14 @@ def main(argv=None):
   p.add_argument('-o', '--output', help='default: <project>/shoot-sheet.html')
   p.add_argument('--notes', help='markdown notes for this video, default: <project>/sheet-notes.md')
   p.set_defaults(func=cmd_sheet)
+
+  p = sub.add_parser('transcript', help='read the cut back as text, to check that it flows')
+  p.add_argument('shotlist')
+  p.add_argument('--shorts', action='store_true', help='the shorts instead of the long cut')
+  p.add_argument('--shorts-file')
+  p.add_argument('--takes-file')
+  p.add_argument('--takes')
+  p.set_defaults(func=cmd_transcript)
 
   p = sub.add_parser('status', help='which sections have real takes')
   p.add_argument('shotlist')

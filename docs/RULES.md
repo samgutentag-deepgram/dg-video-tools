@@ -45,8 +45,8 @@ The vertical deliverables are **shorts cut from the video**, not the whole video
   off-black outline. Over a screen: an 80% off-black box. Upload the `.srt` to YouTube
   too; turn Instagram's auto captions off so they don't double up.
 - **Headline, optional, at most 7 words**, sentence case, off-black on an off-white box.
-  Centered at y 330 for full-frame layouts and on the seam (y 640) for face-on-top, so
-  it never covers the face. Fuchsia is kept for the active caption word.
+  Centered at y 330 for full-frame layouts and just under the seam (y 740) for
+  face-on-top, so it never covers the face. Fuchsia is kept for the active caption word.
 - **Set the Related video** on every YouTube Short. It is the only official link from a
   short to the full video.
 - No bumpers. Every value above lives in `brand.toml` `[shorts]`.

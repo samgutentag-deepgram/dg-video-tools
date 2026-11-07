@@ -54,9 +54,10 @@ def loudness(path, start=0.0, duration=None):
 
 
 def voice_level(stretches, fallback=-18.0):
-  """Average loudness of the narration, from (file, start, seconds) stretches."""
-  values = [v for v in (loudness(f, s, d) for f, s, d in stretches[:6] if d > 2) if v is not None and v > -60]
-  return sum(values) / len(values) if values else fallback
+  """Typical loudness of the narration, from (file, start, seconds) stretches: the median,
+  so a quiet demo playback or a long pause doesn't drag the music down with it."""
+  values = sorted(v for v in (loudness(f, s, d) for f, s, d in stretches[:8] if d > 2) if v is not None and v > -45)
+  return values[len(values) // 2] if values else fallback
 
 
 def render_bed(track, seconds, target_lufs, out_dir, fade_in=1.0, fade_out=2.5):

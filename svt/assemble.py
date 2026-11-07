@@ -51,6 +51,7 @@ def load_takes_file(path, data):
   with open(path, 'rb') as f:
     raw = tomllib.load(f)
   clips = raw.get('clips', {})
+  words = _clip_words(pathlib.Path(path).parent)
   takes = {}
   beat_ids = {b['id'] for b in data['beat']}
   for take in raw.get('take', []):
@@ -64,8 +65,9 @@ def load_takes_file(path, data):
       raise SystemExit(f'takes.toml: angle {angle} is not in the shot list angles')
     if take['beat'] not in beat_ids:
       raise SystemExit(f'takes.toml: {take["beat"]} is not a section in the shot list')
+    start, end = _bounds(take, clip, words)
     takes.setdefault((take['beat'], angle), []).append({
-      'file': clip['file'], 'in': float(take['in']), 'out': float(take['out']),
+      'file': clip['file'], 'in': start, 'out': end,
       # framing for vertical: where the subject is, how tight, and for a recording inset
       # on a desktop, the box that holds the picture. A clip-level value is the default.
       'framing': {
@@ -73,9 +75,38 @@ def load_takes_file(path, data):
         'focus_y': float(take.get('focus_y', clip.get('focus_y', 0.5))),
         'zoom': float(take.get('zoom', clip.get('zoom', 1.0))),
         'content': tuple(take.get('content', clip.get('content', (0.0, 0.0, 1.0, 1.0)))),
+        # where the camera sits inside a composite recording, for a face band in shorts
+        'face_box': tuple(clip['face_box']) if clip.get('face_box') else None,
       },
       'note': take.get('note', '')})
   return takes
+
+
+def _clip_words(folder):
+  import json
+  path = pathlib.Path(folder) / 'clips.json'
+  return {c['path']: c['words'] for c in json.loads(path.read_text())} if path.is_file() else {}
+
+
+def _bounds(take, clip, words):
+  """in/out in seconds, or `from`/`to` phrases as spoken (optionally `after` seconds),
+  resolved against the clip's transcript with 0.25 s of air before and 0.35 s after."""
+  from .shorts import _find
+  if 'from' not in take and 'to' not in take:
+    return float(take['in']), float(take['out'])
+  heard = words.get(clip['file'])
+  if not heard:
+    raise SystemExit(f'takes.toml: {take["beat"]} uses phrases, but {take["clip"]} has no transcript')
+  after = float(take.get('after', 0.0))
+  first = _find(heard, take['from'], after=after) if 'from' in take else None
+  if 'from' in take and first is None:
+    raise SystemExit(f'takes.toml: {take["beat"]}: "{take["from"]}" not found in {take["clip"]} after {after}s')
+  start = first['start'] - 0.25 if first else float(take['in'])
+  last = _find(heard, take['to'], after=start, last=True) if 'to' in take else None
+  if 'to' in take and last is None:
+    raise SystemExit(f'takes.toml: {take["beat"]}: "{take["to"]}" not found in {take["clip"]} after "{take.get("from")}"')
+  end = last['end'] + 0.35 if last else float(take['out'])
+  return max(0.0, start), end
 
 
 def find_named_takes(data, folder):
@@ -151,6 +182,7 @@ def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
                        seg['framing']))
       beat['clips'][angle] = placed
     recorded = list(mine)
+    beat['recorded'] = recorded
     if not recorded:
       beat['missing'] = [beat['primary']]
       report.append((beat['id'], beat['title'], 'placeholder only', ''))

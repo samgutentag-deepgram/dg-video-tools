@@ -20,7 +20,12 @@ KNOWN_ANGLES = {
   'browser': {'name': 'Browser', 'source': 'Screen pass, browser', 'vertical': 'fill', 'audio': False},
   'wide': {'name': 'Wide', 'source': 'Second camera, loose framing', 'vertical': 'skip', 'audio': False},
   'broll': {'name': 'B-roll', 'source': 'Short cutaway shots', 'vertical': 'fill', 'audio': False},
+  # one OBS recording with the camera inset on the screen: older footage. Carries the voice.
+  'composite': {'name': 'Screen + face', 'source': 'One recording, camera inset on the screen',
+                'vertical': 'fill', 'audio': True},
 }
+# what an angle plays in a vertical short
+ROLES = {'face': 'face', 'wide': None}
 DEFAULT_ANGLES = ['face', 'screen', 'wide']
 SCREEN_ANGLES = ('terminal', 'editor', 'browser', 'screen')
 
@@ -75,6 +80,7 @@ def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, ang
       f'source = {_q(angle["source"])}',
       f'vertical = {_q(angle["vertical"])}   # fill | skip: how the 9:16 cut uses this angle',
       f'audio = {"true" if angle["audio"] else "false"}   # carries the scratch read, and the real mic later',
+      f'role = {_q(ROLES.get(letter, "screen") or "none")}   # face | screen | none: its part in a vertical short',
       '',
     ]
   for beat in beats:
@@ -121,6 +127,8 @@ def load(path):
   for key in ('opener', 'closer'):
     value = data.get('bumpers', {}).get(key) or ''
     data.setdefault('bumpers', {})[key] = str((path.parent / value).resolve()) if value else ''
+  for name, angle in data['angles'].items():
+    angle.setdefault('role', ROLES.get(name, 'screen') or 'none')
   for beat in data.get('beat', []):
     beat.setdefault('part', [])
     beat['angles'] = [a for a in beat['angles'] if a in data['angles']]

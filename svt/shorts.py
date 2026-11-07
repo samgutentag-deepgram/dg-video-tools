@@ -144,6 +144,31 @@ def resolve_piece(beat, piece, transcripts, fps, lead=0.12, tail=0.35):
 
 # ---------------------------------------------------------------- captions
 
+def apply_fixes(words, fixes):
+  """Correct transcript mistakes in captions: {"Flux says": "flush says"}. Matches whole
+  words, case-insensitive, and keeps word timing."""
+  if not fixes:
+    return words
+  out = [dict(w) for w in words]
+  for wrong, right in fixes.items():
+    target, replacement = _tokens(wrong), right.split()
+    if not target:
+      continue
+    k = 0
+    while k <= len(out) - len(target):
+      if [t for w in out[k:k + len(target)] for t in _tokens(w['w'])] == target:
+        trail = re.search(r'[.,?;:!]$', out[k + len(target) - 1]['w'])
+        span = out[k:k + len(target)]
+        new = [dict(span[min(i, len(span) - 1)], w=word) for i, word in enumerate(replacement)]
+        if trail and new:
+          new[-1]['w'] += trail.group(0)
+        out[k:k + len(target)] = new
+        k += len(new)
+      else:
+        k += 1
+  return out
+
+
 def chunk_words(words, rules):
   """Caption chunks of 2-4 words, broken at punctuation and at the line length."""
   low, high = rules['words_per_chunk']
@@ -306,11 +331,24 @@ def roles(data, beat):
     segments = beat['clips'].get(letter, [])
     if not _is_real(segments) or angle.get('vertical') == 'skip':
       continue
-    if angle.get('audio') and face is None:
+    if angle.get('role') == 'face' and face is None:
       face = letter
-    elif not angle.get('audio') and screen is None:
+    elif angle.get('role') == 'screen' and screen is None:
       screen = letter
   return face, screen
+
+
+def composite_face(beat, screen):
+  """A composite recording can play the face part too, from its camera inset, when a piece
+  asks for a stacked layout. Not automatic: an inset blown up to a full-width band is soft."""
+  return screen if screen and _face_box(beat['clips'][screen]) else None
+
+
+def _face_box(segments):
+  for segment in segments:
+    if len(segment) > 3 and segment[3] and segment[3].get('face_box'):
+      return segment[3]['face_box']
+  return None
 
 
 def pick_layout(spec, face, screen, beat_id):
@@ -344,6 +382,8 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
       raise SystemExit(f'short "{short["id"]}": no section {spec["section"]}')
     start, end, heard = resolve_piece(beat, spec, transcripts, fps)
     face, screen = roles(data, beat)
+    if face is None and spec.get('layout', '').startswith('stacked'):
+      face = composite_face(beat, screen)
     name = pick_layout(spec, face, screen, beat['id'])
     layout = layouts[name]
     for role in ('face', 'screen'):
@@ -374,6 +414,7 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
 
   out_dir = pathlib.Path(out_dir)
   out_dir.mkdir(parents=True, exist_ok=True)
+  words = apply_fixes(words, data['video'].get('caption_fixes', {}))
   chunks = chunk_words(words, cfg['captions'])
   overlay = render_overlay(brand, out_dir, short['id'], short.get('headline', ''), chunks, layouts_at, duration)
   write_srt(chunks, out_dir / f'{short["id"]}.srt')
@@ -395,7 +436,12 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
       _, items = rb.place_segments(media_pool, segments, track[role], base + pos, shot['frames'], 1)
       for item, framing in items:
         framing = dict(framing or {})
-        framing['zoom'] = framing.get('zoom', 1.0) * shot['tight'] * (layout.get(f'{role}_tight', 1.0))
+        if role == 'face' and framing.get('face_box') and shot['parts'].get('screen') is not None:
+          # composite: the face band shows the camera inset, already tight, not the screen
+          framing.update(content=framing['face_box'], focus_x=0.5, focus_y=framing.get('face_focus_y', 0.6),
+                         zoom=shot['tight'])
+        else:
+          framing['zoom'] = framing.get('zoom', 1.0) * shot['tight'] * layout.get(f'{role}_tight', 1.0)
         frame_item(item, tuple(layout[role]), fmt, framing)
     if shot.get('audio'):
       rb.place_segments(media_pool, shot['audio'], 1, base + pos, shot['audio_frames'], 2)

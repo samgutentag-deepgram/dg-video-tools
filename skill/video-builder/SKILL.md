@@ -97,6 +97,17 @@ Read `clips.md`, look at `sheet.png`, and edit `takes.toml`:
    ever shows wallpaper. Read them off the frames: the face for `face`, the part of the
    app the script is about for a screen angle.
 5. Leave a `note` on every take saying why it was picked.
+6. A take can name its bounds by what was said instead of seconds: `from = "first words"`,
+   `to = "last words."`, and `after = <seconds>` to skip earlier attempts. Use phrases;
+   they survive re-transcription and read like the edit decision they are.
+7. Ingest detects recordings inset on a desktop and writes `content` for them. Composite
+   recordings (camera inset on the screen) use the `composite` angle, with `face_box`
+   marking the camera inset.
+8. **Read the cut back before building it:** `python3 -m svt transcript <shotlist>` prints
+   what the edit says, section by section, with ` / ` at each jump cut. Fix anything that
+   repeats, restarts, ends mid-thought, or states a number the script's claims don't
+   back. Put transcription mistakes (product names, "Flux" for "flush") in the shot
+   list's `caption_fixes`; captions and the transcript both apply them.
 
 Then show Sam a short table: section, picture, audio, length, and anything missing. Do
 not assemble until he has seen it, unless he said to go straight through.
@@ -109,6 +120,8 @@ files already named by stem). It builds `<id> <slug> 16x9 v2` beside the placeho
 
 Sections without a real take keep their placeholder card and scratch read, and get a
 red **MISSING** marker naming the angle, or `face-voice` when narration is missing.
+`--real-only --version v3` makes a second cut of only the sections with a real voice;
+`--sections C02,C03` keeps a chosen subset. Offer both when the template has gaps.
 
 ## 7b. Shorts
 
@@ -122,6 +135,9 @@ sections that have real narration. Rules are in RULES.md section 1b.
    at the top of `svt/shorts.py`). Each one: a standalone idea, the strongest line first,
    an ending that leaves something open, a sentence-case headline, and a `why`.
 2. `from` and `to` are phrases as actually spoken (from the transcript, not the script).
+   Then `python3 -m svt transcript <shotlist> --shorts` and read every short as a viewer
+   who never saw the video: does the first line make sense cold, does it end on
+   something open rather than a misstatement, is it 20 to 45 s.
 3. Show Sam the list (id, headline, length estimate, why) and wait for his OK.
 4. `python3 -m svt shorts <shotlist>` (`--only <id>` to rebuild one, `--replace` to redo).
    It prints each short's length and flags anything outside 20 to 45 s.
