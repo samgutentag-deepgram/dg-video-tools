@@ -1,0 +1,90 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"filename","type":"string","label":"File name","default":"first_stream.py"},
+  {"id":"code","type":"string","label":"Code","default":"with client.speak.v2.connect(\n    model=\"flux-haley-en\",\n    sample_rate=24000,\n) as conn:\n    conn.send_speak(text)\n    conn.send_flush()  # speak now\n    conn.send_close()"},
+  {"id":"highlight","type":"string","label":"Lines to highlight, like 5-6","default":"5-6"},
+  {"id":"seconds","type":"number","label":"On screen, seconds","default":6},
+  {"id":"center_y","type":"number","label":"Card center, px (between headline and captions)","default":731}
+]'>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Azeret Mono'; src: url('assets/fonts/AzeretMono-Medium.ttf'); font-weight: 500; }
+  @font-face { font-family: 'Azeret Mono'; src: url('assets/fonts/AzeretMono-Bold.ttf'); font-weight: 700; }
+  @font-face { font-family: 'Work Sans'; src: url('assets/fonts/WorkSans-Bold.ttf'); font-weight: 700; }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  /* the card sits inside the Reels/Shorts safe rectangle, x 65-1015 */
+  .card {
+    position: absolute; left: 65px; width: 950px; box-sizing: border-box;
+    background: rgba(29, 29, 29, 0.94); border: 3px solid #E042FF; border-radius: 30px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55); opacity: 0; transform-origin: 50% 60%;
+  }
+  .bar { display: flex; align-items: center; gap: 14px; padding: 24px 30px 10px; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; background: #C4C4C4; opacity: 0.5; }
+  .name { margin-left: 10px; font: 700 30px 'Work Sans', sans-serif; color: #FCFAF8; opacity: 0.85; }
+  pre { margin: 0; padding: 14px 0 30px; font: 500 38px/1.45 'Azeret Mono', monospace; color: #FCFAF8; }
+  .line { position: relative; padding: 0 30px; white-space: pre; opacity: 0; }
+  .line .hl { position: absolute; inset: 0 12px; border-radius: 10px; background: rgba(224, 66, 255, 0.22);
+              transform-origin: 0 50%; transform: scaleX(0); }
+  .line span { position: relative; }
+  .kw { color: #E042FF; font-weight: 700; } .str { color: #7CD941; } .num { color: #F7F300; }
+  .com { color: #C4C4C4; opacity: 0.75; } .fn { color: #00B2FF; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0">
+  <div class="card" id="card">
+    <div class="bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="name" id="name"></div></div>
+    <pre id="code"></pre>
+  </div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script>
+  const v = window.__hyperframes.getVariables()
+  const KW = /\b(def|return|with|as|import|from|async|await|for|in|if|else|elif|while|class|const|let|function|new|true|false|True|False|None)\b/g
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+  // a light highlighter: comments, strings, numbers, keywords, calls. Enough for snippets.
+  function paint(line) {
+    const parts = []
+    const re = /(#.*$|\/\/.*$)|("[^"]*"|'[^']*')|(\b\d[\d_.]*\b)|(\b[A-Za-z_]\w*(?=\())|([A-Za-z_]\w*)|(\s+|.)/g
+    let m
+    while ((m = re.exec(line))) {
+      const [t, com, str, num, fn, word] = m
+      if (com) parts.push(`<span class="com">${esc(t)}</span>`)
+      else if (str) parts.push(`<span class="str">${esc(t)}</span>`)
+      else if (num) parts.push(`<span class="num">${esc(t)}</span>`)
+      else if (fn) parts.push(`<span class="fn">${esc(t)}</span>`)
+      else if (word) parts.push(KW.test(word) ? `<span class="kw">${esc(word)}</span>` : esc(word))
+      else parts.push(esc(t))
+      KW.lastIndex = 0
+    }
+    return parts.join('')
+  }
+
+  const [hlFrom, hlTo] = String(v.highlight || '').split('-').map(Number)
+  const lines = String(v.code).split('\n')
+  document.getElementById('name').textContent = v.filename
+  document.getElementById('code').innerHTML = lines.map((l, i) => {
+    const n = i + 1
+    const hl = hlFrom && n >= hlFrom && n <= (hlTo || hlFrom) ? '<div class="hl"></div>' : ''
+    return `<div class="line">${hl}<span>${paint(l) || ' '}</span></div>`
+  }).join('')
+
+  const card = document.getElementById('card')
+  const total = Number(v.seconds)
+  const tl = gsap.timeline({ paused: true })
+  // place the card by its center, after layout
+  card.style.top = `${Number(v.center_y) - card.offsetHeight / 2}px`
+  tl.fromTo(card, { opacity: 0, scale: 0.88, y: 60 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: 'back.out(1.6)' }, 0)
+  tl.to('.line', { opacity: 1, duration: 0.18, stagger: 0.07 }, 0.2)
+  tl.to('.hl', { scaleX: 1, duration: 0.35, ease: 'power2.out' }, 0.25 + lines.length * 0.07)
+  tl.to(card, { opacity: 0, scale: 0.94, y: 30, duration: 0.25, ease: 'power2.in' }, total - 0.25)
+  tl.set({}, {}, total)
+  document.getElementById('root').setAttribute('data-duration', String(total))
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+</script>
+</body>
+</html>

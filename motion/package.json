@@ -1,0 +1,9 @@
+{
+  "name": "svt-motion",
+  "private": true,
+  "description": "HyperFrames compositions for svt: title cards, code pop-overs, collage B-roll",
+  "devDependencies": {
+    "gsap": "3.15.0",
+    "hyperframes": "0.8.190"
+  }
+}
