@@ -174,8 +174,11 @@ def cmd_shorts(args):
   low, high = 20.0, float(brand['shorts']['hard_max_seconds'])
   first = None
   for short in wanted:
+    sync = args.beat_sync or short.get('beat_sync', False)
+    if args.suffix:
+      short = dict(short, id=f'{short["id"]}-{args.suffix}')
     name, seconds, count = sh.build_short(rb, project, brand, data, plan, short, transcripts, fps,
-                                          project_dir / 'shorts', args.replace)
+                                          project_dir / 'shorts', args.replace, beat_sync=sync)
     first = first or name
     flag = '' if low <= seconds <= high else f'  outside {low:.0f}-{high:.0f}s'
     print(f'  {name}: {seconds:.1f}s from {count} piece(s){flag}')
@@ -183,6 +186,11 @@ def cmd_shorts(args):
     if project.GetTimelineByIndex(index).GetName() == first:
       project.SetCurrentTimeline(project.GetTimelineByIndex(index))
   resolve.GetProjectManager().SaveProject()
+
+
+def cmd_guide(args):
+  from . import guide
+  print(guide.face_guide(load_brand(), args.output))
 
 
 def cmd_sheet(args):
@@ -307,6 +315,9 @@ def main(argv=None):
   p.add_argument('shotlist')
   p.add_argument('--shorts-file', help='default: <project>/shorts.toml')
   p.add_argument('--only', action='append', help='build just this short id (repeatable)')
+  p.add_argument('--beat-sync', action='store_true',
+                 help='put cuts on the music beat (a short can also set beat_sync = true)')
+  p.add_argument('--suffix', help='append to each short id, to build a variant beside the original')
   p.add_argument('--takes-file')
   p.add_argument('--takes')
   p.add_argument('--project')
@@ -320,6 +331,10 @@ def main(argv=None):
   p.add_argument('--work', help='where clips.json, sheet.png and takes.toml go')
   p.add_argument('--env', action='append')
   p.set_defaults(func=cmd_ingest)
+
+  p = sub.add_parser('guide', help='face cam safe-area overlay PNG for OBS')
+  p.add_argument('-o', '--output', default=str(pathlib.Path(__file__).parent.parent / 'brand' / 'obs' / 'face-safe-area.png'))
+  p.set_defaults(func=cmd_guide)
 
   p = sub.add_parser('sheet', help='print-ready shoot sheet, pass by pass')
   p.add_argument('shotlist')

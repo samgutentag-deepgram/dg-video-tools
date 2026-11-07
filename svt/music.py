@@ -60,16 +60,16 @@ def voice_level(stretches, fallback=-18.0):
   return values[len(values) // 2] if values else fallback
 
 
-def render_bed(track, seconds, target_lufs, out_dir, fade_in=1.0, fade_out=2.5):
+def render_bed(track, seconds, target_lufs, out_dir, fade_in=1.0, fade_out=2.5, offset=0.0):
   out_dir = pathlib.Path(out_dir)
   out_dir.mkdir(parents=True, exist_ok=True)
-  key = f'{track["path"]}|{seconds:.2f}|{target_lufs:.1f}|{fade_in}|{fade_out}'
+  key = f'{track["path"]}|{seconds:.2f}|{target_lufs:.1f}|{fade_in}|{fade_out}' + (f'|{offset:.3f}' if offset else '')
   out = out_dir / f'bed-{pathlib.Path(track["file"]).stem[:40]}-{hashlib.sha1(key.encode()).hexdigest()[:8]}.wav'
   if out.is_file():
     return out
   fade_start = max(0.0, seconds - fade_out)
   run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-stream_loop', '-1', '-i', track['path'],
-       '-t', f'{seconds:.3f}',
+       '-ss', f'{offset:.3f}', '-t', f'{seconds:.3f}',
        '-af', f'loudnorm=I={target_lufs:.1f}:LRA=7:TP=-6,afade=t=in:d={fade_in},'
               f'afade=t=out:st={fade_start:.3f}:d={fade_out},aresample=48000',
        '-ac', '2', '-c:a', 'pcm_s24le', str(out)])
@@ -103,14 +103,14 @@ def stretches_from(segments_lists, fps):
   return out
 
 
-def add_bed(rb, project, timeline, start, frames, fps, wanted, stretches, project_dir, brand):
+def add_bed(rb, project, timeline, start, frames, fps, wanted, stretches, project_dir, brand, offset=0.0):
   """Render a bed for `frames` and put it on the Music track (A2) at `start`."""
   if not wanted or wanted == 'none':
     return None
   track = pick(load_library(), wanted)
   voice = voice_level(stretches)
   target = voice - float(brand['audio'].get('music_offset_db', 18))
-  bed = render_bed(track, float(frames / fps), target, pathlib.Path(project_dir) / 'music')
+  bed = render_bed(track, float(frames / fps), target, pathlib.Path(project_dir) / 'music', offset=offset)
   media_pool = project.GetMediaPool()
   clip = rb.import_into(media_pool, rb.folder(media_pool, media_pool.GetRootFolder(), 'Music'), [str(bed)])[str(bed)]
   rb.ensure_tracks(timeline, 'audio', 2, [timeline.GetTrackName('audio', 1) or 'Dialog', 'Music'])

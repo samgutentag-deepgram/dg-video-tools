@@ -370,12 +370,42 @@ def punch_points(words, length, every):
   return points
 
 
-def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir, replace):
+def beat_punch_points(words, length, every, beat_times, window=0.35):
+  """Like punch_points, but each reframe goes on the word start nearest a beat, looked
+  for between 0.65x and 1.35x the usual spacing."""
+  from .beats import nearest
+  points, last = [], 0.0
+  while True:
+    low, high = last + every * (1 - window), last + every * (1 + window)
+    options = [w['start'] for w in words if low <= w['start'] <= high and length - w['start'] >= 1.0]
+    if not options:
+      return points
+    best = min(options, key=lambda t: nearest(t, beat_times))
+    points.append(best)
+    last = best
+
+
+def _beat_plan(data, beats, short, transcripts, fps):
+  """Music offset and beat times that put the piece boundaries on beats."""
+  from . import beats as bt, music
+  track = music.pick(music.load_library(), short.get('music', 'default'))
+  period, phase, _ = bt.grid(track['path'])
+  bounds, cursor = [], 0
+  for spec in short['piece']:
+    start, end, _ = resolve_piece(beats[spec['section']], spec, transcripts, fps)
+    cursor += end - start
+    bounds.append(float(cursor / fps))
+  offset = bt.best_offset(period, phase, bounds[:-1] or [0.0])
+  return {'offset': offset, 'times': bt.times(period, phase, offset, bounds[-1] + 1), 'period': period}
+
+
+def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir, replace, beat_sync=False):
   cfg = brand['shorts']
   fmt = brand['formats']['vertical']
   layouts = cfg['layouts']
   beats = {b['id']: b for b in plan['beats']}
   shots, words, spans, cursor = [], [], [], 0
+  synced = _beat_plan(data, beats, short, transcripts, fps) if beat_sync else None
   for spec in short['piece']:
     beat = beats.get(spec['section'])
     if not beat:
@@ -399,8 +429,13 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
       if role in layout and not {'face': face, 'screen': screen}[role]:
         raise SystemExit(f'{beat["id"]}: layout {name} needs a real {role} take')
     length = end - start
-    cuts = [0] + ([round(t * fps) for t in punch_points(heard, float(length / fps), cfg['punch_every_seconds'])]
-                  if name == 'face_full' else []) + [length]
+    if synced:
+      here = float(cursor / fps)
+      local = [t - here for t in synced['times'] if here <= t < here + float(length / fps)]
+      points = beat_punch_points(heard, float(length / fps), cfg['punch_every_seconds'], local)
+    else:
+      points = punch_points(heard, float(length / fps), cfg['punch_every_seconds'])
+    cuts = [0] + ([round(t * fps) for t in points] if name == 'face_full' else []) + [length]
     for n, (a, b) in enumerate(zip(cuts, cuts[1:])):
       parts = {role: slice_segments(beat['clips'][{'face': face, 'screen': screen}[role]], start + a, start + b)
                for role in ('face', 'screen') if role in layout}
@@ -465,5 +500,15 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
   from . import music
   stretches = music.stretches_from([s['audio'] for s in shots if s.get('audio')], fps)
   music.add_bed(rb, project, timeline, 0, pos, fps, short.get('music', 'default'), stretches,
-                out_dir.parent, brand)
+                out_dir.parent, brand, offset=synced['offset'] if synced else 0.0)
+  if synced:
+    from .beats import nearest
+    cut_times = []
+    t = 0
+    for shot in shots[:-1]:
+      t += shot['frames']
+      cut_times.append(float(t / fps))
+    misses = [nearest(c, synced['times']) for c in cut_times]
+    print(f'    beat sync: {len(cut_times)} cuts, median {sorted(misses)[len(misses) // 2] * 1000:.0f} ms '
+          f'off the beat (a beat every {synced["period"] * 1000:.0f} ms)' if misses else '    beat sync: no cuts')
   return name, duration, len(short['piece'])
