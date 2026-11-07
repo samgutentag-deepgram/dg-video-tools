@@ -394,7 +394,41 @@ def _frame(item, role, framing, shot, layout, fmt):
                    focus_y=y0 + framing.get('face_focus_y', 0.45) * (y1 - y0), zoom=shot['tight'])
   else:
     framing['zoom'] = framing.get('zoom', 1.0) * shot['tight'] * layout.get(f'{role}_tight', 1.0)
-  frame_item(item, tuple(layout[role]), fmt, framing)
+    if _shrunk(role, framing, layout):
+      # punch in from the bottom edge: the face grows upward and the chin stays clear of the captions
+      framing['focus_y'] = 1.0
+  frame_item(item, _target(role, framing, layout), fmt, framing)
+
+
+def _target(role, framing, layout):
+  """Where a part goes. A shrunk face in a full-frame layout keeps the frame's shape,
+  centered, its top at shrink_top, so the chin lands above the captions."""
+  x, y, w, h = layout[role]
+  scale = framing.get('shrink', 1.0)
+  if not _shrunk(role, framing, layout):
+    return (x, y, w, h)
+  return (round(x + w * (1 - scale) / 2), layout['shrink_top'], round(w * scale), round(h * scale))
+
+
+def _shrunk(role, framing, layout):
+  return role == 'face' and framing.get('shrink', 1.0) < 1.0 and 'shrink_top' in layout
+
+
+def _backdrop(rb, media_pool, bin_, segments, layout, fmt, at_start, fps, cfg, out_dir, short_id):
+  """Behind a shrunk face: a blurred, darker copy of the same frames filling the frame."""
+  from .resolve_build import clip_fps, to_timeline
+  at = 0
+  for segment in segments:
+    clip, src_in, src_out = segment[:3]
+    framing = dict(segment[3]) if len(segment) > 3 and segment[3] else {}
+    if framing.get('shrink', 1.0) < 1.0:
+      path = popover.render_blur(clip.GetClipProperty('File Path'), clip_fps(clip), src_in, src_out, 0, 0,
+                                 cfg['shrink'], out_dir, short_id)
+      blurred = rb.import_into(media_pool, bin_, [str(path)])[str(path)]
+      item = rb.place(media_pool, blurred, 1, at_start + at, 0, min(src_out - src_in, rb.clip_frames(blurred)), 1)
+      framing['shrink'] = 1.0
+      frame_item(item, tuple(layout['face']), fmt, framing)
+    at += to_timeline(clip, src_out - src_in)
 
 
 def _blur_under(rb, media_pool, bin_, shot, layout, fmt, pop, lo, hi, pos, base, fps, cfg, out_dir, short_id):
@@ -501,6 +535,9 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
       _, items = rb.place_segments(media_pool, segments, track[role], base + pos, shot['frames'], 1)
       for item, framing in items:
         _frame(item, role, framing, shot, layout, fmt)
+      if role == 'face' and 'shrink_top' in layout:
+        _backdrop(rb, media_pool, overlay_bin, slice_segments(segments, 0, shot['frames']), layout, fmt,
+                  base + pos, fps, cfg, out_dir, short['id'])
     for pop in popovers:
       lo, hi = max(pos, pop['start']), min(pos + shot['frames'], pop['end'])
       if hi > lo:

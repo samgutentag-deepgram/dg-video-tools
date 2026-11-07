@@ -130,7 +130,7 @@ def render_blur(path, fps, src_in, src_out, fade_in, fade_out, cfg, out_dir, nam
   # blur at quarter size: the same look as a full-size blur, a fraction of the time
   video = probe(path)['video']
   chain = [f'scale=iw/4:-2', f'gblur=sigma={cfg["blur_sigma"] / 4}', f'scale={video["width"]}:{video["height"]}',
-           f'eq=brightness={-cfg["blur_dim"]}', 'format=yuva444p10le']
+           f'colorchannelmixer=rr={1 - cfg["blur_dim"]}:gg={1 - cfg["blur_dim"]}:bb={1 - cfg["blur_dim"]}', 'format=yuva444p10le']
   if fade_in:
     chain.append(f'fade=t=in:st=0:d={fade_in}:alpha=1')
   if fade_out:

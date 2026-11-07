@@ -94,6 +94,9 @@ def load_takes_file(path, data):
         'focus_y': float(take.get('focus_y', clip.get('focus_y', 0.5))),
         'zoom': float(take.get('zoom', clip.get('zoom', 1.0))),
         'content': tuple(take.get('content', clip.get('content', (0.0, 0.0, 1.0, 1.0)))),
+        # a face shot too close for vertical: shrink the picture in a full-frame short so
+        # the chin clears the captions, with a blurred copy filling the frame behind
+        'shrink': float(take.get('shrink', clip.get('shrink', 1.0))),
         # where the camera sits inside a composite recording, for a face band in shorts
         'face_box': tuple(clip['face_box']) if clip.get('face_box') else None,
       },

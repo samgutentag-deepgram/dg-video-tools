@@ -83,6 +83,11 @@ figure, not a published one: check on a phone at arm's length).
    `brand/obs/face-safe-area.png` (setup steps: `docs/obs-setup.md`): add it in OBS as an image source over the camera,
    visible in the preview only. Keep your whole head in its fuchsia box, eyes on its
    line: that keeps the face clear of the headline and the captions, even on a punch-in.
+   Away from the desk, frame wider than you need, with room above the head and below
+   the chin, so the crop has space. A take shot too close (anything before the guide)
+   gets `shrink = 0.65` on its clip in `takes.toml`: in a full-frame short the picture
+   shrinks and lifts so the chin clears the captions, over a blurred, darker copy of
+   itself, and punch-ins grow upward from the bottom edge.
 9. Mic on in every pass.
 10. Say the result out loud as it appears; that line becomes a caption and a cut point.
 11. The cold open is to camera, in the face pass: every cut and every short opens on it
