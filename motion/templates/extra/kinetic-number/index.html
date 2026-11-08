@@ -18,12 +18,12 @@
 <style>
   #root { width: 1920px; height: 1080px; }
   #wrap { left: 0; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  #numrow { display: flex; align-items: baseline; font-weight: 900; font-size: 440px; line-height: 1; letter-spacing: -0.04em;
+  #numrow { display: flex; align-items: flex-end; font-weight: 900; font-size: 440px; line-height: 1; letter-spacing: -0.04em;
             text-shadow: 0 10px 50px rgba(0,0,0,0.35); }
   .col { height: 1em; overflow: hidden; display: inline-block; }
   .strip { display: flex; flex-direction: column; }
   .strip span { height: 1em; display: block; text-align: center; font-variant-numeric: tabular-nums; }
-  #suffix { font-weight: 800; font-size: 120px; margin-left: 30px; letter-spacing: -0.02em; }
+  #suffix { font-weight: 800; font-size: 0.27em; margin: 0 0 0.12em 0.07em; letter-spacing: -0.02em; line-height: 1; }
   #rule { width: 220px; height: 10px; margin: 26px 0 30px; transform-origin: 50% 50%; }
   #label { font-weight: 500; font-size: 56px; text-shadow: 0 3px 20px rgba(0,0,0,0.4); }
   #source { margin-top: 18px; font: 500 24px var(--mono); }
@@ -48,6 +48,10 @@
   K.text('#source', v.source)
   if (!v.source) K.$('#source').remove()
   const box = K.$('#digits')
+  // fit with the plain number first: the digit strips are 10x taller than what shows
+  box.textContent = String(v.value)
+  K.fit('#numrow', 1500, 520)
+  box.textContent = ''
   const cols = []
   for (const ch of String(v.value)) {
     const col = document.createElement('span')
@@ -64,7 +68,6 @@
     }
     box.appendChild(col)
   }
-  K.fit('#numrow', 1500, 520)
   K.theme(v)
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })

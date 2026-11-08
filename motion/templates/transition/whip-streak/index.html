@@ -50,8 +50,8 @@
     tl.fromTo(s.el, { x: from }, { x: to, duration: (T - s.delay) * s.speed, ease: 'none' }, s.delay)
   })
   // the panel: in from the far side, skewed like motion blur, full cover at the midpoint
-  tl.fromTo('#panel', { x: -sign * 2800, skewX: sign * 30 }, { x: 0, skewX: 0, duration: mid, ease: 'power4.in' }, 0)
-  tl.to('#panel', { x: sign * 2800, skewX: -sign * 30, duration: mid, ease: 'power4.out' }, mid + 1 / 30)
+  tl.fromTo('#panel', { x: -sign * 2800, skewX: sign * 30 }, { x: 0, skewX: 0, duration: mid - 1 / 30, ease: 'power4.in' }, 0)
+  tl.to('#panel', { x: sign * 2800, skewX: -sign * 30, duration: mid - 2 / 30, ease: 'power4.out' }, mid + 2 / 30)  // hold the cover about 3 frames
   K.done(tl, T)
   window.__timelines = window.__timelines || {}
   window.__timelines['root'] = tl

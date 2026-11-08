@@ -28,11 +28,11 @@
 <script>
   const v = K.vars()
   const r = K.rng(v.seed)
-  // a sheet with a torn right edge: jagged polygon, the left side straight (it starts off frame)
+  // a sheet torn on both long edges (the trailing edge shows on the way out)
   const torn = () => {
-    const p = ['0% 0%']
+    const p = []
     for (let y = 0; y <= 100; y += 2.5) p.push(`${(95 + r() * 5).toFixed(2)}% ${y}%`)
-    p.push('0% 100%')
+    for (let y = 100; y >= 0; y -= 2.5) p.push(`${(r() * 4).toFixed(2)}% ${y}%`)
     return `polygon(${p.join(',')})`
   }
   const f1 = K.$('#f1'), f2 = K.$('#f2')

@@ -25,7 +25,8 @@
   #ph img { height: 100%; display: block; }
   #silhouette { bottom: 0; width: 460px; height: 560px; }
   #headline { top: 0; bottom: 0; width: 700px; display: flex; flex-direction: column; justify-content: center;
-              font-weight: 900; font-size: 128px; line-height: 0.98; letter-spacing: -0.04em; white-space: pre-line; }
+}
+  #hl { font-weight: 900; font-size: 128px; line-height: 0.98; letter-spacing: -0.04em; white-space: pre; }
   .hero { position: relative; display: inline; padding: 0 0.08em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   #tag { bottom: 48px; font: 700 26px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
   #logo { top: 40px; right: 48px; height: 34px; }
@@ -41,7 +42,7 @@
   <div id="circle" class="abs" data-bg="shape"></div>
   <div id="ph" class="abs"></div>
   <svg id="silhouette" class="abs" viewBox="0 0 460 560"><circle cx="230" cy="170" r="110" fill="rgba(252,250,248,0.18)"/><path d="M20 560 C20 380 120 310 230 310 C340 310 440 380 440 560 Z" fill="rgba(252,250,248,0.18)"/><text x="230" y="470" text-anchor="middle" font-family="Azeret Mono" font-size="22" fill="rgba(252,250,248,0.6)">photo goes here</text></svg>
-  <div id="headline" class="abs" data-c="ink"></div>
+  <div id="headline" class="abs"><div id="hl" data-c="ink"></div></div>
   <div id="tag" class="abs" data-c="light_gray"></div>
   <img id="logo" class="abs" alt="">
 </div>
@@ -56,9 +57,9 @@
   const hero = String(v.hero || '')
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
   const i = hero ? head.indexOf(hero) : -1
-  K.$('#headline').innerHTML = i < 0 ? esc(head)
+  K.$('#hl').innerHTML = i < 0 ? esc(head)
     : `${esc(head.slice(0, i))}<span class="hero" data-bg="accent" data-c="off_black">${esc(hero)}</span>${esc(head.slice(i + hero.length))}`
-  K.fit('#headline', 700, 560)
+  K.fit('#hl', 700, 560)
   if (v.photo) {
     K.$('#silhouette').remove()
     const img = document.createElement('img'); img.src = v.photo; K.$('#ph').appendChild(img)
