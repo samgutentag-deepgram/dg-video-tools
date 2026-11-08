@@ -49,6 +49,8 @@
 <script src="assets/gsap.min.js"></script>
 <script src="assets/kit.js"></script>
 <script>
+// wait for the brand fonts so text fits are measured on the real glyphs
+K.ready(() => {
   const v = K.vars()
   K.root.classList.add(String(v.layout).toLowerCase() === 'right' ? 'R' : 'L')
   K.$('#logo').src = v.logo
@@ -69,6 +71,7 @@
   K.done(tl, Number(v.seconds))
   window.__timelines = window.__timelines || {}
   window.__timelines['root'] = tl
+})
 </script>
 </body>
 </html>

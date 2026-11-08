@@ -15,6 +15,16 @@
     PALETTE, root, W, H,
     vertical: H > W,
 
+    // Run the template once the brand fonts are loaded, so K.fit measures the real glyphs.
+    // document.fonts.ready alone resolves too early: @font-face files only start loading once
+    // text that uses them is laid out. HyperFrames waits for the timeline to be registered.
+    ready(fn) {
+      const faces = ['400', '500', '600', '700', '800', '900'].map(w => `${w} 100px "Work Sans"`)
+        .concat(['400', '500', '700'].map(w => `${w} 100px "Azeret Mono"`))
+      Promise.all(faces.map(f => document.fonts.load(f).catch(() => null)))
+        .then(() => fn(), () => fn())
+    },
+
     vars() {
       const v = (window.__hyperframes && window.__hyperframes.getVariables()) || {}
       return v

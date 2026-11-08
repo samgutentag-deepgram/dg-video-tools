@@ -51,6 +51,8 @@
 <script src="assets/gsap.min.js"></script>
 <script src="assets/kit.js"></script>
 <script>
+// wait for the brand fonts so text fits are measured on the real glyphs
+K.ready(() => {
   const v = K.vars()
   K.text('#bl', v.before_label); K.text('#bv', v.before_value); K.text('#bn', v.before_note)
   K.text('#al', v.after_label); K.text('#av', v.after_value); K.text('#an', v.after_note)
@@ -73,6 +75,7 @@
   K.done(tl, T)
   window.__timelines = window.__timelines || {}
   window.__timelines['root'] = tl
+})
 </script>
 </body>
 </html>

@@ -30,12 +30,15 @@
 <script src="assets/kit.js"></script>
 <script src="main.js"></script>
 <script>
+// wait for the brand fonts so text fits are measured on the real glyphs
+K.ready(() => {
   const v = K.vars()
   K.music(v)
   const tl = build(v)
   K.done(tl, v.seconds)
   window.__timelines = window.__timelines || {}
   window.__timelines['root'] = tl
+})
 </script>
 </body>
 </html>

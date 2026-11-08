@@ -14,7 +14,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="description" content="Caption style samples for shorts (9:16): the brand caption, Work Sans ExtraBold 74, 2 to 4 words, the active word in fuchsia, with an outline (face), a box (screen) or a word block (pop).">
-<meta name="still" content="1.0">
+<meta name="still" content="1.2">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
   #root { width: 1080px; height: 1920px; }
@@ -23,7 +23,7 @@
   .w { display: inline-block; white-space: pre; position: relative; }
   .s-stroke .w { paint-order: stroke fill; -webkit-text-stroke: 14px; }
   .s-box .in { padding: 10px 26px 14px; border-radius: 14px; }
-  .s-pop .w .bg { position: absolute; left: -10px; right: -2px; top: 4%; bottom: 0; border-radius: 10px; transform: scale(0); }
+  .s-pop .w .bg { position: absolute; left: -10px; right: -2px; top: 4%; bottom: 0; border-radius: 10px; }
   .s-pop .w .t { position: relative; }
 </style>
 </head>
@@ -32,6 +32,8 @@
 <script src="assets/gsap.min.js"></script>
 <script src="assets/kit.js"></script>
 <script>
+// wait for the brand fonts so text fits are measured on the real glyphs
+K.ready(() => {
   const v = K.vars()
   const style = String(v.style).toLowerCase()
   const words = String(v.text).split(/\s+/).filter(Boolean)
@@ -55,7 +57,7 @@
       t.textContent = w + (k < ch.length - 1 ? ' ' : '')
       s.style.color = ink
       if (style === 'stroke') s.style.webkitTextStroke = `14px ${outline}`
-      if (style === 'pop') s.querySelector('.bg').style.background = active
+      if (style === 'pop') { s.querySelector('.bg').style.background = active; gsap.set(s.querySelector('.bg'), { scale: 0 }) }
       inner.appendChild(s)
     })
     c.appendChild(inner)
@@ -72,8 +74,8 @@
     c.querySelectorAll('.w').forEach((w, k) => {
       const tw = t + k * ws
       if (style === 'pop') {
-        tl.to(w.querySelector('.bg'), { scale: 1, duration: 0.1, ease: 'back.out(2)' }, tw)
-        tl.set(w, { color: K.color('off_black') }, tw)
+        tl.fromTo(w.querySelector('.bg'), { scale: 0 }, { scale: 1, duration: 0.1, ease: 'back.out(2)' }, tw)
+        tl.set(w, { color: K.color('off_black') }, tw + 0.04)  // after the block has started to grow
         tl.to(w.querySelector('.bg'), { scale: 0, duration: 0.08 }, tw + ws)
         tl.set(w, { color: ink }, tw + ws)
       } else {
@@ -87,6 +89,7 @@
   K.done(tl, T)
   window.__timelines = window.__timelines || {}
   window.__timelines['root'] = tl
+})
 </script>
 </body>
 </html>

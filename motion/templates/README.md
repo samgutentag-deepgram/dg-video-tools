@@ -59,8 +59,9 @@ npx hyperframes render templates/lower-third/clean-bar --format mov --fps 30000/
 - **Photos**: `photo` (lower-third `photo-circle`, `extra/follow-nudge`, `extra/thumbnail`) and
   `image` (`intro/editorial-collage`). Put the file inside `motion/templates/` (for example
   `motion/templates/assets/photos/sam.png`, gitignore it if it is large) and pass the path
-  relative to the template folder, like `assets/photos/sam.png`. Files outside the template
-  folder do not load, because the renderer serves only the template folder.
+  relative to the template folder, like `assets/photos/sam.png`. Keep files under
+  `motion/templates/`: the renderer serves the template folder, and absolute paths were not
+  tested.
 - **Music**: `music`, `music_offset` (where to start in the track), `music_volume`. Intros and
   outros carry the music inside the MOV. `assets/music` links to `~/VideoContent/music` (an
   absolute link: it works on this Mac only). Default is the `intro` track from `music.toml`,
@@ -116,8 +117,14 @@ preview MP4 for a quick motion check.
   properties changed at runtime into the rendered frames (text came out black). Elements opt in
   with `data-c="ink"` (text color), `data-bg`, `data-bd` (border), `data-fill`, `data-stroke`,
   naming a variable or a brand color, and `K.theme(v)` paints them.
+- **Every template builds inside `K.ready(() => { ... })`**, which waits for the brand fonts.
+  Without it, text was measured in a fallback font and the real glyphs overflowed their box.
 - Each timeline is a paused GSAP timeline registered as `window.__timelines['root']`, with
-  `data-duration` set from `seconds` at load. Text that changes over time (typing, counters)
+  `data-duration` set from `seconds` at load. Do not add a static `data-duration` to the root:
+  it overrides the script, so a `seconds` change is ignored.
+- `npx hyperframes lint` flags the two-format templates (index.html plus vertical.html, with the
+  timeline built in main.js) as missing a duration and as two roots. Both are expected here:
+  each file renders on its own with `-c`, and the duration is set at load. Text that changes over time (typing, counters)
   updates from a tween's `onUpdate`, so any frame renders the same when seeked.
 
 ## Catalog
