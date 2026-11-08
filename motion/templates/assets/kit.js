@@ -1,0 +1,145 @@
+// Shared helpers for every template. Load after gsap.min.js:
+//   <script src="assets/gsap.min.js"></script><script src="assets/kit.js"></script>
+// Everything a person edits lives in the template's data-composition-variables, not here.
+(function () {
+  const PALETTE = {
+    fuchsia: '#E042FF', off_white: '#FCFAF8', off_black: '#1D1D1D', brass: '#F7F300',
+    bakelite: '#FA8100', clay: '#EB2A2E', led: '#7F39FF', glass: '#00B2FF',
+    phosphor: '#7CD941', light_gray: '#C4C4C4', pure_black: '#000000', pure_white: '#FFFFFF',
+  }
+  const root = document.getElementById('root')
+  const W = Number(root.dataset.width)
+  const H = Number(root.dataset.height)
+
+  const K = {
+    PALETTE, root, W, H,
+    vertical: H > W,
+
+    vars() {
+      const v = (window.__hyperframes && window.__hyperframes.getVariables()) || {}
+      return v
+    },
+
+    // a variable color can be a brand name from brand.toml ("fuchsia", "glass") or any hex
+    color(x, fallback) {
+      if (!x) return fallback || PALETTE.fuchsia
+      const key = String(x).trim().toLowerCase().replace(/[\s-]/g, '_')
+      return PALETTE[key] || x
+    },
+
+    // Paint color variables onto elements as inline styles. Elements opt in with attributes
+    // naming a variable: data-c="ink" (text color), data-bg="accent" (background),
+    // data-bd="accent" (border color), data-fill="accent" (svg fill), data-stroke (svg stroke).
+    // CSS custom properties changed at runtime did not reach the rendered frames in
+    // HyperFrames 0.8.190 (text came out black), so colors go on each element directly.
+    // Call it after building any elements that carry these attributes.
+    theme(v, scope) {
+      const base = scope || document
+      // a variable name resolves to its value; anything else is taken as a brand name or hex
+      const pick = name => (name in v ? (v[name] === '' ? null : K.color(v[name])) : K.color(name))
+      const rules = [['c', 'color'], ['bg', 'background'], ['bd', 'borderColor'], ['fill', 'fill'], ['stroke', 'stroke']]
+      for (const [attr, prop] of rules) {
+        base.querySelectorAll(`[data-${attr}]`).forEach(el => {
+          const val = pick(el.getAttribute(`data-${attr}`))
+          if (!val) return
+          if (prop === 'fill' || prop === 'stroke') el.setAttribute(prop, val)
+          else el.style[prop] = val
+        })
+      }
+    },
+
+    $(sel) { return document.querySelector(sel) },
+    $$(sel) { return Array.from(document.querySelectorAll(sel)) },
+
+    // set text; a literal \n in a variable becomes a line break (elements use white-space: pre-line)
+    text(sel, str) {
+      const el = typeof sel === 'string' ? K.$(sel) : sel
+      if (el) el.textContent = String(str == null ? '' : str).replace(/\\n/g, '\n')
+      return el
+    },
+
+    // wrap each character (or word) in a span so it can animate on its own
+    split(sel, by) {
+      const el = typeof sel === 'string' ? K.$(sel) : sel
+      const txt = el.textContent
+      el.textContent = ''
+      const parts = by === 'words' ? txt.split(/(\s+)/) : Array.from(txt)
+      const out = []
+      for (const p of parts) {
+        if (p === '\n') { el.appendChild(document.createElement('br')); continue }
+        if (/^\s+$/.test(p) && by === 'words') { el.appendChild(document.createTextNode(p)); continue }
+        const s = document.createElement('span')
+        s.className = by === 'words' ? 'w' : 'c'
+        s.style.display = 'inline-block'
+        s.style.whiteSpace = 'pre'
+        s.textContent = p
+        el.appendChild(s)
+        out.push(s)
+      }
+      return out
+    },
+
+    // shrink an element's font size until it fits the box. Long words never clip.
+    fit(sel, maxW, maxH) {
+      const el = typeof sel === 'string' ? K.$(sel) : sel
+      if (!el) return
+      let size = parseFloat(getComputedStyle(el).fontSize)
+      let guard = 0
+      // measure the text itself, not its box: a full-width block is always as wide as its parent
+      const range = document.createRange()
+      const box = () => { range.selectNodeContents(el); return range.getBoundingClientRect() }
+      while (guard++ < 200 && size > 8 && (box().width > maxW + 1 || (maxH && box().height > maxH + 1))) {
+        size *= 0.96
+        el.style.fontSize = size + 'px'
+      }
+      return size
+    },
+
+    // deterministic random numbers, so every render of the same variables matches
+    rng(seed) {
+      let a = (Number(seed) || 1) >>> 0
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0
+        let t = Math.imul(a ^ (a >>> 15), 1 | a)
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+      }
+    },
+
+    // speech-shaped bar heights 0..1: syllable bumps under a phrase envelope
+    voice(n, seed) {
+      const r = K.rng(seed || 7)
+      const out = []
+      let syll = 0
+      for (let i = 0; i < n; i++) {
+        const x = i / (n - 1)
+        const env = Math.sin(Math.PI * x) ** 0.6
+        if (i % 4 === 0) syll = 0.35 + r() * 0.65
+        out.push(Math.max(0.06, env * syll * (0.7 + r() * 0.3)))
+      }
+      return out
+    },
+
+    // optional music: a static <audio id="music"> in the template; empty path = silent
+    music(v) {
+      const a = document.getElementById('music')
+      if (!a) return
+      if (!v.music) { a.remove(); return }
+      a.setAttribute('src', v.music)
+      if (v.music_offset) a.setAttribute('data-media-start', String(v.music_offset))
+      if (v.music_volume != null) a.setAttribute('data-volume', String(v.music_volume))
+    },
+
+    // finish: hold to the full length and hand the paused timeline to HyperFrames
+    done(tl, seconds) {
+      const total = Number(seconds)
+      tl.set({}, {}, total)
+      root.setAttribute('data-duration', String(total))
+      const a = document.getElementById('music')
+      if (a) a.setAttribute('data-duration', String(total))
+      window.__timelines = window.__timelines || {}
+      window.__timelines.root = tl
+    },
+  }
+  window.K = K
+})()

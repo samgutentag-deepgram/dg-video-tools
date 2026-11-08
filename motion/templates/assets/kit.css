@@ -1,0 +1,26 @@
+/* Shared by every template: brand fonts, brand colors as CSS variables, a transparent stage.
+   Colors come from brand/brand.toml [palette]. Templates paint colors from their
+   variables at runtime through K.theme, so edit the variable, not this file. */
+@font-face { font-family: 'Work Sans'; src: url('fonts/WorkSans-Regular.ttf'); font-weight: 400; }
+@font-face { font-family: 'Work Sans'; src: url('fonts/WorkSans-Medium.ttf'); font-weight: 500; }
+@font-face { font-family: 'Work Sans'; src: url('fonts/WorkSans-SemiBold.ttf'); font-weight: 600; }
+@font-face { font-family: 'Work Sans'; src: url('fonts/WorkSans-Bold.ttf'); font-weight: 700; }
+@font-face { font-family: 'Work Sans'; src: url('fonts/WorkSans-ExtraBold.ttf'); font-weight: 800; }
+@font-face { font-family: 'Work Sans'; src: url('fonts/WorkSans-Black.ttf'); font-weight: 900; }
+@font-face { font-family: 'Azeret Mono'; src: url('fonts/AzeretMono-Regular.ttf'); font-weight: 400; }
+@font-face { font-family: 'Azeret Mono'; src: url('fonts/AzeretMono-Medium.ttf'); font-weight: 500; }
+@font-face { font-family: 'Azeret Mono'; src: url('fonts/AzeretMono-Bold.ttf'); font-weight: 700; }
+
+:root {
+  --fuchsia: #E042FF; --off-white: #FCFAF8; --off-black: #1D1D1D;
+  --brass: #F7F300; --bakelite: #FA8100; --clay: #EB2A2E; --led: #7F39FF;
+  --glass: #00B2FF; --phosphor: #7CD941; --light-gray: #C4C4C4;
+  /* static brand colors only: runtime colors go on elements through K.theme (data-c, data-bg) */
+  --sans: 'Work Sans', sans-serif; --mono: 'Azeret Mono', monospace;
+}
+html, body { margin: 0; padding: 0; background: transparent; }
+#root { position: relative; overflow: hidden; background: transparent; font-family: var(--sans); color: #FCFAF8; }
+#root * { box-sizing: border-box; }
+.abs { position: absolute; }
+.mono { font-family: var(--mono); }
+.nowrap { white-space: nowrap; }

@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Build motion/renders/templates/index.html: one grid per category, every template's looping
+preview, its variables, and the command that renders it. Reads the .json that render.py writes.
+
+    python3 motion/templates/tools/gallery.py
+"""
+import html
+import json
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+TEMPLATES = HERE.parent
+OUT_ROOT = TEMPLATES.parent / 'renders' / 'templates'
+
+CATEGORIES = [
+    ('intro', 'Intro bumpers', '2 to 4 s, picture and music. Alpha MOV carries the music track; mute it in Resolve to use the picture alone.'),
+    ('outro', 'Outro bumpers', 'Short outros, plus end-screen versions that hold 20 s with clear boxes for the YouTube end-screen elements.'),
+    ('lower-third', 'Lower thirds', 'Name and title, plus topic or link variants. 16:9 and 9:16.'),
+    ('popover', 'Pop-overs', 'Callouts that are not code: stat, quote, link, terminal one-liner, tip or warning, docs pointer.'),
+    ('transition', 'Transitions', 'Put the MOV on the track above the cut, centered on it. Each one fully covers the frame at its midpoint.'),
+    ('extra', 'Extras', 'Chapter cards, shorts progress bar, follow nudge, kinetic number, before and after, caption styles, thumbnails.'),
+]
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def card(rec):
+    name = rec['name']
+    vert = rec['height'] > rec['width']
+    vars_rows = ''.join(
+        f'<tr><td><code>{esc(v["id"])}</code></td><td>{esc(v.get("default", ""))}</td></tr>'
+        for v in rec['variables'])
+    cmd = rec['command']
+    example = next((v for v in rec['variables'] if v.get('type') == 'string'), None)
+    if example:
+        cmd += f" --variables '{{\"{example['id']}\":\"...\"}}'"
+    return f'''
+<article class="card{' vertical' if vert else ''}">
+  <video src="{esc(rec['category'])}/{esc(name)}.mp4" autoplay loop muted playsinline controls preload="metadata"></video>
+  <div class="body">
+    <h3>{esc(rec['style'])}{' <span class="tag">9:16</span>' if vert else ' <span class="tag">16:9</span>'}</h3>
+    <p>{esc(rec['description'])}</p>
+    <p class="files"><a href="{esc(rec['category'])}/{esc(name)}.mov">alpha MOV</a> ·
+      <a href="{esc(rec['category'])}/{esc(name)}.png">PNG still</a> ·
+      <a href="{esc(rec['category'])}/{esc(name)}-check.png">check frame</a> ·
+      {rec['frames'] / (30000 / 1001):.1f} s</p>
+    <details><summary>Variables ({len(rec['variables'])})</summary>
+      <table>{vars_rows}</table></details>
+    <pre>{esc(cmd)}</pre>
+  </div>
+</article>'''
+
+
+def main():
+    recs = [json.loads(p.read_text()) for p in sorted(OUT_ROOT.glob('*/*.json'))]
+    sections = []
+    total = 0
+    for key, title, blurb in CATEGORIES:
+        items = [r for r in recs if r['category'] == key]
+        styles = sorted({r['style'] for r in items})
+        built = sorted(p.parent.name for p in (TEMPLATES / key).glob('*/index.html'))
+        missing = [s for s in built if s not in styles]
+        total += len(items)
+        body = ''.join(card(r) for r in sorted(items, key=lambda r: (r['style'], r['name'])))
+        if not items:
+            body = '<p class="empty">Not rendered yet.</p>'
+        note = f'<p class="empty">Built but not rendered: {esc(", ".join(missing))}</p>' if missing else ''
+        sections.append(f'''
+<section id="{key}">
+  <h2>{esc(title)} <span class="count">{len(styles)} styles, {len(items)} renders</span></h2>
+  <p class="blurb">{esc(blurb)}</p>
+  {note}
+  <div class="grid">{body}</div>
+</section>''')
+    nav = ' · '.join(f'<a href="#{k}">{esc(t)}</a>' for k, t, _ in CATEGORIES)
+    page = f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion templates</title>
+<style>
+  :root {{ --bg: #FCFAF8; --fg: #1D1D1D; --muted: #666; --card: #fff; --line: #ddd; --code: #f2efe9; }}
+  :root[data-theme="dark"] {{ --bg: #1D1D1D; --fg: #FCFAF8; --muted: #aaa; --card: #262626; --line: #3a3a3a; --code: #2e2e2e; }}
+  @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ --bg: #1D1D1D; --fg: #FCFAF8; --muted: #aaa; --card: #262626; --line: #3a3a3a; --code: #2e2e2e; }} }}
+  body {{ margin: 0; padding: 24px 32px 64px; background: var(--bg); color: var(--fg); font: 16px/1.5 Georgia, serif; }}
+  h1, h2, h3, nav, .tag, .count, summary, .files {{ font-family: -apple-system, system-ui, sans-serif; }}
+  h1 {{ margin: 0 0 4px; }} h2 {{ margin: 48px 0 4px; border-bottom: 2px solid #E042FF; padding-bottom: 6px; }}
+  .count {{ font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 8px; }}
+  .blurb, .empty {{ color: var(--muted); margin: 6px 0 16px; }}
+  nav a, .files a {{ color: inherit; }}
+  .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 20px; }}
+  .card {{ background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }}
+  .card video {{ display: block; width: 100%; background: #000; }}
+  .card.vertical video {{ max-height: 520px; object-fit: contain; }}
+  .body {{ padding: 12px 16px 16px; }}
+  h3 {{ margin: 0 0 4px; font-size: 18px; }}
+  .tag {{ font-size: 12px; font-weight: 500; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; color: var(--muted); }}
+  p {{ margin: 4px 0; }} .files {{ font-size: 13px; color: var(--muted); }}
+  table {{ border-collapse: collapse; font-size: 13px; width: 100%; margin-top: 6px; }}
+  td {{ border-top: 1px solid var(--line); padding: 3px 6px; vertical-align: top; word-break: break-word; }}
+  pre {{ background: var(--code); padding: 8px 10px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; word-break: break-all; margin: 10px 0 0; }}
+  #theme-toggle {{ position: fixed; top: 16px; right: 16px; font: 13px system-ui; padding: 6px 10px; border-radius: 6px;
+                  border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }}
+  @media (max-width: 560px) {{ body {{ padding: 16px; }} .grid {{ grid-template-columns: 1fr; }} }}
+  @media print {{ #theme-toggle, video {{ display: none; }} }}
+</style></head>
+<body>
+<button id="theme-toggle" type="button">Toggle theme</button>
+<h1>Motion templates</h1>
+<p class="blurb">{total} renders. Each preview shows the alpha MOV over a dark and a light test background, side by side.
+Edit words, colors, logo, music and timing with <code>--variables</code>; see <code>motion/templates/README.md</code>.</p>
+<nav>{nav}</nav>
+{''.join(sections)}
+<script>
+  const t = document.getElementById('theme-toggle')
+  try {{ const s = localStorage.getItem('theme'); if (s) document.documentElement.dataset.theme = s }} catch (e) {{}}
+  t.addEventListener('click', () => {{
+    const dark = document.documentElement.dataset.theme
+      ? document.documentElement.dataset.theme === 'dark'
+      : matchMedia('(prefers-color-scheme: dark)').matches
+    document.documentElement.dataset.theme = dark ? 'light' : 'dark'
+    try {{ localStorage.setItem('theme', document.documentElement.dataset.theme) }} catch (e) {{}}
+  }})
+</script>
+</body></html>
+'''
+    OUT_ROOT.mkdir(parents=True, exist_ok=True)
+    (OUT_ROOT / 'index.html').write_text(page)
+    print(f'gallery: {total} renders -> {OUT_ROOT / "index.html"}')
+
+
+if __name__ == '__main__':
+    main()
