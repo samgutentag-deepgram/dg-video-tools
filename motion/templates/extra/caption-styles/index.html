@@ -1,0 +1,92 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"text","type":"string","label":"What is said","default":"Send a flush and the audio starts while the model is still talking"},
+  {"id":"style","type":"string","label":"stroke (over a face), box (over a screen), or pop (word block)","default":"stroke"},
+  {"id":"words_per_chunk","type":"number","label":"Words on screen at a time (brand: 2 to 4)","default":3},
+  {"id":"word_seconds","type":"number","label":"Seconds per word (even timing for the sample)","default":0.3},
+  {"id":"center_y","type":"number","label":"Caption center, px (brand: 1100, or 1150 over a face)","default":1100},
+  {"id":"size","type":"number","label":"Font size, px (brand: 74)","default":74},
+  {"id":"active","type":"string","label":"Active word color","default":"fuchsia"},
+  {"id":"ink","type":"string","label":"Other words color","default":"off_white"},
+  {"id":"outline","type":"string","label":"Outline or box color","default":"off_black"},
+  {"id":"seconds","type":"number","label":"Length, seconds; 0 = fit the text","default":0}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Caption style samples for shorts (9:16): the brand caption, Work Sans ExtraBold 74, 2 to 4 words, the active word in fuchsia, with an outline (face), a box (screen) or a word block (pop).">
+<meta name="still" content="1.0">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1080px; height: 1920px; }
+  .chunk { position: absolute; left: 65px; width: 895px; text-align: center; opacity: 0; }
+  .chunk .in { display: inline-block; max-width: 860px; font-weight: 800; line-height: 1.12; }
+  .w { display: inline-block; white-space: pre; position: relative; }
+  .s-stroke .w { paint-order: stroke fill; -webkit-text-stroke: 14px; }
+  .s-box .in { padding: 10px 26px 14px; border-radius: 14px; }
+  .s-pop .w .bg { position: absolute; left: -10px; right: -2px; top: 4%; bottom: 0; border-radius: 10px; transform: scale(0); }
+  .s-pop .w .t { position: relative; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0"></div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  const v = K.vars()
+  const style = String(v.style).toLowerCase()
+  const words = String(v.text).split(/\s+/).filter(Boolean)
+  const per = Math.max(1, Number(v.words_per_chunk))
+  const ws = Number(v.word_seconds)
+  const active = K.color(v.active), ink = K.color(v.ink), outline = K.color(v.outline)
+  const chunks = []
+  for (let i = 0; i < words.length; i += per) chunks.push(words.slice(i, i + per))
+  const els = chunks.map(ch => {
+    const c = document.createElement('div')
+    c.className = 'chunk s-' + style
+    const inner = document.createElement('div')
+    inner.className = 'in'
+    inner.style.fontSize = v.size + 'px'
+    if (style === 'box') inner.style.background = outline + 'CC'  // 80% box (brand.toml box_opacity)
+    ch.forEach((w, k) => {
+      const s = document.createElement('span')
+      s.className = 'w'
+      s.innerHTML = style === 'pop' ? `<span class="bg"></span><span class="t"></span>` : ''
+      const t = style === 'pop' ? s.querySelector('.t') : s
+      t.textContent = w + (k < ch.length - 1 ? ' ' : '')
+      s.style.color = ink
+      if (style === 'stroke') s.style.webkitTextStroke = `14px ${outline}`
+      if (style === 'pop') s.querySelector('.bg').style.background = active
+      inner.appendChild(s)
+    })
+    c.appendChild(inner)
+    K.root.appendChild(c)
+    c.style.top = (Number(v.center_y) - c.offsetHeight / 2) + 'px'
+    return c
+  })
+  const T = Number(v.seconds) > 0 ? Number(v.seconds) : words.length * ws + 0.5
+  const tl = gsap.timeline({ paused: true })
+  let t = 0.1
+  els.forEach((c, ci) => {
+    tl.set(c, { opacity: 1 }, t)
+    tl.fromTo(c, { scale: 0.92 }, { scale: 1, duration: 0.12, ease: 'back.out(2)' }, t)
+    c.querySelectorAll('.w').forEach((w, k) => {
+      const tw = t + k * ws
+      if (style === 'pop') {
+        tl.to(w.querySelector('.bg'), { scale: 1, duration: 0.1, ease: 'back.out(2)' }, tw)
+        tl.set(w, { color: K.color('off_black') }, tw)
+        tl.to(w.querySelector('.bg'), { scale: 0, duration: 0.08 }, tw + ws)
+        tl.set(w, { color: ink }, tw + ws)
+      } else {
+        tl.set(w, { color: active }, tw)
+        tl.set(w, { color: ink }, tw + ws)
+      }
+    })
+    t += c.querySelectorAll('.w').length * ws
+    tl.set(c, { opacity: 0 }, t)
+  })
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+</script>
+</body>
+</html>

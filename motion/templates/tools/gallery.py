@@ -34,7 +34,7 @@ def card(rec):
         for v in rec['variables'])
     cmd = rec['command']
     example = next((v for v in rec['variables'] if v.get('type') == 'string'), None)
-    if example:
+    if example and '--variables' not in cmd:
         cmd += f" --variables '{{\"{example['id']}\":\"...\"}}'"
     return f'''
 <article class="card{' vertical' if vert else ''}">

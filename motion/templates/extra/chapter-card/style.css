@@ -1,0 +1,12 @@
+#band { left: 0; right: 0; transform-origin: 50% 50%; }
+#wrap { left: 192px; right: 192px; display: flex; align-items: center; gap: 56px; }
+#numbox { overflow: hidden; flex: none; }
+#num { font-weight: 900; font-size: 260px; line-height: 0.95; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+#text { flex: 1; min-width: 0; }
+#label { font: 500 28px var(--mono); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 12px; }
+#titlebox { overflow: hidden; }
+#title { font-weight: 700; font-size: 96px; line-height: 1.04; letter-spacing: -0.025em; }
+#rule { width: 160px; height: 8px; margin-top: 26px; transform-origin: 0 50%; }
+.v #wrap { left: 105px; right: 120px; flex-direction: column; align-items: flex-start; gap: 10px; }
+.v #num { font-size: 300px; }
+.v #title { font-size: 104px; }

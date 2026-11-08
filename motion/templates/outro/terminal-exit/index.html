@@ -1,0 +1,97 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"heading","type":"string","label":"Comment line at the top","default":"# thanks for watching"},
+  {"id":"rows","type":"string","label":"Link rows, one per \\n, label then value","default":"docs   developers.deepgram.com\ncode   github.com/deepgram-devs\nme     @samgutentag"},
+  {"id":"command","type":"string","label":"Command typed last","default":"exit"},
+  {"id":"last","type":"string","label":"What the shell prints after it","default":"[process completed]"},
+  {"id":"logo","type":"string","label":"Logo file (dark version = off-white wordmark)","default":"assets/logo/deepgram-logo-2026-dark.svg"},
+  {"id":"window_title","type":"string","label":"Window title bar","default":"~/demos/flux"},
+  {"id":"prompt","type":"string","label":"Prompt","default":"$"},
+  {"id":"accent","type":"string","label":"Prompt and cursor color","default":"fuchsia"},
+  {"id":"label_color","type":"string","label":"Row label color","default":"glass"},
+  {"id":"ink","type":"string","label":"Text color","default":"off_white"},
+  {"id":"muted","type":"string","label":"Comment color","default":"light_gray"},
+  {"id":"panel","type":"string","label":"Window color","default":"off_black"},
+  {"id":"endscreen","type":"number","label":"1 = end-screen layout, 0 = short outro","default":0},
+  {"id":"guides","type":"number","label":"1 = draw the end-screen boxes (placement check only)","default":0},
+  {"id":"seconds","type":"number","label":"Length, seconds (20 for an end screen)","default":5},
+  {"id":"music","type":"string","label":"Music file, empty for none","default":"assets/music/prettyjohn1-no-copyright-music-591301.mp3"},
+  {"id":"music_offset","type":"number","label":"Start this far into the track, seconds","default":40},
+  {"id":"music_volume","type":"number","label":"Music gain (1 = as is)","default":0.8}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Terminal sign-off: a comment, three link rows print, then exit and the window collapses. End-screen mode docks the window in the left column.">
+<meta name="still" content="2.6">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  #win { left: 360px; top: 250px; width: 1200px; height: 560px; border-radius: 22px; overflow: hidden;
+         box-shadow: 0 40px 120px rgba(0,0,0,.55); border: 2px solid rgba(252,250,248,.12); }
+  .es #win { left: 192px; top: 170px; width: 880px; height: 520px; }
+  #bar { height: 60px; display: flex; align-items: center; gap: 14px; padding: 0 26px; background: rgba(255,255,255,.05); }
+  .dot { width: 18px; height: 18px; border-radius: 50%; background: #C4C4C4; opacity: .45; }
+  #wtitle { margin-left: 16px; font: 500 24px var(--mono); opacity: .6; }
+  #body { padding: 32px 44px; font: 500 38px/1.65 var(--mono); white-space: pre; }
+  .es #body { font-size: 32px; }
+  .row { min-height: 1.65em; opacity: 0; }
+  .cursor { display: inline-block; width: .6em; height: 1.05em; vertical-align: -.18em; margin-left: 6px; }
+  #logo { right: 96px; top: 64px; height: 44px; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div id="win" class="abs" data-bg="panel">
+    <div id="bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div id="wtitle" data-c="ink"></div></div>
+    <div id="body" data-c="ink"></div>
+  </div>
+  <img id="logo" class="abs" alt="">
+  <audio id="music" src="assets/music/prettyjohn1-no-copyright-music-591301.mp3" data-start="0" data-fade-in="0.3" data-fade-out="1.2"></audio>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  const v = K.vars()
+  const es = Number(v.endscreen) === 1
+  if (es) K.root.classList.add('es')
+  K.music(v)
+  K.$('#logo').src = v.logo
+  K.text('#wtitle', v.window_title)
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  const rows = String(v.rows).replace(/\\n/g, '\n').split('\n').filter(Boolean)
+  K.$('#body').innerHTML =
+    `<div class="row" data-c="muted">${esc(v.heading)}</div>` +
+    rows.map(r => {
+      const m = r.match(/^(\S+)(\s+)(.*)$/)
+      return m ? `<div class="row"><span data-c="label_color">${esc(m[1])}</span>${m[2]}${esc(m[3])}</div>` : `<div class="row">${esc(r)}</div>`
+    }).join('') +
+    `<div class="row" id="cmdrow"><span data-c="accent">${esc(v.prompt)}</span> <span id="cmd"></span><span class="cursor" id="cur" data-bg="accent"></span></div>` +
+    `<div class="row" id="lastrow" data-c="muted">${esc(v.last)}</div>`
+  K.theme(v)
+  K.guides(Number(v.guides) === 1)
+
+  const T = Number(v.seconds)
+  const tl = gsap.timeline({ paused: true })
+  tl.fromTo('#win', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, 0)
+  tl.fromTo('#logo', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.3)
+  const printed = K.$$('.row').slice(0, rows.length + 2)
+  printed.forEach((r, i) => tl.set(r, { opacity: 1 }, 0.35 + i * 0.22))
+  // the cursor blinks while the links sit there, then the command types and the shell exits
+  const typeAt = es ? T - 2.4 : T - 1.7
+  for (let t = 0.35 + printed.length * 0.22; t < typeAt - 0.3; t += 0.5) tl.set('#cur', { opacity: 0 }, t).set('#cur', { opacity: 1 }, t + 0.25)
+  const cmd = String(v.command)
+  const st = { n: 0 }
+  tl.to(st, { n: cmd.length, duration: Math.min(0.5, cmd.length * 0.07), ease: 'none', onUpdate: () => { K.$('#cmd').textContent = cmd.slice(0, Math.round(st.n)) } }, typeAt)
+  tl.set('#cur', { opacity: 0 }, typeAt + 0.65)
+  tl.set('#lastrow', { opacity: 1 }, typeAt + 0.7)
+  // collapse like an old CRT
+  tl.to('#win', { scaleY: 0.01, duration: 0.15, ease: 'power3.in' }, T - 0.45)
+  tl.to('#win', { scaleX: 0, duration: 0.15, ease: 'power3.in' }, T - 0.3)
+  tl.to('#logo', { opacity: 0, duration: 0.3 }, T - 0.35)
+
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+</script>
+</body>
+</html>

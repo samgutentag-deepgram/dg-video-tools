@@ -1,0 +1,13 @@
+#card { border-radius: 20px; border: 2px solid rgba(252,250,248,0.14); box-shadow: 0 30px 80px rgba(0,0,0,0.55);
+         padding: 0 46px 34px; font-family: var(--mono); }
+.ghost { position: absolute; inset: 0; border-radius: 20px; opacity: 0; mix-blend-mode: screen; pointer-events: none; }
+#ghostA { background: rgba(0,178,255,0.35); } #ghostB { background: rgba(235,42,46,0.35); }
+#head { position: relative; display: flex; align-items: center; gap: 12px; height: 64px; }
+.d { width: 16px; height: 16px; border-radius: 50%; background: #C4C4C4; opacity: 0.45; }
+#ttl { margin-left: 12px; font: 500 22px var(--mono); }
+#chip { margin-left: auto; padding: 6px 16px; border-radius: 999px; font: 700 20px var(--mono); }
+#line { position: relative; font: 700 46px/1.3 var(--mono); white-space: nowrap; }
+#cur { display: inline-block; width: 0.55em; height: 1em; vertical-align: -0.14em; margin-left: 6px; }
+#out { position: relative; font: 500 30px var(--mono); margin-top: 10px; white-space: nowrap; }
+.v #line { font-size: 46px; }
+.v #out { font-size: 32px; }

@@ -130,6 +130,48 @@
       if (v.music_volume != null) a.setAttribute('data-volume', String(v.music_volume))
     },
 
+    // Shorts safe rectangle on 1080x1920 (brand.toml [shorts] safe): anything read sits inside it
+    SAFE: { left: 65, right: 960, top: 270, bottom: 1248 },
+
+    // place a card after layout. 9:16: centered in the safe rectangle, its center at v.center_y.
+    // 16:9: top-left corner at v.x, v.y.
+    place(el, v) {
+      if (K.vertical) {
+        const s = K.SAFE
+        el.style.left = (s.left + (s.right - s.left - el.offsetWidth) / 2) + 'px'
+        el.style.top = (Number(v.center_y) - el.offsetHeight / 2) + 'px'
+      } else {
+        el.style.left = v.x + 'px'
+        el.style.top = v.y + 'px'
+      }
+    },
+
+    // YouTube end screen: the last 20 s of a video can carry clickable elements. These boxes are
+    // where the outro end-screen layouts leave room for them, on a 1920x1080 frame [x, y, w, h].
+    // In YouTube Studio, place the elements over these boxes.
+    ENDSCREEN: {
+      videoA: [1136, 170, 640, 360],
+      videoB: [1136, 570, 640, 360],
+      subscribe: [192, 742, 188, 188],
+    },
+    // dashed placement guides for the end-screen boxes; turn off (guides 0) for the final render
+    guides(show) {
+      if (!show) return
+      const labels = { videoA: 'End-screen video', videoB: 'End-screen video or playlist', subscribe: 'Subscribe' }
+      for (const [k, [x, y, w, h]] of Object.entries(K.ENDSCREEN)) {
+        const d = document.createElement('div')
+        d.className = 'abs'
+        Object.assign(d.style, {
+          left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px',
+          border: '3px dashed rgba(252,250,248,0.55)', borderRadius: k === 'subscribe' ? '50%' : '12px',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
+          font: '500 20px "Azeret Mono", monospace', color: 'rgba(252,250,248,0.7)', zIndex: 50,
+        })
+        d.textContent = labels[k]
+        root.appendChild(d)
+      }
+    },
+
     // finish: hold to the full length and hand the paused timeline to HyperFrames
     done(tl, seconds) {
       const total = Number(seconds)

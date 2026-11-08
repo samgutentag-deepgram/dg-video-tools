@@ -1,0 +1,135 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"headline","type":"string","label":"Headline on the paper (\\n for a second line)","default":"Thanks for\\nwatching"},
+  {"id":"note","type":"string","label":"Mono note under it","default":"code: github.com/deepgram-devs"},
+  {"id":"sticker","type":"string","label":"Sticker text","default":"@samgutentag"},
+  {"id":"logo","type":"string","label":"Logo file (dark version = off-white wordmark)","default":"assets/logo/deepgram-logo-2026-dark.svg"},
+  {"id":"paper","type":"string","label":"Paper color","default":"off_white"},
+  {"id":"ink","type":"string","label":"Text color on paper","default":"off_black"},
+  {"id":"accent","type":"string","label":"Halftone and scribble color","default":"fuchsia"},
+  {"id":"sticker_color","type":"string","label":"Sticker color","default":"brass"},
+  {"id":"endscreen","type":"number","label":"1 = end-screen layout: paper frames around the YouTube video boxes","default":0},
+  {"id":"guides","type":"number","label":"1 = draw the end-screen boxes (placement check only)","default":0},
+  {"id":"seed","type":"number","label":"Torn edge and jitter seed","default":9},
+  {"id":"seconds","type":"number","label":"Length, seconds (20 for an end screen)","default":4},
+  {"id":"music","type":"string","label":"Music file, empty for none","default":"assets/music/prettyjohn1-no-copyright-music-591301.mp3"},
+  {"id":"music_offset","type":"number","label":"Start this far into the track, seconds","default":40},
+  {"id":"music_volume","type":"number","label":"Music gain (1 = as is)","default":0.8}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Collage sign-off: torn paper note, halftone dot, sticker and tape in stop-motion steps. End-screen mode tapes paper frames around the two YouTube video boxes.">
+<meta name="still" content="2.0">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  #dot { left: 1180px; top: 250px; width: 520px; height: 520px; border-radius: 50%; }
+  #paper { left: 230px; top: 330px; width: 1060px; height: 420px; filter: drop-shadow(0 18px 30px rgba(0,0,0,.35)); }
+  .es #paper { left: 160px; top: 190px; width: 900px; height: 470px; }
+  .fill { position: absolute; inset: 0; }
+  #headline { position: absolute; left: 80px; top: 60px; width: 900px; font-weight: 900; font-size: 120px; line-height: .98;
+              letter-spacing: -.035em; white-space: pre-line; }
+  .es #headline { width: 760px; }
+  #note { position: absolute; left: 84px; bottom: 50px; font: 500 30px var(--mono); }
+  #scr { position: absolute; left: 70px; top: 290px; width: 520px; height: 46px; overflow: visible; }
+  .tape { width: 200px; height: 58px; background: rgba(252,250,248,.62); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+  #sticker { left: 1060px; top: 700px; padding: 14px 24px; font: 700 36px var(--mono); box-shadow: 0 10px 20px rgba(0,0,0,.3); }
+  .es #sticker { left: 620px; top: 690px; }
+  .es #tape1 { left: 120px !important; top: 160px !important; }
+  .frame { filter: drop-shadow(0 14px 24px rgba(0,0,0,.35)); }
+  #logo { right: 96px; top: 64px; height: 44px; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div id="dot" class="abs"></div>
+  <div id="frames"></div>
+  <div id="paper" class="abs">
+    <div class="fill" id="paperfill" data-bg="paper"></div>
+    <div id="headline" data-c="ink"></div>
+    <svg id="scr" viewBox="0 0 520 46"><path id="scrp" d="M4 28 C 80 6, 170 42, 260 22 S 420 8, 516 24" fill="none" stroke-width="10" stroke-linecap="round" data-stroke="accent"/></svg>
+    <div id="note" data-c="ink"></div>
+  </div>
+  <div class="tape abs" id="tape1" style="left:200px; top:300px"></div>
+  <div id="sticker" class="abs" data-bg="sticker_color" data-c="off_black"></div>
+  <img id="logo" class="abs" alt="">
+  <audio id="music" src="assets/music/prettyjohn1-no-copyright-music-591301.mp3" data-start="0" data-fade-in="0.3" data-fade-out="1.2"></audio>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  const v = K.vars()
+  const es = Number(v.endscreen) === 1
+  if (es) K.root.classList.add('es')
+  K.music(v)
+  K.$('#logo').src = v.logo
+  K.text('#headline', v.headline)
+  K.text('#note', v.note)
+  K.text('#sticker', v.sticker)
+  K.fit('#headline', es ? 760 : 900, 240)
+  const acc = K.color(v.accent)
+  const dot = K.$('#dot')
+  dot.style.background = `radial-gradient(circle, ${acc} 0, ${acc} 30%, transparent 33%) 0 0 / 22px 22px`
+  dot.style.maskImage = dot.style.webkitMaskImage = 'radial-gradient(circle, #000 35%, transparent 72%)'
+  if (es) dot.remove()
+  const r = K.rng(v.seed)
+  const torn = () => {
+    const p = []
+    for (let x = 0; x <= 100; x += 2.5) p.push(`${x}% ${(r() * 2.2).toFixed(2)}%`)
+    for (let x = 100; x >= 0; x -= 2.5) p.push(`${x}% ${(100 - r() * 3).toFixed(2)}%`)
+    return `polygon(${p.join(',')})`
+  }
+  K.$('#paperfill').style.clipPath = torn()
+  // end screen: a paper frame with a clear window around each YouTube video box
+  const frames = []
+  if (es) {
+    for (const key of ['videoA', 'videoB']) {
+      const [x, y, w, h] = K.ENDSCREEN[key]
+      const b = 22
+      const f = document.createElement('div')
+      f.className = 'abs frame'
+      Object.assign(f.style, { left: (x - b) + 'px', top: (y - b) + 'px', width: (w + 2 * b) + 'px', height: (h + 2 * b) + 'px' })
+      const fill = document.createElement('div')
+      fill.className = 'fill'; fill.dataset.bg = 'paper'
+      // the window: an evenodd clip leaves the inside clear for the end-screen element
+      fill.style.clipPath = `path(evenodd, 'M0 0 H${w + 2 * b} V${h + 2 * b} H0 Z M${b} ${b} V${h + b} H${w + b} V${b} Z')`
+      f.appendChild(fill)
+      const tape = document.createElement('div')
+      tape.className = 'tape abs'
+      Object.assign(tape.style, { left: (w / 2 - 80) + 'px', top: '-26px', transform: `rotate(${(r() - 0.5) * 10}deg)` })
+      f.appendChild(tape)
+      K.$('#frames').appendChild(f)
+      frames.push(f)
+    }
+  }
+  K.theme(v)
+  K.guides(Number(v.guides) === 1)
+
+  const T = Number(v.seconds)
+  const tl = gsap.timeline({ paused: true })
+  const slap = (el, t, r0, r1) => tl.fromTo(el, { opacity: 0, scale: 1.2, rotation: r0 }, { opacity: 1, scale: 1, rotation: r1, duration: 0.24, ease: 'steps(3)' }, t)
+  if (!es) slap('#dot', 0.05, -20, 0)
+  slap('#paper', 0.2, 5, -2)
+  slap('#tape1', 0.5, -40, -22)
+  frames.forEach((f, i) => slap(f, 0.45 + i * 0.15, i ? 4 : -4, i ? 1.2 : -1))
+  slap('#sticker', 0.8, 20, 4)
+  const path = K.$('#scrp'), len = path.getTotalLength()
+  path.style.strokeDasharray = len
+  tl.fromTo(path, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: 0.4, ease: 'steps(6)' }, 0.75)
+  tl.fromTo('#note', { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'steps(2)' }, 1.0)
+  tl.fromTo('#logo', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.8)
+  // boil
+  for (let t = 1.2; t < T - 0.5; t += 0.125) {
+    tl.set('#paper', { rotation: -2 + (r() - 0.5) * 0.5, x: (r() - 0.5) * 3 }, t)
+    tl.set('#sticker', { rotation: 4 + (r() - 0.5) * 1.6 }, t)
+  }
+  tl.to(['#sticker', '#tape1', ...frames], { opacity: 0, y: -40, duration: 0.15, ease: 'steps(2)' }, T - 0.45)
+  tl.to(['#paper', '#dot'], { opacity: 0, y: 80, duration: 0.2, ease: 'steps(3)' }, T - 0.3)
+  tl.to('#logo', { opacity: 0, duration: 0.2 }, T - 0.25)
+
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+</script>
+</body>
+</html>

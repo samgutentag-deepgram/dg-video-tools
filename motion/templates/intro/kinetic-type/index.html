@@ -28,7 +28,7 @@
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0" data-duration="3">
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
   <div id="stack" class="abs"></div>
   <img id="logo" class="abs" alt="">
   <audio id="music" src="assets/music/prettyjohn1-no-copyright-music-591301.mp3" data-start="0" data-fade-in="0.05" data-fade-out="0.5"></audio>
@@ -51,7 +51,7 @@
     if (!isHero) d.querySelector('.blk').remove()
     d.querySelector('.txt').textContent = w
     stack.appendChild(d)
-    K.fit(d, 1536)
+    K.fit(d, 1536 - size * 0.2)  // leave room for the block padding
     return d
   })
   K.theme(v)

@@ -79,6 +79,7 @@ def probe(path):
 
 def previews(mov, base, still_at, vertical):
     w, h, pix, dur, has_audio = probe(mov)
+    vertical = h > w  # draw the shorts safe rectangle on any portrait frame
     hw, hh = w // 2, h // 2
     bg_dark, bg_light = gradient(hw, hh, DARK), gradient(hw, hh, LIGHT)
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', str(mov), '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'],
@@ -133,6 +134,7 @@ def main():
     ap.add_argument('--vars', help='JSON object of variable overrides')
     ap.add_argument('--name', help='output name instead of the style name')
     ap.add_argument('--skip-render', action='store_true', help='reuse the MOV, rebuild previews only')
+    ap.add_argument('--still', type=float, help='seconds for the PNG still, instead of the template meta')
     args = ap.parse_args()
 
     comp = resolve(args.template)
@@ -158,12 +160,14 @@ def main():
         if r.returncode != 0 or not mov.exists():
             sys.exit(f'render failed: {comp}')
 
-    still_at = float(meta(html, 'still') or 1.5)
+    still_at = args.still if args.still is not None else float(meta(html, 'still') or 1.5)
     info = previews(mov, base, still_at, vertical)
     shown = ['npx', 'hyperframes', 'render', f'templates/{rel}', '--format', 'mov', '--fps', FPS]
     if vertical:
         shown += ['-c', comp.name]
     shown += ['-o', f'renders/templates/{category}/{name}.mov']
+    if args.vars:
+        shown += ['--variables', f"'{json.dumps(json.loads(args.vars), separators=(',', ':'))}'"]
     record = {
         'category': category, 'style': style, 'name': name, 'composition': comp.name,
         'description': meta(html, 'description') or '', 'variables': variables(html),

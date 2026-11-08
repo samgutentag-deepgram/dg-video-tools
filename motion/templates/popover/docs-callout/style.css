@@ -1,0 +1,13 @@
+#card { padding: 34px 50px 36px 46px; border-radius: 18px; border-left: 10px solid; box-shadow: 0 30px 80px rgba(0,0,0,0.5); }
+#crumb { font: 500 22px var(--mono); margin-bottom: 14px; white-space: nowrap; }
+#heading { font-weight: 700; font-size: 52px; line-height: 1.12; letter-spacing: -0.015em; }
+#excerpt { font-size: 34px; line-height: 1.45; margin-top: 16px; }
+.mark { position: relative; white-space: nowrap; }
+.mbg { position: absolute; left: -4px; right: -4px; top: 12%; bottom: 4%; border-radius: 4px; opacity: 0.4; transform-origin: 0 50%; }
+.mtx { position: relative; font-weight: 600; }
+#foot { display: flex; align-items: center; gap: 14px; margin-top: 24px; }
+#page { width: 22px; height: 28px; flex: none; }
+#url { font: 500 24px var(--mono); white-space: nowrap; }
+.v #heading { font-size: 58px; }
+.v #excerpt { font-size: 40px; }
+.v #url { font-size: 26px; }

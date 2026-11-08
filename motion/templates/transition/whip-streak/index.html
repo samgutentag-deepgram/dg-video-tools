@@ -1,0 +1,60 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"base","type":"string","label":"Cover color","default":"off_black"},
+  {"id":"streaks","type":"string","label":"Streak colors, comma list","default":"off_white,fuchsia,light_gray,off_white"},
+  {"id":"direction","type":"string","label":"left or right (the way the whip travels)","default":"left"},
+  {"id":"seed","type":"number","label":"Streak pattern seed","default":8},
+  {"id":"seconds","type":"number","label":"Length, seconds (full cover at the midpoint)","default":0.7}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Whip pan: motion streaks tear across, a skewed panel whips through and covers the frame at the midpoint, then whips off. Pairs with a fast camera move.">
+<meta name="still" content="0.35">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  #panel { position: absolute; top: -60px; left: -400px; width: 2720px; height: 1200px; }
+  #streaks { position: absolute; inset: 0; filter: blur(3px); }
+  .st { position: absolute; height: 6px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div id="streaks"></div>
+  <div id="panel"></div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  const v = K.vars()
+  const r = K.rng(v.seed)
+  const sign = String(v.direction).toLowerCase() === 'right' ? 1 : -1
+  K.$('#panel').style.background = K.color(v.base)
+  const cols = String(v.streaks).split(',').map(c => K.color(c.trim()))
+  const streaks = []
+  for (let i = 0; i < 34; i++) {
+    const s = document.createElement('div')
+    s.className = 'st'
+    const w = 300 + r() * 900
+    Object.assign(s.style, { top: r() * 1080 + 'px', width: w + 'px', height: (2 + r() * 10) + 'px', background: cols[i % cols.length], opacity: 0.5 + r() * 0.5 })
+    K.$('#streaks').appendChild(s)
+    streaks.push({ el: s, w, delay: r() * 0.12, speed: 0.7 + r() * 0.6 })
+  }
+  const T = Number(v.seconds)
+  const mid = T / 2
+  const tl = gsap.timeline({ paused: true })
+  // streaks fly across the whole length, in the whip direction
+  streaks.forEach(s => {
+    const from = sign > 0 ? -s.w - 100 : 1920 + 100
+    const to = sign > 0 ? 1920 + 100 : -s.w - 100
+    tl.fromTo(s.el, { x: from }, { x: to, duration: (T - s.delay) * s.speed, ease: 'none' }, s.delay)
+  })
+  // the panel: in from the far side, skewed like motion blur, full cover at the midpoint
+  tl.fromTo('#panel', { x: -sign * 2800, skewX: sign * 30 }, { x: 0, skewX: 0, duration: mid, ease: 'power4.in' }, 0)
+  tl.to('#panel', { x: sign * 2800, skewX: -sign * 30, duration: mid, ease: 'power4.out' }, mid + 1 / 30)
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+</script>
+</body>
+</html>

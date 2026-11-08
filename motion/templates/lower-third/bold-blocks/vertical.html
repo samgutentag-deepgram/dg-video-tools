@@ -1,0 +1,42 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id": "line1", "type": "string", "label": "Main line: name, topic, or URL", "default": "Sam Gutentag"},
+  {"id": "line2", "type": "string", "label": "Second line, empty to hide", "default": "Developer Advocate, Deepgram"},
+  {"id": "label", "type": "string", "label": "Small tag above, like Topic or Link; empty to hide", "default": ""},
+  {"id": "mono1", "type": "number", "label": "1 = main line in mono (for URLs and commands)", "default": 0},
+  {"id": "accent", "type": "string", "label": "Accent color (brand name or hex)", "default": "fuchsia"},
+  {"id": "ink", "type": "string", "label": "Main text color", "default": "off_white"},
+  {"id": "muted", "type": "string", "label": "Second line color", "default": "light_gray"},
+  {"id": "panel", "type": "string", "label": "Panel color", "default": "off_black"},
+  {"id": "x", "type": "number", "label": "Left edge, px", "default": 90},
+  {"id": "y", "type": "number", "label": "Bottom edge, px", "default": 1000},
+  {"id": "block1", "type": "string", "label": "Main line block color", "default": "off_white"},
+  {"id": "text1", "type": "string", "label": "Main line text color", "default": "off_black"},
+  {"id": "text2", "type": "string", "label": "Second line text color (on the accent block)", "default": "off_black"},
+  {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Bold: the name on an off-white block, the title on a fuchsia block, both wiping in with a skewed edge.">
+<meta name="still" content="2.0">
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="stylesheet" href="style.css">
+<style>#root { width: 1080px; height: 1920px; }</style>
+</head>
+<body>
+<!-- 9:16. Markup and motion live in main.js (shared with the other orientation); style in style.css. -->
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0">
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script src="main.js"></script>
+<script>
+  const v = K.vars()
+  K.music(v)
+  const tl = build(v)
+  K.done(tl, v.seconds)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+</script>
+</body>
+</html>

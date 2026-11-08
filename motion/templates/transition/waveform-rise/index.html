@@ -1,0 +1,55 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"colors","type":"string","label":"Bar colors, comma list, cycled left to right","default":"fuchsia,off_black,off_black,led,off_black"},
+  {"id":"bars","type":"number","label":"Number of bars","default":24},
+  {"id":"seed","type":"number","label":"Waveform seed","default":6},
+  {"id":"seconds","type":"number","label":"Length, seconds (full cover at the midpoint)","default":1.0}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Audio wipe: a row of full-height bars rises like a loud waveform, peaks into a solid wall at the midpoint, then falls away from the top.">
+<meta name="still" content="0.5">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  #row { position: absolute; inset: 0; display: flex; }
+  .b { flex: 1; height: 100%; margin: 0 -1px; transform-origin: 50% 100%; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div id="row"></div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  const v = K.vars()
+  const n = Math.max(6, Number(v.bars))
+  const cols = String(v.colors).split(',').map(c => K.color(c.trim()))
+  const lv = K.voice(n, v.seed)
+  const r = K.rng(Number(v.seed) + 3)
+  const bars = []
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement('div')
+    b.className = 'b'
+    b.style.background = cols[i % cols.length]
+    K.$('#row').appendChild(b)
+    bars.push(b)
+  }
+  const T = Number(v.seconds)
+  const mid = T / 2
+  const tl = gsap.timeline({ paused: true })
+  bars.forEach((b, i) => {
+    // rise in two speech-like pulses, the second one reaches the top just before the midpoint
+    tl.fromTo(b, { scaleY: 0 }, { scaleY: Math.min(0.9, lv[i] * 0.9 + 0.1), duration: mid * 0.45, ease: 'power2.out' }, r() * 0.06)
+    tl.to(b, { scaleY: 1, duration: mid * 0.45, ease: 'power3.in' }, mid * 0.5)
+    // fall: from the top down, staggered out from the center
+    const fromCenter = Math.abs(i - (n - 1) / 2) / (n / 2)
+    tl.to(b, { scaleY: 0, transformOrigin: '50% 0%', duration: mid * 0.8, ease: 'power3.in' }, mid + 0.02 + fromCenter * mid * 0.15)
+  })
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+</script>
+</body>
+</html>

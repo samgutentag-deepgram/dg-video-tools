@@ -1,0 +1,70 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"base","type":"string","label":"Cover color at the midpoint","default":"off_black"},
+  {"id":"colors","type":"string","label":"Glitch slice colors, comma list","default":"fuchsia,glass,clay,off_white"},
+  {"id":"tag","type":"string","label":"Mono text flashed at the midpoint, empty for none","default":"// next"},
+  {"id":"seed","type":"number","label":"Glitch pattern seed","default":13},
+  {"id":"seconds","type":"number","label":"Length, seconds (full cover at the midpoint)","default":0.8}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Digital glitch: torn horizontal slices in brand colors build to a full off-black frame with scanlines at the midpoint, then break apart.">
+<meta name="still" content="0.4">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  #cover { position: absolute; inset: 0; opacity: 0;
+           background-image: repeating-linear-gradient(0deg, rgba(252,250,248,0.05) 0 2px, transparent 2px 6px); }
+  .sl { position: absolute; left: 0; width: 1920px; opacity: 0; }
+  #tag { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font: 700 64px var(--mono); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div id="cover"></div>
+  <div id="slices"></div>
+  <div id="tag" data-c="off_white"></div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  const v = K.vars()
+  const r = K.rng(v.seed)
+  const base = K.color(v.base)
+  K.$('#cover').style.backgroundColor = base
+  K.text('#tag', v.tag)
+  const cols = String(v.colors).split(',').map(c => K.color(c.trim()))
+  const N = 26
+  const slices = []
+  for (let i = 0; i < N; i++) {
+    const s = document.createElement('div')
+    s.className = 'sl'
+    // most slices are the base color (they do the covering), a few are bright accents
+    s.style.background = r() < 0.7 ? base : cols[Math.floor(r() * cols.length)]
+    K.$('#slices').appendChild(s)
+    slices.push(s)
+  }
+  K.theme(v)
+  const T = Number(v.seconds)
+  const mid = T / 2
+  const step = 1001 / 30000
+  const tl = gsap.timeline({ paused: true })
+  // frame by frame: the further from the midpoint, the fewer slices; at the midpoint, full cover
+  for (let t = 0, f = 0; t < T; t += step, f++) {
+    const d = Math.abs(t - mid) / mid           // 0 at the midpoint, 1 at the ends
+    const full = Math.abs(t - mid) < 0.09
+    tl.set('#cover', { opacity: full ? 1 : 0 }, t)
+    tl.set('#tag', { opacity: full && v.tag ? 1 : 0, x: full ? (r() - 0.5) * 30 : 0 }, t)
+    slices.forEach(s => {
+      const on = !full && r() > d * 0.95 + 0.05
+      const h = 8 + r() * 120 * (1 - d)
+      tl.set(s, { opacity: on ? 1 : 0, top: r() * 1080 - h / 2, height: h, x: (r() - 0.5) * 300 * d }, t)
+    })
+  }
+  tl.set(['#cover', '#tag', ...slices], { opacity: 0 }, T - step)
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"colors","type":"string","label":"Ring colors, outside in; the last one covers the frame","default":"fuchsia,led,off_black"},
+  {"id":"cx","type":"number","label":"Where the circles start, x px","default":960},
+  {"id":"cy","type":"number","label":"Where the circles start, y px","default":540},
+  {"id":"seconds","type":"number","label":"Length, seconds (full cover at the midpoint)","default":1.2}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Brand-shape reveal: concentric circles grow from a point to cover the frame, then the cover splits into four quarter-circles that spin off to the corners.">
+<meta name="still" content="0.6">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .circ { position: absolute; border-radius: 50%; }
+  .q { position: absolute; width: 2220px; height: 2220px; border-radius: 50%; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div id="circles"></div>
+  <div id="quarters"></div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  const v = K.vars()
+  const cols = String(v.colors).split(',').map(c => K.color(c.trim()))
+  const cx = Number(v.cx), cy = Number(v.cy)
+  // radius that reaches the farthest corner from the start point
+  const R = Math.max(...[[0, 0], [1920, 0], [0, 1080], [1920, 1080]].map(([x, y]) => Math.hypot(x - cx, y - cy))) + 4
+  const circles = cols.map((c, i) => {
+    const d = document.createElement('div')
+    d.className = 'circ'
+    Object.assign(d.style, { left: (cx - R) + 'px', top: (cy - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px', background: c })
+    K.$('#circles').appendChild(d)
+    return d
+  })
+  // the cover splits into four quarter-disks centered on the frame center (radius 1110 reaches
+  // every corner), each clipped to its quarter, so they fly off as quarter-circle brand shapes
+  const last = cols[cols.length - 1]
+  const clips = ['inset(0 50% 50% 0)', 'inset(0 0 50% 50%)', 'inset(50% 50% 0 0)', 'inset(50% 0 0 50%)']
+  const quarters = clips.map(cp => {
+    const q = document.createElement('div')
+    q.className = 'q'
+    Object.assign(q.style, { left: (960 - 1110) + 'px', top: (540 - 1110) + 'px', background: last, clipPath: cp })
+    K.$('#quarters').appendChild(q)
+    return q
+  })
+  const T = Number(v.seconds)
+  const mid = T / 2
+  const tl = gsap.timeline({ paused: true })
+  gsap.set(quarters, { opacity: 0 })
+  circles.forEach((c, i) => {
+    tl.fromTo(c, { scale: 0 }, { scale: 1, duration: mid - 0.06 - i * 0.07, ease: 'power3.in' }, i * 0.07)
+  })
+  tl.set(quarters, { opacity: 1 }, mid)
+  tl.set(circles, { opacity: 0 }, mid)
+  const away = [[-1, -1], [1, -1], [-1, 1], [1, 1]]
+  quarters.forEach((q, i) => {
+    tl.to(q, { x: away[i][0] * 1000, y: away[i][1] * 600, rotation: away[i][0] * away[i][1] * 35, duration: mid, ease: 'power3.in' }, mid + 0.02)
+  })
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+</script>
+</body>
+</html>

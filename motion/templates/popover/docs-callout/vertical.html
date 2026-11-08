@@ -1,0 +1,42 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id": "accent", "type": "string", "label": "Accent color (brand name or hex)", "default": "fuchsia"},
+  {"id": "ink", "type": "string", "label": "Main text color", "default": "off_white"},
+  {"id": "muted", "type": "string", "label": "Secondary text color", "default": "light_gray"},
+  {"id": "panel", "type": "string", "label": "Card color", "default": "off_black"},
+  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 1060},
+  {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 200},
+  {"id": "center_y", "type": "number", "label": "9:16 only: card center, px (between headline and captions)", "default": 731},
+  {"id": "breadcrumb", "type": "string", "label": "Breadcrumb, parts split by /", "default": "Docs / Text-to-speech / Streaming"},
+  {"id": "heading", "type": "string", "label": "Heading", "default": "Flush to hear it now"},
+  {"id": "excerpt", "type": "string", "label": "One or two lines from the page", "default": "Send a Flush message to get audio for the text buffered so far."},
+  {"id": "highlight", "type": "string", "label": "Phrase in the excerpt to mark, empty for none", "default": "Send a Flush message"},
+  {"id": "url", "type": "string", "label": "Page URL", "default": "developers.deepgram.com/docs/tts-websocket"},
+  {"id": "width", "type": "number", "label": "16:9 only: card width, px", "default": 780},
+  {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Docs callout: a slice of a docs page unfolds, breadcrumb, heading, an excerpt with a marker sweep, the URL.">
+<meta name="still" content="2.0">
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="stylesheet" href="style.css">
+<style>#root { width: 1080px; height: 1920px; }</style>
+</head>
+<body>
+<!-- 9:16. Markup and motion live in main.js (shared with the other orientation); style in style.css. -->
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0">
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script src="main.js"></script>
+<script>
+  const v = K.vars()
+  K.music(v)
+  const tl = build(v)
+  K.done(tl, v.seconds)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+</script>
+</body>
+</html>

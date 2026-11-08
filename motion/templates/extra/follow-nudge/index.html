@@ -1,0 +1,70 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"handle","type":"string","label":"Handle","default":"@samgutentag"},
+  {"id":"line","type":"string","label":"Line under the handle","default":"Subscribe for the next build"},
+  {"id":"initials","type":"string","label":"Initials in the circle (when there is no photo)","default":"SG"},
+  {"id":"photo","type":"string","label":"Headshot image path, empty for initials","default":""},
+  {"id":"accent","type":"string","label":"Circle and bell color","default":"fuchsia"},
+  {"id":"ink","type":"string","label":"Handle color","default":"off_white"},
+  {"id":"muted","type":"string","label":"Line color","default":"light_gray"},
+  {"id":"panel","type":"string","label":"Pill color","default":"off_black"},
+  {"id":"right","type":"number","label":"Gap from the right edge, px","default":192},
+  {"id":"bottom","type":"number","label":"Gap from the bottom edge, px","default":140},
+  {"id":"seconds","type":"number","label":"On screen, seconds","default":5}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a pill slides in with your circle, handle and a bell that rings twice.">
+<meta name="still" content="1.6">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  #pill { display: flex; align-items: center; gap: 24px; padding: 18px 34px 18px 18px; border-radius: 80px;
+          box-shadow: 0 24px 60px rgba(0,0,0,0.45); border: 2px solid rgba(252,250,248,0.1); }
+  #av { width: 104px; height: 104px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 40px; flex: none; position: relative; }
+  #av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #handle { font-weight: 700; font-size: 44px; white-space: nowrap; }
+  #line { font-size: 28px; white-space: nowrap; margin-top: 2px; }
+  #bell { width: 64px; height: 64px; margin-left: 10px; flex: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div id="pill" class="abs" data-bg="panel">
+    <div id="av" data-bg="accent" data-c="off_black"></div>
+    <div><div id="handle" data-c="ink"></div><div id="line" data-c="muted"></div></div>
+    <svg id="bell" viewBox="0 0 64 64"><g id="bellg"><path d="M32 8 C22 8 16 16 16 26 V38 L10 46 H54 L48 38 V26 C48 16 42 8 32 8 Z" data-fill="accent"/><circle cx="32" cy="52" r="6" data-fill="accent"/></g></svg>
+  </div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  const v = K.vars()
+  K.text('#handle', v.handle)
+  K.text('#line', v.line)
+  K.text('#av', v.initials)
+  if (v.photo) { const i = document.createElement('img'); i.src = v.photo; K.$('#av').appendChild(i) }
+  K.theme(v)
+  const pill = K.$('#pill')
+  pill.style.left = (1920 - Number(v.right) - pill.offsetWidth) + 'px'
+  pill.style.top = (1080 - Number(v.bottom) - pill.offsetHeight) + 'px'
+  const T = Number(v.seconds)
+  const tl = gsap.timeline({ paused: true })
+  tl.fromTo(pill, { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: 'power3.out' }, 0)
+  tl.fromTo('#av', { scale: 0 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' }, 0.15)
+  tl.fromTo('#bell', { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(2.5)' }, 0.35)
+  // ring twice
+  for (const t0 of [0.8, 2.4]) {
+    tl.to('#bellg', { rotation: 18, duration: 0.07, svgOrigin: '32 10', ease: 'sine.inOut' }, t0)
+    tl.to('#bellg', { rotation: -16, duration: 0.12, svgOrigin: '32 10', ease: 'sine.inOut' }, t0 + 0.07)
+    tl.to('#bellg', { rotation: 10, duration: 0.1, svgOrigin: '32 10', ease: 'sine.inOut' }, t0 + 0.19)
+    tl.to('#bellg', { rotation: 0, duration: 0.1, svgOrigin: '32 10', ease: 'sine.inOut' }, t0 + 0.29)
+  }
+  tl.to(pill, { x: 160, opacity: 0, duration: 0.35, ease: 'power3.in' }, T - 0.4)
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+</script>
+</body>
+</html>

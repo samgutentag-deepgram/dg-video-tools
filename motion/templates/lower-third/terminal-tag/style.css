@@ -1,0 +1,8 @@
+#lt { padding: 22px 34px 24px; border-radius: 18px; border: 2px solid rgba(252,250,248,0.14);
+       box-shadow: 0 24px 60px rgba(0,0,0,0.45); font-family: var(--mono); }
+#label { font: 500 22px var(--mono); margin-bottom: 6px; }
+#l1row { font: 700 52px/1.2 var(--mono); white-space: nowrap; }
+#cur { display: inline-block; width: 0.55em; height: 1em; vertical-align: -0.12em; margin-left: 6px; }
+#l2 { font: 500 28px var(--mono); margin-top: 8px; white-space: nowrap; }
+.v #l1row { font-size: 54px; }
+.v #l2 { font-size: 32px; }

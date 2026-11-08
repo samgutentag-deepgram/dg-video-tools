@@ -1,0 +1,8 @@
+#card { padding: 70px 56px 46px; border-radius: 8px; box-shadow: 0 30px 70px rgba(0,0,0,0.45); }
+#mark { position: absolute; left: 36px; top: -40px; font-weight: 900; font-size: 190px; line-height: 1; }
+#quote { font-weight: 600; font-size: 50px; line-height: 1.22; letter-spacing: -0.015em; }
+#who { display: flex; align-items: center; gap: 16px; margin-top: 30px; }
+#rule { display: inline-block; width: 46px; height: 4px; transform-origin: 0 50%; }
+#attr { font: 500 24px var(--mono); }
+.v #quote { font-size: 58px; }
+.v #attr { font-size: 28px; }

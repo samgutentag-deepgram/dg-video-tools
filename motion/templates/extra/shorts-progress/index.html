@@ -1,0 +1,73 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"seconds","type":"number","label":"Length of the short, seconds (the bar fills over this)","default":30},
+  {"id":"chapters","type":"string","label":"Tick marks at these seconds, comma list, empty for none","default":"9,21"},
+  {"id":"labels","type":"string","label":"Optional label per section, | separated, empty for none","default":"hook|build|result"},
+  {"id":"accent","type":"string","label":"Fill color","default":"fuchsia"},
+  {"id":"track","type":"string","label":"Track color","default":"off_white"},
+  {"id":"track_opacity","type":"number","label":"Track opacity","default":0.25},
+  {"id":"ink","type":"string","label":"Label color","default":"off_white"},
+  {"id":"y","type":"number","label":"Bar top, px (the safe rectangle starts at 270)","default":282}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Shorts progress bar (9:16 only): a thin bar along the top of the safe area fills over the whole short, with ticks and a label for each section.">
+<meta name="still" content="10">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1080px; height: 1920px; }
+  #bar { left: 65px; width: 895px; height: 12px; border-radius: 6px; }
+  #trk { position: absolute; inset: 0; border-radius: 6px; }
+  #fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 6px; transform-origin: 0 50%; }
+  .tick { position: absolute; top: -6px; width: 4px; height: 24px; border-radius: 2px; background: #1D1D1D; }
+  #lab { position: absolute; top: 26px; font: 700 26px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+         text-shadow: 0 2px 10px rgba(0,0,0,0.6); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0">
+  <div id="bar" class="abs"><div id="trk" data-bg="track"></div><div id="fill" data-bg="accent"></div><div id="lab" data-c="ink"></div></div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  const v = K.vars()
+  const T = Number(v.seconds)
+  K.$('#bar').style.top = v.y + 'px'
+  K.$('#trk').style.opacity = v.track_opacity
+  const ticks = String(v.chapters).split(',').map(Number).filter(x => x > 0 && x < T)
+  ticks.forEach(t => {
+    const d = document.createElement('div')
+    d.className = 'tick'
+    d.style.left = (895 * t / T - 2) + 'px'
+    K.$('#bar').appendChild(d)
+  })
+  const labels = String(v.labels).split('|').map(s => s.trim()).filter(Boolean)
+  K.theme(v)
+  const tl = gsap.timeline({ paused: true })
+  tl.fromTo('#bar', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0)
+  tl.fromTo('#fill', { scaleX: 0 }, { scaleX: 1, duration: T, ease: 'none' }, 0)
+  // a label per section sits over the start of its section
+  // shown for 2.5 s from the start of its section; text and fade come from the clock, so seeking is exact
+  const starts = [0, ...ticks]
+  const lab = K.$('#lab')
+  const clock = { t: 0 }
+  tl.to(clock, { t: T, duration: T, ease: 'none', onUpdate: () => {
+    const t = clock.t
+    let i = -1
+    starts.forEach((s, k) => { if (t >= s) i = k })
+    const l = labels[i]
+    const age = t - (starts[i] || 0)
+    if (!l || age > 2.5) { lab.style.opacity = 0; return }
+    lab.textContent = l
+    lab.style.left = Math.min(895 - lab.offsetWidth, 895 * starts[i] / T) + 'px'
+    lab.style.opacity = Math.min(1, age / 0.25, (2.5 - age) / 0.25)
+  } }, 0)
+  lab.style.opacity = 0
+  tl.to('#bar', { opacity: 0, duration: 0.3 }, T - 0.3)
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+</script>
+</body>
+</html>

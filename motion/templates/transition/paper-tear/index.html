@@ -1,0 +1,61 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"paper","type":"string","label":"First sheet color","default":"off_white"},
+  {"id":"second","type":"string","label":"Second sheet color (covers at the midpoint)","default":"off_black"},
+  {"id":"accent","type":"string","label":"Halftone color on the first sheet","default":"fuchsia"},
+  {"id":"seed","type":"number","label":"Torn edge seed","default":2},
+  {"id":"seconds","type":"number","label":"Length, seconds (full cover at the midpoint)","default":1.0}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Collage wipe: a torn off-white sheet with a halftone edge slides across in stop-motion steps, a second sheet covers at the midpoint, both pull away.">
+<meta name="still" content="0.4">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .sheet { position: absolute; top: -40px; height: 1160px; width: 2300px; filter: drop-shadow(0 0 24px rgba(0,0,0,0.35)); }
+  .sheet .f { position: absolute; inset: 0; }
+  .ht { position: absolute; top: 0; bottom: 0; right: 0; width: 360px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div class="sheet" id="s1"><div class="f" id="f1"><div class="ht" id="ht"></div></div></div>
+  <div class="sheet" id="s2"><div class="f" id="f2"></div></div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  const v = K.vars()
+  const r = K.rng(v.seed)
+  // a sheet with a torn right edge: jagged polygon, the left side straight (it starts off frame)
+  const torn = () => {
+    const p = ['0% 0%']
+    for (let y = 0; y <= 100; y += 2.5) p.push(`${(95 + r() * 5).toFixed(2)}% ${y}%`)
+    p.push('0% 100%')
+    return `polygon(${p.join(',')})`
+  }
+  const f1 = K.$('#f1'), f2 = K.$('#f2')
+  f1.style.background = K.color(v.paper)
+  f2.style.background = K.color(v.second)
+  f1.style.clipPath = torn()
+  f2.style.clipPath = torn()
+  const acc = K.color(v.accent)
+  const ht = K.$('#ht')
+  ht.style.background = `radial-gradient(circle, ${acc} 0, ${acc} 30%, transparent 33%) 0 0 / 20px 20px`
+  ht.style.maskImage = ht.style.webkitMaskImage = 'linear-gradient(90deg, transparent, #000 70%)'
+  const T = Number(v.seconds)
+  const mid = T / 2
+  const tl = gsap.timeline({ paused: true })
+  // stop-motion: steps() ease so the sheets jump frame to frame like cut paper
+  tl.fromTo('#s1', { x: -2400, rotation: -2 }, { x: -200, rotation: 0.5, duration: mid * 0.75, ease: 'steps(6)' }, 0)
+  tl.fromTo('#s2', { x: -2400, rotation: 1.5 }, { x: -260, rotation: 0, duration: mid * 0.8, ease: 'steps(6)' }, mid * 0.2)
+  // out: both pull off to the right
+  tl.to('#s2', { x: 2100, rotation: 2, duration: mid * 0.85, ease: 'steps(6)' }, mid + 0.02)
+  tl.to('#s1', { x: 2100, rotation: -1.5, duration: mid * 0.8, ease: 'steps(6)' }, mid + 0.12)
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+</script>
+</body>
+</html>

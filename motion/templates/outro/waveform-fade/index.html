@@ -1,0 +1,91 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"headline","type":"string","label":"Headline","default":"Thanks for watching"},
+  {"id":"subline","type":"string","label":"Link or next step (mono)","default":"developers.deepgram.com"},
+  {"id":"handle","type":"string","label":"Your handle, empty to hide","default":"@samgutentag"},
+  {"id":"logo","type":"string","label":"Logo file (dark version = off-white wordmark)","default":"assets/logo/deepgram-logo-2026-dark.svg"},
+  {"id":"accent","type":"string","label":"Wave color","default":"fuchsia"},
+  {"id":"ink","type":"string","label":"Headline color","default":"off_white"},
+  {"id":"muted","type":"string","label":"Subline color","default":"light_gray"},
+  {"id":"endscreen","type":"number","label":"1 = end-screen layout (leave room for YouTube elements), 0 = short outro","default":0},
+  {"id":"guides","type":"number","label":"1 = draw the end-screen boxes (placement check only)","default":0},
+  {"id":"seed","type":"number","label":"Wave shape seed","default":3},
+  {"id":"seconds","type":"number","label":"Length, seconds (20 for an end screen)","default":4},
+  {"id":"music","type":"string","label":"Music file, empty for none","default":"assets/music/prettyjohn1-no-copyright-music-591301.mp3"},
+  {"id":"music_offset","type":"number","label":"Start this far into the track, seconds","default":40},
+  {"id":"music_volume","type":"number","label":"Music gain (1 = as is)","default":0.8}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="The waveform winds down: bars breathe under the headline and decay to a flat line as it fades. End-screen mode keeps it breathing in the left column for 20 s.">
+<meta name="still" content="2.0">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  #block { left: 192px; width: 1536px; top: 330px; text-align: center; }
+  #headline { font-weight: 700; font-size: 104px; letter-spacing: -0.02em; white-space: nowrap; text-shadow: 0 4px 30px rgba(0,0,0,.35); }
+  #wave { height: 120px; margin: 34px auto 30px; width: 900px; display: flex; align-items: center; justify-content: space-between; }
+  .bar { width: 9px; height: 120px; border-radius: 5px; transform: scaleY(0.05); }
+  #subline { font: 500 36px var(--mono); text-shadow: 0 2px 16px rgba(0,0,0,.45); }
+  #handle { margin-top: 14px; font: 500 30px var(--mono); opacity: 0.8; text-shadow: 0 2px 16px rgba(0,0,0,.45); }
+  #logo { right: 96px; top: 64px; height: 44px; opacity: 0; }
+  .es #block { left: 192px; width: 880px; top: 230px; text-align: left; }
+  .es #headline { font-size: 88px; white-space: normal; line-height: 1.05; }
+  .es #wave { margin: 34px 0 30px; width: 700px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div id="block" class="abs">
+    <div id="headline" data-c="ink"></div>
+    <div id="wave"></div>
+    <div id="subline" data-c="muted"></div>
+    <div id="handle" data-c="muted"></div>
+  </div>
+  <img id="logo" class="abs" alt="">
+  <audio id="music" src="assets/music/prettyjohn1-no-copyright-music-591301.mp3" data-start="0" data-fade-in="0.3" data-fade-out="1.5"></audio>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  const v = K.vars()
+  const es = Number(v.endscreen) === 1
+  if (es) K.root.classList.add('es')
+  K.music(v)
+  K.$('#logo').src = v.logo
+  K.text('#headline', v.headline)
+  K.text('#subline', v.subline)
+  K.text('#handle', v.handle)
+  if (!v.handle) K.$('#handle').remove()
+  K.fit('#headline', es ? 880 : 1536, es ? 200 : 0)
+  const N = es ? 48 : 64
+  const heights = K.voice(N, v.seed)
+  const wave = K.$('#wave')
+  const bars = heights.map(() => { const b = document.createElement('div'); b.className = 'bar'; b.dataset.bg = 'accent'; wave.appendChild(b); return b })
+  K.theme(v)
+  K.guides(Number(v.guides) === 1)
+
+  const T = Number(v.seconds)
+  const tl = gsap.timeline({ paused: true })
+  tl.fromTo('#headline', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0.1)
+  tl.fromTo(['#subline', '#handle'], { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.15 }, 0.5)
+  tl.fromTo('#logo', { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.4)
+  bars.forEach((b, i) => {
+    tl.to(b, { scaleY: heights[i], duration: 0.3, ease: 'power2.out' }, 0.2 + i * 0.006)
+    // breathe until the decay: slow yoyo, so a 20 s end screen keeps moving
+    const breathe = Math.max(0, (es ? T - 2.5 : T - 1.6) - 0.9)
+    const per = 0.45 + (i % 5) * 0.06
+    const reps = Math.floor(breathe / per)
+    if (reps > 0) tl.to(b, { scaleY: Math.max(0.05, heights[i] * 0.45), duration: per, repeat: reps, yoyo: true, ease: 'sine.inOut' }, 0.9)
+  })
+  // decay: right to left the bars die down to a flat line, like a voice trailing off
+  const decay = es ? T - 2.2 : T - 1.5
+  tl.to(bars, { scaleY: 0.05, duration: 0.4, ease: 'power2.in', stagger: { each: 0.012, from: 'end' } }, decay)
+  tl.to(['#block', '#logo'], { opacity: 0, duration: 0.5 }, T - 0.55)
+
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+</script>
+</body>
+</html>
