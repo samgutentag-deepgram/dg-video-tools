@@ -9,6 +9,7 @@ shorts.toml:
   [[short]]
   id = "crosstalk"
   headline = "Voice input breaks when someone else talks"   # optional, top of frame
+  texture = "green"             # optional: this short's backdrop, else brand.toml [shorts.look] rotation
   why = "the problem in one breath, ends on the twist"       # for the review, not on screen
 
   [[short.piece]]
@@ -33,11 +34,11 @@ import pathlib
 import re
 import tomllib
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from .config import BRAND_DIR, color
 from .layout import frame_item
-from . import popover
+from . import look, popover
 from .media import run
 
 TARGET = (20.0, 45.0)   # overridden by brand.toml [shorts]
@@ -231,7 +232,8 @@ def _caption(draw, brand, rules, words, active, treatment, width):
     y += height
 
 
-def _headline(draw, brand, rules, text, center_y, width):
+def _headline(image, brand, rules, text, center_y, width, style='flat', grain=0):
+  draw = ImageDraw.Draw(image)
   font = _font(rules['font'], rules['size'])
   words, lines, line = text.split(), [], ''
   for word in words:
@@ -246,21 +248,32 @@ def _headline(draw, brand, rules, text, center_y, width):
   height = rules['size'] + 30
   y = center_y - (len(lines) * height) / 2
   fill, ink = color(brand, rules['fill']), color(brand, rules['text'])
-  for line in lines:
+  for n, line in enumerate(lines):
     w = draw.textlength(line, font=font)
-    draw.rounded_rectangle([width / 2 - w / 2 - 28, y, width / 2 + w / 2 + 28, y + height - 8], radius=16,
-                           fill=(*fill, 245))
+    box = (round(width / 2 - w / 2 - 28), round(y), round(width / 2 + w / 2 + 28), round(y + height - 8))
+    if style == 'paper':
+      size = (box[2] - box[0], box[3] - box[1])
+      chip = look.paper_chip(size, grain, fill, seed=n + len(line))
+      shadow = Image.new('L', (size[0] + 60, size[1] + 60), 0)
+      shadow.paste(chip.getchannel('A'), (30, 38))
+      shadow = shadow.filter(ImageFilter.GaussianBlur(9)).point(lambda v: round(v * 0.4))
+      image.alpha_composite(Image.merge('RGBA', (*[Image.new('L', shadow.size, 0)] * 3, shadow)),
+                            (box[0] - 30, box[1] - 30))
+      image.alpha_composite(chip, box[:2])
+    else:
+      draw.rounded_rectangle(box, radius=16, fill=(*fill, 245))
     draw.text((width / 2, y + (height - 8) / 2), line, font=font, fill=(*ink, 255), anchor='mm')
     y += height
 
 
-def render_overlay(brand, out_dir, short_id, headline, chunks, layouts_at, duration):
-  """One ProRes 4444 clip with alpha: the headline throughout, captions word by word with
-  the word being said in the accent color. `layouts_at(t)` -> the layout's settings at t."""
+def render_overlay(brand, out_dir, short_id, headline, chunks, layouts_at, duration, part):
+  """One ProRes 4444 clip with alpha. part 'headline': the headline throughout; part 'captions':
+  captions word by word with the word being said in the accent color. Each gets its own track,
+  so either can be muted or swapped in Resolve. `layouts_at(t)` -> the layout's settings at t."""
   cfg = brand['shorts']
   fmt = brand['formats']['vertical']
   size = (fmt['width'], fmt['height'])
-  frames_dir = pathlib.Path(out_dir) / f'{short_id}-frames'
+  frames_dir = pathlib.Path(out_dir) / f'{short_id}-{part}-frames'
   frames_dir.mkdir(parents=True, exist_ok=True)
   for old in frames_dir.glob('*.png'):
     old.unlink()
@@ -285,13 +298,17 @@ def render_overlay(brand, out_dir, short_id, headline, chunks, layouts_at, durat
     if end <= start:
       continue
     layout = layouts_at(start)
-    key = (id(chunk) if chunk else None, active, layout['name'])
+    if part == 'headline':
+      key = layout['headline_y']
+    else:
+      key = (id(chunk) if chunk else None, active, layout['name'])
     if key not in cache:
       image = Image.new('RGBA', size, (0, 0, 0, 0))
       draw = ImageDraw.Draw(image)
-      if headline:
-        _headline(draw, brand, cfg['headline'], headline, layout['headline_y'], size[0])
-      if chunk:
+      if part == 'headline' and headline:
+        _headline(image, brand, cfg['headline'], headline, layout['headline_y'], size[0],
+                  cfg['look']['headline'], cfg['look']['grain'])
+      if part == 'captions' and chunk:
         rules = dict(cfg['captions'], center_y=layout.get('caption_y', cfg['captions']['center_y']),
                      top_y=layout.get('caption_top'))
         _caption(draw, brand, rules, chunk, active, layout['caption'], size[0])
@@ -307,7 +324,7 @@ def render_overlay(brand, out_dir, short_id, headline, chunks, layouts_at, durat
   digest = hashlib.sha1('\n'.join(listing).encode())
   for path in sorted(set(cache.values())):
     digest.update(path.read_bytes())
-  out = pathlib.Path(out_dir) / f'{short_id}-overlay-{digest.hexdigest()[:8]}.mov'
+  out = pathlib.Path(out_dir) / f'{short_id}-{part}-{digest.hexdigest()[:8]}.mov'
   if out.is_file():
     return out
   fps = '30000/1001' if fmt['fps'] == '29.97' else fmt['fps']
@@ -414,14 +431,35 @@ def _shrunk(role, framing, layout):
   return role == 'face' and framing.get('shrink', 1.0) < 1.0 and 'shrink_top' in layout
 
 
-def _backdrop(rb, media_pool, bin_, segments, layout, fmt, at_start, fps, cfg, out_dir, short_id):
-  """Behind a shrunk face: a blurred, darker copy of the same frames filling the frame."""
+def _import_still(media_pool, bin_, png, frames):
+  """A still as a sequence clip at least `frames` long, reused from the bin when it is there."""
+  folder, pattern, count = look.still_sequence(png, max(frames, 1800))
+  name = f'{pattern.split(".%")[0]}.[00000-{count - 1:05d}].png'
+  for clip in bin_.GetClipList() or []:
+    if clip.GetName() == name:
+      return clip
+  media_pool.SetCurrentFolder(bin_)
+  clips = media_pool.ImportMedia([{'FilePath': str(folder / pattern), 'StartIndex': 0, 'EndIndex': count - 1}])
+  if not clips:
+    raise SystemExit(f'Resolve did not import {folder}')
+  return clips[0]
+
+
+def _backdrop(rb, media_pool, bin_, segments, layout, fmt, at_start, fps, cfg, out_dir, short_id, texture):
+  """Behind a shrunk face. "texture": the kit felt over the frame with a rounded hole the face
+  shows through (track Backdrop, above the face). "blur": a blurred, darker copy of the same
+  frames filling the frame (track Screen, under the face)."""
   from .resolve_build import clip_fps, to_timeline
   at = 0
   for segment in segments:
     clip, src_in, src_out = segment[:3]
     framing = dict(segment[3]) if len(segment) > 3 and segment[3] else {}
-    if framing.get('shrink', 1.0) < 1.0:
+    if framing.get('shrink', 1.0) < 1.0 and cfg['look']['backdrop'] == 'texture':
+      rect = _target('face', {'shrink': framing['shrink']}, layout)
+      still = look.frame_still(cfg['look'], texture, rect, (fmt['width'], fmt['height']), out_dir)
+      length = to_timeline(clip, src_out - src_in)
+      rb.place(media_pool, _import_still(media_pool, bin_, still, length), 4, at_start + at, 0, length, 1)
+    elif framing.get('shrink', 1.0) < 1.0:
       path = popover.render_blur(clip.GetClipProperty('File Path'), clip_fps(clip), src_in, src_out, 0, 0,
                                  cfg['shrink'], out_dir, short_id)
       blurred = rb.import_into(media_pool, bin_, [str(path)])[str(path)]
@@ -515,17 +553,19 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
   out_dir.mkdir(parents=True, exist_ok=True)
   words = apply_fixes(words, data['video'].get('caption_fixes', {}))
   chunks = chunk_words(words, cfg['captions'])
-  overlay = render_overlay(brand, out_dir, short['id'], short.get('headline', ''), chunks, layouts_at, duration)
+  overlays = {part: render_overlay(brand, out_dir, short['id'], short.get('headline', ''), chunks, layouts_at,
+                                   duration, part) for part in ('headline', 'captions')}
+  texture = look.texture_path(look.texture_name(cfg['look'], short, short.get('_index', 0)))
   write_srt(chunks, out_dir / f'{short["id"]}.srt')
 
   media_pool = project.GetMediaPool()
   overlay_bin = rb.folder(media_pool, rb.folder(media_pool, media_pool.GetRootFolder(), 'Shorts'), 'Overlays')
-  overlay_clip = rb.import_into(media_pool, overlay_bin, [str(overlay)])[str(overlay)]
+  overlay_clips = rb.import_into(media_pool, overlay_bin, [str(p) for p in overlays.values()])
 
   video = data['video']
   name = f'{video["id"]} {video["slug"]} short {short["id"]}'
   timeline = rb.new_timeline(project, media_pool, name, fmt, replace)
-  rb.ensure_tracks(timeline, 'video', 5, ['Screen', 'Face', 'Blur', 'Captions', 'Pop-over'])
+  rb.ensure_tracks(timeline, 'video', 7, ['Screen', 'Face', 'Blur', 'Backdrop', 'Headline', 'Captions', 'Pop-over'])
   rb.ensure_tracks(timeline, 'audio', 2, ['Dialog', 'Music'])
   base, pos = timeline.GetStartFrame(), 0
   track = {'screen': 1, 'face': 2}
@@ -537,7 +577,7 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
         _frame(item, role, framing, shot, layout, fmt)
       if role == 'face' and 'shrink_top' in layout:
         _backdrop(rb, media_pool, overlay_bin, slice_segments(segments, 0, shot['frames']), layout, fmt,
-                  base + pos, fps, cfg, out_dir, short['id'])
+                  base + pos, fps, cfg, out_dir, short['id'], texture)
     for pop in popovers:
       lo, hi = max(pos, pop['start']), min(pos + shot['frames'], pop['end'])
       if hi > lo:
@@ -549,12 +589,14 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
       timeline.AddMarker(pos, brand['marker_colors'].get(shot['beat']['kind'], 'Blue'),
                          f'{shot["beat"]["id"]} {shot["beat"]["title"]}', shot['layout'], 1)
     pos += shot['frames']
-  rb.place(media_pool, overlay_clip, 4, base, 0, min(pos, rb.clip_frames(overlay_clip)), 1)
+  for track_index, part in ((5, 'headline'), (6, 'captions')):
+    clip = overlay_clips[str(overlays[part])]
+    rb.place(media_pool, clip, track_index, base, 0, min(pos, rb.clip_frames(clip)), 1)
   for pop in popovers:
     card = popover.render_card(pop['spec'], pop['lines'], pop['geo'], float((pop['end'] - pop['start']) / fps),
-                               out_dir, short['id'])
+                               out_dir, short['id'], cfg['look']['card'])
     card_clip = rb.import_into(media_pool, overlay_bin, [str(card)])[str(card)]
-    rb.place(media_pool, card_clip, 5, base + pop['start'], 0,
+    rb.place(media_pool, card_clip, 7, base + pop['start'], 0,
              min(pop['end'] - pop['start'], rb.clip_frames(card_clip)), 1)
   from . import music
   stretches = music.stretches_from([s['audio'] for s in shots if s.get('audio')], fps)

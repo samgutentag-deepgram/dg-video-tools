@@ -86,8 +86,9 @@ figure, not a published one: check on a phone at arm's length).
    Away from the desk, frame wider than you need, with room above the head and below
    the chin, so the crop has space. A take shot too close (anything before the guide)
    gets `shrink = 0.65` on its clip in `takes.toml`: in a full-frame short the picture
-   shrinks and lifts so the chin clears the captions, over a blurred, darker copy of
-   itself, and punch-ins grow upward from the bottom edge.
+   shrinks and lifts so the chin clears the captions, framed with rounded corners on a
+   brand felt texture (`[shorts.look]` in brand.toml), and punch-ins grow upward from
+   the bottom edge.
 9. Mic on in every pass.
 10. Say the result out loud as it appears; that line becomes a caption and a cut point.
 11. The cold open is to camera, in the face pass: every cut and every short opens on it

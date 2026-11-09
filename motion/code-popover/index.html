@@ -5,7 +5,8 @@
   {"id":"highlight","type":"string","label":"Lines to highlight, like 5-6","default":"5-6"},
   {"id":"seconds","type":"number","label":"On screen, seconds","default":6},
   {"id":"top","type":"number","label":"Card top, px (svt sets it so the captions fit below)","default":560},
-  {"id":"font_px","type":"number","label":"Code size, px (svt shrinks it to fit the longest line)","default":38}
+  {"id":"font_px","type":"number","label":"Code size, px (svt shrinks it to fit the longest line)","default":38},
+  {"id":"style","type":"string","label":"Card look: glass or dark (brand.toml [shorts.look] card)","default":"glass"}
 ]'>
 <head>
 <meta charset="utf-8">
@@ -22,6 +23,18 @@
     background: rgba(29, 29, 29, 0.94); border: 3px solid #E042FF; border-radius: 30px;
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55); opacity: 0; transform-origin: 50% 60%;
   }
+  /* glass (kit p14: glass is the brand's material for informational panels): frosted, a light
+     edge brighter along the top, film grain. The blurred picture under it shows through. */
+  .card.glass {
+    background:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.35'/></svg>"),
+      linear-gradient(165deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 38%, rgba(255, 255, 255, 0.04) 100%),
+      rgba(22, 20, 30, 0.42);
+    border: 3px solid rgba(255, 255, 255, 0.26); border-top-color: rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 30px 80px rgba(0, 0, 0, 0.5);
+  }
+  .card.glass .dot { background: #FCFAF8; opacity: 0.55; }
+  .card.glass .hl { background: rgba(224, 66, 255, 0.32); }
   .bar { display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 30px; box-sizing: border-box; }
   .dot { width: 18px; height: 18px; border-radius: 50%; background: #C4C4C4; opacity: 0.5; }
   .name { margin-left: 10px; font: 700 30px/1 'Work Sans', sans-serif; color: #FCFAF8; opacity: 0.85; }
@@ -74,6 +87,7 @@
   }).join('')
 
   const card = document.getElementById('card')
+  if ((v.style || 'glass') === 'glass') card.classList.add('glass')
   const total = Number(v.seconds)
   const size = Number(v.font_px) || 38
   const pre = document.getElementById('code')

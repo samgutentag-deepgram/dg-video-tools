@@ -10,7 +10,7 @@ with alpha, so Resolve layers them over the picture.
 
 | Composition | What | Variables |
 |---|---|---|
-| `code-popover/` | 9:16 code card that pops over a short, lines reveal, highlighted lines sweep in | `filename`, `code`, `highlight` (`5-6`), `seconds`, `top`, `font_px` |
+| `code-popover/` | 9:16 code card that pops over a short, lines reveal, highlighted lines sweep in | `filename`, `code`, `highlight` (`5-6`), `seconds`, `top`, `font_px`, `style` (`glass` or `dark`) |
 
 ```
 cd motion/code-popover
@@ -35,3 +35,22 @@ Docs: https://hyperframes.heygen.com/introduction
 
 The numbers live in `brand/brand.toml` `[shorts.popover]`; the card's fixed heights in
 `index.html` have to match them.
+
+## The brand-material look
+
+Shorts use the 2026 kit's materials (p14), set in `brand/brand.toml` `[shorts.look]`:
+
+- **Backdrop:** behind a shrunk face, a kit felt texture with a rounded hole the face shows
+  through and a drop shadow. Textures rotate per short in `shorts.toml` order (purple first);
+  a short's own `texture = "teal"` wins. `backdrop = "blur"` brings back the blurred face.
+- **Headline:** paper chips with grain and rough edges (`headline = "flat"` for plain boxes).
+- **Code card:** frosted glass (`card = "dark"` for the old card).
+- **Grain:** `grain = 8` on textures and paper, 0 for none.
+
+The textures are page images from the kit PDF, cut to 9:16 by `python3 -m svt textures`
+into `brand/textures/` (not in git). Add one by naming its `pdfimages -list -p` number in
+`[shorts.look.sources]`.
+
+In Resolve each part is its own track, bottom to top: Screen, Face, Blur, Backdrop,
+Headline, Captions, Pop-over. Mute a track, or drop another texture on Backdrop, to try
+a change by hand; change `brand.toml` to make it stick.

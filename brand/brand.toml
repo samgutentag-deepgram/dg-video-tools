@@ -122,9 +122,36 @@ fill = "off_white"            # fuchsia is reserved for the active caption word
 text = "off_black"
 
 [shorts.shrink]
-# the blurred backdrop behind a shrunk face (takes.toml `shrink`)
+# the blurred backdrop behind a shrunk face (takes.toml `shrink`), when [shorts.look] backdrop = "blur"
 blur_sigma = 40
 blur_dim = 0.35             # darken by this fraction
+
+[shorts.look]
+# The brand materials (kit p14): felt texture, paper, glass, grain. Each part has an off switch.
+# In Resolve every part is its own track (Backdrop, Headline, Captions, Pop-over), so a short
+# can also be changed by hand after the build.
+backdrop = "texture"        # behind a shrunk face: "texture" (kit felt), "blur" (blurred copy of the face)
+textures = ["purple", "green", "teal", "magenta", "amber"]  # the rotation; the first is the default
+rotate = true               # each short in shorts.toml takes the next one; false = always the first.
+                            # A short's own `texture = "teal"` in shorts.toml wins over both.
+grain = 8                   # film grain added to textures and paper, 0 for none
+corner_radius = 36          # the shrunk face's rounded corners
+shadow = { blur = 40, opacity = 0.6, offset_y = 24 }
+headline = "paper"          # "paper" (grain, rough edges, shadow) or "flat" (the plain box)
+card = "glass"              # code pop-over: "glass" (frosted, kit: glass is for info panels) or "dark"
+
+[shorts.look.sources]
+# where each texture comes from: <page>-<image> in the kit PDF, as `pdfimages -list -p` numbers
+# them. `python3 -m svt textures` cuts them to 9:16 into brand/textures/ (not in git).
+kit = "~/Downloads/Deepgram Brand/Deepgram brand starter kit 2026.pdf"
+purple = "014-068"
+violet = "020-100"
+green = "006-021"
+mint = "007-025"
+teal = "027-129"
+magenta = "010-045"
+dusk = "001-000"
+amber = "018-092"
 
 [shorts.popover]
 # the code card (W14): centered on the frame, the picture behind it blurred, the captions

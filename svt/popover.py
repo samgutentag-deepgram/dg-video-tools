@@ -97,11 +97,11 @@ def window(spec, heard, length, fps, find):
   return start, end
 
 
-def render_card(spec, lines, geo, seconds, out_dir, name):
+def render_card(spec, lines, geo, seconds, out_dir, name, style='dark'):
   """The card as ProRes 4444 with alpha, cached by its content."""
   variables = {'filename': spec.get('filename', ''), 'code': '\n'.join(lines),
                'highlight': str(spec.get('highlight', '')), 'seconds': round(seconds, 3),
-               'top': geo['top'], 'font_px': geo['font_px']}
+               'top': geo['top'], 'font_px': geo['font_px'], 'style': style}
   source = (MOTION_DIR / 'code-popover' / 'index.html').read_bytes()
   out = pathlib.Path(out_dir) / f'{name}-popover-{_digest(variables, source.decode())}.mov'
   if out.is_file():

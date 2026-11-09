@@ -7,6 +7,7 @@
   svt assemble SHOTLIST   [--takes-file T] [--takes DIR]
                                                  real takes in, new 16x9 and 9x16 timelines beside v1
   svt shorts   SHOTLIST   [--only ID]            9:16 shorts from shorts.toml: pieces, captions, headline
+  svt textures                                  cut the brand kit's felt textures into brand/textures
   svt sheet    SHOTLIST                       print-ready shoot sheet, organized by pass
   svt transcript SHOTLIST [--shorts]          the cut as text, to read for flow
   svt status   SHOTLIST   [--takes-file T] [--takes DIR]
@@ -162,6 +163,8 @@ def cmd_shorts(args):
   if not shorts_file.is_file():
     raise SystemExit(f'No {shorts_file}. Write one (see svt/shorts.py for the format).')
   wanted = sh.load(shorts_file)
+  for index, short in enumerate(wanted):
+    short['_index'] = index   # the texture rotation follows the file's order, even with --only
   if args.only:
     wanted = [s for s in wanted if s['id'] in args.only]
   takes, _ = _gather_takes(data, args)
@@ -188,6 +191,14 @@ def cmd_shorts(args):
 def cmd_guide(args):
   from . import guide
   print(guide.face_guide(load_brand(), args.output))
+
+
+def cmd_textures(args):
+  from . import look
+  brand = load_brand()
+  fmt = brand['formats']['vertical']
+  for path in look.extract(brand['shorts']['look'], (fmt['width'], fmt['height'])):
+    print(f'wrote {path}')
 
 
 def cmd_sheet(args):
@@ -329,6 +340,9 @@ def main(argv=None):
   p = sub.add_parser('guide', help='face cam safe-area overlay PNG for OBS')
   p.add_argument('-o', '--output', default=str(pathlib.Path(__file__).parent.parent / 'brand' / 'obs' / 'face-safe-area.png'))
   p.set_defaults(func=cmd_guide)
+
+  p = sub.add_parser('textures', help='cut the brand kit\'s felt textures to 9:16 into brand/textures')
+  p.set_defaults(func=cmd_textures)
 
   p = sub.add_parser('sheet', help='print-ready shoot sheet, pass by pass')
   p.add_argument('shotlist')
