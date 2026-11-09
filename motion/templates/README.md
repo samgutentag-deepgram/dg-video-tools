@@ -34,7 +34,9 @@ shared pieces live in `assets/kit.css` and `assets/kit.js`:
 
 - **Felt** (`.felt`, `K.felt`): a kit felt gradient behind everything, pushed in slowly. The
   `texture` variable picks it (purple, violet, green, mint, teal, magenta, dusk, amber); empty
-  leaves the frame transparent.
+  leaves the frame transparent. The felt is never still: it sways a few pixels, breathes a
+  little brighter and back every few seconds, and a soft pool of light wanders across it.
+  Pass `felt_motion` in `--vars` to scale that (0 = still, 1 = default, 2 = twice as much).
 - **Glass** (`.glass`): deepgram.com's panel: white at 18%, blur 14 px, saturate 1.35, a rim
   bright at two corners, a soft shadow. It blurs what is behind it in the same composition.
 - **Paper** (`.paper`): limestone stock with grain and a contact shadow, for labels and strips.

@@ -195,6 +195,36 @@
       if (!v.texture) { el.remove(); return }
       el.style.backgroundImage = `url("assets/textures/${v.texture}-wide.png")`
       tl.fromTo(el, { scale: 1 }, { scale: 1.06, duration: Number(seconds), ease: 'none' }, 0)
+      K.feltLife(tl, el, v, seconds)
+    },
+
+    // Keep the felt alive: it drifts on a slow sway, breathes a little brighter and back, and a
+    // soft pool of light wanders across it. v.felt_motion scales all of it (0 = still, 1 = default).
+    feltLife(tl, el, v, seconds) {
+      const k = v.felt_motion == null || v.felt_motion === '' ? 1 : Number(v.felt_motion)
+      if (!(k > 0)) return
+      const T = Number(seconds)
+      const loop = (target, from, to, period, delay) => {
+        const n = Math.max(1, Math.ceil((T - delay) / period))
+        tl.fromTo(target, from, { ...to, duration: period, ease: 'sine.inOut', repeat: n - 1, yoyo: true }, delay)
+      }
+      // sway: a few pixels each way, x and y out of step so it never moves in a straight line
+      loop(el, { x: -14 * k }, { x: 14 * k }, 5.2, 0)
+      loop(el, { y: 9 * k }, { y: -9 * k }, 3.9, 0)
+      // breathe: brightness and saturation rise and fall together
+      loop(el, { filter: 'brightness(1) saturate(1)' },
+        { filter: `brightness(${1 + 0.07 * k}) saturate(${1 + 0.08 * k})` }, 2.6, 0)
+      // light: a wide soft highlight that wanders, laid over the felt and under everything else
+      const light = document.createElement('div')
+      light.className = 'felt-light'
+      Object.assign(light.style, {
+        position: 'absolute', left: '-30%', top: '-30%', width: '90%', height: '110%', pointerEvents: 'none',
+        background: 'radial-gradient(closest-side, rgba(255,255,255,0.55), rgba(255,255,255,0) 100%)',
+        mixBlendMode: 'soft-light', opacity: String(0.5 * Math.min(k, 1.6)),
+      })
+      el.after(light)
+      tl.fromTo(light, { xPercent: 0, yPercent: 10 }, { xPercent: 95, yPercent: -5, duration: T, ease: 'sine.inOut' }, 0)
+      loop(light, { opacity: 0.25 * Math.min(k, 1.6) }, { opacity: 0.6 * Math.min(k, 1.6) }, 3.1, 0)
     },
 
     // Film grain that moves 12 times a second. v.grain 0 turns it off.
