@@ -5,7 +5,10 @@ works in the landscape and the vertical timeline. The dashed lines show that col
 """
 import random
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from . import look
 
 from .config import angle_color, color
 
@@ -49,6 +52,43 @@ def _background(brand, size, glow_rgb, strength):
   return Image.blend(base, grain, 0.035 + rng.random() * 0.001)
 
 
+def _textured(brand, size, letter, primary):
+  """A kit felt texture for the angle, darkened, with fresh grain at full size."""
+  cfg = brand['cards']
+  name = cfg['textures'].get(letter, cfg['textures']['default'])
+  look.texture_path(name)
+  image = Image.open(look.TEXTURE_DIR / f'{name}-wide.png').convert('RGB').resize(size, Image.LANCZOS)
+  keep = 1 - (cfg['dim'] if primary else cfg['alt_dim'])
+  image = Image.eval(image, lambda v: round(v * keep))
+  return look.add_grain(image, brand['shorts']['look']['grain'] * 1.5, seed=len(letter)).convert('RGB')
+
+
+def _glass(image, box, radius, unit):
+  """Frosted glass over part of the image: blurred, lifted, a light edge brighter on top."""
+  x0, y0, x1, y1 = [int(v) for v in box]
+  region = image.crop((x0, y0, x1, y1)).filter(ImageFilter.GaussianBlur(30 * unit))
+  a = np.asarray(region).astype(np.float32)
+  sheen = np.linspace(34, 8, a.shape[0])[:, None, None]
+  a = np.clip(a * 0.72 + sheen, 0, 255)
+  mask = look.rounded_mask((x1 - x0, y1 - y0), int(radius))
+  image.paste(Image.fromarray(a.astype(np.uint8)), (x0, y0), mask)
+  over = Image.new('RGBA', image.size, (0, 0, 0, 0))
+  draw = ImageDraw.Draw(over)
+  draw.rounded_rectangle(box, radius=radius, outline=(255, 255, 255, 70), width=max(2, int(3 * unit)))
+  draw.line([(x0 + radius, y0 + 1), (x1 - radius, y0 + 1)], fill=(255, 255, 255, 150), width=max(2, int(3 * unit)))
+  image.paste(Image.alpha_composite(image.convert('RGBA'), over).convert('RGB'))
+
+
+def _paper(image, box, fill, grain, seed, unit):
+  x0, y0, x1, y1 = [int(v) for v in box]
+  chip = look.paper_chip((x1 - x0, y1 - y0), grain, fill, seed)
+  shadow = Image.new('L', (x1 - x0 + int(80 * unit), y1 - y0 + int(80 * unit)), 0)
+  shadow.paste(chip.getchannel('A'), (int(40 * unit), int(52 * unit)))
+  shadow = shadow.filter(ImageFilter.GaussianBlur(16 * unit)).point(lambda v: round(v * 0.45))
+  image.paste((0, 0, 0), (x0 - int(40 * unit), y0 - int(40 * unit)), shadow)
+  image.paste(chip.convert('RGB'), (x0, y0), chip.getchannel('A'))
+
+
 def _dashed_vertical(draw, x, top, bottom, fill, width, dash=28, gap=20):
   y = top
   while y < bottom:
@@ -64,13 +104,20 @@ def render(brand, out_path, *, video, beat, angle_letter, angle, primary, start_
   gray = color(brand, 'light_gray')
   off_black = color(brand, 'off_black')
 
-  image = _background(brand, size, glow_rgb, 0.22 if primary else 0.08)
-  draw = ImageDraw.Draw(image)
+  textured = brand.get('cards', {}).get('style') == 'texture'
+  grain = brand['shorts']['look']['grain']
+  if textured:
+    image = _textured(brand, size, angle_letter, primary)
+  else:
+    image = _background(brand, size, glow_rgb, 0.22 if primary else 0.08)
   margin = int(height * brand['safe']['action'])
 
   column = int(height * 9 / 16)
   left = (width - column) // 2
   right = left + column
+  if textured:
+    _glass(image, (left + 30 * unit, height * 0.2, right - 30 * unit, height * 0.61), 40 * unit, unit)
+  draw = ImageDraw.Draw(image)
   if angle.get('vertical') == 'fill':
     guide = (*gray, )
     _dashed_vertical(draw, left, margin, height - margin, guide, max(2, int(3 * unit)))
@@ -84,8 +131,12 @@ def render(brand, out_path, *, video, beat, angle_letter, angle, primary, start_
   pad = 26 * unit
   text_w = draw.textlength(pill_text, font=pill_font)
   pill_h = 54 * unit + pad * 2
-  draw.rounded_rectangle([margin, margin, margin + text_w + pad * 2, margin + pill_h],
-                         radius=pill_h / 2, fill=glow_rgb)
+  if textured:
+    _paper(image, (margin, margin, margin + text_w + pad * 2, margin + pill_h), glow_rgb, grain, 3, unit)
+    draw = ImageDraw.Draw(image)
+  else:
+    draw.rounded_rectangle([margin, margin, margin + text_w + pad * 2, margin + pill_h],
+                           radius=pill_h / 2, fill=glow_rgb)
   draw.text((margin + pad, margin + pill_h / 2), pill_text, font=pill_font, fill=off_black, anchor='lm')
   role_font = _font(brand, 'mono', int(40 * unit))
   role = 'PRIMARY ANGLE' if primary else 'ALT ANGLE  (disabled on the timeline)'
@@ -130,13 +181,18 @@ def render(brand, out_path, *, video, beat, angle_letter, angle, primary, start_
   stem_font = _font(brand, 'mono_bold', int(66 * unit))
   record_font = _font(brand, 'mono', int(34 * unit))
   stem_y = height - margin - 230 * unit
-  draw.text((width / 2, stem_y), 'RECORD AS', font=record_font, fill=gray, anchor='ma')
+  draw.text((width / 2, stem_y), 'RECORD AS', font=record_font, fill=off_white if textured else gray, anchor='ma')
   stem_w = draw.textlength(stem, font=stem_font)
   box_top = stem_y + 56 * unit
-  draw.rounded_rectangle([width / 2 - stem_w / 2 - 36 * unit, box_top,
-                          width / 2 + stem_w / 2 + 36 * unit, box_top + 110 * unit],
-                         radius=18 * unit, outline=off_white, width=max(2, int(4 * unit)))
-  draw.text((width / 2, box_top + 55 * unit), stem, font=stem_font, fill=off_white, anchor='mm')
+  box = [width / 2 - stem_w / 2 - 36 * unit, box_top, width / 2 + stem_w / 2 + 36 * unit, box_top + 110 * unit]
+  if textured:
+    # the take name on paper: the one thing on the card to copy exactly
+    _paper(image, box, off_white, grain, 5, unit)
+    draw = ImageDraw.Draw(image)
+    draw.text((width / 2, box_top + 55 * unit), stem, font=stem_font, fill=off_black, anchor='mm')
+  else:
+    draw.rounded_rectangle(box, radius=18 * unit, outline=off_white, width=max(2, int(4 * unit)))
+    draw.text((width / 2, box_top + 55 * unit), stem, font=stem_font, fill=off_white, anchor='mm')
 
   # footer
   foot_font = _font(brand, 'mono', int(38 * unit))

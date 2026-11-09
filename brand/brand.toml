@@ -65,6 +65,14 @@ height = 1920
 fps = "29.97"
 mismatch = "scaleToCrop"   # fill the frame, crop the sides: the center 9:16 slice survives
 
+[cards]
+# Placeholder cards (svt render). style "texture": a kit felt texture per angle (svt textures),
+# the words on a glass panel, the take name on paper. "flat": the old dark card with a glow.
+style = "texture"
+dim = 0.5                     # darken the texture by this fraction so the words read
+alt_dim = 0.72                # alt angles (disabled on the timeline) sit darker
+textures = { face = "purple", screen = "teal", terminal = "teal", editor = "violet", browser = "amber", wide = "dusk", broll = "green", default = "magenta" }
+
 [safe]
 # fraction of the frame kept clear at each edge for anything that must be read
 action = 0.05
