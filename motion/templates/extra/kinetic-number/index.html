@@ -1,88 +1,92 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id":"value","type":"string","label":"The number as shown, digits roll (commas and dots stay put)","default":"10"},
-  {"id":"suffix","type":"string","label":"After the number","default":"lines"},
+  {"id":"value","type":"string","label":"The number as shown (commas, dots, % and the like stay as typed)","default":"10"},
+  {"id":"suffix","type":"string","label":"After the number, empty for none","default":"lines"},
   {"id":"label","type":"string","label":"Line under it","default":"of Python, start to first audio"},
   {"id":"source","type":"string","label":"Source (claims table), empty to hide","default":""},
-  {"id":"accent","type":"string","label":"Suffix and rule color","default":"fuchsia"},
-  {"id":"ink","type":"string","label":"Number color","default":"off_white"},
-  {"id":"muted","type":"string","label":"Label color","default":"light_gray"},
-  {"id":"loops","type":"number","label":"Full spins before landing","default":2},
-  {"id":"seconds","type":"number","label":"On screen, seconds","default":4}
+  {"id":"count","type":"number","label":"1 = the number counts up as it lifts in, 0 = it lifts in as is","default":1},
+  {"id":"accent","type":"string","label":"Source dot color","default":"fuchsia"},
+  {"id":"seconds","type":"number","label":"On screen, seconds","default":4},
+  {"id":"texture","type":"string","label":"Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent","default":"teal"},
+  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Kinetic number: a huge odometer, each digit spins and lands right to left, the suffix and label follow. Full-frame, 16:9.">
+<meta name="description" content="Kinetic number on felt, full frame 16:9: a huge Perfektta number lifts out of its mask and counts up to the value as one line, then a rule draws and the label follows.">
 <meta name="still" content="2.2">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
   #root { width: 1920px; height: 1080px; }
-  #wrap { left: 0; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  #numrow { display: flex; align-items: flex-end; font-weight: 900; font-size: 440px; line-height: 1; letter-spacing: -0.04em;
-            text-shadow: 0 10px 50px rgba(0,0,0,0.35); }
-  .col { height: 1em; overflow: hidden; display: inline-block; }
-  .strip { display: flex; flex-direction: column; }
-  .strip span { height: 1em; display: block; text-align: center; font-variant-numeric: tabular-nums; }
-  #suffix { font-weight: 800; font-size: 0.27em; margin: 0 0 0.12em 0.07em; letter-spacing: -0.02em; line-height: 1; }
-  #rule { width: 220px; height: 10px; margin: 26px 0 30px; transform-origin: 50% 50%; }
-  #label { font-weight: 500; font-size: 56px; text-shadow: 0 3px 20px rgba(0,0,0,0.4); }
-  #source { margin-top: 18px; font: 500 24px var(--mono); }
+  #wrap { left: 160px; right: 160px; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .mask { overflow: hidden; padding: 0.04em 0.02em 0.08em; margin-bottom: -0.08em; }
+  #numrow { display: flex; align-items: baseline; font-size: 420px; color: #FCFAF8; white-space: nowrap;
+            text-shadow: 0 4px 40px rgba(20,16,14,.2); }
+  #digits { display: inline-block; text-align: right; }
+  #suffix { font-size: 0.3em; margin-left: 0.18em; letter-spacing: -0.02em; }
+  #rule { width: 160px; height: 2px; margin: 28px 0 34px; background: rgba(252,250,248,0.7); transform-origin: 50% 50%; }
+  #label { font: 500 54px var(--sans); color: #FCFAF8; text-align: center; text-shadow: 0 2px 20px rgba(20,16,14,.2); }
+  #source { margin-top: 22px; font: 500 24px var(--mono); letter-spacing: 0.08em; color: rgba(252,250,248,0.82);
+            display: flex; align-items: center; gap: 12px; }
+  #sdot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 </style>
 </head>
 <body>
 <div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div class="felt"></div>
   <div id="wrap" class="abs">
-    <div id="numrow" data-c="ink"><span id="digits"></span><span id="suffix" data-c="accent"></span></div>
-    <div id="rule" data-bg="accent"></div>
-    <div id="label" data-c="muted"></div>
-    <div id="source" data-c="muted"></div>
+    <div class="mask"><div id="numrow" class="display"><span id="digits"></span><span id="suffix"></span></div></div>
+    <div id="rule"></div>
+    <div id="label"></div>
+    <div id="source"><div id="sdot" data-bg="accent"></div><span id="src"></span></div>
   </div>
+  <div class="grain"></div>
 </div>
 <script src="assets/gsap.min.js"></script>
 <script src="assets/kit.js"></script>
 <script>
-// wait for the brand fonts so text fits are measured on the real glyphs
 K.ready(() => {
   const v = K.vars()
-  const loops = Math.max(0, Number(v.loops))
+  const value = String(v.value)
   K.text('#suffix', v.suffix)
+  if (!v.suffix) K.$('#suffix').remove()
   K.text('#label', v.label)
-  K.text('#source', v.source)
+  if (!v.label) K.$('#label').remove()
+  K.text('#src', v.source)
   if (!v.source) K.$('#source').remove()
-  const box = K.$('#digits')
-  // fit with the plain number first: the digit strips are 10x taller than what shows
-  box.textContent = String(v.value)
-  K.fit('#numrow', 1500, 520)
-  box.textContent = ''
-  const cols = []
-  for (const ch of String(v.value)) {
-    const col = document.createElement('span')
-    col.className = 'col'
-    if (/\d/.test(ch)) {
-      const strip = document.createElement('span')
-      strip.className = 'strip'
-      const n = (loops + 1) * 10
-      for (let i = 0; i < n; i++) { const s = document.createElement('span'); s.textContent = i % 10; strip.appendChild(s) }
-      col.appendChild(strip)
-      cols.push({ strip, target: loops * 10 + Number(ch), n })
-    } else {
-      col.textContent = ch
-    }
-    box.appendChild(col)
+  const digits = K.$('#digits')
+  digits.textContent = value
+  K.fit('#numrow', 1560, 520)
+  K.fit('#label', 1560)
+  // hold the number's box at its final width so the row does not shift while it counts
+  digits.style.width = Math.ceil(digits.getBoundingClientRect().width) + 'px'
+  // count the first number in the value; anything around it ($, %, x, ms) stays put
+  const m = value.match(/\d[\d,]*(\.\d+)?/)
+  const target = m ? Number(m[0].replace(/,/g, '')) : 0
+  const decimals = m && m[1] ? m[1].length - 1 : 0
+  const commas = m ? m[0].includes(',') : false
+  const show = n => {
+    if (!m) return value
+    let s = n.toFixed(decimals)
+    if (commas) s = Number(s).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+    return value.slice(0, m.index) + s + value.slice(m.index + m[0].length)
   }
   K.theme(v)
+
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
-  tl.fromTo('#numrow', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0)
-  // odometer: the rightmost digit lands first, each one to its left a beat later
-  cols.slice().reverse().forEach((c, i) => {
-    tl.fromTo(c.strip, { yPercent: 0 }, { yPercent: -100 * c.target / c.n, duration: 1.1 + i * 0.2, ease: 'power3.out' }, 0.05)
-  })
-  const landed = 1.2 + cols.length * 0.2
-  tl.fromTo('#suffix', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power3.out' }, landed - 0.3)
-  tl.fromTo('#rule', { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: 'power3.out' }, landed - 0.2)
-  tl.fromTo(['#label', '#source'], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.1 }, landed - 0.1)
-  tl.to('#wrap', { opacity: 0, scale: 0.97, duration: 0.35, ease: 'power2.in' }, T - 0.4)
+  K.felt(tl, v, T)
+  K.grain(tl, v, T)
+  tl.fromTo('#numrow', { yPercent: 110 }, { yPercent: 0, duration: 1.0, ease: K.EASE.out }, 0.1)
+  if (Number(v.count) === 1 && m) {
+    const c = { n: 0 }
+    digits.textContent = show(0)
+    tl.to(c, { n: target, duration: 1.4, ease: K.EASE.out, onUpdate: () => { digits.textContent = show(c.n) } }, 0.1)
+  }
+  tl.fromTo('#rule', { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: K.EASE.out }, 0.9)
+  tl.fromTo(['#label', '#source'], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: K.EASE.out, stagger: 0.12 }, 1.0)
+  // out: the number drops back into its mask, the rest lifts away; the felt holds
+  tl.to('#numrow', { yPercent: -110, duration: 0.4, ease: K.EASE.in }, T - 0.6)
+  tl.to(['#rule', '#label', '#source'], { opacity: 0, y: -16, duration: 0.35, ease: K.EASE.in }, T - 0.5)
   K.done(tl, T)
   window.__timelines = window.__timelines || {}
   window.__timelines['root'] = tl

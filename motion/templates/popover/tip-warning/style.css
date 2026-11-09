@@ -1,9 +1,24 @@
-#card { display: flex; align-items: stretch; }
-#tile { position: relative; z-index: 2; flex: none; width: 150px; height: 150px; align-self: center; border-radius: 26px;
-        display: flex; align-items: center; justify-content: center; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
-#tile svg { width: 76px; height: 76px; }
-#msgwrap { overflow: hidden; margin-left: -30px; padding: 0; border-radius: 0 26px 26px 0; flex: 1; display: flex; }
-#msg { flex: 1; padding: 30px 44px 34px 64px; border-radius: 0 26px 26px 0; box-shadow: 0 30px 80px rgba(0,0,0,0.5); }
-#label { font: 700 24px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 10px; }
-#body { font-weight: 500; font-size: 42px; line-height: 1.2; }
-.v #body { font-size: 48px; }
+/* Card material. look = glass: the site's glass, but over footage backdrop-filter blurs nothing,
+   so it carries a smoked under-layer that keeps off-white text legible on dark and light shots.
+   look = paper: limestone stock from kit.css with off-black ink. */
+#card { color: #FCFAF8; }
+#card.glass { border-radius: 24px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.06) 100%), rgba(29,29,29,0.6);
+  box-shadow: 0 2px 4px rgba(20,16,14,0.18), 0 30px 80px rgba(20,16,14,0.34); text-shadow: 0 1px 14px rgba(20,16,14,0.28); }
+#card.paper { color: #1D1D1D; border-radius: 6px; }
+#card .sub { color: rgba(252,250,248,0.78); }
+#card.paper .sub { color: #5E5850; }
+.kick { font: 500 22px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; }
+/* whole-line mask reveal: each line clips its own text, which rises into place */
+.ln { overflow: hidden; }
+.ln > span { display: inline-block; white-space: nowrap; }
+.display .ln { padding: 0.06em 0 0.12em; margin-bottom: -0.18em; }
+
+#card { padding: 38px 50px 44px; }
+#label { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+#dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+#msg { display: flex; gap: 26px; }
+#bar { width: 3px; flex: none; border-radius: 2px; transform-origin: 50% 0; }
+#body { flex: 1; font-weight: 500; font-size: 44px; line-height: 1.24; }
+.v #body { font-size: 52px; }
+.v .kick { font-size: 26px; }

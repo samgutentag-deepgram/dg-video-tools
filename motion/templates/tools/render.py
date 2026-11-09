@@ -2,7 +2,7 @@
 """Render a template to an alpha MOV, then make its previews.
 
     python3 motion/templates/tools/render.py intro/glass-title
-    python3 motion/templates/tools/render.py lower-third/clean-bar/vertical.html
+    python3 motion/templates/tools/render.py lower-third/glass-bar/vertical.html
     python3 motion/templates/tools/render.py intro/type-stack --vars '{"title":"Hi"}' --name my-take
 
 Writes to motion/renders/templates/<category>/:
@@ -130,7 +130,7 @@ def previews(mov, base, still_at, vertical):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('template', help='e.g. intro/glass-title or lower-third/clean-bar/vertical.html')
+    ap.add_argument('template', help='e.g. intro/glass-title or lower-third/glass-bar/vertical.html')
     ap.add_argument('--vars', help='JSON object of variable overrides')
     ap.add_argument('--name', help='output name instead of the style name')
     ap.add_argument('--skip-render', action='store_true', help='reuse the MOV, rebuild previews only')

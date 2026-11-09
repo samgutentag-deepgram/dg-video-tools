@@ -1,13 +1,33 @@
-#card { border-radius: 20px; border: 2px solid rgba(252,250,248,0.14); box-shadow: 0 30px 80px rgba(0,0,0,0.55);
-         padding: 0 46px 34px; font-family: var(--mono); }
-.ghost { position: absolute; inset: 0; border-radius: 20px; opacity: 0; mix-blend-mode: screen; pointer-events: none; }
-#ghostA { background: rgba(0,178,255,0.35); } #ghostB { background: rgba(235,42,46,0.35); }
-#head { position: relative; display: flex; align-items: center; gap: 12px; height: 64px; }
-.d { width: 16px; height: 16px; border-radius: 50%; background: #C4C4C4; opacity: 0.45; }
-#ttl { margin-left: 12px; font: 500 22px var(--mono); }
-#chip { margin-left: auto; padding: 6px 16px; border-radius: 999px; font: 700 20px var(--mono); }
-#line { position: relative; font: 700 46px/1.3 var(--mono); white-space: nowrap; }
-#cur { display: inline-block; width: 0.55em; height: 1em; vertical-align: -0.14em; margin-left: 6px; }
-#out { position: relative; font: 500 30px var(--mono); margin-top: 10px; white-space: nowrap; }
+/* Card material. look = glass: the site's glass, but over footage backdrop-filter blurs nothing,
+   so it carries a smoked under-layer that keeps off-white text legible on dark and light shots.
+   look = paper: limestone stock from kit.css with off-black ink. */
+#card { color: #FCFAF8; }
+#card.glass { border-radius: 24px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.06) 100%), rgba(29,29,29,0.6);
+  box-shadow: 0 2px 4px rgba(20,16,14,0.18), 0 30px 80px rgba(20,16,14,0.34); text-shadow: 0 1px 14px rgba(20,16,14,0.28); }
+#card.paper { color: #1D1D1D; border-radius: 6px; }
+#card .sub { color: rgba(252,250,248,0.78); }
+#card.paper .sub { color: #5E5850; }
+.kick { font: 500 22px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; }
+/* whole-line mask reveal: each line clips its own text, which rises into place */
+.ln { overflow: hidden; }
+.ln > span { display: inline-block; white-space: nowrap; }
+.display .ln { padding: 0.06em 0 0.12em; margin-bottom: -0.18em; }
+
+#card { padding: 0 44px 36px; }
+#head { display: flex; align-items: center; gap: 12px; height: 66px; margin: 0 -44px 30px; padding: 0 28px;
+        border-bottom: 1px solid rgba(255,255,255,0.2); }
+.paper #head { border-bottom-color: rgba(29,29,29,0.12); }
+.d { width: 15px; height: 15px; border-radius: 50%; background: rgba(252,250,248,0.5); flex: none; }
+.paper .d { background: rgba(29,29,29,0.22); }
+#ttl { margin-left: 10px; font: 500 22px var(--mono); }
+#chip { margin-left: auto; padding: 7px 16px; border-radius: 4px; font: 500 19px var(--mono); letter-spacing: 0.06em;
+        background: #FCFAF8; color: #1D1D1D; text-shadow: none; box-shadow: 0 2px 3px rgba(20,16,14,0.25), 0 8px 20px rgba(20,16,14,0.2); }
+.paper #chip { background: #1D1D1D; color: #FCFAF8; }
+#line { font: 500 46px/1.35 var(--mono); white-space: nowrap; }
+#prompt { opacity: 0.6; margin-right: 0.6em; }
+#cur { display: inline-block; width: 0.55em; height: 1.05em; vertical-align: -0.17em; margin-left: 4px; background: #FCFAF8; }
+.paper #cur { background: #1D1D1D; }
+#out { font: 500 30px var(--mono); margin-top: 12px; white-space: nowrap; }
 .v #line { font-size: 46px; }
 .v #out { font-size: 32px; }

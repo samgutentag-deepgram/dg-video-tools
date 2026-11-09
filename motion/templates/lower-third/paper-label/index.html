@@ -2,23 +2,17 @@
 <html data-composition-variables='[
   {"id": "line1", "type": "string", "label": "Main line: name, topic, or URL", "default": "Sam Gutentag"},
   {"id": "line2", "type": "string", "label": "Second line, empty to hide", "default": "Developer Advocate, Deepgram"},
-  {"id": "label", "type": "string", "label": "Small tag above, like Topic or Link; empty to hide", "default": ""},
+  {"id": "label", "type": "string", "label": "Small mono tag above, like Topic or Link; empty to hide", "default": ""},
   {"id": "mono1", "type": "number", "label": "1 = main line in mono (for URLs and commands)", "default": 0},
-  {"id": "accent", "type": "string", "label": "Accent color (brand name or hex)", "default": "fuchsia"},
-  {"id": "ink", "type": "string", "label": "Main text color", "default": "off_white"},
-  {"id": "muted", "type": "string", "label": "Second line color", "default": "light_gray"},
-  {"id": "panel", "type": "string", "label": "Panel color", "default": "off_black"},
+  {"id": "accent", "type": "string", "label": "Accent color, used sparingly (brand name or hex)", "default": "fuchsia"},
   {"id": "x", "type": "number", "label": "Left edge, px", "default": 192},
   {"id": "y", "type": "number", "label": "Bottom edge, px", "default": 950},
-  {"id": "paper", "type": "string", "label": "Paper color", "default": "off_white"},
-  {"id": "paper_ink", "type": "string", "label": "Text color on the paper", "default": "off_black"},
-  {"id": "sticker_color", "type": "string", "label": "Sticker color", "default": "brass"},
-  {"id": "seed", "type": "number", "label": "Torn edge and jitter seed", "default": 3},
+  {"id": "shape", "type": "string", "label": "Corner shape from assets/site/shapes (rock_02, block_paper, globe_paper, column_03...), empty for none", "default": "globe_paper"},
   {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Editorial: a torn paper strip with the name, a brass sticker with the title, tape, stop-motion jitter.">
+<meta name="description" content="Paper label with a small stone or paper shape from deepgram.com tucked behind its corner; the shape drifts in, the paper lifts and settles.">
 <meta name="still" content="2.0">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">

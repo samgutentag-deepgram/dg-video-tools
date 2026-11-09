@@ -1,0 +1,92 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"texture","type":"string","label":"Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber)","default":"green"},
+  {"id":"shapes","type":"string","label":"Shapes from brand/site/shapes, comma separated, along the leading edge (reversed on the trailing edge)","default":"rock_03,column_03,globe_paper,block_stone,rock_07,block_paper"},
+  {"id":"direction","type":"string","label":"Travel direction: down or up","default":"down"},
+  {"id":"seed","type":"number","label":"Placement and tumble seed","default":4},
+  {"id":"seconds","type":"number","label":"Length, seconds (full cover at the midpoint)","default":1.3},
+  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="The stone and paper shapes from deepgram.com tumble down the frame carrying a felt curtain behind them; the felt covers the cut at the midpoint and a second row of shapes trails it out. Center the clip on the cut.">
+<meta name="still" content="0.22">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  /* the curtain overhangs the frame by 350 px top and bottom, so the shapes on its edges sit outside at rest */
+  #panel { left: 0; top: -350px; width: 1920px; height: 1780px; }
+  #feltbox { inset: 0; overflow: hidden; box-shadow: 0 0 80px rgba(20, 16, 14, 0.4); }
+  #feltbox .felt { inset: 0; }
+  .shape { width: 400px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div id="panel" class="abs">
+    <div id="feltbox" class="abs"><div class="felt"></div><div class="grain"></div></div>
+  </div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+K.ready(() => {
+  const v = K.vars()
+  const sign = String(v.direction || 'down').toLowerCase() === 'up' ? -1 : 1
+  K.$('.felt').style.backgroundImage = `url("assets/textures/${v.texture || 'green'}-wide.png")`
+  const names = String(v.shapes).split(',').map(s => s.trim()).filter(Boolean)
+  const r = K.rng(v.seed)
+  const panel = K.$('#panel')
+  const PH = 1780
+
+  // one row of shapes centered on an edge of the curtain, spread across the width with some jitter
+  const row = (list, edgeY) => list.map((name, i) => {
+    const el = document.createElement('img')
+    el.className = 'shape'
+    el.alt = ''
+    el.src = `assets/site/shapes/${name}.png`
+    const w = 340 + r() * 200
+    const slot = K.W / list.length
+    el.style.width = w + 'px'
+    el.style.left = (slot * i + slot / 2 - w / 2 + (r() - 0.5) * slot * 0.4) + 'px'
+    el.style.top = (edgeY - w / 2 + (r() - 0.5) * 220) + 'px'
+    panel.appendChild(el)
+    return el
+  })
+  // the leading edge is the one facing the travel
+  const lead = row(names, sign > 0 ? PH : 0)
+  const trail = row(names.slice().reverse(), sign > 0 ? 0 : PH)
+
+  const T = Number(v.seconds)
+  const half = T / 2
+  const span = PH + 260
+  const tl = gsap.timeline({ paused: true })
+  tl.fromTo('#panel', { y: -span * sign }, { y: 0, duration: half - 0.04, ease: K.EASE.soft }, 0)
+  tl.to('#panel', { y: span * sign, duration: half - 0.08, ease: K.EASE.in }, half + 0.04)
+  // the shapes tumble and come to rest as the felt settles, then tumble again on the way out
+  const tumble = () => (r() < 0.5 ? -1 : 1) * (50 + r() * 70)
+  lead.forEach(el => {
+    const rest = (r() - 0.5) * 30
+    tl.fromTo(el, { rotation: rest - tumble(), y: -120 * sign }, { rotation: rest, y: 0, duration: half - 0.04, ease: K.EASE.soft }, 0)
+  })
+  trail.forEach(el => {
+    const rest = (r() - 0.5) * 30
+    tl.fromTo(el, { rotation: rest, y: 0 }, { rotation: rest + tumble(), y: 120 * sign, duration: half - 0.08, ease: K.EASE.in }, half + 0.04)
+  })
+  tl.fromTo('.felt', { scale: 1 }, { scale: 1.05, duration: T, ease: 'none' }, 0)
+
+  const grains = K.$$('.grain')
+  if (v.grain === 0 || v.grain === '0') grains.forEach(g => g.remove())
+  else {
+    grains.forEach(g => { if (v.grain != null) g.style.opacity = String(v.grain) })
+    const rg = K.rng(99)
+    for (let t = 0; t < T; t += 1 / 12) tl.set(grains, { x: Math.round(rg() * 60 - 30), y: Math.round(rg() * 60 - 30) }, t)
+  }
+
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+})
+</script>
+</body>
+</html>

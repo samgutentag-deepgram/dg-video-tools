@@ -2,7 +2,7 @@
 """Per-frame alpha coverage of a transition MOV: the share of fully opaque pixels.
 A transition should reach 100% around its midpoint so the cut underneath is hidden.
 
-    python3 motion/templates/tools/coverage.py motion/renders/templates/transition/bar-wipe.mov
+    python3 motion/templates/tools/coverage.py motion/renders/templates/transition/felt-wipe.mov
 """
 import json
 import subprocess

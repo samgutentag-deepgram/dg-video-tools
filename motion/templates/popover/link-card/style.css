@@ -1,13 +1,29 @@
-#card { border-radius: 26px; overflow: hidden; border: 2px solid rgba(252,250,248,0.12); box-shadow: 0 30px 80px rgba(0,0,0,0.55); }
-#bar { display: flex; align-items: center; gap: 16px; margin: 22px 22px 0; padding: 16px 22px; border-radius: 16px;
-       background: rgba(252,250,248,0.07); }
-#dot { width: 18px; height: 18px; border-radius: 50%; flex: none; }
-#url { font: 500 30px var(--mono); white-space: nowrap; min-height: 1.2em; }
-#page { position: relative; padding: 30px 46px 40px; }
-#site { font: 500 20px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
-#title { font-weight: 700; font-size: 50px; line-height: 1.12; letter-spacing: -0.015em; padding-right: 70px; }
-#desc { font-size: 30px; line-height: 1.3; margin-top: 12px; padding-right: 70px; }
-#arrow { position: absolute; right: 34px; top: 30px; width: 56px; height: 56px; }
-.v #url { font-size: 32px; }
-.v #title { font-size: 58px; }
-.v #desc { font-size: 34px; }
+/* Card material. look = glass: the site's glass, but over footage backdrop-filter blurs nothing,
+   so it carries a smoked under-layer that keeps off-white text legible on dark and light shots.
+   look = paper: limestone stock from kit.css with off-black ink. */
+#card { color: #FCFAF8; }
+#card.glass { border-radius: 24px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.06) 100%), rgba(29,29,29,0.6);
+  box-shadow: 0 2px 4px rgba(20,16,14,0.18), 0 30px 80px rgba(20,16,14,0.34); text-shadow: 0 1px 14px rgba(20,16,14,0.28); }
+#card.paper { color: #1D1D1D; border-radius: 6px; }
+#card .sub { color: rgba(252,250,248,0.78); }
+#card.paper .sub { color: #5E5850; }
+.kick { font: 500 22px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; }
+/* whole-line mask reveal: each line clips its own text, which rises into place */
+.ln { overflow: hidden; }
+.ln > span { display: inline-block; white-space: nowrap; }
+.display .ln { padding: 0.06em 0 0.12em; margin-bottom: -0.18em; }
+
+#card { padding: 44px 50px 40px; }
+#site { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+#dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+#title { font-size: 72px; }
+#desc { font-size: 32px; line-height: 1.3; margin-top: 26px; }
+#row { display: flex; align-items: center; gap: 18px; margin-top: 32px; padding: 18px 22px; border-radius: 14px;
+       background: rgba(252,250,248,0.12); }
+.paper #row { background: rgba(29,29,29,0.06); border-radius: 4px; }
+#url { flex: 1; min-width: 0; font: 500 28px var(--mono); white-space: nowrap; overflow: hidden; }
+#arrow { width: 40px; height: 40px; flex: none; }
+.v #title { font-size: 84px; }
+.v #desc { font-size: 38px; }
+.v #url { font-size: 30px; }

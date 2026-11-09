@@ -1,13 +1,30 @@
-#card { padding: 34px 50px 36px 46px; border-radius: 18px; border-left: 10px solid; box-shadow: 0 30px 80px rgba(0,0,0,0.5); }
-#crumb { font: 500 22px var(--mono); margin-bottom: 14px; white-space: nowrap; }
-#heading { font-weight: 700; font-size: 52px; line-height: 1.12; letter-spacing: -0.015em; }
-#excerpt { font-size: 34px; line-height: 1.45; margin-top: 16px; }
-.mark { position: relative; white-space: nowrap; }
-.mbg { position: absolute; left: -4px; right: -4px; top: 12%; bottom: 4%; border-radius: 4px; opacity: 0.4; transform-origin: 0 50%; }
-.mtx { position: relative; font-weight: 600; }
-#foot { display: flex; align-items: center; gap: 14px; margin-top: 24px; }
-#page { width: 22px; height: 28px; flex: none; }
-#url { font: 500 24px var(--mono); white-space: nowrap; }
-.v #heading { font-size: 58px; }
-.v #excerpt { font-size: 40px; }
+/* Card material. look = glass: the site's glass, but over footage backdrop-filter blurs nothing,
+   so it carries a smoked under-layer that keeps off-white text legible on dark and light shots.
+   look = paper: limestone stock from kit.css with off-black ink. */
+#card { color: #FCFAF8; }
+#card.glass { border-radius: 24px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.06) 100%), rgba(29,29,29,0.6);
+  box-shadow: 0 2px 4px rgba(20,16,14,0.18), 0 30px 80px rgba(20,16,14,0.34); text-shadow: 0 1px 14px rgba(20,16,14,0.28); }
+#card.paper { color: #1D1D1D; border-radius: 6px; }
+#card .sub { color: rgba(252,250,248,0.78); }
+#card.paper .sub { color: #5E5850; }
+.kick { font: 500 22px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; }
+/* whole-line mask reveal: each line clips its own text, which rises into place */
+.ln { overflow: hidden; }
+.ln > span { display: inline-block; white-space: nowrap; }
+.display .ln { padding: 0.06em 0 0.12em; margin-bottom: -0.18em; }
+
+#card { padding: 40px 54px 40px; }
+#crumb { margin-bottom: 22px; white-space: nowrap; font-size: 20px; }
+#heading { font-size: 72px; }
+#excerpt { font-size: 34px; line-height: 1.42; margin-top: 22px; }
+.mark { font-weight: 600; padding: 0 3px; margin: 0 -3px; background-repeat: no-repeat; background-position: 0 85%;
+        background-size: 0% 78%; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+#foot { display: flex; align-items: center; gap: 14px; margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(29,29,29,0.14); }
+.glass #foot { border-top-color: rgba(252,250,248,0.22); }
+#page { width: 20px; height: 26px; flex: none; }
+#url { font: 500 22px var(--mono); white-space: nowrap; }
+.v #heading { font-size: 86px; }
+.v #excerpt { font-size: 42px; }
 .v #url { font-size: 26px; }
+.v #crumb { font-size: 24px; }

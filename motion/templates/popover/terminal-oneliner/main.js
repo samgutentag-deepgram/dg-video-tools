@@ -1,59 +1,100 @@
-// terminal-oneliner pop-over: a one-line terminal glitches in, types the command,
-// prints one result line, and a "copied" chip flashes. Not code: one command to run.
+// terminal-oneliner pop-over: a glass terminal window lifts in, types one command (the only typed
+// text in the category, as intro/glass-terminal does), prints one result, and a paper chip settles.
+
+// Shared by the pop-overs (copied into each main.js so a template stands alone).
+// material: put the card on glass or paper; look falls back to the style's default.
+function material(card, v, def) {
+  const look = ['glass', 'paper'].includes(String(v.look)) ? String(v.look) : def
+  card.classList.add(look)
+  return look
+}
+// Break an element's text into its laid-out lines, one .ln > span per line, so whole lines
+// can rise through a mask. Call after the element has its final width and font size.
+function lines(el) {
+  const words = String(el.textContent).split(/\s+/).filter(Boolean)
+  el.textContent = ''
+  const spans = words.map((w, i) => {
+    const s = document.createElement('span')
+    s.textContent = w
+    el.appendChild(s)
+    if (i < words.length - 1) el.appendChild(document.createTextNode(' '))
+    return s
+  })
+  const rows = []
+  spans.forEach(s => {
+    const r = rows[rows.length - 1]
+    if (r && Math.abs(r.top - s.offsetTop) < 4) r.words.push(s.textContent)
+    else rows.push({ top: s.offsetTop, words: [s.textContent] })
+  })
+  el.textContent = ''
+  return rows.map(r => {
+    const ln = document.createElement('div')
+    ln.className = 'ln'
+    const s = document.createElement('span')
+    s.textContent = r.words.join(' ')
+    ln.appendChild(s)
+    el.appendChild(ln)
+    return s
+  })
+}
+
 function build(v) {
   if (K.vertical) K.root.classList.add('v')
   K.root.insertAdjacentHTML('afterbegin', `
-    <div id="card" class="abs" data-bg="panel">
-      <div id="ghostA" class="ghost"></div><div id="ghostB" class="ghost"></div>
-      <div id="head"><span class="d"></span><span class="d"></span><span class="d"></span><span id="ttl" data-c="muted"></span>
-        <span id="chip" data-bg="accent" data-c="off_black"></span></div>
-      <div id="line"><span id="prompt" data-c="accent"></span><span id="cmd" data-c="ink"></span><span id="cur" data-bg="accent"></span></div>
-      <div id="out" data-c="ok_color"></div>
+    <div id="card" class="abs">
+      <div id="head"><span class="d"></span><span class="d"></span><span class="d"></span><span id="ttl" class="sub"></span>
+        <span id="chip"></span></div>
+      <div id="line"><span id="prompt"></span><span id="cmd"></span><span id="cur"></span></div>
+      <div id="out" class="sub" data-c="ok_color"></div>
     </div>`)
   const card = K.$('#card')
+  material(card, v, 'glass')
   card.style.width = (K.vertical ? 895 : Number(v.width)) + 'px'
+  const inner = card.clientWidth - 100
   const cmd = String(v.command)
-  K.text('#prompt', v.prompt + ' ')
+  K.text('#prompt', v.prompt)
+  if (!v.prompt) K.$('#prompt').remove()
   K.text('#ttl', v.window_title)
   K.text('#chip', v.chip)
   K.text('#out', v.output)
   if (!v.output) K.$('#out').remove()
   if (!v.chip) K.$('#chip').remove()
   K.text('#cmd', cmd)
-  K.fit('#line', card.clientWidth - 110)
-  if (v.output) K.fit('#out', card.clientWidth - 110)
+  const line = K.$('#line')
+  let size = K.fit(line, inner - 40)  // room for the cursor
+  if (size < 30) {
+    // too long for one line at a readable size: wrap it instead
+    size = 30
+    Object.assign(line.style, { fontSize: '30px', whiteSpace: 'pre-wrap', wordBreak: 'break-all' })
+  }
+  if (v.output) {
+    const out = K.$('#out')
+    out.style.fontSize = Math.min(30, Math.round(size * 0.68)) + 'px'
+    K.fit(out, inner)
+  }
+  // hold the full height, so the card does not grow while the command types
+  card.style.height = card.offsetHeight + 'px'
   K.text('#cmd', '')
   K.theme(v)
   K.place(card, v)
 
   const T = Number(v.seconds)
-  const g = Number(v.glitch)
-  const r = K.rng(21)
   const tl = gsap.timeline({ paused: true })
-  tl.set(card, { opacity: 0 }, 0)
-  // glitch in: a few hard frames of offset color ghosts, then it settles
-  if (g > 0) {
-    for (let k = 0; k < 4; k++) {
-      const t = 0.03 + k * 0.04
-      tl.set(card, { opacity: 1, x: (r() - 0.5) * 40 * g, skewX: (r() - 0.5) * 10 * g }, t)
-      tl.set('#ghostA', { opacity: 0.7, x: -14 * g * r() }, t)
-      tl.set('#ghostB', { opacity: 0.7, x: 14 * g * r() }, t)
-    }
-    tl.set(card, { x: 0, skewX: 0 }, 0.2)
-    tl.set(['#ghostA', '#ghostB'], { opacity: 0 }, 0.2)
-  } else {
-    tl.to(card, { opacity: 1, duration: 0.2 }, 0)
-  }
+  tl.fromTo(card, { opacity: 0, y: 60, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: K.EASE.out }, 0)
+  // type the command, a character every 35 ms, capped at 1.2 s for long commands
+  const t0 = 0.5
+  const typeDur = Math.min(1.2, cmd.length * 0.035)
   const st = { n: 0 }
-  const typeDur = Math.min(1.0, cmd.length * 0.035)
-  tl.to(st, { n: cmd.length, duration: typeDur, ease: 'none', onUpdate: () => { K.$('#cmd').textContent = cmd.slice(0, Math.round(st.n)) } }, 0.3)
-  const t1 = 0.4 + typeDur
-  if (v.output) tl.fromTo('#out', { opacity: 0 }, { opacity: 1, duration: 0.01 }, t1 + 0.25)
-  if (v.chip) tl.fromTo('#chip', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'back.out(2.5)' }, t1 + 0.6)
-  for (let t = t1; t < T - 0.4; t += 0.5) tl.set('#cur', { opacity: 0 }, t).set('#cur', { opacity: 1 }, t + 0.25)
-  // glitch out
-  tl.set(card, { x: 12 * g, skewX: -6 * g }, T - 0.2)
-  tl.set(card, { x: -18 * g, skewX: 4 * g, opacity: 0.6 }, T - 0.13)
-  tl.set(card, { opacity: 0 }, T - 0.06)
+  const typed = K.$('#cmd')
+  tl.to(st, { n: cmd.length, duration: typeDur, ease: 'none', onUpdate: () => { typed.textContent = cmd.slice(0, Math.round(st.n)) } }, t0)
+  const t1 = t0 + typeDur + 0.25
+  if (v.output) tl.fromTo('#out', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: K.EASE.out }, t1)
+  if (v.chip) tl.fromTo('#chip', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7, ease: K.EASE.out }, t1 + 0.35)
+  // the cursor blinks while it waits, holds steady while typing
+  for (let t = 0; t < T - 0.5; t += 0.5) {
+    const typing = t >= t0 && t < t0 + typeDur
+    tl.set('#cur', { opacity: typing || Math.round(t * 2) % 2 === 0 ? 1 : 0 }, t)
+  }
+  tl.to(card, { opacity: 0, y: -20, duration: 0.4, ease: K.EASE.in }, T - 0.45)
   return tl
 }

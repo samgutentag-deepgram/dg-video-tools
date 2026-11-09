@@ -1,23 +1,20 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id": "accent", "type": "string", "label": "Accent color (brand name or hex)", "default": "fuchsia"},
-  {"id": "ink", "type": "string", "label": "Main text color", "default": "off_white"},
-  {"id": "muted", "type": "string", "label": "Secondary text color", "default": "light_gray"},
-  {"id": "panel", "type": "string", "label": "Card color", "default": "off_black"},
-  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 1000},
-  {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 190},
+  {"id": "look", "type": "string", "label": "Material: glass (frosted tint, reads over any footage) or paper (limestone)", "default": "paper"},
+  {"id": "accent", "type": "string", "label": "Accent color, used sparingly (brand name or hex)", "default": "fuchsia"},
+  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 900},
+  {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 230},
   {"id": "center_y", "type": "number", "label": "9:16 only: card center, px (between headline and captions)", "default": 731},
   {"id": "quote", "type": "string", "label": "The quote", "default": "The first byte of audio is the only latency your user hears."},
   {"id": "attribution", "type": "string", "label": "Who said it", "default": "Sam Gutentag, building a voice agent"},
-  {"id": "paper", "type": "string", "label": "Card color", "default": "off_white"},
-  {"id": "paper_ink", "type": "string", "label": "Text color on the card", "default": "off_black"},
-  {"id": "width", "type": "number", "label": "16:9 only: card width, px", "default": 720},
+  {"id": "shape", "type": "string", "label": "Site shape behind the corner (assets/site/shapes), empty for none", "default": "column_03"},
+  {"id": "width", "type": "number", "label": "16:9 only: card width, px", "default": 760},
   {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Quote: an off-white editorial card tilts in, a big fuchsia quote mark pops, the quote arrives word by word.">
-<meta name="still" content="2.0">
+<meta name="description" content="Quote on limestone paper: the card lifts in, the quote rises line by line in Perfektta, the attribution follows in mono. An optional site shape sits behind the corner.">
+<meta name="still" content="2.6">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">
 <style>#root { width: 1920px; height: 1080px; }</style>

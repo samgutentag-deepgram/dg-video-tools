@@ -1,11 +1,9 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id": "accent", "type": "string", "label": "Accent color (brand name or hex)", "default": "fuchsia"},
-  {"id": "ink", "type": "string", "label": "Main text color", "default": "off_white"},
-  {"id": "muted", "type": "string", "label": "Secondary text color", "default": "light_gray"},
-  {"id": "panel", "type": "string", "label": "Card color", "default": "off_black"},
-  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 1060},
-  {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 200},
+  {"id": "look", "type": "string", "label": "Material: glass (frosted tint, reads over any footage) or paper (limestone)", "default": "glass"},
+  {"id": "accent", "type": "string", "label": "Accent color, used sparingly (brand name or hex)", "default": "fuchsia"},
+  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 920},
+  {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 250},
   {"id": "center_y", "type": "number", "label": "9:16 only: card center, px (between headline and captions)", "default": 731},
   {"id": "url", "type": "string", "label": "URL", "default": "developers.deepgram.com/docs/tts-websocket"},
   {"id": "site", "type": "string", "label": "Site name above the title, empty to hide", "default": "Deepgram docs"},
@@ -16,8 +14,8 @@
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Link: a small browser card types the URL into its address bar, then shows the page title and an arrow that nudges.">
-<meta name="still" content="2.0">
+<meta name="description" content="Link on frosted glass: site kicker in mono, the page title rises in Perfektta, the URL settles in below with an arrow that nudges.">
+<meta name="still" content="2.4">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">
 <style>#root { width: 1080px; height: 1920px; }</style>

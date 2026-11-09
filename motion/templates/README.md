@@ -55,7 +55,7 @@ keeps its default:
 
 ```
 cd motion
-npx hyperframes render templates/lower-third/clean-bar --format mov --fps 30000/1001 \
+npx hyperframes render templates/lower-third/glass-bar --format mov --fps 30000/1001 \
   -o renders/templates/lower-third/my-name.mov \
   --variables '{"line1":"Sam Gutentag","line2":"Developer Advocate, Deepgram","seconds":6}'
 ```
@@ -96,7 +96,7 @@ PNG still, and a check PNG with the safe area drawn in):
 
 ```
 python3 motion/templates/tools/render.py intro/glass-title
-python3 motion/templates/tools/render.py lower-third/clean-bar/vertical.html
+python3 motion/templates/tools/render.py lower-third/glass-bar/vertical.html
 python3 motion/templates/tools/render.py outro/brand-card --name brand-card-endscreen \
   --vars '{"endscreen":1,"seconds":20}' --still 8
 ```
@@ -259,110 +259,84 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 
 ### Lower thirds
 
-**`lower-third/bold-blocks`** (16:9 `index.html`, 9:16 `vertical.html`). Bold: the name on an off-white block, the title on a fuchsia block, both wiping in with a skewed edge.
+**`lower-third/glass-bar`** (16:9 `index.html`, 9:16 `vertical.html`). Frosted glass bar over footage: the pane lifts in, the name rises line by line in Perfektta, the role in Work Sans under a thin rule. Name, topic, or link.
 
 | Variable | Default | What it does |
 |---|---|---|
 | `line1` | Sam Gutentag | Main line: name, topic, or URL |
 | `line2` | Developer Advocate, Deepgram | Second line, empty to hide |
-| `label` |  | Small tag above, like Topic or Link; empty to hide |
+| `label` |  | Small mono tag above, like Topic or Link; empty to hide |
 | `mono1` | 0 | 1 = main line in mono (for URLs and commands) |
-| `accent` | fuchsia | Accent color (brand name or hex) |
-| `ink` | off_white | Main text color |
-| `muted` | light_gray | Second line color |
-| `panel` | off_black | Panel color |
+| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
 | `x` | 192 | Left edge, px |
 | `y` | 950 | Bottom edge, px |
-| `block1` | off_white | Main line block color |
-| `text1` | off_black | Main line text color |
-| `text2` | off_black | Second line text color (on the accent block) |
 | `seconds` | 5 | On screen, seconds |
 
-**`lower-third/clean-bar`** (16:9 `index.html`, 9:16 `vertical.html`). Minimal: a fuchsia bar grows, the name slides out from behind it over a soft dark fade. Works for name, topic, or link.
+**`lower-third/glass-terminal-tag`** (16:9 `index.html`, 9:16 `vertical.html`). Smoked glass tag in Azeret Mono: a prompt and the command rise in as one line, the second line prints as a comment, the cursor holds.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `line1` | Sam Gutentag | Main line: name, topic, or URL |
-| `line2` | Developer Advocate, Deepgram | Second line, empty to hide |
-| `label` |  | Small tag above, like Topic or Link; empty to hide |
+| `line1` | whoami | Main line: name, topic, or URL |
+| `line2` | Sam Gutentag, Developer Advocate | Second line, empty to hide |
+| `label` |  | Small mono tag above, like Topic or Link; empty to hide |
 | `mono1` | 0 | 1 = main line in mono (for URLs and commands) |
-| `accent` | fuchsia | Accent color (brand name or hex) |
-| `ink` | off_white | Main text color |
-| `muted` | light_gray | Second line color |
-| `panel` | off_black | Panel color |
-| `x` | 192 | Left edge, px |
-| `y` | 950 | Bottom edge, px |
-| `plate` | 0.8 | Dark fade behind the text, 0 to 1 |
-| `seconds` | 5 | On screen, seconds |
-
-**`lower-third/paper-label`** (16:9 `index.html`, 9:16 `vertical.html`). Editorial: a torn paper strip with the name, a brass sticker with the title, tape, stop-motion jitter.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `line1` | Sam Gutentag | Main line: name, topic, or URL |
-| `line2` | Developer Advocate, Deepgram | Second line, empty to hide |
-| `label` |  | Small tag above, like Topic or Link; empty to hide |
-| `mono1` | 0 | 1 = main line in mono (for URLs and commands) |
-| `accent` | fuchsia | Accent color (brand name or hex) |
-| `ink` | off_white | Main text color |
-| `muted` | light_gray | Second line color |
-| `panel` | off_black | Panel color |
-| `x` | 192 | Left edge, px |
-| `y` | 950 | Bottom edge, px |
-| `paper` | off_white | Paper color |
-| `paper_ink` | off_black | Text color on the paper |
-| `sticker_color` | brass | Sticker color |
-| `seed` | 3 | Torn edge and jitter seed |
-| `seconds` | 5 | On screen, seconds |
-
-**`lower-third/photo-circle`** (16:9 `index.html`, 9:16 `vertical.html`). Geometric: a round photo or initials with a ring that draws itself, the name card slides out from behind it.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `line1` | Sam Gutentag | Main line: name, topic, or URL |
-| `line2` | Developer Advocate, Deepgram | Second line, empty to hide |
-| `label` |  | Small tag above, like Topic or Link; empty to hide |
-| `mono1` | 0 | 1 = main line in mono (for URLs and commands) |
-| `accent` | fuchsia | Accent color (brand name or hex) |
-| `ink` | off_white | Main text color |
-| `muted` | light_gray | Second line color |
-| `panel` | off_black | Panel color |
-| `x` | 192 | Left edge, px |
-| `y` | 950 | Bottom edge, px |
-| `photo` |  | Headshot image path, empty for initials |
-| `initials` | SG | Initials when there is no photo |
-| `avatar_bg` | fuchsia | Circle color behind the initials |
-| `seconds` | 5 | On screen, seconds |
-
-**`lower-third/terminal-tag`** (16:9 `index.html`, 9:16 `vertical.html`). Terminal: a mono pill types the main line after a prompt, the second line prints as a comment, the cursor blinks.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `line1` | whoami: Sam Gutentag | Main line: name, topic, or URL |
-| `line2` | Developer Advocate, Deepgram | Second line, empty to hide |
-| `label` |  | Small tag above, like Topic or Link; empty to hide |
-| `mono1` | 0 | 1 = main line in mono (for URLs and commands) |
-| `accent` | fuchsia | Accent color (brand name or hex) |
-| `ink` | off_white | Main text color |
-| `muted` | light_gray | Second line color |
-| `panel` | off_black | Panel color |
+| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
 | `x` | 192 | Left edge, px |
 | `y` | 950 | Bottom edge, px |
 | `prompt` | $ | Prompt before the main line |
 | `seconds` | 5 | On screen, seconds |
 
-**`lower-third/waveform-chip`** (16:9 `index.html`, 9:16 `vertical.html`). Voice: a rounded chip with a live speaking meter beside the name, wipes open and closed.
+**`lower-third/paper-label`** (16:9 `index.html`, 9:16 `vertical.html`). Paper label with a small stone or paper shape from deepgram.com tucked behind its corner; the shape drifts in, the paper lifts and settles.
 
 | Variable | Default | What it does |
 |---|---|---|
 | `line1` | Sam Gutentag | Main line: name, topic, or URL |
 | `line2` | Developer Advocate, Deepgram | Second line, empty to hide |
-| `label` |  | Small tag above, like Topic or Link; empty to hide |
+| `label` |  | Small mono tag above, like Topic or Link; empty to hide |
 | `mono1` | 0 | 1 = main line in mono (for URLs and commands) |
-| `accent` | fuchsia | Accent color (brand name or hex) |
-| `ink` | off_white | Main text color |
-| `muted` | light_gray | Second line color |
-| `panel` | off_black | Panel color |
+| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
+| `x` | 192 | Left edge, px |
+| `y` | 950 | Bottom edge, px |
+| `shape` | globe_paper | Corner shape from assets/site/shapes (rock_02, block_paper, globe_paper, column_03...), empty for none |
+| `seconds` | 5 | On screen, seconds |
+
+**`lower-third/paper-stack`** (16:9 `index.html`, 9:16 `vertical.html`). Limestone paper card with the name in Perfektta, a smaller off-black tab under it with the role; both lift in and the lines rise out of a mask.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `line1` | Sam Gutentag | Main line: name, topic, or URL |
+| `line2` | Developer Advocate, Deepgram | Second line, empty to hide |
+| `label` |  | Small mono tag above, like Topic or Link; empty to hide |
+| `mono1` | 0 | 1 = main line in mono (for URLs and commands) |
+| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
+| `x` | 192 | Left edge, px |
+| `y` | 950 | Bottom edge, px |
+| `seconds` | 5 | On screen, seconds |
+
+**`lower-third/photo-circle`** (16:9 `index.html`, 9:16 `vertical.html`). A limestone paper disc with a photo or initials and a glass rim, the frosted name card opens from behind it.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `line1` | Sam Gutentag | Main line: name, topic, or URL |
+| `line2` | Developer Advocate, Deepgram | Second line, empty to hide |
+| `label` |  | Small mono tag above, like Topic or Link; empty to hide |
+| `mono1` | 0 | 1 = main line in mono (for URLs and commands) |
+| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
+| `x` | 192 | Left edge, px |
+| `y` | 950 | Bottom edge, px |
+| `photo` |  | Headshot image path, empty for initials |
+| `initials` | SG | Initials when there is no photo |
+| `seconds` | 5 | On screen, seconds |
+
+**`lower-third/waveform-chip`** (16:9 `index.html`, 9:16 `vertical.html`). Frosted glass chip with a calm speaking meter beside the name. For who is talking, or what is playing.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `line1` | Sam Gutentag | Main line: name, topic, or URL |
+| `line2` | Developer Advocate, Deepgram | Second line, empty to hide |
+| `label` |  | Small mono tag above, like Topic or Link; empty to hide |
+| `mono1` | 0 | 1 = main line in mono (for URLs and commands) |
+| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
 | `x` | 192 | Left edge, px |
 | `y` | 950 | Bottom edge, px |
 | `bars` | 5 | Meter bars, 3 to 9 |
@@ -371,16 +345,14 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 
 ### Pop-overs
 
-**`popover/docs-callout`** (16:9 `index.html`, 9:16 `vertical.html`). Docs callout: a slice of a docs page unfolds, breadcrumb, heading, an excerpt with a marker sweep, the URL.
+**`popover/docs-callout`** (16:9 `index.html`, 9:16 `vertical.html`). Docs callout on limestone paper: breadcrumb in mono, the heading rises in Perfektta, the excerpt follows with a soft accent marker on the key phrase, the URL at the foot.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `accent` | fuchsia | Accent color (brand name or hex) |
-| `ink` | off_white | Main text color |
-| `muted` | light_gray | Secondary text color |
-| `panel` | off_black | Card color |
-| `x` | 950 | 16:9 only: left edge, px |
-| `y` | 180 | 16:9 only: top edge, px |
+| `look` | paper | Material: glass (frosted tint, reads over any footage) or paper (limestone) |
+| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
+| `x` | 920 | 16:9 only: left edge, px |
+| `y` | 210 | 16:9 only: top edge, px |
 | `center_y` | 731 | 9:16 only: card center, px (between headline and captions) |
 | `breadcrumb` | Docs / Text-to-speech / Streaming | Breadcrumb, parts split by / |
 | `heading` | Flush to hear it now | Heading |
@@ -390,16 +362,14 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `width` | 780 | 16:9 only: card width, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`popover/link-card`** (16:9 `index.html`, 9:16 `vertical.html`). Link: a small browser card types the URL into its address bar, then shows the page title and an arrow that nudges.
+**`popover/link-card`** (16:9 `index.html`, 9:16 `vertical.html`). Link on frosted glass: site kicker in mono, the page title rises in Perfektta, the URL settles in below with an arrow that nudges.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `accent` | fuchsia | Accent color (brand name or hex) |
-| `ink` | off_white | Main text color |
-| `muted` | light_gray | Secondary text color |
-| `panel` | off_black | Card color |
-| `x` | 970 | 16:9 only: left edge, px |
-| `y` | 180 | 16:9 only: top edge, px |
+| `look` | glass | Material: glass (frosted tint, reads over any footage) or paper (limestone) |
+| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
+| `x` | 920 | 16:9 only: left edge, px |
+| `y` | 250 | 16:9 only: top edge, px |
 | `center_y` | 731 | 9:16 only: card center, px (between headline and captions) |
 | `url` | developers.deepgram.com/docs/tts-websocket | URL |
 | `site` | Deepgram docs | Site name above the title, empty to hide |
@@ -408,34 +378,29 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `width` | 760 | 16:9 only: card width, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`popover/quote-card`** (16:9 `index.html`, 9:16 `vertical.html`). Quote: an off-white editorial card tilts in, a big fuchsia quote mark pops, the quote arrives word by word.
+**`popover/quote-card`** (16:9 `index.html`, 9:16 `vertical.html`). Quote on limestone paper: the card lifts in, the quote rises line by line in Perfektta, the attribution follows in mono. An optional site shape sits behind the corner.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `accent` | fuchsia | Accent color (brand name or hex) |
-| `ink` | off_white | Main text color |
-| `muted` | light_gray | Secondary text color |
-| `panel` | off_black | Card color |
-| `x` | 1000 | 16:9 only: left edge, px |
-| `y` | 190 | 16:9 only: top edge, px |
+| `look` | paper | Material: glass (frosted tint, reads over any footage) or paper (limestone) |
+| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
+| `x` | 900 | 16:9 only: left edge, px |
+| `y` | 230 | 16:9 only: top edge, px |
 | `center_y` | 731 | 9:16 only: card center, px (between headline and captions) |
 | `quote` | The first byte of audio is the only latency your user hears. | The quote |
 | `attribution` | Sam Gutentag, building a voice agent | Who said it |
-| `paper` | off_white | Card color |
-| `paper_ink` | off_black | Text color on the card |
-| `width` | 720 | 16:9 only: card width, px |
+| `shape` | column_03 | Site shape behind the corner (assets/site/shapes), empty for none |
+| `width` | 760 | 16:9 only: card width, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`popover/stat-count`** (16:9 `index.html`, 9:16 `vertical.html`). Stat callout: a big number counts up with tabular figures, a bar fills, the label and source line follow.
+**`popover/stat-count`** (16:9 `index.html`, 9:16 `vertical.html`). Stat callout on frosted glass: a big Perfektta number counts up, a fine accent line draws under it, the label rises line by line, the source follows in mono.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `accent` | fuchsia | Accent color (brand name or hex) |
-| `ink` | off_white | Main text color |
-| `muted` | light_gray | Secondary text color |
-| `panel` | off_black | Card color |
-| `x` | 1060 | 16:9 only: left edge, px |
-| `y` | 200 | 16:9 only: top edge, px |
+| `look` | glass | Material: glass (frosted tint, reads over any footage) or paper (limestone) |
+| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
+| `x` | 1000 | 16:9 only: left edge, px |
+| `y` | 220 | 16:9 only: top edge, px |
 | `center_y` | 731 | 9:16 only: card center, px (between headline and captions) |
 | `value` | 186 | The number |
 | `prefix` |  | Before the number, like $ or ~ |
@@ -443,158 +408,152 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `decimals` | 0 | Decimal places |
 | `label` | to the first byte of audio | What the number is |
 | `source` | source: claims table, row 3 | Where it comes from (claims table), empty to hide |
-| `fill` | 0.62 | How far the bar fills, 0 to 1 |
-| `count_seconds` | 1.0 | Count-up time, seconds |
-| `width` | 660 | 16:9 only: card width, px |
+| `fill` | 0.62 | How far the accent line draws, 0 to 1 |
+| `count_seconds` | 1.2 | Count-up time, seconds |
+| `width` | 680 | 16:9 only: card width, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`popover/terminal-oneliner`** (16:9 `index.html`, 9:16 `vertical.html`). Terminal one-liner: glitches in, types one command, prints one result, flashes a copied chip, glitches out.
+**`popover/terminal-oneliner`** (16:9 `index.html`, 9:16 `vertical.html`). Terminal one-liner on frosted glass: the window lifts in, types one command, prints one result, and a small paper chip settles beside the title bar.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `accent` | fuchsia | Accent color (brand name or hex) |
-| `ink` | off_white | Main text color |
-| `muted` | light_gray | Secondary text color |
-| `panel` | off_black | Card color |
+| `look` | glass | Material: glass (frosted tint, reads over any footage) or paper (limestone) |
+| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
 | `x` | 410 | 16:9 only: left edge, px |
-| `y` | 150 | 16:9 only: top edge, px |
+| `y` | 170 | 16:9 only: top edge, px |
 | `center_y` | 731 | 9:16 only: card center, px (between headline and captions) |
 | `command` | pip install deepgram-sdk | The command |
 | `output` | Successfully installed deepgram-sdk | One result line, empty to hide |
 | `prompt` | $ | Prompt |
 | `window_title` | zsh | Window title |
 | `chip` | copy this | Chip text, empty to hide |
-| `ok_color` | phosphor | Result line color |
-| `glitch` | 1 | Glitch strength, 0 for a plain fade |
+| `ok_color` |  | Result line color, empty for the material default |
 | `width` | 1100 | 16:9 only: card width, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`popover/tip-warning`** (16:9 `index.html`, 9:16 `vertical.html`). Tip or warning: a colored icon tile pops and turns, the message slides out of it. kind = tip, warning, or note.
+**`popover/tip-warning`** (16:9 `index.html`, 9:16 `vertical.html`). Tip, warning or note on limestone paper: a mono label with a colored dot, the message rises line by line. kind = tip, warning, or note.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `accent` | fuchsia | Accent color (brand name or hex) |
-| `ink` | off_white | Main text color |
-| `muted` | light_gray | Secondary text color |
-| `panel` | off_black | Card color |
-| `x` | 908 | 16:9 only: left edge, px |
-| `y` | 180 | 16:9 only: top edge, px |
+| `look` | paper | Material: glass (frosted tint, reads over any footage) or paper (limestone) |
+| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
+| `x` | 900 | 16:9 only: left edge, px |
+| `y` | 230 | 16:9 only: top edge, px |
 | `center_y` | 731 | 9:16 only: card center, px (between headline and captions) |
 | `kind` | warning | tip, warning, or note |
 | `label` |  | Label, empty for the kind default (Tip, Heads up, Note) |
 | `message` | Send Close when you are done so the socket shuts down cleanly. | The message |
-| `kind_color` |  | Override the kind color, empty for default |
-| `width` | 820 | 16:9 only: card width, px |
+| `kind_color` |  | Override the kind dot color, empty for default |
+| `width` | 800 | 16:9 only: card width, px |
 | `seconds` | 5 | On screen, seconds |
 
 ### Transitions
 
-**`transition/bar-wipe`** (16:9 `index.html`). Brand-color bars sweep across in a stagger, cover the frame at the midpoint, and sweep off the other side. Center the clip on the cut.
+**`transition/felt-iris`** (16:9 `index.html`). A paper globe from deepgram.com rolls in and a felt disc with a limestone rim grows out of it to cover the cut; then a hole opens in the felt from the same point as the globe drops away. Center the clip on the cut.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `colors` | fuchsia,led,off_black,glass,off_white | Bar colors, comma list, top to bottom |
+| `texture` | magenta | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber) |
+| `shape` | globe_paper | Shape from brand/site/shapes the iris opens from, empty for none |
+| `cx` | 960 | Iris center, x px |
+| `cy` | 540 | Iris center, y px |
+| `seconds` | 1.3 | Length, seconds (full cover at the midpoint) |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
+
+**`transition/felt-wipe`** (16:9 `index.html`). A full-frame felt panel with limestone paper edges slides across, settles over the cut at the midpoint, and carries on out the far side. Center the clip on the cut.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `texture` | violet | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber) |
 | `direction` | right | Travel direction: right, left, down, up |
-| `stagger` | 0.045 | Delay between bars, seconds |
-| `seconds` | 1.0 | Length, seconds (full cover at the midpoint) |
-
-**`transition/glitch-cut`** (16:9 `index.html`). Digital glitch: torn horizontal slices in brand colors build to a full off-black frame with scanlines at the midpoint, then break apart.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `base` | off_black | Cover color at the midpoint |
-| `colors` | fuchsia,glass,clay,off_white | Glitch slice colors, comma list |
-| `tag` | // next | Mono text flashed at the midpoint, empty for none |
-| `seed` | 13 | Glitch pattern seed |
-| `seconds` | 0.8 | Length, seconds (full cover at the midpoint) |
-
-**`transition/paper-tear`** (16:9 `index.html`). Collage wipe: a torn off-white sheet with a halftone edge slides across in stop-motion steps, a second sheet covers at the midpoint, both pull away.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `paper` | off_white | First sheet color |
-| `second` | off_black | Second sheet color (covers at the midpoint) |
-| `accent` | fuchsia | Halftone color on the first sheet |
-| `seed` | 2 | Torn edge seed |
-| `seconds` | 1.0 | Length, seconds (full cover at the midpoint) |
-
-**`transition/shape-iris`** (16:9 `index.html`). Brand-shape reveal: concentric circles grow from a point to cover the frame, then the cover splits into four quarter-circles that spin off to the corners.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `colors` | fuchsia,led,off_black | Ring colors, outside in; the last one covers the frame |
-| `cx` | 960 | Where the circles start, x px |
-| `cy` | 540 | Where the circles start, y px |
 | `seconds` | 1.2 | Length, seconds (full cover at the midpoint) |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 
-**`transition/waveform-rise`** (16:9 `index.html`). Audio wipe: a row of full-height bars rises like a loud waveform, peaks into a solid wall at the midpoint, then falls away from the top.
+**`transition/glass-sweep`** (16:9 `index.html`). Tall panes of deepgram.com glass sweep across ahead of a felt panel; the felt covers the cut at the midpoint while a wide pane glides over it, then the felt slides out behind a second pair of panes. Center the clip on the cut.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `colors` | fuchsia,off_black,off_black,led,off_black | Bar colors, comma list, cycled left to right |
-| `bars` | 24 | Number of bars |
+| `texture` | teal | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber) |
+| `direction` | left | Travel direction: left or right |
+| `seconds` | 1.3 | Length, seconds (full cover at the midpoint) |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
+
+**`transition/paper-sheets`** (16:9 `index.html`). A felt sheet, a limestone sheet and a second felt sheet sweep through in a stack: each lands a beat after the last, the felt one covers the cut, then they lift off top sheet first. Center the clip on the cut.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `texture` | amber | Felt texture of the top sheet (purple, violet, green, mint, teal, magenta, dusk, amber) |
+| `under` | dusk | Felt texture of the bottom sheet |
+| `direction` | up | Travel direction: up, down, left, right |
+| `seed` | 3 | Sheet angle seed |
+| `seconds` | 1.3 | Length, seconds (full cover at the midpoint) |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
+
+**`transition/stone-fall`** (16:9 `index.html`). The stone and paper shapes from deepgram.com tumble down the frame carrying a felt curtain behind them; the felt covers the cut at the midpoint and a second row of shapes trails it out. Center the clip on the cut.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `texture` | green | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber) |
+| `shapes` | rock_03,column_03,globe_paper,block_stone,rock_07,block_paper | Shapes from brand/site/shapes, comma separated, along the leading edge (reversed on the trailing edge) |
+| `direction` | down | Travel direction: down or up |
+| `seed` | 4 | Placement and tumble seed |
+| `seconds` | 1.3 | Length, seconds (full cover at the midpoint) |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
+
+**`transition/waveform-rise`** (16:9 `index.html`). Limestone paper strips rise from the center line as a speech waveform, widen into a wall of paper with felt showing in the seams at the midpoint, then fold back down to the line. Center the clip on the cut.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `bars` | 22 | Number of paper strips |
+| `texture` | purple | Felt texture behind the strips (purple, violet, green, mint, teal, magenta, dusk, amber) |
 | `seed` | 6 | Waveform seed |
-| `seconds` | 1.0 | Length, seconds (full cover at the midpoint) |
-
-**`transition/whip-streak`** (16:9 `index.html`). Whip pan: motion streaks tear across, a skewed panel whips through and covers the frame at the midpoint, then whips off. Pairs with a fast camera move.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `base` | off_black | Cover color |
-| `streaks` | off_white,fuchsia,light_gray,off_white | Streak colors, comma list |
-| `direction` | left | left or right (the way the whip travels) |
-| `seed` | 8 | Streak pattern seed |
-| `seconds` | 0.7 | Length, seconds (full cover at the midpoint) |
+| `seconds` | 1.3 | Length, seconds (full cover at the midpoint) |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 
 ### Extras
 
-**`extra/before-after`** (16:9 `index.html`). Before and after: a split card, the before side lands dim, a divider sweeps across and the after side lights up in fuchsia.
+**`extra/before-after`** (16:9 `index.html`). Before and after, 16:9: the before side lands on frosted glass, then the after side lifts in on limestone paper beside it and the before side steps back. Transparent over footage, or on felt.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `before_label` | Before | Left tag |
-| `before_value` | Wait for the whole file | Left headline |
-| `before_note` | speak(text) then play(mp3) | Left note (mono) |
-| `after_label` | After | Right tag |
-| `after_value` | Play as it streams | Right headline |
-| `after_note` | send_flush() and listen | Right note (mono) |
-| `accent` | fuchsia | After side color |
-| `ink` | off_white | Text color |
-| `muted` | light_gray | Before side and note color |
-| `panel` | off_black | Card color |
+| `before_label` | Before | Left kicker |
+| `before_value` | Wait for the whole file | Left headline (\n for a line break) |
+| `before_note` | speak(text) then play(mp3) | Left note (mono), empty to hide |
+| `after_label` | After | Right kicker |
+| `after_value` | Play as it streams | Right headline (\n for a line break) |
+| `after_note` | send_flush() and listen | Right note (mono), empty to hide |
+| `accent` | fuchsia | After kicker dot color |
 | `seconds` | 5 | On screen, seconds |
+| `texture` |  | Felt backdrop (purple, violet, green, mint, teal, magenta, dusk, amber), empty to sit over footage |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off; only with a felt backdrop) |
 
-**`extra/caption-styles`** (9:16 `index.html`). Caption style samples for shorts (9:16): the brand caption, Work Sans ExtraBold 74, 2 to 4 words, the active word in fuchsia, with an outline (face), a box (screen) or a word block (pop).
+**`extra/caption-styles`** (9:16 `index.html`). Brand captions for shorts (9:16), Perfektta, 2 to 4 words at a time, each chunk lifting in whole: outline (off-white with a dark outline, the active word in fuchsia), glass (the chunk on a frosted glass chip, a marker glides under the active word) or paper (a limestone chip glides from word to word).
 
 | Variable | Default | What it does |
 |---|---|---|
 | `text` | Send a flush and the audio starts while the model is still talking | What is said |
-| `style` | stroke | stroke (over a face), box (over a screen), or pop (word block) |
+| `style` | outline | outline (over a face), glass (over a screen), or paper (active word on a paper chip). Old names stroke, box, pop still work |
 | `words_per_chunk` | 3 | Words on screen at a time (brand: 2 to 4) |
 | `word_seconds` | 0.3 | Seconds per word (even timing for the sample) |
 | `center_y` | 1100 | Caption center, px (brand: 1100, or 1150 over a face) |
-| `size` | 74 | Font size, px (brand: 74) |
-| `active` | fuchsia | Active word color |
-| `ink` | off_white | Other words color |
-| `outline` | off_black | Outline or box color |
+| `size` | 80 | Font size, px |
+| `active` | fuchsia | outline: active word color; glass: marker under the active word |
 | `seconds` | 0 | Length, seconds; 0 = fit the text |
 
-**`extra/chapter-card`** (16:9 `index.html`, 9:16 `vertical.html`). Chapter card: a dark band, a big fuchsia chapter number rolls up, the title wipes in with a rule under it.
+**`extra/chapter-card`** (16:9 `index.html`, 9:16 `vertical.html`). Chapter card on felt: a glass pane rises, the chapter number lifts out of its mask, then the kicker and the title lines. 16:9 sets them side by side, 9:16 stacks them in the safe area.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `number` | 02 | Chapter number |
-| `label` | Chapter | Small label above the title, empty to hide |
-| `title` | Flush, then listen | Chapter title |
-| `accent` | fuchsia | Number and rule color |
-| `ink` | off_white | Title color |
-| `muted` | light_gray | Label color |
-| `panel` | off_black | Band color |
-| `band_opacity` | 0.92 | Band opacity, 0 to 1 (1 hides the footage) |
-| `center_y` | 760 | 9:16 only: center of the card, px |
+| `number` | 02 | Chapter number, empty to hide |
+| `label` | Chapter | Small mono line above the title, empty to hide |
+| `title` | Flush,\nthen listen | Chapter title, one line per \n |
+| `accent` | off_white | Kicker dot color (brand name or hex) |
+| `center_y` | 760 | 9:16 only: center of the pane, px |
 | `seconds` | 3 | On screen, seconds |
+| `texture` | violet | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 
-**`extra/follow-nudge`** (16:9 `index.html`). Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a pill slides in with your circle, handle and a bell that rings twice.
+**`extra/follow-nudge`** (16:9 `index.html`). Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a paper card (or frosted glass) lifts in at the bottom right with a felt avatar, the handle in Perfektta and a bell that swings once.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -602,55 +561,52 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `line` | Subscribe for the next build | Line under the handle |
 | `initials` | SG | Initials in the circle (when there is no photo) |
 | `photo` |  | Headshot image path, empty for initials |
-| `accent` | fuchsia | Circle and bell color |
-| `ink` | off_white | Handle color |
-| `muted` | light_gray | Line color |
-| `panel` | off_black | Pill color |
+| `look` | paper | Card material: paper or glass (frosted, for busy footage) |
+| `texture` | purple | Felt behind the initials (purple, violet, green, mint, teal, magenta, dusk, amber) |
+| `accent` | fuchsia | Bell dot color |
 | `right` | 192 | Gap from the right edge, px |
 | `bottom` | 140 | Gap from the bottom edge, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`extra/kinetic-number`** (16:9 `index.html`). Kinetic number: a huge odometer, each digit spins and lands right to left, the suffix and label follow. Full-frame, 16:9.
+**`extra/kinetic-number`** (16:9 `index.html`). Kinetic number on felt, full frame 16:9: a huge Perfektta number lifts out of its mask and counts up to the value as one line, then a rule draws and the label follows.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `value` | 10 | The number as shown, digits roll (commas and dots stay put) |
-| `suffix` | lines | After the number |
+| `value` | 10 | The number as shown (commas, dots, % and the like stay as typed) |
+| `suffix` | lines | After the number, empty for none |
 | `label` | of Python, start to first audio | Line under it |
 | `source` |  | Source (claims table), empty to hide |
-| `accent` | fuchsia | Suffix and rule color |
-| `ink` | off_white | Number color |
-| `muted` | light_gray | Label color |
-| `loops` | 2 | Full spins before landing |
+| `count` | 1 | 1 = the number counts up as it lifts in, 0 = it lifts in as is |
+| `accent` | fuchsia | Source dot color |
 | `seconds` | 4 | On screen, seconds |
+| `texture` | teal | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 
-**`extra/shorts-progress`** (9:16 `index.html`). Shorts progress bar (9:16 only): a thin bar along the top of the safe area fills over the whole short, with ticks and a label for each section.
+**`extra/shorts-progress`** (9:16 `index.html`). Shorts progress (9:16 only): a frosted glass track along the top of the safe area fills over the whole short, a gap at each section break, and a paper chip names each section as it starts.
 
 | Variable | Default | What it does |
 |---|---|---|
 | `seconds` | 30 | Length of the short, seconds (the bar fills over this) |
-| `chapters` | 9,21 | Tick marks at these seconds, comma list, empty for none |
+| `chapters` | 9,21 | Section breaks at these seconds, comma list, empty for none |
 | `labels` | hook\|build\|result | Optional label per section, \| separated, empty for none |
-| `accent` | fuchsia | Fill color |
-| `track` | off_white | Track color |
-| `track_opacity` | 0.25 | Track opacity |
-| `ink` | off_white | Label color |
-| `y` | 282 | Bar top, px (the safe rectangle starts at 270) |
+| `fill` | off_white | Fill color (brand name or hex) |
+| `accent` | fuchsia | Leading dot color |
+| `y` | 286 | Bar top, px (the safe rectangle starts at 270) |
 
-**`extra/thumbnail`** (1280x720 `index.html`). YouTube thumbnail still (1280x720, opaque): a two-line headline with a fuchsia block on the key phrase, a cutout photo over a big brand circle, logo in the corner.
+**`extra/thumbnail`** (1280x720 `index.html`). YouTube thumbnail still (1280x720): felt and grain, a Perfektta headline with the key phrase on a limestone paper strip, a cutout photo in front of a site shape or a glass pane, logo in the corner.
 
 | Variable | Default | What it does |
 |---|---|---|
 | `headline` | Stream TTS\nin 10 lines | Headline, 2 to 5 words (\n for a line break) |
-| `hero` | 10 lines | Word or phrase in the headline that gets the fuchsia block |
+| `hero` | 10 lines | Word or phrase in the headline set on a paper strip (one line of it) |
 | `tag` | Flux TTS / Python | Small mono tag, empty to hide |
-| `photo` |  | Cutout photo (transparent PNG), empty for a placeholder |
+| `photo` |  | Cutout photo (transparent PNG), empty for none (a placeholder figure shows with glass or no shape) |
 | `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
 | `layout` | left | Text side: left or right |
-| `bg` | off_black | Background color |
-| `shape` | led | Big shape behind the photo |
-| `accent` | fuchsia | Hero block color |
-| `ink` | off_white | Headline color |
+| `texture` | purple | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber) |
+| `shape` | column_02 | Behind the photo: a site shape (column_04, rock_06_wide, globe_paper, block_stone...), glass, or empty |
+| `accent` | fuchsia | Tag dot color |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 | `seconds` | 0.5 | Length (a still: keep it short) |
 
 <!-- CATALOG END -->

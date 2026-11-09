@@ -1,42 +1,54 @@
-// terminal-tag lower third: a dark mono pill types the main line after a prompt,
-// the second line prints under it as a comment. Shared by index.html and vertical.html.
+// glass-terminal-tag lower third: a smoked glass tag in Azeret Mono. The prompt and the command rise
+// in as one line (never typed letter by letter), the second line prints under it as a comment,
+// the cursor holds. Shared by index.html (16:9) and vertical.html (9:16).
 function build(v) {
   if (K.vertical) K.root.classList.add('v')
   K.root.insertAdjacentHTML('afterbegin', `
-    <div id="lt" class="abs" data-bg="panel">
-      <div id="label" data-c="muted"></div>
-      <div id="l1row"><span id="prompt" data-c="accent"></span><span id="l1" data-c="ink"></span><span id="cur" data-bg="accent"></span></div>
-      <div id="l2" data-c="muted"></div>
+    <div id="lt" class="abs">
+      <div class="pane glass tint"></div>
+      <div id="label" class="ln"><span></span></div>
+      <div id="l1row" class="ln"><span><span id="prompt" data-c="accent"></span><span id="l1"></span><span id="cur"></span></span></div>
+      <div id="l2" class="ln"><span></span></div>
     </div>`)
   const lt = K.$('#lt')
   lt.style.left = v.x + 'px'
-  K.text('#prompt', v.prompt + ' ')
-  K.text('#label', v.label ? '# ' + v.label : '')
-  K.text('#l2', v.line2 ? '// ' + v.line2 : '')
+  K.text('#prompt', v.prompt)
+  if (!v.prompt) K.$('#prompt').remove()
+  K.text('#l1', v.line1)
+  K.text('#label > span', v.label ? '# ' + v.label : '')
+  K.text('#l2 > span', v.line2 ? '// ' + v.line2 : '')
   if (!v.label) K.$('#label').remove()
   if (!v.line2) K.$('#l2').remove()
-  const full = String(v.line1)
-  // size for the full line before typing starts, so the pill never grows mid-type
-  K.text('#l1', full)
-  const maxW = (K.vertical ? 960 - Number(v.x) : 1300) - 120
-  K.fit('#l1row', maxW)
-  lt.style.width = lt.offsetWidth + 'px'
-  K.text('#l1', '')
+  const maxW = (K.vertical ? K.SAFE.right - Number(v.x) : 1300) - 80
+  fitLine('#l1row > span', maxW)
+  if (v.line2) fitLine('#l2 > span', maxW)
   K.theme(v)
   // y is the bottom edge, so extra rows grow upward and never leave the safe area
   lt.style.top = (Number(v.y) - lt.offsetHeight) + 'px'
 
   const T = Number(v.seconds)
+  const lines = K.$$('#lt > .ln > span')
   const tl = gsap.timeline({ paused: true })
-  tl.fromTo(lt, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' }, 0)
-  if (v.label) tl.fromTo('#label', { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.15)
-  const st = { n: 0 }
-  const typeDur = Math.min(1.1, full.length * 0.04)
-  tl.to(st, { n: full.length, duration: typeDur, ease: 'none', onUpdate: () => { K.$('#l1').textContent = full.slice(0, Math.round(st.n)) } }, 0.25)
-  if (v.line2) tl.fromTo('#l2', { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.4 + typeDur)
-  for (let t = 0.5 + typeDur; t < T - 0.6; t += 0.5) tl.set('#cur', { opacity: 0 }, t).set('#cur', { opacity: 1 }, t + 0.25)
-  // out: clear the line like ctrl+u, then the pill drops
-  tl.to(st, { n: 0, duration: 0.2, ease: 'none', onUpdate: () => { K.$('#l1').textContent = full.slice(0, Math.round(st.n)) } }, T - 0.5)
-  tl.to(lt, { opacity: 0, y: 20, duration: 0.25, ease: 'power2.in' }, T - 0.28)
+  tl.fromTo('.pane', { opacity: 0, y: 24, scale: 0.97, transformOrigin: '0% 100%' },
+    { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: K.EASE.out }, 0)
+  tl.fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.12 }, 0.2)
+  // a slow, steady cursor: on for 0.6 s, off for 0.4 s
+  for (let t = 1.6; t < T - 0.8; t += 1) tl.set('#cur', { opacity: 0 }, t + 0.6).set('#cur', { opacity: 1 }, t + 1)
+  tl.to(lines, { yPercent: -110, duration: 0.35, ease: K.EASE.in, stagger: 0.04 }, T - 0.65)
+  tl.to('.pane', { opacity: 0, y: 18, duration: 0.4, ease: K.EASE.in }, T - 0.45)
   return tl
+}
+
+// fit a masked line, then move the fitted size up to its mask row so the row's line box
+// shrinks with the text and a long line leaves no gap above it. Two passes: the row's em
+// letter-spacing resolves at the row's size, so the spacing changes once the size moves up.
+function fitLine(sel, maxW) {
+  const s = K.$(sel)
+  let size
+  for (let i = 0; i < 2; i++) {
+    size = K.fit(s, maxW)
+    s.parentElement.style.fontSize = size + 'px'
+    s.style.fontSize = ''
+  }
+  return size
 }

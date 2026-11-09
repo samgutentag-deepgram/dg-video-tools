@@ -1,55 +1,67 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id":"colors","type":"string","label":"Bar colors, comma list, top to bottom","default":"fuchsia,led,off_black,glass,off_white"},
+  {"id":"texture","type":"string","label":"Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber)","default":"violet"},
   {"id":"direction","type":"string","label":"Travel direction: right, left, down, up","default":"right"},
-  {"id":"stagger","type":"number","label":"Delay between bars, seconds","default":0.045},
-  {"id":"seconds","type":"number","label":"Length, seconds (full cover at the midpoint)","default":1.0}
+  {"id":"seconds","type":"number","label":"Length, seconds (full cover at the midpoint)","default":1.2},
+  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Brand-color bars sweep across in a stagger, cover the frame at the midpoint, and sweep off the other side. Center the clip on the cut.">
-<meta name="still" content="0.5">
+<meta name="description" content="A full-frame felt panel with limestone paper edges slides across, settles over the cut at the midpoint, and carries on out the far side. Center the clip on the cut.">
+<meta name="still" content="0.12">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
   #root { width: 1920px; height: 1080px; }
-  #bars { position: absolute; inset: 0; display: flex; flex-direction: column; }
-  #bars.vert { flex-direction: row; }
-  .bar { flex: 1; margin: -1px 0; }
-  #bars.vert .bar { margin: 0 -1px; }
+  #panel { left: 0; top: 0; width: 1920px; height: 1080px; }
+  #feltbox { inset: 0; overflow: hidden; box-shadow: 0 0 70px rgba(20, 16, 14, 0.4); }
+  .edge { border-radius: 2px; }
+  /* horizontal travel: paper strips on the left and right edges */
+  .h .edge { top: -60px; bottom: -60px; width: 64px; }
+  .h #e0 { left: -64px; } .h #e1 { left: 1920px; }
+  /* vertical travel: strips on the top and bottom edges */
+  .v .edge { left: -60px; right: -60px; height: 64px; }
+  .v #e0 { top: -64px; } .v #e1 { top: 1080px; }
 </style>
 </head>
 <body>
 <div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
-  <div id="bars"></div>
+  <div id="panel" class="abs">
+    <div id="feltbox" class="abs"><div class="felt"></div><div class="grain"></div></div>
+    <div id="e0" class="edge paper"></div>
+    <div id="e1" class="edge paper"></div>
+  </div>
 </div>
 <script src="assets/gsap.min.js"></script>
 <script src="assets/kit.js"></script>
 <script>
-// wait for the brand fonts so text fits are measured on the real glyphs
 K.ready(() => {
   const v = K.vars()
-  const dir = String(v.direction).toLowerCase()
+  const dir = String(v.direction || 'right').toLowerCase()
   const horiz = dir === 'right' || dir === 'left'
   const sign = dir === 'right' || dir === 'down' ? 1 : -1
-  const box = K.$('#bars')
-  if (!horiz) box.classList.add('vert')
-  const bars = String(v.colors).split(',').map(c => {
-    const b = document.createElement('div')
-    b.className = 'bar'
-    b.style.background = K.color(c.trim())
-    box.appendChild(b)
-    return b
-  })
+  K.root.classList.add(horiz ? 'h' : 'v')
+  K.$('.felt').style.backgroundImage = `url("assets/textures/${v.texture || 'violet'}-wide.png")`
+
   const T = Number(v.seconds)
   const half = T / 2
-  const st = Number(v.stagger)
-  const dur = Math.max(0.1, half - st * (bars.length - 1) - 0.04)
-  const prop = horiz ? 'xPercent' : 'yPercent'
+  const span = (horiz ? K.W : K.H) + 64 + 90
+  const prop = horiz ? 'x' : 'y'
   const tl = gsap.timeline({ paused: true })
-  bars.forEach((b, i) => {
-    tl.fromTo(b, { [prop]: -101 * sign }, { [prop]: 0, duration: dur, ease: 'power3.out' }, i * st)
-    tl.to(b, { [prop]: 101 * sign, duration: dur, ease: 'power3.in' }, half + i * st)
-  })
+
+  // in: fast out of the gate, long settle onto the cut; out: eases away and accelerates off
+  tl.fromTo('#panel', { [prop]: -span * sign }, { [prop]: 0, duration: half - 0.04, ease: K.EASE.soft }, 0)
+  tl.to('#panel', { [prop]: span * sign, duration: half - 0.08, ease: K.EASE.in }, half + 0.04)
+  // the felt drifts against the travel so the held frame is never frozen
+  tl.fromTo('.felt', { [prop]: 30 * sign, scale: 1.02 }, { [prop]: -30 * sign, scale: 1.06, duration: T, ease: 'none' }, 0)
+
+  const grains = K.$$('.grain')
+  if (v.grain === 0 || v.grain === '0') grains.forEach(g => g.remove())
+  else {
+    grains.forEach(g => { if (v.grain != null) g.style.opacity = String(v.grain) })
+    const r = K.rng(99)
+    for (let t = 0; t < T; t += 1 / 12) tl.set(grains, { x: Math.round(r() * 60 - 30), y: Math.round(r() * 60 - 30) }, t)
+  }
+
   K.done(tl, T)
   window.__timelines = window.__timelines || {}
   window.__timelines['root'] = tl

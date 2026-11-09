@@ -1,77 +1,95 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id":"before_label","type":"string","label":"Left tag","default":"Before"},
-  {"id":"before_value","type":"string","label":"Left headline","default":"Wait for the whole file"},
-  {"id":"before_note","type":"string","label":"Left note (mono)","default":"speak(text) then play(mp3)"},
-  {"id":"after_label","type":"string","label":"Right tag","default":"After"},
-  {"id":"after_value","type":"string","label":"Right headline","default":"Play as it streams"},
-  {"id":"after_note","type":"string","label":"Right note (mono)","default":"send_flush() and listen"},
-  {"id":"accent","type":"string","label":"After side color","default":"fuchsia"},
-  {"id":"ink","type":"string","label":"Text color","default":"off_white"},
-  {"id":"muted","type":"string","label":"Before side and note color","default":"light_gray"},
-  {"id":"panel","type":"string","label":"Card color","default":"off_black"},
-  {"id":"seconds","type":"number","label":"On screen, seconds","default":5}
+  {"id":"before_label","type":"string","label":"Left kicker","default":"Before"},
+  {"id":"before_value","type":"string","label":"Left headline (\\n for a line break)","default":"Wait for the whole file"},
+  {"id":"before_note","type":"string","label":"Left note (mono), empty to hide","default":"speak(text) then play(mp3)"},
+  {"id":"after_label","type":"string","label":"Right kicker","default":"After"},
+  {"id":"after_value","type":"string","label":"Right headline (\\n for a line break)","default":"Play as it streams"},
+  {"id":"after_note","type":"string","label":"Right note (mono), empty to hide","default":"send_flush() and listen"},
+  {"id":"accent","type":"string","label":"After kicker dot color","default":"fuchsia"},
+  {"id":"seconds","type":"number","label":"On screen, seconds","default":5},
+  {"id":"texture","type":"string","label":"Felt backdrop (purple, violet, green, mint, teal, magenta, dusk, amber), empty to sit over footage","default":""},
+  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off; only with a felt backdrop)","default":0.35}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Before and after: a split card, the before side lands dim, a divider sweeps across and the after side lights up in fuchsia.">
+<meta name="description" content="Before and after, 16:9: the before side lands on frosted glass, then the after side lifts in on limestone paper beside it and the before side steps back. Transparent over footage, or on felt.">
 <meta name="still" content="2.4">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
   #root { width: 1920px; height: 1080px; }
-  #card { left: 192px; top: 300px; width: 1536px; height: 480px; border-radius: 30px; overflow: hidden;
-          box-shadow: 0 40px 100px rgba(0,0,0,0.5); display: flex; }
-  .side { position: relative; flex: 1; padding: 56px 60px; display: flex; flex-direction: column; justify-content: center; }
-  .tag { align-self: flex-start; font: 700 24px var(--mono); letter-spacing: 0.16em; text-transform: uppercase;
-         padding: 8px 16px; border-radius: 8px; margin-bottom: 26px; border: 2px solid; }
-  .val { font-weight: 700; font-size: 72px; line-height: 1.05; letter-spacing: -0.02em; }
-  .note { font: 500 28px var(--mono); margin-top: 26px; }
-  #before .val { opacity: 0.55; }
-  #div { position: absolute; top: 0; bottom: 0; left: 50%; width: 8px; margin-left: -4px; transform-origin: 50% 0; }
-  #glow { position: absolute; inset: 0; opacity: 0; }
+  .card { width: 728px; padding: 56px 60px 60px; display: flex; flex-direction: column; justify-content: center; }
+  #before { left: 200px; }
+  #after { left: 992px; border-radius: 6px; }
+  /* frosted tint: over transparent footage nothing gets blurred, so the glass brings its own dark under-layer */
+  .frost { position: absolute; border-radius: 24px; color: #FCFAF8;
+           background: linear-gradient(rgba(255,255,255,0.16), rgba(255,255,255,0.08)), rgba(24,20,18,0.62);
+           backdrop-filter: blur(14px) saturate(1.35); -webkit-backdrop-filter: blur(14px) saturate(1.35);
+           box-shadow: 0 24px 70px rgba(20,16,14,0.35); }
+  .frost::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: linear-gradient(135deg, rgba(255,255,255,.9) 0%, rgba(255,255,255,.3) 18%, transparent 38% 62%, rgba(255,255,255,.25) 82%, rgba(255,255,255,.8) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .kick { font: 500 26px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  #before .dot { background: rgba(252,250,248,0.6); }
+  .val { font-size: 96px; white-space: pre-line; }
+  .note { font: 500 27px var(--mono); margin-top: 30px; }
+  #before .kick, #before .note { color: rgba(252,250,248,0.78); }
+  #after .val { color: #1D1D1D; }
+  #after .kick, #after .note { color: #4a4640; }
+  #arrow { width: 84px; height: 84px; border-radius: 50%; z-index: 5; display: flex; align-items: center; justify-content: center; }
+  #arrow svg { width: 38px; height: 38px; }
 </style>
 </head>
 <body>
 <div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
-  <div id="card" class="abs" data-bg="panel">
-    <div class="side" id="before">
-      <div class="tag" data-c="muted" data-bd="muted" id="bl"></div>
-      <div class="val" data-c="ink" id="bv"></div>
-      <div class="note" data-c="muted" id="bn"></div>
-    </div>
-    <div class="side" id="after">
-      <div id="glow"></div>
-      <div class="tag" data-c="off_black" data-bg="accent" data-bd="accent" id="al" style="position:relative"></div>
-      <div class="val" data-c="ink" id="av" style="position:relative"></div>
-      <div class="note" data-c="accent" id="an" style="position:relative"></div>
-    </div>
-    <div id="div" data-bg="accent"></div>
+  <div class="felt"></div>
+  <div class="card frost" id="before">
+    <div class="kick"><div class="dot"></div><span id="bl"></span></div>
+    <div class="val display" id="bv"></div>
+    <div class="note" id="bn"></div>
   </div>
+  <div class="card paper" id="after">
+    <div class="kick"><div class="dot" data-bg="accent"></div><span id="al"></span></div>
+    <div class="val display" id="av"></div>
+    <div class="note" id="an"></div>
+  </div>
+  <div id="arrow" class="paper"><svg viewBox="0 0 40 40"><path d="M6 20 H32 M22 10 L32 20 L22 30" fill="none" stroke="#1D1D1D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="grain"></div>
 </div>
 <script src="assets/gsap.min.js"></script>
 <script src="assets/kit.js"></script>
 <script>
-// wait for the brand fonts so text fits are measured on the real glyphs
 K.ready(() => {
   const v = K.vars()
   K.text('#bl', v.before_label); K.text('#bv', v.before_value); K.text('#bn', v.before_note)
   K.text('#al', v.after_label); K.text('#av', v.after_value); K.text('#an', v.after_note)
-  for (const s of ['#bv', '#av']) K.fit(s, 640, 240)
-  for (const s of ['#bn', '#an']) K.fit(s, 640)
+  if (!v.before_note) K.$('#bn').remove()
+  if (!v.after_note) K.$('#an').remove()
+  // one headline size for both sides, the size at which both fit
+  const inner = 728 - 120
+  const size = Math.min(K.fit('#bv', inner, 280), K.fit('#av', inner, 280))
+  K.$('#bv').style.fontSize = K.$('#av').style.fontSize = size + 'px'
+  for (const s of ['#bn', '#an', '#bl', '#al']) if (K.$(s)) K.fit(s, inner)
   K.theme(v)
-  const acc = K.color(v.accent)
-  K.$('#glow').style.background = `radial-gradient(circle at 70% 50%, ${acc}33, transparent 70%)`
+  // both cards share a height and sit centered on the frame
+  const before = K.$('#before'), after = K.$('#after')
+  const h = Math.max(before.offsetHeight, after.offsetHeight)
+  for (const c of [before, after]) { c.style.height = h + 'px'; c.style.top = Math.round(540 - h / 2) + 'px' }
+  Object.assign(K.$('#arrow').style, { left: (960 - 42) + 'px', top: (540 - 42) + 'px' })
+
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
-  tl.fromTo('#card', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0)
-  tl.fromTo('#before > *', { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.1 }, 0.25)
-  tl.set('#after > *:not(#glow)', { opacity: 0 }, 0)
-  // the divider sweeps in from the left edge and parks in the middle, then the after side lights up
-  tl.fromTo('#div', { left: '0%', scaleY: 0 }, { scaleY: 1, duration: 0.25, ease: 'power2.out' }, 0.9)
-  tl.to('#div', { left: '50%', duration: 0.5, ease: 'power3.inOut' }, 1.1)
-  tl.to('#glow', { opacity: 1, duration: 0.5 }, 1.5)
-  tl.fromTo('#after > *:not(#glow)', { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.1 }, 1.5)
-  tl.to('#card', { opacity: 0, y: 30, duration: 0.3, ease: 'power2.in' }, T - 0.35)
+  K.felt(tl, v, T)
+  if (v.texture) K.grain(tl, v, T); else K.$('.grain').remove()
+  tl.fromTo(before, { y: 70, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: K.EASE.out }, 0.05)
+  tl.fromTo('#before > *', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out, stagger: 0.1 }, 0.3)
+  tl.fromTo(after, { y: 90, opacity: 0, rotation: 0 }, { y: 0, opacity: 1, rotation: -0.8, duration: 0.9, ease: K.EASE.out }, 1.2)
+  tl.fromTo('#after > *', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out, stagger: 0.1 }, 1.4)
+  tl.fromTo('#arrow', { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.7, ease: K.EASE.out }, 1.35)
+  // the before side steps back once the after side lands
+  tl.to(before, { opacity: 0.86, scale: 0.98, duration: 0.8, ease: K.EASE.soft }, 1.6)
+  tl.to([before, after, '#arrow'], { opacity: 0, y: -24, duration: 0.45, ease: K.EASE.in, stagger: 0.05 }, T - 0.6)
   K.done(tl, T)
   window.__timelines = window.__timelines || {}
   window.__timelines['root'] = tl

@@ -1,45 +1,76 @@
-// tip-warning pop-over: a colored icon tile pops and turns, the message card slides out of it.
-// kind picks the color, icon and default label: tip, warning, or note.
+// tip-warning pop-over: limestone paper (or glass). A mono label with a dot in the kind's color,
+// a fine rule draws down, the message rises line by line. kind = tip, warning, or note.
+
+// Shared by the pop-overs (copied into each main.js so a template stands alone).
+// material: put the card on glass or paper; look falls back to the style's default.
+function material(card, v, def) {
+  const look = ['glass', 'paper'].includes(String(v.look)) ? String(v.look) : def
+  card.classList.add(look)
+  return look
+}
+// Break an element's text into its laid-out lines, one .ln > span per line, so whole lines
+// can rise through a mask. Call after the element has its final width and font size.
+function lines(el) {
+  const words = String(el.textContent).split(/\s+/).filter(Boolean)
+  el.textContent = ''
+  const spans = words.map((w, i) => {
+    const s = document.createElement('span')
+    s.textContent = w
+    el.appendChild(s)
+    if (i < words.length - 1) el.appendChild(document.createTextNode(' '))
+    return s
+  })
+  const rows = []
+  spans.forEach(s => {
+    const r = rows[rows.length - 1]
+    if (r && Math.abs(r.top - s.offsetTop) < 4) r.words.push(s.textContent)
+    else rows.push({ top: s.offsetTop, words: [s.textContent] })
+  })
+  el.textContent = ''
+  return rows.map(r => {
+    const ln = document.createElement('div')
+    ln.className = 'ln'
+    const s = document.createElement('span')
+    s.textContent = r.words.join(' ')
+    ln.appendChild(s)
+    el.appendChild(ln)
+    return s
+  })
+}
+
 function build(v) {
   if (K.vertical) K.root.classList.add('v')
   const KINDS = {
-    tip: { color: 'phosphor', label: 'Tip', icon: '<path d="M32 8 L38 26 L56 32 L38 38 L32 56 L26 38 L8 32 L26 26 Z"/>' },
-    warning: { color: 'brass', label: 'Heads up', icon: '<path d="M32 8 L58 54 H6 Z"/><rect x="29" y="24" width="6" height="16" rx="3" class="cut"/><circle cx="32" cy="46" r="3.5" class="cut"/>' },
-    note: { color: 'glass', label: 'Note', icon: '<circle cx="32" cy="32" r="24"/><rect x="29" y="28" width="6" height="18" rx="3" class="cut"/><circle cx="32" cy="20" r="3.5" class="cut"/>' },
+    tip: { color: 'accent', label: 'Tip' },
+    warning: { color: 'clay', label: 'Heads up' },
+    note: { color: 'glass', label: 'Note' },
   }
   const kind = KINDS[String(v.kind).toLowerCase()] || KINDS.tip
-  const col = K.color(v.kind_color || kind.color)
+  const colorName = v.kind_color || kind.color
   K.root.insertAdjacentHTML('afterbegin', `
     <div id="card" class="abs">
-      <div id="tile"><svg viewBox="0 0 64 64">${kind.icon}</svg></div>
-      <div id="msgwrap"><div id="msg" data-bg="panel">
-        <div id="label"></div>
-        <div id="body" data-c="ink"></div>
-      </div></div>
+      <div id="label" class="kick"><span id="dot"></span><span id="labelt"></span></div>
+      <div id="msg"><span id="bar"></span><div id="body"></div></div>
     </div>`)
   const card = K.$('#card')
+  material(card, v, 'paper')
+  K.$('#dot').setAttribute('data-bg', colorName)
+  K.$('#bar').setAttribute('data-bg', colorName)
   const w = K.vertical ? 895 : Number(v.width)
   card.style.width = w + 'px'
-  K.$('#tile').style.background = col
-  K.$$('#tile svg > *').forEach(el => el.setAttribute('fill', el.classList.contains('cut') ? col : '#1D1D1D'))
-  K.$('#label').style.color = col
-  K.text('#label', v.label || kind.label)
+  K.text('#labelt', v.label || kind.label)
   K.text('#body', v.message)
-  K.fit('#body', w - 200, K.vertical ? 420 : 260)
+  K.fit('#body', w - 100 - 29, K.vertical ? 560 : 330)
+  const rows = lines(K.$('#body'))
   K.theme(v)
   K.place(card, v)
 
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
-  tl.fromTo('#tile', { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.4, ease: 'back.out(2)' }, 0)
-  tl.fromTo('#msg', { xPercent: -100 }, { xPercent: 0, duration: 0.45, ease: 'power3.out' }, 0.2)
-  tl.fromTo(['#label', '#body'], { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.08 }, 0.4)
-  if (String(v.kind).toLowerCase() === 'warning') {
-    tl.to('#tile svg', { rotation: 8, duration: 0.06, yoyo: true, repeat: 5, ease: 'none', transformOrigin: '50% 50%' }, 0.7)
-  } else {
-    tl.to('#tile', { rotation: 360, duration: 0.6, ease: 'power3.inOut' }, 1.0)
-  }
-  tl.to('#msg', { xPercent: -100, duration: 0.3, ease: 'power3.in' }, T - 0.5)
-  tl.to('#tile', { scale: 0, duration: 0.25, ease: 'back.in(2)' }, T - 0.28)
+  tl.fromTo(card, { opacity: 0, y: 60, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: K.EASE.out }, 0)
+  tl.fromTo('#label', { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.6, ease: K.EASE.out }, 0.25)
+  tl.fromTo('#bar', { scaleY: 0 }, { scaleY: 1, duration: 0.9, ease: K.EASE.out }, 0.35)
+  tl.fromTo(rows, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.1 }, 0.4)
+  tl.to(card, { opacity: 0, y: -20, duration: 0.4, ease: K.EASE.in }, T - 0.45)
   return tl
 }

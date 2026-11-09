@@ -1,43 +1,85 @@
-// link-card pop-over: a small browser-style card. The URL types into the address bar,
-// then the page title and a one-line description appear, with an arrow that nudges out.
+// link-card pop-over: glass (or paper). Site kicker in mono, the page title rises line by line in
+// Perfektta, a one-line description, then the URL row settles with an arrow that nudges.
+
+// Shared by the pop-overs (copied into each main.js so a template stands alone).
+// material: put the card on glass or paper; look falls back to the style's default.
+function material(card, v, def) {
+  const look = ['glass', 'paper'].includes(String(v.look)) ? String(v.look) : def
+  card.classList.add(look)
+  return look
+}
+// Break an element's text into its laid-out lines, one .ln > span per line, so whole lines
+// can rise through a mask. Call after the element has its final width and font size.
+function lines(el) {
+  const words = String(el.textContent).split(/\s+/).filter(Boolean)
+  el.textContent = ''
+  const spans = words.map((w, i) => {
+    const s = document.createElement('span')
+    s.textContent = w
+    el.appendChild(s)
+    if (i < words.length - 1) el.appendChild(document.createTextNode(' '))
+    return s
+  })
+  const rows = []
+  spans.forEach(s => {
+    const r = rows[rows.length - 1]
+    if (r && Math.abs(r.top - s.offsetTop) < 4) r.words.push(s.textContent)
+    else rows.push({ top: s.offsetTop, words: [s.textContent] })
+  })
+  el.textContent = ''
+  return rows.map(r => {
+    const ln = document.createElement('div')
+    ln.className = 'ln'
+    const s = document.createElement('span')
+    s.textContent = r.words.join(' ')
+    ln.appendChild(s)
+    el.appendChild(ln)
+    return s
+  })
+}
+
 function build(v) {
   if (K.vertical) K.root.classList.add('v')
   K.root.insertAdjacentHTML('afterbegin', `
-    <div id="card" class="abs" data-bg="panel">
-      <div id="bar"><span id="dot" data-bg="accent"></span><span id="url" data-c="ink"></span></div>
-      <div id="page">
-        <div id="site" data-c="muted"></div>
-        <div id="title" data-c="ink"></div>
-        <div id="desc" data-c="muted"></div>
-        <svg id="arrow" viewBox="0 0 48 48"><path d="M14 34 L34 14 M18 14 H34 V30" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" data-stroke="accent"/></svg>
-      </div>
+    <div id="card" class="abs">
+      <div id="site" class="kick"><span id="dot" data-bg="accent"></span><span id="sitet"></span></div>
+      <div id="title" class="display"></div>
+      <div id="desc" class="sub"></div>
+      <div id="row"><span id="url"></span>
+        <svg id="arrow" viewBox="0 0 48 48"><path d="M12 36 L36 12 M17 12 H36 V31" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" data-stroke="accent"/></svg></div>
     </div>`)
   const card = K.$('#card')
+  material(card, v, 'glass')
   card.style.width = (K.vertical ? 895 : Number(v.width)) + 'px'
-  const url = String(v.url)
-  K.text('#url', url)
-  K.text('#site', v.site)
+  const inner = card.clientWidth - 100
+  K.text('#sitet', v.site)
   K.text('#title', v.title)
   K.text('#desc', v.description)
+  K.text('#url', v.url)
   if (!v.site) K.$('#site').remove()
   if (!v.description) K.$('#desc').remove()
-  K.fit('#url', card.clientWidth - 200)  // bar margins, padding and the dot
-  K.fit('#title', card.clientWidth - 160, K.vertical ? 260 : 180)
-  K.text('#url', '')
+  K.fit('#title', inner, K.vertical ? 320 : 200)
+  if (v.description) K.fit('#desc', inner, K.vertical ? 160 : 90)
+  const urlSize = K.fit('#url', inner - 44 - 58)  // row padding and the arrow
+  if (urlSize < 22) Object.assign(K.$('#url').style, { fontSize: '22px', textOverflow: 'ellipsis' })
+  const rows = lines(K.$('#title'))
   K.theme(v)
   K.place(card, v)
 
   const T = Number(v.seconds)
-  const st = { n: 0 }
-  const typeDur = Math.min(0.9, url.length * 0.025)
   const tl = gsap.timeline({ paused: true })
-  tl.fromTo(card, { opacity: 0, y: 40, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(1.5)' }, 0)
-  tl.to(st, { n: url.length, duration: typeDur, ease: 'none', onUpdate: () => { K.$('#url').textContent = url.slice(0, Math.round(st.n)) } }, 0.25)
-  const t1 = 0.3 + typeDur
-  tl.fromTo('#page > div', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.1, ease: 'power2.out' }, t1)
-  tl.fromTo('#arrow', { opacity: 0, x: -14, y: 14 }, { opacity: 1, x: 0, y: 0, duration: 0.35, ease: 'back.out(2)' }, t1 + 0.3)
-  // the arrow nudges every 1.2 s, a hint that it is a link
-  for (let t = t1 + 1.2; t < T - 0.8; t += 1.2) tl.to('#arrow', { x: 6, y: -6, duration: 0.15, yoyo: true, repeat: 1, ease: 'power1.out' }, t)
-  tl.to(card, { opacity: 0, y: 24, scale: 0.96, duration: 0.25, ease: 'power2.in' }, T - 0.28)
+  tl.fromTo(card, { opacity: 0, y: 60, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: K.EASE.out }, 0)
+  if (v.site) tl.fromTo('#site', { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.6, ease: K.EASE.out }, 0.25)
+  tl.fromTo(rows, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.12 }, 0.3)
+  const t1 = 0.45 + rows.length * 0.12
+  if (v.description) tl.fromTo('#desc', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out }, t1)
+  tl.fromTo('#row', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: K.EASE.out }, t1 + 0.15)
+  tl.fromTo('#arrow', { opacity: 0, x: -10, y: 10 }, { opacity: 1, x: 0, y: 0, duration: 0.6, ease: K.EASE.out }, t1 + 0.4)
+  // a calm nudge every 1.6 s, a hint that it is a link
+  for (let t = t1 + 1.4; t < T - 1.0; t += 1.6) {
+    tl.to('#arrow', { x: 5, y: -5, duration: 0.35, ease: K.EASE.soft }, t)
+    tl.to('#arrow', { x: 0, y: 0, duration: 0.5, ease: 'power2.inOut' }, t + 0.35)
+  }
+  tl.to(card, { opacity: 0, y: -20, duration: 0.4, ease: K.EASE.in }, T - 0.45)
   return tl
 }

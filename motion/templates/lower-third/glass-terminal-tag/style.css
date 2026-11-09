@@ -1,8 +1,14 @@
-#lt { padding: 22px 34px 24px; border-radius: 18px; border: 2px solid rgba(252,250,248,0.14);
-       box-shadow: 0 24px 60px rgba(0,0,0,0.45); font-family: var(--mono); }
-#label { font: 500 22px var(--mono); margin-bottom: 6px; }
-#l1row { font: 700 52px/1.2 var(--mono); white-space: nowrap; }
-#cur { display: inline-block; width: 0.55em; height: 1em; vertical-align: -0.12em; margin-left: 6px; }
-#l2 { font: 500 28px var(--mono); margin-top: 8px; white-space: nowrap; }
+/* smoked glass: darker than glass-bar so mono text holds over bright footage too */
+.pane { inset: 0; border-radius: 18px; }
+.glass.tint { background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06)), rgba(29,29,29,0.62);
+              box-shadow: 0 24px 70px rgba(20,16,14,0.38); }
+#lt { padding: 22px 40px 26px 34px; font-family: var(--mono); color: #FCFAF8; text-shadow: 0 1px 12px rgba(20,16,14,0.3); }
+.ln { position: relative; overflow: hidden; padding: 0.06em 0 0.1em; margin-bottom: -0.1em; }
+.ln > span { display: inline-block; white-space: nowrap; }
+#label { font: 500 22px var(--mono); color: rgba(252,250,248,0.6); margin-bottom: 8px; }
+#l1row { font: 500 52px/1.2 var(--mono); }
+#prompt { margin-right: 0.6em; }
+#cur { display: inline-block; width: 0.55em; height: 1em; vertical-align: -0.14em; margin-left: 0.25em; background: #FCFAF8; }
+#l2 { font: 400 28px var(--mono); color: rgba(252,250,248,0.72); margin-top: 10px; }
 .v #l1row { font-size: 54px; }
 .v #l2 { font-size: 32px; }

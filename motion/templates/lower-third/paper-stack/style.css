@@ -1,12 +1,16 @@
-#lt { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
-.row { position: relative; padding: 10px 26px 12px; }
-.row .blk { position: absolute; inset: 0; transform-origin: 0 50%; }
-.row .t { position: relative; white-space: nowrap; }
-#r0 { padding: 6px 14px; margin-bottom: 8px; }
-#label { font: 700 22px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
-#l1 { font-weight: 800; font-size: 70px; line-height: 1.05; letter-spacing: -0.02em; }
-#l1.mono { font-family: var(--mono); font-weight: 700; font-size: 54px; letter-spacing: 0; }
-#r2 { margin-left: 34px; }
-#l2 { font-weight: 600; font-size: 34px; }
-.v #l1 { font-size: 70px; }
-.v #l2 { font-size: 38px; }
+#lt { display: flex; flex-direction: column; align-items: flex-start; isolation: isolate; }
+.ln { position: relative; overflow: hidden; padding: 0.06em 0 0.1em; margin-bottom: -0.1em; }
+.ln > span { display: inline-block; white-space: nowrap; }
+#card { position: relative; padding: 26px 46px 30px 40px; }
+#card.paper { position: relative; }
+#label { font: 500 21px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: #4a4640; margin-bottom: 12px; }
+#label .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 12px; vertical-align: 0.08em; }
+#l1 { font-size: 78px; color: #1D1D1D; }
+#l1.mono { font-family: var(--mono); font-weight: 500; font-size: 52px; line-height: 1.1; letter-spacing: 0; }
+/* the tab: off-black stock tucked under the paper, offset right */
+#tab { position: relative; margin: -10px 0 0 40px; padding: 18px 28px 16px; border-radius: 4px; background: #1D1D1D;
+       box-shadow: inset 0 0 0 1px rgba(252,250,248,0.14), 0 2px 3px rgba(20,16,14,0.3), 0 16px 34px rgba(20,16,14,0.32); z-index: -1; }
+#l2 { font: 500 32px var(--sans); color: #FCFAF8; }
+.v #l1 { font-size: 82px; }
+.v #l1.mono { font-size: 54px; }
+.v #l2 { font-size: 34px; }

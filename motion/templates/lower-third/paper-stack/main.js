@@ -1,40 +1,58 @@
-// bold-blocks lower third: two solid blocks wipe in with a skewed leading edge.
+// paper-stack lower third: a limestone paper card carries the name in Perfektta, an off-black tab
+// under it carries the role. Both lift in; the lines rise out of a mask.
 // Shared by index.html (16:9) and vertical.html (9:16).
 function build(v) {
   if (K.vertical) K.root.classList.add('v')
   K.root.insertAdjacentHTML('afterbegin', `
     <div id="lt" class="abs">
-      <div class="row" id="r0"><div class="blk" data-bg="panel"></div><div class="t" id="label" data-c="ink"></div></div>
-      <div class="row" id="r1"><div class="blk" data-bg="block1"></div><div class="t" id="l1" data-c="text1"></div></div>
-      <div class="row" id="r2"><div class="blk" data-bg="accent"></div><div class="t" id="l2" data-c="text2"></div></div>
+      <div id="card" class="paper">
+        <div id="label" class="ln"><span><i class="dot" data-bg="accent"></i><span id="labelt"></span></span></div>
+        <div id="l1" class="ln display"><span></span></div>
+      </div>
+      <div id="tab"><div id="l2" class="ln"><span></span></div></div>
     </div>`)
   const lt = K.$('#lt')
   lt.style.left = v.x + 'px'
-  K.text('#label', v.label)
-  K.text('#l1', v.line1)
-  K.text('#l2', v.line2)
-  if (!v.label) K.$('#r0').remove()
-  if (!v.line2) K.$('#r2').remove()
+  K.text('#labelt', v.label)
+  K.text('#l1 > span', v.line1)
+  K.text('#l2 > span', v.line2)
+  if (!v.label) K.$('#label').remove()
+  if (!v.line2) K.$('#tab').remove()
   if (Number(v.mono1) === 1) K.$('#l1').classList.add('mono')
-  const maxW = (K.vertical ? 960 - Number(v.x) : 1300) - 70
-  K.fit('#l1', maxW)
-  if (v.line2) K.fit('#l2', maxW)
+  const maxW = (K.vertical ? K.SAFE.right - Number(v.x) : 1300) - 90
+  fitLine('#l1 > span', maxW)
+  if (v.line2) fitLine('#l2 > span', maxW - 100)
   K.theme(v)
   // y is the bottom edge, so extra rows grow upward and never leave the safe area
   lt.style.top = (Number(v.y) - lt.offsetHeight) + 'px'
 
   const T = Number(v.seconds)
+  const top = K.$$('#card .ln > span')
   const tl = gsap.timeline({ paused: true })
-  const rows = K.$$('.row')
-  rows.forEach((r, i) => {
-    const t = 0.05 + i * 0.1
-    tl.fromTo(r.querySelector('.blk'), { scaleX: 0, skewX: -20 }, { scaleX: 1, skewX: 0, duration: 0.4, ease: 'power4.out' }, t)
-    tl.fromTo(r.querySelector('.t'), { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: 'power3.out' }, t + 0.12)
-  })
-  rows.slice().reverse().forEach((r, i) => {
-    const t = T - 0.5 + i * 0.07
-    tl.to(r.querySelector('.t'), { opacity: 0, duration: 0.15 }, t)
-    tl.to(r.querySelector('.blk'), { scaleX: 0, transformOrigin: '100% 50%', duration: 0.3, ease: 'power3.in' }, t)
-  })
+  tl.fromTo('#card', { opacity: 0, y: 34, scale: 0.97, transformOrigin: '0% 100%' },
+    { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: K.EASE.out }, 0)
+  tl.fromTo(top, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.1 }, 0.18)
+  if (v.line2) {
+    tl.fromTo('#tab', { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.7, ease: K.EASE.out }, 0.38)
+    tl.fromTo('#l2 > span', { yPercent: 110 }, { yPercent: 0, duration: 0.7, ease: K.EASE.out }, 0.48)
+  }
+  // out: the tab tucks back under, the lines leave upward, the card drops and fades
+  if (v.line2) tl.to('#tab', { opacity: 0, y: -24, duration: 0.35, ease: K.EASE.in }, T - 0.7)
+  tl.to(top, { yPercent: -110, duration: 0.35, ease: K.EASE.in, stagger: 0.04 }, T - 0.6)
+  tl.to('#card', { opacity: 0, y: 20, duration: 0.4, ease: K.EASE.in }, T - 0.45)
   return tl
+}
+
+// fit a masked line, then move the fitted size up to its mask row so the row's line box
+// shrinks with the text and a long line leaves no gap above it. Two passes: the row's em
+// letter-spacing resolves at the row's size, so the spacing changes once the size moves up.
+function fitLine(sel, maxW) {
+  const s = K.$(sel)
+  let size
+  for (let i = 0; i < 2; i++) {
+    size = K.fit(s, maxW)
+    s.parentElement.style.fontSize = size + 'px'
+    s.style.fontSize = ''
+  }
+  return size
 }

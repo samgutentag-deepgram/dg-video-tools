@@ -4,66 +4,82 @@
   {"id":"line","type":"string","label":"Line under the handle","default":"Subscribe for the next build"},
   {"id":"initials","type":"string","label":"Initials in the circle (when there is no photo)","default":"SG"},
   {"id":"photo","type":"string","label":"Headshot image path, empty for initials","default":""},
-  {"id":"accent","type":"string","label":"Circle and bell color","default":"fuchsia"},
-  {"id":"ink","type":"string","label":"Handle color","default":"off_white"},
-  {"id":"muted","type":"string","label":"Line color","default":"light_gray"},
-  {"id":"panel","type":"string","label":"Pill color","default":"off_black"},
+  {"id":"look","type":"string","label":"Card material: paper or glass (frosted, for busy footage)","default":"paper"},
+  {"id":"texture","type":"string","label":"Felt behind the initials (purple, violet, green, mint, teal, magenta, dusk, amber)","default":"purple"},
+  {"id":"accent","type":"string","label":"Bell dot color","default":"fuchsia"},
   {"id":"right","type":"number","label":"Gap from the right edge, px","default":192},
   {"id":"bottom","type":"number","label":"Gap from the bottom edge, px","default":140},
   {"id":"seconds","type":"number","label":"On screen, seconds","default":5}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a pill slides in with your circle, handle and a bell that rings twice.">
+<meta name="description" content="Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a paper card (or frosted glass) lifts in at the bottom right with a felt avatar, the handle in Perfektta and a bell that swings once.">
 <meta name="still" content="1.6">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
   #root { width: 1920px; height: 1080px; }
-  #pill { display: flex; align-items: center; gap: 24px; padding: 18px 34px 18px 18px; border-radius: 80px;
-          box-shadow: 0 24px 60px rgba(0,0,0,0.45); border: 2px solid rgba(252,250,248,0.1); }
-  #av { width: 104px; height: 104px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center;
-        font-weight: 800; font-size: 40px; flex: none; position: relative; }
+  #card { display: flex; align-items: center; gap: 26px; padding: 20px 36px 20px 20px; border-radius: 6px; }
+  /* frosted tint: a transparent overlay has nothing behind it to blur, so the glass carries
+     its own dark under-layer under a white veil and reads over dark and light footage */
+  .frost { position: absolute; border-radius: 24px; color: #FCFAF8;
+           background: linear-gradient(rgba(255,255,255,0.16), rgba(255,255,255,0.08)), rgba(24,20,18,0.62);
+           backdrop-filter: blur(14px) saturate(1.35); -webkit-backdrop-filter: blur(14px) saturate(1.35);
+           box-shadow: 0 24px 70px rgba(20,16,14,0.35); }
+  .frost::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: linear-gradient(135deg, rgba(255,255,255,.9) 0%, rgba(255,255,255,.3) 18%, transparent 38% 62%, rgba(255,255,255,.25) 82%, rgba(255,255,255,.8) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  #av { width: 104px; height: 104px; border-radius: 50%; overflow: hidden; flex: none; position: relative;
+        display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center;
+        font-size: 46px; color: #FCFAF8; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.45); }
   #av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  #handle { font-weight: 700; font-size: 44px; white-space: nowrap; }
-  #line { font-size: 28px; white-space: nowrap; margin-top: 2px; }
-  #bell { width: 64px; height: 64px; margin-left: 10px; flex: none; }
+  #handle { font-size: 54px; white-space: nowrap; color: #1D1D1D; }
+  #line { font: 400 28px var(--sans); white-space: nowrap; margin-top: 8px; color: #4a4640; }
+  #card.frost { border-radius: 28px; padding-right: 40px; }
+  .frost #handle { color: #FCFAF8; }
+  .frost #line { color: rgba(252,250,248,0.82); }
+  #bell { width: 56px; height: 56px; margin-left: 14px; flex: none; overflow: visible; }
+  #bellg path, #bellg circle.clap { fill: #1D1D1D; }
+  .frost #bellg path, .frost #bellg circle.clap { fill: #FCFAF8; }
 </style>
 </head>
 <body>
 <div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
-  <div id="pill" class="abs" data-bg="panel">
-    <div id="av" data-bg="accent" data-c="off_black"></div>
-    <div><div id="handle" data-c="ink"></div><div id="line" data-c="muted"></div></div>
-    <svg id="bell" viewBox="0 0 64 64"><g id="bellg"><path d="M32 8 C22 8 16 16 16 26 V38 L10 46 H54 L48 38 V26 C48 16 42 8 32 8 Z" data-fill="accent"/><circle cx="32" cy="52" r="6" data-fill="accent"/></g></svg>
+  <div id="card" class="paper">
+    <div id="av" class="display"></div>
+    <div><div id="handle" class="display"></div><div id="line"></div></div>
+    <svg id="bell" viewBox="0 0 64 64"><g id="bellg"><path d="M32 8 C22 8 16 16 16 26 V38 L10 46 H54 L48 38 V26 C48 16 42 8 32 8 Z"/><circle class="clap" cx="32" cy="52" r="6"/></g><circle cx="49" cy="14" r="9" data-fill="accent"/></svg>
   </div>
 </div>
 <script src="assets/gsap.min.js"></script>
 <script src="assets/kit.js"></script>
 <script>
-// wait for the brand fonts so text fits are measured on the real glyphs
 K.ready(() => {
   const v = K.vars()
+  const card = K.$('#card')
+  if (String(v.look).toLowerCase() === 'glass') card.className = 'frost'
   K.text('#handle', v.handle)
   K.text('#line', v.line)
-  K.text('#av', v.initials)
-  if (v.photo) { const i = document.createElement('img'); i.src = v.photo; K.$('#av').appendChild(i) }
+  if (!v.line) K.$('#line').remove()
+  const av = K.$('#av')
+  K.text(av, v.initials)
+  av.style.backgroundImage = `url("assets/textures/${v.texture || 'purple'}.png")`
+  if (v.photo) { av.textContent = ''; const i = document.createElement('img'); i.src = v.photo; av.appendChild(i) }
+  // long handles or lines shrink rather than run the card off the frame
+  K.fit('#handle', 900)
+  if (v.line) K.fit('#line', 900)
   K.theme(v)
-  const pill = K.$('#pill')
-  pill.style.left = (1920 - Number(v.right) - pill.offsetWidth) + 'px'
-  pill.style.top = (1080 - Number(v.bottom) - pill.offsetHeight) + 'px'
+  card.style.left = (1920 - Number(v.right) - card.offsetWidth) + 'px'
+  card.style.top = (1080 - Number(v.bottom) - card.offsetHeight) + 'px'
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
-  tl.fromTo(pill, { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: 'power3.out' }, 0)
-  tl.fromTo('#av', { scale: 0 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' }, 0.15)
-  tl.fromTo('#bell', { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(2.5)' }, 0.35)
-  // ring twice
-  for (const t0 of [0.8, 2.4]) {
-    tl.to('#bellg', { rotation: 18, duration: 0.07, svgOrigin: '32 10', ease: 'sine.inOut' }, t0)
-    tl.to('#bellg', { rotation: -16, duration: 0.12, svgOrigin: '32 10', ease: 'sine.inOut' }, t0 + 0.07)
-    tl.to('#bellg', { rotation: 10, duration: 0.1, svgOrigin: '32 10', ease: 'sine.inOut' }, t0 + 0.19)
-    tl.to('#bellg', { rotation: 0, duration: 0.1, svgOrigin: '32 10', ease: 'sine.inOut' }, t0 + 0.29)
-  }
-  tl.to(pill, { x: 160, opacity: 0, duration: 0.35, ease: 'power3.in' }, T - 0.4)
+  tl.fromTo(card, { y: 60, opacity: 0, rotation: 0 }, { y: 0, opacity: 1, rotation: card.className === 'paper' ? -0.8 : 0, duration: 0.9, ease: K.EASE.out }, 0)
+  tl.fromTo(['#handle', '#line'], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out, stagger: 0.1 }, 0.25)
+  tl.fromTo('#bell', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.5)
+  // one calm swing, then rest
+  tl.to('#bellg', { rotation: 14, duration: 0.25, svgOrigin: '32 10', ease: 'sine.inOut' }, 1.2)
+  tl.to('#bellg', { rotation: -10, duration: 0.35, svgOrigin: '32 10', ease: 'sine.inOut' }, 1.45)
+  tl.to('#bellg', { rotation: 0, duration: 0.5, svgOrigin: '32 10', ease: K.EASE.soft }, 1.8)
+  tl.to(card, { y: 30, opacity: 0, duration: 0.4, ease: K.EASE.in }, T - 0.45)
   K.done(tl, T)
   window.__timelines = window.__timelines || {}
   window.__timelines['root'] = tl
