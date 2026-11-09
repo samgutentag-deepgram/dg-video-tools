@@ -7,7 +7,9 @@ touching the code. Everything renders with a transparent background (ProRes 4444
 it stacks over footage in DaVinci Resolve.
 
 Gallery of every style, with looping previews: `motion/renders/templates/index.html`
-(renders are gitignored; rebuild them with `render_all.py`, below).
+(renders are gitignored; rebuild them with `render_all.py`, below). One tab per category.
+To look at it from a phone on the same network, run `python3 motion/templates/tools/serve.py`
+and open the address it prints. PNGs in `motion/renders/templates/stills/` show up in a Stills tab.
 
 ## Layout
 

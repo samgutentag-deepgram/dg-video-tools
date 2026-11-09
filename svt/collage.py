@@ -6,13 +6,13 @@ Which sections: every beat with `broll` in its angles, or --sections. What goes 
   [[beat]]
   id = "B05"
   ...
-  [beat.collage]                  # optional, all of it
-  words = ["Speak", "Flush", "audio back"]   # up to 4 short phrases, 14 characters or fewer
+  [beat.collage]                  # everything but words is optional
+  words = ["Speak", "Flush", "audio back"]   # required: 2 to 4 phrases, 14 characters or fewer
   seconds = 12                    # default: the section's estimate plus 2
   texture = "teal"                # default: the [shorts.look] rotation, one step per collage
   seed = 3                        # another arrangement of the same pieces
 
-Without words it uses the section title and any keyterms the section says. Images: put
+Words are required: the render stops and asks for them when they are missing. Images: put
 screenshots or photos in <project>/broll/images/<section id>/ and up to three are halftoned
 onto the sides. Everything that must be read stays in the center 9:16 column.
 
@@ -35,19 +35,14 @@ MEDIA_DIR = MOTION_DIR / 'collage' / 'media'
 
 
 def words_for(data, beat):
-  spec = beat.get('collage', {})
-  if spec.get('words'):
-    words = list(spec['words'])
-  else:
-    said = ' '.join(p['text'] for p in beat.get('part', []) if p.get('type') == 'say').lower()
-    terms = [k for k in data['video'].get('keyterms', []) if k.lower() in said]
-    # "Flux" adds nothing next to "Flux TTS"
-    terms = [k for k in terms if not any(k != other and k.lower() in other.lower() for other in terms)]
-    words = [beat['title']] + terms
-  words = [w for w in words if len(w) <= 14][:4]
+  words = [w for w in beat.get('collage', {}).get('words', []) if w.strip()]
   if not words:
-    raise SystemExit(f'{beat["id"]}: no collage words of 14 characters or fewer. Set [beat.collage] words.')
-  return words
+    raise SystemExit(f'{beat["id"]}: no collage words. Add 2 to 4 short phrases (14 characters or fewer):\n'
+                     f'  [beat.collage]\n  words = ["...", "..."]')
+  long = [w for w in words if len(w) > 14]
+  if long:
+    raise SystemExit(f'{beat["id"]}: collage words over 14 characters: {", ".join(long)}')
+  return words[:4]
 
 
 def halftone(src, cell=8, angle=45, width=900, ink=(29, 29, 29), paper=(252, 250, 248)):

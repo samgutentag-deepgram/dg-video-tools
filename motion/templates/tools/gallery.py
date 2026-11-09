@@ -20,6 +20,8 @@ CATEGORIES = [
     ('transition', 'Transitions', 'Put the MOV on the track above the cut, centered on it. Each one fully covers the frame at its midpoint.'),
     ('extra', 'Extras', 'Chapter cards, shorts progress bar, follow nudge, kinetic number, before and after, caption styles, thumbnails.'),
 ]
+# Stills from svt itself (placeholder cards, shorts frames): any PNG or JPG dropped in renders/templates/stills/
+STILLS = ('stills', 'Stills', 'Frames from svt: placeholder cards, shorts looks, test sheets. Drop PNGs in motion/renders/templates/stills/.')
 
 
 def esc(s):
@@ -38,7 +40,7 @@ def card(rec):
         cmd += f" --variables '{{\"{example['id']}\":\"...\"}}'"
     return f'''
 <article class="card{' vertical' if vert else ''}">
-  <video src="{esc(rec['category'])}/{esc(name)}.mp4" autoplay loop muted playsinline controls preload="metadata"></video>
+  <video src="{esc(rec['category'])}/{esc(name)}.mp4" loop muted playsinline controls preload="none"></video>
   <div class="body">
     <h3>{esc(rec['style'])}{' <span class="tag">9:16</span>' if vert else ' <span class="tag">16:9</span>'}</h3>
     <p>{esc(rec['description'])}</p>
@@ -74,7 +76,15 @@ def main():
   {note}
   <div class="grid">{body}</div>
 </section>''')
-    nav = ' · '.join(f'<a href="#{k}">{esc(t)}</a>' for k, t, _ in CATEGORIES)
+    stills = sorted(p for p in (OUT_ROOT / 'stills').glob('*') if p.suffix.lower() in ('.png', '.jpg', '.jpeg'))
+    if stills:
+        key, title, blurb = STILLS
+        body = ''.join(f'<article class="card still"><a href="stills/{esc(p.name)}"><img src="stills/{esc(p.name)}" alt="" loading="lazy"></a>'
+                       f'<div class="body"><h3>{esc(p.stem)}</h3></div></article>' for p in stills)
+        sections.append(f'<section id="{key}"><h2>{esc(title)} <span class="count">{len(stills)}</span></h2>'
+                        f'<p class="blurb">{esc(blurb)}</p><div class="grid">{body}</div></section>')
+    tabs = CATEGORIES + ([STILLS] if stills else [])
+    nav = ''.join(f'<a href="#{k}">{esc(t)}</a>' for k, t, _ in tabs)
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Motion templates</title>
@@ -82,9 +92,15 @@ def main():
   :root {{ --bg: #FCFAF8; --fg: #1D1D1D; --muted: #666; --card: #fff; --line: #ddd; --code: #f2efe9; }}
   :root[data-theme="dark"] {{ --bg: #1D1D1D; --fg: #FCFAF8; --muted: #aaa; --card: #262626; --line: #3a3a3a; --code: #2e2e2e; }}
   @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ --bg: #1D1D1D; --fg: #FCFAF8; --muted: #aaa; --card: #262626; --line: #3a3a3a; --code: #2e2e2e; }} }}
+  nav {{ position: sticky; top: 0; z-index: 10; display: flex; gap: 4px; overflow-x: auto; padding: 10px 0; margin: 0 -4px;
+         background: var(--bg); border-bottom: 1px solid var(--line); scrollbar-width: none; }}
+  nav a {{ flex: none; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-size: 15px; border: 1px solid var(--line); }}
+  nav a.on {{ background: #E042FF; border-color: #E042FF; color: #1D1D1D; font-weight: 600; }}
+  section {{ display: none; }} section.on {{ display: block; }}
+  .card.still img {{ display: block; width: 100%; }}
   body {{ margin: 0; padding: 24px 32px 64px; background: var(--bg); color: var(--fg); font: 16px/1.5 Georgia, serif; }}
   h1, h2, h3, nav, .tag, .count, summary, .files {{ font-family: -apple-system, system-ui, sans-serif; }}
-  h1 {{ margin: 0 0 4px; }} h2 {{ margin: 48px 0 4px; border-bottom: 2px solid #E042FF; padding-bottom: 6px; }}
+  h1 {{ margin: 0 0 4px; }} h2 {{ margin: 20px 0 4px; border-bottom: 2px solid #E042FF; padding-bottom: 6px; }}
   .count {{ font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 8px; }}
   .blurb, .empty {{ color: var(--muted); margin: 6px 0 16px; }}
   nav a, .files a {{ color: inherit; }}
@@ -99,7 +115,7 @@ def main():
   table {{ border-collapse: collapse; font-size: 13px; width: 100%; margin-top: 6px; }}
   td {{ border-top: 1px solid var(--line); padding: 3px 6px; vertical-align: top; word-break: break-word; }}
   pre {{ background: var(--code); padding: 8px 10px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; word-break: break-all; margin: 10px 0 0; }}
-  #theme-toggle {{ position: fixed; top: 16px; right: 16px; font: 13px system-ui; padding: 6px 10px; border-radius: 6px;
+  #theme-toggle {{ position: fixed; bottom: 16px; right: 16px; z-index: 20; font: 13px system-ui; padding: 6px 10px; border-radius: 6px;
                   border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }}
   @media (max-width: 560px) {{ body {{ padding: 16px; }} .grid {{ grid-template-columns: 1fr; }} }}
   @media print {{ #theme-toggle, video {{ display: none; }} }}
@@ -112,6 +128,18 @@ Edit words, colors, logo, music and timing with <code>--variables</code>; see <c
 <nav>{nav}</nav>
 {''.join(sections)}
 <script>
+  // one tab at a time: the hash picks the section, and only its videos play
+  const show = () => {{
+    const id = (location.hash || '#{tabs[0][0]}').slice(1)
+    document.querySelectorAll('section').forEach(s => {{
+      const on = s.id === id
+      s.classList.toggle('on', on)
+      s.querySelectorAll('video').forEach(v => {{ if (on) {{ v.play().catch(() => {{}}) }} else v.pause() }})
+    }})
+    document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id))
+    window.scrollTo(0, 0)
+  }}
+  addEventListener('hashchange', show); show()
   const t = document.getElementById('theme-toggle')
   try {{ const s = localStorage.getItem('theme'); if (s) document.documentElement.dataset.theme = s }} catch (e) {{}}
   t.addEventListener('click', () => {{
