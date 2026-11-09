@@ -52,13 +52,14 @@ def extract(cfg, size):
       source = pathlib.Path(tmp) / f'k-{ref}.jpg'
       if not source.is_file():
         raise SystemExit(f'texture {name}: no image {ref} in the kit (pdfimages -list shows what is there)')
-      image = Image.open(source).convert('RGB')
-      scale = max(size[0] / image.width, size[1] / image.height)
-      image = image.resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
-      left, top = (image.width - size[0]) // 2, (image.height - size[1]) // 2
-      out = TEXTURE_DIR / f'{name}.png'
-      image.crop((left, top, left + size[0], top + size[1])).save(out)
-      done.append(out)
+      original = Image.open(source).convert('RGB')
+      # <name>.png fills the vertical frame; <name>-wide.png is the 16:9 original, for the collage
+      for out, frame in ((TEXTURE_DIR / f'{name}.png', size), (TEXTURE_DIR / f'{name}-wide.png', (1920, 1080))):
+        scale = max(frame[0] / original.width, frame[1] / original.height)
+        image = original.resize((round(original.width * scale), round(original.height * scale)), Image.LANCZOS)
+        left, top = (image.width - frame[0]) // 2, (image.height - frame[1]) // 2
+        image.crop((left, top, left + frame[0], top + frame[1])).save(out)
+        done.append(out)
   return done
 
 

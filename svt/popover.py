@@ -106,16 +106,21 @@ def render_card(spec, lines, geo, seconds, out_dir, name, style='dark'):
   out = pathlib.Path(out_dir) / f'{name}-popover-{_digest(variables, source.decode())}.mov'
   if out.is_file():
     return out
+  return hyperframes('code-popover', out, variables, ['--format', 'mov'])
+
+
+def hyperframes(composition, out, variables, extra=()):
+  """Render a composition in motion/ with these variables. Returns the output path."""
   if not (MOTION_DIR / 'node_modules' / 'hyperframes').is_dir():
-    raise SystemExit(f'popover: HyperFrames is not installed. Run npm install in {MOTION_DIR}.')
+    raise SystemExit(f'HyperFrames is not installed. Run npm install in {MOTION_DIR}.')
   env = dict(os.environ, HYPERFRAMES_NO_TELEMETRY='1')
   import subprocess
-  result = subprocess.run(['npx', 'hyperframes', 'render', 'code-popover', '--format', 'mov', '--fps', '30000/1001',
+  result = subprocess.run(['npx', 'hyperframes', 'render', composition, '--fps', '30000/1001', *extra,
                            '-o', str(out), '--variables', json.dumps(variables)],
                           cwd=MOTION_DIR, env=env, capture_output=True, text=True)
-  if result.returncode != 0 or not out.is_file():
+  if result.returncode != 0 or not pathlib.Path(out).is_file():
     tail = '\n'.join((result.stderr or result.stdout).strip().splitlines()[-8:])
-    raise RuntimeError(f'hyperframes render failed:\n{tail}')
+    raise RuntimeError(f'hyperframes render of {composition} failed:\n{tail}')
   return out
 
 

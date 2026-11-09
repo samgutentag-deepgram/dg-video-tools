@@ -10,6 +10,7 @@ with alpha, so Resolve layers them over the picture.
 
 | Composition | What | Variables |
 |---|---|---|
+| `collage/` | 16:9 collage B-roll: the section's words as ransom-note cutouts, halftone images or paper shapes, on a kit felt texture, with stop-motion boil. Readable parts stay in the center 9:16 column | `words` (one phrase per line), `images`, `texture`, `seconds`, `seed` |
 | `code-popover/` | 9:16 code card that pops over a short, lines reveal, highlighted lines sweep in | `filename`, `code`, `highlight` (`5-6`), `seconds`, `top`, `font_px`, `style` (`glass` or `dark`) |
 
 ```
@@ -54,3 +55,13 @@ into `brand/textures/` (not in git). Add one by naming its `pdfimages -list -p` 
 In Resolve each part is its own track, bottom to top: Screen, Face, Blur, Backdrop,
 Headline, Captions, Pop-over. Mute a track, or drop another texture on Backdrop, to try
 a change by hand; change `brand.toml` to make it stick.
+
+## Collage B-roll
+
+`python3 -m svt collage SHOTLIST` renders one for every section with a `broll` angle (or
+`--sections B05,B06`) into `<project>/broll/`, named like a take, so
+`svt assemble SHOTLIST --takes <project>/broll` puts it on the broll angle. Words, length,
+texture and seed go in an optional `[beat.collage]` table (format in `svt/collage.py`).
+Screenshots or photos in `<project>/broll/images/<section id>/` are halftoned onto the
+sides (dark screenshots print their light parts). Renders are 4K H.264, about two minutes
+for ten seconds.

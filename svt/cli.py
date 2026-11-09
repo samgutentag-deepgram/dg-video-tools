@@ -8,6 +8,7 @@
                                                  real takes in, new 16x9 and 9x16 timelines beside v1
   svt shorts   SHOTLIST   [--only ID]            9:16 shorts from shorts.toml: pieces, captions, headline
   svt textures                                  cut the brand kit's felt textures into brand/textures
+  svt collage  SHOTLIST   [--sections B05]       collage B-roll for sections with no footage
   svt sheet    SHOTLIST                       print-ready shoot sheet, organized by pass
   svt transcript SHOTLIST [--shorts]          the cut as text, to read for flow
   svt status   SHOTLIST   [--takes-file T] [--takes DIR]
@@ -193,6 +194,22 @@ def cmd_guide(args):
   print(guide.face_guide(load_brand(), args.output))
 
 
+def cmd_collage(args):
+  from . import collage
+  brand = load_brand()
+  data = shotlist.load(args.shotlist)
+  project_dir = pathlib.Path(data['video']['out']).parent
+  wanted = args.sections.split(',') if args.sections else None
+  beats = [b for b in data['beat'] if (b['id'] in wanted if wanted else 'broll' in b['angles'])]
+  if not beats:
+    raise SystemExit('No sections to collage: none has a broll angle. Name some with --sections B05,B06.')
+  for index, beat in enumerate(beats):
+    out, variables, fresh = collage.render(data, beat, brand, index, project_dir)
+    words = ' / '.join(variables['words'].split('\n'))
+    print(f'  {beat["id"]}: {"wrote" if fresh else "have"} {out.name}  [{words}]')
+  print(f'Put them on the broll angle: svt assemble {args.shotlist} --takes {project_dir / "broll"}')
+
+
 def cmd_textures(args):
   from . import look
   brand = load_brand()
@@ -340,6 +357,11 @@ def main(argv=None):
   p = sub.add_parser('guide', help='face cam safe-area overlay PNG for OBS')
   p.add_argument('-o', '--output', default=str(pathlib.Path(__file__).parent.parent / 'brand' / 'obs' / 'face-safe-area.png'))
   p.set_defaults(func=cmd_guide)
+
+  p = sub.add_parser('collage', help='collage B-roll for sections with no footage (HyperFrames)')
+  p.add_argument('shotlist')
+  p.add_argument('--sections', help='comma list of section ids, default: every section with a broll angle')
+  p.set_defaults(func=cmd_collage)
 
   p = sub.add_parser('textures', help='cut the brand kit\'s felt textures to 9:16 into brand/textures')
   p.set_defaults(func=cmd_textures)
