@@ -9,7 +9,7 @@
   svt shorts   SHOTLIST   [--only ID]            9:16 shorts from shorts.toml: pieces, captions, headline
   svt textures                                  cut the brand kit's felt textures into brand/textures
   svt site                                      save deepgram.com's headline font and paper shapes into brand/site
-  svt collage  SHOTLIST   [--sections B05]       collage B-roll for sections with no footage
+  svt collage  SHOTLIST   [--sections B05]       word-board B-roll (glass, paper, site shapes) for sections with no footage
   svt sheet    SHOTLIST                       print-ready shoot sheet, organized by pass
   svt transcript SHOTLIST [--shorts]          the cut as text, to read for flow
   svt status   SHOTLIST   [--takes-file T] [--takes DIR]
@@ -365,7 +365,7 @@ def main(argv=None):
   p.add_argument('-o', '--output', default=str(pathlib.Path(__file__).parent.parent / 'brand' / 'obs' / 'face-safe-area.png'))
   p.set_defaults(func=cmd_guide)
 
-  p = sub.add_parser('collage', help='collage B-roll for sections with no footage (HyperFrames)')
+  p = sub.add_parser('collage', help='word-board B-roll for sections with no footage (HyperFrames)')
   p.add_argument('shotlist')
   p.add_argument('--sections', help='comma list of section ids, default: every section with a broll angle')
   p.set_defaults(func=cmd_collage)

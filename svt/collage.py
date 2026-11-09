@@ -1,5 +1,7 @@
-"""Collage B-roll (W17): halftone paper cutouts on a kit felt texture, for sections with no
-footage. Free and local: HyperFrames renders motion/collage, Pillow halftones your images.
+"""Word-board B-roll (W17): for sections with no footage. The section's phrases stack on a
+glass pane over a kit felt texture, one whole line at a time, one of them on a paper strip;
+the site's paper and stone pieces (or your images, mounted on paper) drift in at the sides.
+Free and local: HyperFrames renders motion/collage.
 
 Which sections: every beat with `broll` in its angles, or --sections. What goes on it:
 
@@ -8,24 +10,25 @@ Which sections: every beat with `broll` in its angles, or --sections. What goes 
   ...
   [beat.collage]                  # everything but words is optional
   words = ["Speak", "Flush", "audio back"]   # required: 2 to 4 phrases, 14 characters or fewer
+  hero = 3                        # which phrase sits on paper (default: the last; -1 for none)
   seconds = 12                    # default: the section's estimate plus 2
   texture = "teal"                # default: the [shorts.look] rotation, one step per collage
+  shapes = ["rock_06", "column_03"]  # site shapes for the sides (default: picked by seed)
   seed = 3                        # another arrangement of the same pieces
 
 Words are required: the render stops and asks for them when they are missing. Images: put
-screenshots or photos in <project>/broll/images/<section id>/ and up to three are halftoned
-onto the sides. Everything that must be read stays in the center 9:16 column.
+screenshots or photos in <project>/broll/images/<section id>/ and up to three are mounted on
+paper at the sides. Everything that must be read stays in the center 9:16 column. The site
+shapes come from `svt site`.
 
 The render lands in <project>/broll/<stem>-<hash>.mp4, named like a take, so
 `svt assemble SHOTLIST --takes <project>/broll` puts it on the section's broll angle.
 """
 import hashlib
 import json
-import math
 import pathlib
 
-import numpy as np
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image
 
 from . import look, shotlist
 from .popover import MOTION_DIR, hyperframes
@@ -45,30 +48,6 @@ def words_for(data, beat):
   return words[:4]
 
 
-def halftone(src, cell=8, angle=45, width=900, ink=(29, 29, 29), paper=(252, 250, 248)):
-  """A newspaper dot screen of an image: dots sized by darkness, on off-white paper."""
-  image = ImageOps.autocontrast(Image.open(src).convert('L'), cutoff=1)
-  if np.asarray(image).mean() < 110:
-    # a dark screenshot (an editor, a terminal) would print as a black slab: print its light parts
-    image = ImageOps.invert(image)
-  image = image.resize((width, round(image.height * width / image.width)), Image.LANCZOS)
-  turned = image.rotate(angle, expand=True, fillcolor=255)
-  a = np.asarray(turned).astype(np.float32) / 255
-  out = Image.new('L', turned.size, 255)
-  draw = ImageDraw.Draw(out)
-  for y in range(0, turned.height, cell):
-    for x in range(0, turned.width, cell):
-      dark = 1 - a[y:y + cell, x:x + cell].mean()
-      r = cell * 0.62 * math.sqrt(dark)
-      if r > 0.4:
-        cx, cy = x + cell / 2, y + cell / 2
-        draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=0)
-  out = out.rotate(-angle, expand=False, fillcolor=255)
-  left, top = (out.width - image.width) // 2, (out.height - image.height) // 2
-  mask = out.crop((left, top, left + image.width, top + image.height))
-  return Image.composite(Image.new('RGB', mask.size, paper), Image.new('RGB', mask.size, ink), mask)
-
-
 def images_for(project_dir, beat):
   folder = pathlib.Path(project_dir) / 'broll' / 'images' / beat['id']
   if not folder.is_dir():
@@ -80,7 +59,9 @@ def images_for(project_dir, beat):
     key = hashlib.sha1(f'{path}:{path.stat().st_mtime}'.encode()).hexdigest()[:10]
     out = MEDIA_DIR / f'{key}.png'
     if not out.is_file():
-      halftone(path).save(out)
+      image = Image.open(path).convert('RGB')
+      image.thumbnail((1000, 1000), Image.LANCZOS)
+      image.save(out)
     done.append(f'media/{out.name}')
   return done
 
@@ -90,8 +71,10 @@ def render(data, beat, brand, index, project_dir):
   cfg = brand['shorts']['look']
   name = look.texture_name(cfg, {'id': beat['id'], 'texture': spec.get('texture')}, index)
   look.texture_path(name)   # fails early with the hint when textures were never cut
+  if not (MOTION_DIR / 'collage' / 'assets' / 'site' / 'shapes').is_dir():
+    raise SystemExit('The site shapes and fonts are missing. Run: python3 -m svt site')
   variables = {'words': '\n'.join(words_for(data, beat)), 'images': '\n'.join(images_for(project_dir, beat)),
-               'texture': f'assets/textures/{name}-wide.png',
+               'texture': name, 'hero': int(spec.get('hero', 0)), 'shapes': ','.join(spec.get('shapes', [])),
                'seconds': float(spec.get('seconds', beat.get('est', 8) + 2)),
                'seed': int(spec.get('seed', sum(map(ord, beat['id']))))}
   source = (MOTION_DIR / 'collage' / 'index.html').read_text()

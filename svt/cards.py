@@ -3,14 +3,17 @@
 Everything a viewer must read sits inside the center 9:16 column, so the same card
 works in the landscape and the vertical timeline. The dashed lines show that column.
 """
+import pathlib
 import random
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 from . import look
 
 from .config import angle_color, color
+
+SITE_FONTS = pathlib.Path(__file__).resolve().parent.parent / 'brand' / 'site' / 'fonts'
 
 
 def _font(brand, key, size):
@@ -64,19 +67,31 @@ def _textured(brand, size, letter, primary):
 
 
 def _glass(image, box, radius, unit):
-  """Frosted glass over part of the image: blurred, lifted, a light edge brighter on top."""
+  """Glass as deepgram.com draws it: the picture under it blurred and a touch more saturated,
+  white at 18% over that, a rim bright at the top-left and bottom-right corners, a soft shadow."""
   x0, y0, x1, y1 = [int(v) for v in box]
-  region = image.crop((x0, y0, x1, y1)).filter(ImageFilter.GaussianBlur(30 * unit))
+  w, h = x1 - x0, y1 - y0
+  mask = look.rounded_mask((w, h), int(radius))
+  # blur from the clean picture, with a margin so the edges do not smear, before the shadow lands
+  pad = int(60 * unit)
+  region = image.crop((x0 - pad, y0 - pad, x1 + pad, y1 + pad)).filter(ImageFilter.GaussianBlur(28 * unit))
+  region = ImageEnhance.Color(region.crop((pad, pad, pad + w, pad + h))).enhance(1.35)
+  shadow = Image.new('L', (w + int(240 * unit), h + int(240 * unit)), 0)
+  shadow.paste(mask, (int(120 * unit), int(176 * unit)))
+  shadow = shadow.filter(ImageFilter.GaussianBlur(45 * unit)).point(lambda v: round(v * 0.2))
+  image.paste((20, 16, 14), (x0 - int(120 * unit), y0 - int(120 * unit)), shadow)
   a = np.asarray(region).astype(np.float32)
-  sheen = np.linspace(34, 8, a.shape[0])[:, None, None]
-  a = np.clip(a * 0.72 + sheen, 0, 255)
-  mask = look.rounded_mask((x1 - x0, y1 - y0), int(radius))
-  image.paste(Image.fromarray(a.astype(np.uint8)), (x0, y0), mask)
-  over = Image.new('RGBA', image.size, (0, 0, 0, 0))
-  draw = ImageDraw.Draw(over)
-  draw.rounded_rectangle(box, radius=radius, outline=(255, 255, 255, 70), width=max(2, int(3 * unit)))
-  draw.line([(x0 + radius, y0 + 1), (x1 - radius, y0 + 1)], fill=(255, 255, 255, 150), width=max(2, int(3 * unit)))
-  image.paste(Image.alpha_composite(image.convert('RGBA'), over).convert('RGB'))
+  a = a * 0.82 + 255 * 0.18
+  image.paste(Image.fromarray(a.clip(0, 255).astype(np.uint8)), (x0, y0), mask)
+  # the rim: a 135 degree gradient, bright at both ends, clear through the middle
+  yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+  t = (xx / max(w - 1, 1) + yy / max(h - 1, 1)) / 2
+  stops = [(0, 0.98), (0.18, 0.34), (0.38, 0), (0.62, 0), (0.82, 0.3), (1, 0.9)]
+  alpha = np.interp(t, [s0 for s0, _ in stops], [v for _, v in stops])
+  ring = np.asarray(mask, np.float32) / 255 - np.asarray(
+    look.rounded_mask((w, h), int(radius)).filter(ImageFilter.MinFilter(2 * max(1, int(2 * unit)) + 1)), np.float32) / 255
+  rim = Image.fromarray((alpha * ring.clip(0, 1) * 255).astype(np.uint8))
+  image.paste((255, 255, 255), (x0, y0), rim)
 
 
 def _paper(image, box, fill, grain, seed, unit):
@@ -157,7 +172,11 @@ def render(brand, out_path, *, video, beat, angle_letter, angle, primary, start_
   draw.text((width / 2, y), meta, font=meta_font, fill=glow_rgb, anchor='ma')
   y += 100 * unit
 
-  title_font = _font(brand, 'headline', int(132 * unit))
+  display = SITE_FONTS / 'Perfektta-SemiBold.woff2'
+  if textured and display.is_file():
+    title_font = ImageFont.truetype(str(display), int(150 * unit))
+  else:
+    title_font = _font(brand, 'headline', int(132 * unit))
   for line in _wrap(draw, beat['title'], title_font, inner, 3):
     draw.text((width / 2, y), line, font=title_font, fill=off_white, anchor='ma')
     y += 150 * unit
@@ -174,7 +193,7 @@ def render(brand, out_path, *, video, beat, angle_letter, angle, primary, start_
   if said:
     body_font = _font(brand, 'body', int(54 * unit))
     for line in _wrap(draw, said, body_font, inner, 4):
-      draw.text((width / 2, y), line, font=body_font, fill=gray, anchor='ma')
+      draw.text((width / 2, y), line, font=body_font, fill=off_white if textured else gray, anchor='ma')
       y += 74 * unit
 
   # the swap contract: name the real take this exact stem
