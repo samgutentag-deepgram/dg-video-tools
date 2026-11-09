@@ -8,6 +8,7 @@
                                                  real takes in, new 16x9 and 9x16 timelines beside v1
   svt shorts   SHOTLIST   [--only ID]            9:16 shorts from shorts.toml: pieces, captions, headline
   svt textures                                  cut the brand kit's felt textures into brand/textures
+  svt site                                      save deepgram.com's headline font and paper shapes into brand/site
   svt collage  SHOTLIST   [--sections B05]       collage B-roll for sections with no footage
   svt sheet    SHOTLIST                       print-ready shoot sheet, organized by pass
   svt transcript SHOTLIST [--shorts]          the cut as text, to read for flow
@@ -218,6 +219,12 @@ def cmd_textures(args):
     print(f'wrote {path}')
 
 
+def cmd_site(args):
+  from . import site
+  for path in site.fetch():
+    print(f'wrote {path}')
+
+
 def cmd_sheet(args):
   from . import sheet
   data = shotlist.load(args.shotlist)
@@ -365,6 +372,8 @@ def main(argv=None):
 
   p = sub.add_parser('textures', help='cut the brand kit\'s felt textures to 9:16 into brand/textures')
   p.set_defaults(func=cmd_textures)
+  p = sub.add_parser('site', help='save deepgram.com\'s Perfektta font and paper shapes into brand/site')
+  p.set_defaults(func=cmd_site)
 
   p = sub.add_parser('sheet', help='print-ready shoot sheet, pass by pass')
   p.add_argument('shotlist')

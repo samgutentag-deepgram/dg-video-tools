@@ -1,0 +1,103 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"title","type":"string","label":"Title, one line per \\n","default":"Stream TTS\nin 10 lines"},
+  {"id":"kicker","type":"string","label":"Small line above the title","default":"Episode 03"},
+  {"id":"shapes","type":"string","label":"Shapes from brand/site/shapes, left then right, comma separated","default":"column_03,rock_06,globe_paper,block_paper"},
+  {"id":"seconds","type":"number","label":"Length, seconds","default":3.8},
+  {"id":"texture","type":"string","label":"Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent","default":"green"},
+  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35},
+  {"id":"logo","type":"string","label":"Logo file (dark version = off-white wordmark)","default":"assets/logo/deepgram-logo-2026-dark.svg"},
+  {"id":"music","type":"string","label":"Music file, empty for none","default":"assets/music/prettyjohn1-no-copyright-music-591301.mp3"},
+  {"id":"music_offset","type":"number","label":"Start this far into the track, seconds","default":5.15},
+  {"id":"music_volume","type":"number","label":"Music gain (1 = as is)","default":0.9}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="The paper and stone pieces from deepgram.com slide in from the edges and settle around a glass title pane on felt, with a slow parallax drift.">
+<meta name="still" content="2.0">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .shape { width: 440px; }
+  #s0 { left: -40px; top: 40px; width: 420px; }
+  #s1 { left: 60px; top: 600px; width: 360px; }
+  #s2 { right: -20px; top: 70px; width: 400px; }
+  #s3 { right: 90px; top: 640px; width: 330px; }
+  #pane { left: 460px; width: 1000px; top: 330px; height: 420px; }
+  #kicker { left: 64px; top: 56px; font: 500 26px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: #FCFAF8; }
+  #title { left: 64px; right: 64px; bottom: 56px; font-size: 130px; color: #FCFAF8; text-shadow: 0 2px 24px rgba(20,16,14,.2); }
+  .line { overflow: hidden; padding: 0.06em 0 0.1em; margin-bottom: -0.1em; }
+  .line > span { display: inline-block; white-space: nowrap; }
+  #logo { right: 96px; top: 980px; height: 40px; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div class="felt"></div>
+  <img id="s0" class="shape" alt=""><img id="s1" class="shape" alt=""><img id="s2" class="shape" alt=""><img id="s3" class="shape" alt="">
+  <div id="pane" class="glass">
+    <div id="kicker" class="abs"></div>
+    <div id="title" class="abs display"></div>
+  </div>
+  <img id="logo" class="abs" alt="">
+  <div class="grain"></div>
+  <audio id="music" src="assets/music/prettyjohn1-no-copyright-music-591301.mp3" data-start="0" data-fade-in="0.05" data-fade-out="0.6"></audio>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+K.ready(() => {
+  const v = K.vars()
+  K.music(v)
+  K.$('#logo').src = v.logo
+  K.text('#kicker', v.kicker)
+  const names = String(v.shapes).split(',').map(s => s.trim())
+  const shapes = [0, 1, 2, 3].map(i => {
+    const el = K.$('#s' + i)
+    if (names[i]) el.src = `assets/site/shapes/${names[i]}.png`
+    else el.remove()
+    return names[i] ? el : null
+  }).filter(Boolean)
+  const title = K.$('#title')
+  const lines = String(v.title).replace(/\\n/g, '\n').split('\n').slice(0, 3).map(t => {
+    const line = document.createElement('div')
+    line.className = 'line'
+    const s = document.createElement('span')
+    s.textContent = t
+    line.appendChild(s)
+    title.appendChild(line)
+    return s
+  })
+  const size = Math.min(...lines.map(s => K.fit(s, 872)))
+  title.style.fontSize = size + 'px'
+  lines.forEach(s => { s.style.fontSize = '' })
+
+  const T = Number(v.seconds)
+  const tl = gsap.timeline({ paused: true })
+  K.felt(tl, v, T)
+  K.grain(tl, v, T)
+  // pieces slide in from their own edge, then drift at different speeds (nearer = faster)
+  const r = K.rng(5)
+  shapes.forEach((el, i) => {
+    const fromLeft = el.id === 's0' || el.id === 's1'
+    const rot = (r() - 0.5) * 16
+    tl.fromTo(el, { x: fromLeft ? -520 : 520, rotation: rot - 8 * (fromLeft ? 1 : -1), opacity: 1 },
+      { x: 0, rotation: rot, duration: 1.0, ease: K.EASE.out }, 0.05 + i * 0.09)
+    tl.to(el, { y: (i % 2 ? -1 : 1) * (14 + i * 6), duration: T - 1.2, ease: 'none' }, 1.05 + i * 0.09)
+    tl.to(el, { x: fromLeft ? -560 : 560, duration: 0.45, ease: K.EASE.in }, T - 0.55 + i * 0.03)
+  })
+  tl.fromTo('#pane', { y: 80, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: K.EASE.out }, 0.35)
+  tl.fromTo('#kicker', { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.7)
+  tl.fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.12 }, 0.75)
+  tl.fromTo('#logo', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 1.0)
+  tl.to(lines, { yPercent: -110, duration: 0.35, ease: K.EASE.in, stagger: 0.05 }, T - 0.6)
+  tl.to('#pane', { opacity: 0, y: 30, duration: 0.4, ease: K.EASE.in }, T - 0.45)
+  tl.to('#logo', { opacity: 0, duration: 0.3 }, T - 0.35)
+
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+})
+</script>
+</body>
+</html>

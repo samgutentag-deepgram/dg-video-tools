@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Contact sheet of a preview MP4, for checking motion at a glance (dark half only).
 
-    python3 motion/templates/tools/sheet.py motion/renders/templates/intro/kinetic-type.mp4 out.png [count]
+    python3 motion/templates/tools/sheet.py motion/renders/templates/intro/type-stack.mp4 out.png [count]
 """
 import subprocess
 import sys

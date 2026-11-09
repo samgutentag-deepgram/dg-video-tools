@@ -8,8 +8,8 @@ Running log for the template library build (2026-11-08). Gallery:
 
 | Category | Styles | Formats | Rendered and checked |
 |---|---|---|---|
-| intro | waveform-sweep, kinetic-type, terminal-boot, brand-shapes, editorial-collage, minimal-line | 16:9, 3 to 4 s, music in the MOV | yes |
-| outro | waveform-fade, kinetic-stack, terminal-exit, shape-frame, collage-board, minimal-card | 16:9 short + 20 s end-screen mode | yes |
+| intro | glass-title, paper-wave, type-stack, glass-terminal, stone-shapes (brand materials, 2026-11-08 rebuild) | 16:9, 3 to 4 s, music in the MOV | yes |
+| outro | brand-card in three looks: glass, paper, stone (brand materials) | 16:9 short + 20 s end-screen mode | yes |
 | lower-third | clean-bar, bold-blocks, terminal-tag, waveform-chip, photo-circle, paper-label | 16:9 + 9:16, name / topic / link | yes |
 | popover | stat-count, quote-card, link-card, terminal-oneliner, tip-warning, docs-callout | 16:9 + 9:16 | yes |
 | transition | bar-wipe, glitch-cut, shape-iris, whip-streak, waveform-rise, paper-tear | 16:9, full cover at the midpoint (tools/coverage.py) | yes |

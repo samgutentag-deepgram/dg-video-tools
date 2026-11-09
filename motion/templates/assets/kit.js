@@ -21,6 +21,7 @@
     ready(fn) {
       const faces = ['400', '500', '600', '700', '800', '900'].map(w => `${w} 100px "Work Sans"`)
         .concat(['400', '500', '700'].map(w => `${w} 100px "Azeret Mono"`))
+        .concat(['400', '600'].map(w => `${w} 100px "Perfektta"`))
       Promise.all(faces.map(f => document.fonts.load(f).catch(() => null)))
         .then(() => fn(), () => fn())
     },
@@ -179,6 +180,32 @@
         })
         d.textContent = labels[k]
         root.appendChild(d)
+      }
+    },
+
+    // deepgram.com's easing: fast out, long settle. GSAP takes the CSS curve through CustomEase-free
+    // power curves, so these are the closest stock eases.
+    EASE: { out: 'expo.out', soft: 'power4.out', in: 'power3.in', inOut: 'power3.inOut' },
+
+    // Felt backdrop: the kit texture named by v.texture (brand/textures/<name>-wide.png), pushed in
+    // slowly over the whole clip. v.texture "" leaves the frame transparent for stacking on footage.
+    felt(tl, v, seconds) {
+      const el = document.querySelector('.felt')
+      if (!el) return
+      if (!v.texture) { el.remove(); return }
+      el.style.backgroundImage = `url("assets/textures/${v.texture}-wide.png")`
+      tl.fromTo(el, { scale: 1 }, { scale: 1.06, duration: Number(seconds), ease: 'none' }, 0)
+    },
+
+    // Film grain that moves 12 times a second. v.grain 0 turns it off.
+    grain(tl, v, seconds) {
+      const el = document.querySelector('.grain')
+      if (!el) return
+      if (v.grain === 0 || v.grain === '0') { el.remove(); return }
+      if (v.grain != null) el.style.opacity = String(v.grain)
+      const r = K.rng(99)
+      for (let t = 0; t < Number(seconds); t += 1 / 12) {
+        tl.set(el, { x: Math.round(r() * 60 - 30), y: Math.round(r() * 60 - 30) }, t)
       }
     },
 

@@ -1,0 +1,167 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"look","type":"string","label":"Material: glass, paper, or stone (glass pane among the site shapes)","default":"glass"},
+  {"id":"headline","type":"string","label":"Headline, one line per \\n","default":"Thanks for\nwatching"},
+  {"id":"name","type":"string","label":"Name","default":"Sam Gutentag"},
+  {"id":"role","type":"string","label":"Role","default":"Developer Advocate, Deepgram"},
+  {"id":"links","type":"string","label":"Link lines, one per \\n (mono)","default":"developers.deepgram.com\n@samgutentag"},
+  {"id":"next_label","type":"string","label":"End screen: label over the video boxes","default":"Watch next"},
+  {"id":"shapes","type":"string","label":"stone look: shapes from brand/site/shapes, comma separated","default":"column_04,rock_02,block_stone"},
+  {"id":"endscreen","type":"number","label":"1 = end-screen layout, 0 = short outro","default":0},
+  {"id":"guides","type":"number","label":"1 = draw the end-screen boxes (placement check only)","default":0},
+  {"id":"seconds","type":"number","label":"Length, seconds (20 for an end screen)","default":4.5},
+  {"id":"texture","type":"string","label":"Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent","default":"purple"},
+  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35},
+  {"id":"logo","type":"string","label":"Logo file (dark version = off-white wordmark)","default":"assets/logo/deepgram-logo-2026-dark.svg"},
+  {"id":"music","type":"string","label":"Music file, empty for none","default":"assets/music/prettyjohn1-no-copyright-music-591301.mp3"},
+  {"id":"music_offset","type":"number","label":"Start this far into the track, seconds","default":40},
+  {"id":"music_volume","type":"number","label":"Music gain (1 = as is)","default":0.8}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Sign-off on felt: the logo alone, then headline, name and links on glass, on paper, or on glass among the site's stone pieces. End-screen mode holds 20 s with glass frames under the YouTube video boxes.">
+<meta name="still" content="2.8">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  #logo { left: 50%; top: 50%; height: 84px; opacity: 0; }
+  #card { left: 460px; width: 1000px; top: 250px; padding: 64px 72px 60px; }
+  .es #card { left: 150px; width: 880px; top: 150px; padding: 48px 60px 44px; }
+  .es #rule { margin: 28px 0 24px; }
+  #headline { font-size: 128px; color: #FCFAF8; }
+  .paper-look #headline { color: #1D1D1D; }
+  .hl { overflow: hidden; padding: 0.06em 0 0.1em; margin-bottom: -0.1em; }
+  .hl > span { display: inline-block; white-space: nowrap; }
+  #rule { height: 2px; margin: 40px 0 32px; background: rgba(252,250,248,0.5); transform-origin: 0 50%; }
+  .paper-look #rule { background: rgba(29,29,29,0.25); }
+  #name { font: 600 44px var(--sans); color: #FCFAF8; }
+  #role { font: 400 32px var(--sans); color: rgba(252,250,248,0.85); margin-top: 6px; }
+  #links { margin-top: 26px; font: 500 26px/1.6 var(--mono); white-space: pre-line; color: rgba(252,250,248,0.85); }
+  .paper-look #name { color: #1D1D1D; }
+  .paper-look #role, .paper-look #links { color: #4a4640; }
+  .slot { border-radius: 16px; }
+  .slot-label { font: 500 24px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: #FCFAF8; }
+  #sub { border-radius: 50%; }
+  .shape { width: 400px; }
+  #s0 { left: -60px; top: 60px; width: 420px; }
+  #s1 { right: -40px; top: 40px; width: 380px; }
+  #s2 { right: 120px; top: 680px; width: 340px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div class="felt"></div>
+  <img id="s0" class="shape" alt=""><img id="s1" class="shape" alt=""><img id="s2" class="shape" alt="">
+  <div id="card">
+    <div id="headline" class="display"></div>
+    <div id="rule"></div>
+    <div id="name"></div><div id="role"></div><div id="links"></div>
+  </div>
+  <img id="logo" class="abs" alt="">
+  <div class="grain"></div>
+  <audio id="music" src="assets/music/prettyjohn1-no-copyright-music-591301.mp3" data-start="0" data-fade-in="0.3" data-fade-out="1.2"></audio>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+K.ready(() => {
+  const v = K.vars()
+  const es = Number(v.endscreen) === 1
+  const look = ['glass', 'paper', 'stone'].includes(v.look) ? v.look : 'glass'
+  if (es) K.root.classList.add('es')
+  K.root.classList.add(look + '-look')
+  const card = K.$('#card')
+  card.className = look === 'paper' ? 'paper' : 'glass'
+  if (look === 'paper') card.style.borderRadius = '6px'
+  K.music(v)
+  K.$('#logo').src = v.logo
+  K.text('#name', v.name)
+  K.text('#role', v.role)
+  K.text('#links', v.links)
+  if (!v.links) K.$('#links').remove()
+  const head = K.$('#headline')
+  const lines = String(v.headline).replace(/\\n/g, '\n').split('\n').slice(0, 3).map(t => {
+    const d = document.createElement('div')
+    d.className = 'hl'
+    const s = document.createElement('span')
+    s.textContent = t
+    d.appendChild(s)
+    head.appendChild(d)
+    return s
+  })
+  const inner = (es ? 880 - 120 : 1000 - 144)
+  if (es) head.style.fontSize = '96px'
+  const size = Math.min(...lines.map(s => K.fit(s, inner)))
+  head.style.fontSize = size + 'px'
+  lines.forEach(s => { s.style.fontSize = '' })
+  ;['#name', '#role'].forEach(s => K.fit(s, inner))
+
+  // shapes only in the stone look, and not on the end screen, where the right side is YouTube's
+  const names = look === 'stone' && !es ? String(v.shapes).split(',').map(s => s.trim()) : []
+  const shapes = [0, 1, 2].map(i => {
+    const el = K.$('#s' + i)
+    if (names[i]) { el.src = `assets/site/shapes/${names[i]}.png`; return el }
+    el.remove()
+    return null
+  }).filter(Boolean)
+
+  // end screen: glass frames under the YouTube boxes, so the elements land on the brand material
+  const slots = []
+  if (es) {
+    const label = document.createElement('div')
+    label.className = 'abs slot-label'
+    label.textContent = v.next_label
+    const [ax, ay] = K.ENDSCREEN.videoA
+    Object.assign(label.style, { left: ax + 'px', top: (ay - 56) + 'px' })
+    if (v.next_label) { K.root.insertBefore(label, card); slots.push(label) }
+    for (const k of ['videoA', 'videoB', 'subscribe']) {
+      const [x, y, w, h] = K.ENDSCREEN[k]
+      const d = document.createElement('div')
+      d.className = 'glass slot'
+      if (k === 'subscribe') d.id = 'sub'
+      const pad = k === 'subscribe' ? 10 : 12
+      Object.assign(d.style, { left: (x - pad) + 'px', top: (y - pad) + 'px', width: (w + 2 * pad) + 'px', height: (h + 2 * pad) + 'px' })
+      K.root.insertBefore(d, card)
+      slots.push(d)
+    }
+    // the card has to end above the subscribe circle: drop the links if it would not
+    if (card.offsetTop + card.offsetHeight > K.ENDSCREEN.subscribe[1] - 24 && K.$('#links')) K.$('#links').remove()
+  }
+  if (!es) card.style.top = Math.round((1080 - card.offsetHeight) / 2) + 'px'
+  K.guides(Number(v.guides) === 1)
+
+  const T = Number(v.seconds)
+  const tl = gsap.timeline({ paused: true })
+  K.felt(tl, v, T)
+  K.grain(tl, v, T)
+  if (es) {
+    // the logo stays small at the top left of the card column for the whole hold, alone
+    gsap.set('#logo', { left: 192, top: 64, height: 40 })
+    tl.fromTo('#logo', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.1)
+  } else {
+    gsap.set('#logo', { xPercent: -50, yPercent: -50 })
+    tl.fromTo('#logo', { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.7, ease: K.EASE.out }, 0.05)
+    tl.to('#logo', { opacity: 0, duration: 0.35, ease: K.EASE.in }, 1.15)
+  }
+  const t0 = es ? 0.3 : 1.4
+  shapes.forEach((el, i) => {
+    const left = el.id === 's0'
+    tl.fromTo(el, { x: left ? -520 : 520, rotation: (i - 1) * 8 }, { x: 0, rotation: (i - 1) * 5, duration: 1.0, ease: K.EASE.out }, t0 - 0.2 + i * 0.08)
+    tl.to(el, { y: (i % 2 ? -1 : 1) * 18, duration: Math.max(0.5, T - t0 - 1), ease: 'none' }, t0 + 0.8)
+  })
+  tl.fromTo(card, { y: 70, opacity: 0, scale: 0.97, rotation: look === 'paper' ? -0.8 : 0 },
+    { y: 0, opacity: 1, scale: 1, rotation: look === 'paper' ? -0.8 : 0, duration: 0.9, ease: K.EASE.out }, t0)
+  tl.fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.12 }, t0 + 0.2)
+  tl.fromTo('#rule', { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: K.EASE.out }, t0 + 0.45)
+  tl.fromTo(['#name', '#role', '#links'], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out, stagger: 0.1 }, t0 + 0.55)
+  slots.forEach((d, i) => tl.fromTo(d, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, ease: K.EASE.out }, 0.6 + i * 0.12))
+  // out: everything lifts away together, the felt holds to the last frame
+  tl.to([card, ...slots, ...shapes, '#logo'], { opacity: 0, y: -24, duration: 0.45, ease: K.EASE.in }, T - 0.55)
+
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+})
+</script>
+</body>
+</html>

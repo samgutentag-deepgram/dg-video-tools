@@ -3,9 +3,9 @@
 
     python3 motion/templates/tools/render_all.py               # everything (about 15 minutes)
     python3 motion/templates/tools/render_all.py outro/        # only jobs whose name or template contains this
-    python3 motion/templates/tools/render_all.py --only kinetic-stack-endscreen
+    python3 motion/templates/tools/render_all.py --only brand-card-endscreen
 
-Each job: {"template": "outro/kinetic-stack", "name": "kinetic-stack-endscreen",
+Each job: {"template": "outro/brand-card", "name": "brand-card-endscreen",
            "vars": {...}, "still": 8}. name, vars and still are optional.
 """
 import json

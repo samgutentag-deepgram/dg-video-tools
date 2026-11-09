@@ -27,6 +27,26 @@ motion/templates/
 
 Categories: `intro`, `outro`, `lower-third`, `popover`, `transition`, `extra`.
 
+## Brand materials
+
+Intros and outros are built from the 2026 kit's materials and deepgram.com's own styling. The
+shared pieces live in `assets/kit.css` and `assets/kit.js`:
+
+- **Felt** (`.felt`, `K.felt`): a kit felt gradient behind everything, pushed in slowly. The
+  `texture` variable picks it (purple, violet, green, mint, teal, magenta, dusk, amber); empty
+  leaves the frame transparent.
+- **Glass** (`.glass`): deepgram.com's panel: white at 18%, blur 14 px, saturate 1.35, a rim
+  bright at two corners, a soft shadow. It blurs what is behind it in the same composition.
+- **Paper** (`.paper`): limestone stock with grain and a contact shadow, for labels and strips.
+- **Shapes** (`.shape`): the paper and stone pieces from the site, in `assets/site/shapes`.
+- **Grain** (`.grain`, `K.grain`): film grain that moves 12 times a second; `grain` 0 turns it off.
+- **Type**: headlines in Perfektta SemiBold (`.display`: 90% leading, -3% tracking), body in
+  Work Sans, code and labels in Azeret Mono. Motion uses the site's fast-out, long-settle easing
+  (`K.EASE.out`). Text moves by whole lines or words, never single letters.
+
+The felt comes from the brand kit PDF (`python3 -m svt textures`); Perfektta and the shapes come
+from deepgram.com (`python3 -m svt site`). Both land in gitignored folders under `brand/`.
+
 ## Edit words, colors, and timing
 
 Each template lists its variables at the top of its HTML, in `data-composition-variables`. Change
@@ -59,7 +79,7 @@ npx hyperframes render templates/lower-third/clean-bar --format mov --fps 30000/
   Only those kit files; the logo stands alone, top right, never locked up with another element
   (RULES 7). Templates that show the logo keep it apart from the title in space or in time.
 - **Photos**: `photo` (lower-third `photo-circle`, `extra/follow-nudge`, `extra/thumbnail`) and
-  `image` (`intro/editorial-collage`). Put the file inside `motion/templates/` (for example
+  `shapes` (`intro/stone-shapes`, `outro/brand-card`: names from `brand/site/shapes`). Put the file inside `motion/templates/` (for example
   `motion/templates/assets/photos/sam.png`, gitignore it if it is large) and pass the path
   relative to the template folder, like `assets/photos/sam.png`. Keep files under
   `motion/templates/`: the renderer serves the template folder, and absolute paths were not
@@ -75,9 +95,9 @@ One template, with previews (alpha MOV, MP4 over a dark and a light test backgro
 PNG still, and a check PNG with the safe area drawn in):
 
 ```
-python3 motion/templates/tools/render.py intro/waveform-sweep
+python3 motion/templates/tools/render.py intro/glass-title
 python3 motion/templates/tools/render.py lower-third/clean-bar/vertical.html
-python3 motion/templates/tools/render.py outro/minimal-card --name minimal-card-endscreen \
+python3 motion/templates/tools/render.py outro/brand-card --name brand-card-endscreen \
   --vars '{"endscreen":1,"seconds":20}' --still 8
 ```
 
@@ -137,225 +157,102 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 
 ### Intro bumpers
 
-**`intro/brand-shapes`** (16:9 `index.html`). Geometric brand shapes: a 3 by 3 grid of circles, quarters and halves pops in, turns on the beat, and the title wipes in beside it.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `title` | Stream TTS\nin 10 lines | Title (\n for a second line) |
-| `kicker` | Episode 03 | Small line above the title |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `colors` | fuchsia,led,glass,off_white,led,glass,off_white,fuchsia,glass | Tile colors, comma list, cycled |
-| `shapes` | quarter,circle,half,ring,square,quarter,circle,diamond,half | Tile shapes, comma list: circle, half, quarter, square, pill, diamond, ring |
-| `ink` | off_white | Title color |
-| `muted` | light_gray | Kicker color |
-| `seconds` | 3.5 | Length, seconds |
-| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
-| `music_offset` | 5.15 | Start this far into the track, seconds |
-| `music_volume` | 0.9 | Music gain (1 = as is) |
-
-**`intro/editorial-collage`** (16:9 `index.html`). Editorial collage: torn paper, a halftone circle (or your cutout photo), tape, a sticker and a scribbled underline slap down in stop-motion steps.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `title` | Stream TTS\nin 10 lines | Title (\n for a second line) |
-| `sticker` | EP 03 | Sticker text |
-| `note` | python, no framework | Handwritten-style note under the title (mono) |
-| `image` |  | Cutout photo in the circle, empty for a halftone dot |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `paper` | off_white | Paper color |
-| `ink` | off_black | Title color on the paper |
-| `accent` | fuchsia | Halftone and scribble color |
-| `sticker_color` | brass | Sticker color |
-| `seed` | 4 | Torn edge and jitter seed |
-| `seconds` | 3.5 | Length, seconds |
-| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
-| `music_offset` | 5.15 | Start this far into the track, seconds |
-| `music_volume` | 0.9 | Music gain (1 = as is) |
-
-**`intro/kinetic-type`** (16:9 `index.html`). Bold kinetic type: each line slams in on the beat, one line gets a fuchsia block, the stack shears out to the left.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `words` | Stream\|TTS in\|10 lines | Title, one line per \| (2 to 5 lines) |
-| `hero` | 2 | Which line gets the color block (1 = first, 0 = none) |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `accent` | fuchsia | Block color (brand name or hex) |
-| `ink` | off_white | Text color |
-| `hero_ink` | off_black | Text color on the block |
-| `beat` | 0.32 | Seconds between lines (match the music) |
-| `seconds` | 3.0 | Length, seconds |
-| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
-| `music_offset` | 5.15 | Start this far into the track, seconds |
-| `music_volume` | 0.9 | Music gain (1 = as is) |
-
-**`intro/minimal-line`** (16:9 `index.html`). Minimal: the logo alone, centered, then a thin line draws and the title settles in from wide letter spacing. Quiet, lots of air.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `title` | Stream TTS in 10 lines | Title |
-| `kicker` | Deepgram for developers | Small line under the title |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `logo_seconds` | 1.1 | How long the logo holds alone, seconds |
-| `accent` | fuchsia | Line color |
-| `ink` | off_white | Title color |
-| `muted` | light_gray | Kicker color |
-| `seconds` | 3.5 | Length, seconds |
-| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
-| `music_offset` | 5.15 | Start this far into the track, seconds |
-| `music_volume` | 0.9 | Music gain (1 = as is) |
-
-**`intro/terminal-boot`** (16:9 `index.html`). A terminal window types a command, prints its output, glitches, and resolves into the title in big mono type. Collapses like an old CRT on the way out.
+**`intro/glass-terminal`** (16:9 `index.html`). A glass terminal window on felt types a command and prints its output, then the title rises under it in display type.
 
 | Variable | Default | What it does |
 |---|---|---|
 | `command` | python stream_tts.py | Command typed at the prompt |
 | `output` | connecting to api.deepgram.com ... ok\nmodel flux-haley-en, 24 kHz\nfirst audio in 186 ms | Output lines, one per \n |
-| `title` | Stream TTS in 10 lines | Title printed big at the end |
+| `title` | Stream TTS in 10 lines | Title under the window |
 | `window_title` | ~/demos/flux | Window title bar |
 | `prompt` | $ | Prompt |
-| `accent` | fuchsia | Prompt and cursor color |
-| `ok_color` | phosphor | Color for ok / numbers in output |
-| `ink` | off_white | Text color |
-| `panel` | off_black | Window color |
-| `glitch` | 1 | Glitch strength, 0 for none |
-| `seconds` | 4.0 | Length, seconds |
+| `seconds` | 4.2 | Length, seconds |
+| `texture` | dusk | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
+| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
 | `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
 | `music_offset` | 5.15 | Start this far into the track, seconds |
 | `music_volume` | 0.9 | Music gain (1 = as is) |
 
-**`intro/waveform-sweep`** (16:9 `index.html`). A speech-shaped waveform sweeps across and talks for a beat, flattens into a line, and the line becomes the title underline.
+**`intro/glass-title`** (16:9 `index.html`). Felt backdrop, a pane of frosted glass rises into the frame, the title lifts line by line inside it. The brand look at its plainest.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `title` | Stream TTS in 10 lines | Title |
-| `kicker` | Episode 03 | Small line under the title |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `accent` | fuchsia | Wave color (brand name or hex) |
-| `ink` | off_white | Title color |
-| `muted` | light_gray | Kicker color |
-| `backdrop` |  | Full-frame backdrop color, empty for transparent |
-| `seed` | 7 | Wave shape seed |
+| `title` | Stream TTS\nin 10 lines | Title, one line per \n |
+| `kicker` | Episode 03 | Small line above the title |
+| `accent` | off_white | Kicker dot color (brand name or hex) |
 | `seconds` | 3.5 | Length, seconds |
+| `texture` | purple | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
+| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
+| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
+| `music_offset` | 5.15 | Start this far into the track, seconds |
+| `music_volume` | 0.9 | Music gain (1 = as is) |
+
+**`intro/paper-wave`** (16:9 `index.html`). Strips of paper rise off the felt as a speech waveform and talk for a beat, then fold down into one paper label that carries the title.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `title` | Stream TTS in 10 lines | Title (one line) |
+| `kicker` | Episode 03 | Small line under the title |
+| `seed` | 7 | Wave shape seed |
+| `seconds` | 3.8 | Length, seconds |
+| `texture` | teal | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
+| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
+| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
+| `music_offset` | 5.15 | Start this far into the track, seconds |
+| `music_volume` | 0.9 | Music gain (1 = as is) |
+
+**`intro/stone-shapes`** (16:9 `index.html`). The paper and stone pieces from deepgram.com slide in from the edges and settle around a glass title pane on felt, with a slow parallax drift.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `title` | Stream TTS\nin 10 lines | Title, one line per \n |
+| `kicker` | Episode 03 | Small line above the title |
+| `shapes` | column_03,rock_06,globe_paper,block_paper | Shapes from brand/site/shapes, left then right, comma separated |
+| `seconds` | 3.8 | Length, seconds |
+| `texture` | green | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
+| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
+| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
+| `music_offset` | 5.15 | Start this far into the track, seconds |
+| `music_volume` | 0.9 | Music gain (1 = as is) |
+
+**`intro/type-stack`** (16:9 `index.html`). Big display type on felt: each line lifts in on the beat, one line is set on a strip of paper. Whole lines, never single letters.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `words` | Stream\|TTS in\|10 lines | Title, one line per \| (2 to 4 lines) |
+| `hero` | 2 | Which line sits on a paper strip (1 = first, 0 = none) |
+| `beat` | 0.3 | Seconds between lines (match the music) |
+| `seconds` | 3.2 | Length, seconds |
+| `texture` | magenta | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
+| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
 | `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
 | `music_offset` | 5.15 | Start this far into the track, seconds |
 | `music_volume` | 0.9 | Music gain (1 = as is) |
 
 ### Outro bumpers
 
-**`outro/collage-board`** (16:9 `index.html`). Collage sign-off: torn paper note, halftone dot, sticker and tape in stop-motion steps. End-screen mode tapes paper frames around the two YouTube video boxes.
+**`outro/brand-card`** (16:9 `index.html`). Sign-off on felt: the logo alone, then headline, name and links on glass, on paper, or on glass among the site's stone pieces. End-screen mode holds 20 s with glass frames under the YouTube video boxes.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `headline` | Thanks for\nwatching | Headline on the paper (\n for a second line) |
-| `note` | code: github.com/deepgram-devs | Mono note under it |
-| `sticker` | @samgutentag | Sticker text |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `paper` | off_white | Paper color |
-| `ink` | off_black | Text color on paper |
-| `accent` | fuchsia | Halftone and scribble color |
-| `sticker_color` | brass | Sticker color |
-| `endscreen` | 0 | 1 = end-screen layout: paper frames around the YouTube video boxes |
-| `guides` | 0 | 1 = draw the end-screen boxes (placement check only) |
-| `seed` | 9 | Torn edge and jitter seed |
-| `seconds` | 4 | Length, seconds (20 for an end screen) |
-| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
-| `music_offset` | 40 | Start this far into the track, seconds |
-| `music_volume` | 0.8 | Music gain (1 = as is) |
-
-**`outro/kinetic-stack`** (16:9 `index.html`). Bold kinetic type sign-off: lines slam in on the beat, one on a fuchsia block, then a link. End-screen mode stacks it in the left column.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `words` | Build it.\|Ship it.\|Tell me how it went. | Lines, one per \| (2 to 4) |
-| `hero` | 3 | Which line gets the color block (0 = none) |
-| `subline` | github.com/deepgram-devs | Link under the stack (mono) |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `accent` | fuchsia | Block color |
-| `ink` | off_white | Text color |
-| `hero_ink` | off_black | Text color on the block |
-| `muted` | light_gray | Link color |
-| `beat` | 0.32 | Seconds between lines |
-| `endscreen` | 0 | 1 = end-screen layout, 0 = short outro |
-| `guides` | 0 | 1 = draw the end-screen boxes (placement check only) |
-| `seconds` | 4 | Length, seconds (20 for an end screen) |
-| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
-| `music_offset` | 40 | Start this far into the track, seconds |
-| `music_volume` | 0.8 | Music gain (1 = as is) |
-
-**`outro/minimal-card`** (16:9 `index.html`). Minimal sign-off card: the logo alone, then name, role and links under a thin rule. End-screen mode sets the card in the left column with the logo above it.
-
-| Variable | Default | What it does |
-|---|---|---|
+| `look` | glass | Material: glass, paper, or stone (glass pane among the site shapes) |
+| `headline` | Thanks for\nwatching | Headline, one line per \n |
 | `name` | Sam Gutentag | Name |
 | `role` | Developer Advocate, Deepgram | Role |
 | `links` | developers.deepgram.com\n@samgutentag | Link lines, one per \n (mono) |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `accent` | fuchsia | Rule color |
-| `ink` | off_white | Name color |
-| `muted` | light_gray | Role and link color |
+| `next_label` | Watch next | End screen: label over the video boxes |
+| `shapes` | column_04,rock_02,block_stone | stone look: shapes from brand/site/shapes, comma separated |
 | `endscreen` | 0 | 1 = end-screen layout, 0 = short outro |
 | `guides` | 0 | 1 = draw the end-screen boxes (placement check only) |
 | `seconds` | 4.5 | Length, seconds (20 for an end screen) |
-| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
-| `music_offset` | 40 | Start this far into the track, seconds |
-| `music_volume` | 0.8 | Music gain (1 = as is) |
-
-**`outro/shape-frame`** (16:9 `index.html`). Geometric sign-off: a grid of brand shapes builds beside the headline and keeps turning slowly. End-screen mode runs the shapes in a row beside the subscribe button.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `headline` | Thanks for\nwatching | Headline (\n for a second line) |
-| `subline` | developers.deepgram.com | Link or next step (mono) |
+| `texture` | purple | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 | `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `colors` | fuchsia,led,glass,off_white,glass,led,off_white,fuchsia,led | Tile colors, comma list, cycled |
-| `shapes` | circle,quarter,ring,half,square,circle,quarter,diamond,half | Tile shapes: circle, half, quarter, square, pill, diamond, ring |
-| `ink` | off_white | Headline color |
-| `muted` | light_gray | Subline color |
-| `endscreen` | 0 | 1 = end-screen layout, 0 = short outro |
-| `guides` | 0 | 1 = draw the end-screen boxes (placement check only) |
-| `seconds` | 4 | Length, seconds (20 for an end screen) |
-| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
-| `music_offset` | 40 | Start this far into the track, seconds |
-| `music_volume` | 0.8 | Music gain (1 = as is) |
-
-**`outro/terminal-exit`** (16:9 `index.html`). Terminal sign-off: a comment, three link rows print, then exit and the window collapses. End-screen mode docks the window in the left column.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `heading` | # thanks for watching | Comment line at the top |
-| `rows` | docs   developers.deepgram.com\ncode   github.com/deepgram-devs\nme     @samgutentag | Link rows, one per \n, label then value |
-| `command` | exit | Command typed last |
-| `last` | [process completed] | What the shell prints after it |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `window_title` | ~/demos/flux | Window title bar |
-| `prompt` | $ | Prompt |
-| `accent` | fuchsia | Prompt and cursor color |
-| `label_color` | glass | Row label color |
-| `ink` | off_white | Text color |
-| `muted` | light_gray | Comment color |
-| `panel` | off_black | Window color |
-| `endscreen` | 0 | 1 = end-screen layout, 0 = short outro |
-| `guides` | 0 | 1 = draw the end-screen boxes (placement check only) |
-| `seconds` | 5 | Length, seconds (20 for an end screen) |
-| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
-| `music_offset` | 40 | Start this far into the track, seconds |
-| `music_volume` | 0.8 | Music gain (1 = as is) |
-
-**`outro/waveform-fade`** (16:9 `index.html`). The waveform winds down: bars breathe under the headline and decay to a flat line as it fades. End-screen mode keeps it breathing in the left column for 20 s.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `headline` | Thanks for watching | Headline |
-| `subline` | developers.deepgram.com | Link or next step (mono) |
-| `handle` | @samgutentag | Your handle, empty to hide |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `accent` | fuchsia | Wave color |
-| `ink` | off_white | Headline color |
-| `muted` | light_gray | Subline color |
-| `endscreen` | 0 | 1 = end-screen layout (leave room for YouTube elements), 0 = short outro |
-| `guides` | 0 | 1 = draw the end-screen boxes (placement check only) |
-| `seed` | 3 | Wave shape seed |
-| `seconds` | 4 | Length, seconds (20 for an end screen) |
 | `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
 | `music_offset` | 40 | Start this far into the track, seconds |
 | `music_volume` | 0.8 | Music gain (1 = as is) |
