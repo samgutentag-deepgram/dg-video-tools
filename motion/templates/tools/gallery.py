@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build motion/renders/templates/index.html: one grid per category, every template's looping
+"""Build motion/renders/templates/index.html: one column per category, every template's looping
 preview, its variables, and the command that renders it. Reads the .json that render.py writes.
 
     python3 motion/templates/tools/gallery.py
@@ -31,6 +31,8 @@ def esc(s):
 def card(rec):
     name = rec['name']
     vert = rec['height'] > rec['width']
+    # older renders have no 'single'; they were all made side by side
+    shown = 'full frame' if rec.get('single') else 'over dark and light'
     vars_rows = ''.join(
         f'<tr><td><code>{esc(v["id"])}</code></td><td>{esc(v.get("default", ""))}</td></tr>'
         for v in rec['variables'])
@@ -42,7 +44,7 @@ def card(rec):
 <article class="card{' vertical' if vert else ''}">
   <video src="{esc(rec['category'])}/{esc(name)}.mp4" loop muted playsinline controls preload="none"></video>
   <div class="body">
-    <h3>{esc(rec['style'])}{' <span class="tag">9:16</span>' if vert else ' <span class="tag">16:9</span>'}</h3>
+    <h3>{esc(name)} <span class="tag">{'9:16' if vert else '16:9'}</span> <span class="tag">{shown}</span></h3>
     <p>{esc(rec['description'])}</p>
     <p class="files"><a href="{esc(rec['category'])}/{esc(name)}.mov">alpha MOV</a> ·
       <a href="{esc(rec['category'])}/{esc(name)}.png">PNG still</a> ·
@@ -98,16 +100,16 @@ def main():
   nav a.on {{ background: #E042FF; border-color: #E042FF; color: #1D1D1D; font-weight: 600; }}
   section {{ display: none; }} section.on {{ display: block; }}
   .card.still img {{ display: block; width: 100%; }}
-  body {{ margin: 0; padding: 24px 32px 64px; background: var(--bg); color: var(--fg); font: 16px/1.5 Georgia, serif; }}
+  body {{ max-width: 1600px; margin: 0 auto; padding: 24px 32px 64px; background: var(--bg); color: var(--fg); font: 16px/1.5 Georgia, serif; }}
   h1, h2, h3, nav, .tag, .count, summary, .files {{ font-family: -apple-system, system-ui, sans-serif; }}
   h1 {{ margin: 0 0 4px; }} h2 {{ margin: 20px 0 4px; border-bottom: 2px solid #E042FF; padding-bottom: 6px; }}
   .count {{ font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 8px; }}
   .blurb, .empty {{ color: var(--muted); margin: 6px 0 16px; }}
   nav a, .files a {{ color: inherit; }}
-  .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 20px; }}
+  .grid {{ display: flex; flex-direction: column; gap: 40px; }}
   .card {{ background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }}
   .card video {{ display: block; width: 100%; background: #000; }}
-  .card.vertical video {{ max-height: 520px; object-fit: contain; }}
+  .card.vertical video {{ max-height: 85vh; object-fit: contain; }}
   .body {{ padding: 12px 16px 16px; }}
   h3 {{ margin: 0 0 4px; font-size: 18px; }}
   .tag {{ font-size: 12px; font-weight: 500; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; color: var(--muted); }}
@@ -117,13 +119,14 @@ def main():
   pre {{ background: var(--code); padding: 8px 10px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; word-break: break-all; margin: 10px 0 0; }}
   #theme-toggle {{ position: fixed; bottom: 16px; right: 16px; z-index: 20; font: 13px system-ui; padding: 6px 10px; border-radius: 6px;
                   border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }}
-  @media (max-width: 560px) {{ body {{ padding: 16px; }} .grid {{ grid-template-columns: 1fr; }} }}
+  @media (max-width: 560px) {{ body {{ padding: 16px; }} .grid {{ gap: 24px; }} }}
   @media print {{ #theme-toggle, video {{ display: none; }} }}
 </style></head>
 <body>
 <button id="theme-toggle" type="button">Toggle theme</button>
 <h1>Motion templates</h1>
-<p class="blurb">{total} renders. Each preview shows the alpha MOV over a dark and a light test background, side by side.
+<p class="blurb">{total} renders. Templates with transparency show over a dark and a light test background, side by side;
+templates that fill the frame show once, at full size.
 Edit words, colors, logo, music and timing with <code>--variables</code>; see <code>motion/templates/README.md</code>.</p>
 <nav>{nav}</nav>
 {''.join(sections)}

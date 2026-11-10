@@ -7,7 +7,8 @@
 
 Writes to motion/renders/templates/<category>/:
   <style>[-vertical].mov        ProRes 4444 with alpha, 29.97 fps: the file for Resolve
-  <style>[-vertical].mp4        H.264 preview, the same clip over a dark and a light background
+  <style>[-vertical].mp4        H.264 preview: over a dark and a light background side by side when the
+                                clip has transparency, or once at full size when it fills the frame
   <style>[-vertical].png        transparent still at the template's most readable frame
   <style>[-vertical]-check.png  that still over dark and light, with the safe area drawn in
   <style>[-vertical].json       what was rendered and how, read by gallery.py
@@ -77,14 +78,27 @@ def probe(path):
     return int(v['width']), int(v['height']), v.get('pix_fmt'), float(v.get('duration') or 0), has_audio
 
 
+def fills_frame(mov):
+    """True when no sampled frame is more than 1% see-through: a dark and a light background would
+    look identical, so the preview shows the clip once. Measured at 4 fps on a small copy."""
+    raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(mov), '-vf',
+                                   'fps=4,scale=320:-2,format=rgba,alphaextract', '-f', 'rawvideo',
+                                   '-pix_fmt', 'gray', '-'])
+    w, h = probe(mov)[:2]
+    a = np.frombuffer(raw, np.uint8).reshape(-1, round(h * 320 / w / 2) * 2 * 320)
+    return bool(len(a)) and float((a < 250).mean(axis=1).max()) < 0.01
+
+
 def previews(mov, base, still_at, vertical):
     w, h, pix, dur, has_audio = probe(mov)
     vertical = h > w  # draw the shorts safe rectangle on any portrait frame
-    hw, hh = w // 2, h // 2
+    single = fills_frame(mov)
+    # a clip that fills the frame shows once at full size; one with transparency shows twice at half size
+    hw, hh = (w, h) if single else (w // 2, h // 2)
     bg_dark, bg_light = gradient(hw, hh, DARK), gradient(hw, hh, LIGHT)
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', str(mov), '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'],
                            stdout=subprocess.PIPE)
-    enc_cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{hw * 2}x{hh}',
+    enc_cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{hw if single else hw * 2}x{hh}',
                '-r', FPS, '-i', '-']
     if has_audio:
         enc_cmd += ['-i', str(mov), '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '160k']
@@ -101,8 +115,11 @@ def previews(mov, base, still_at, vertical):
         rgba = np.frombuffer(buf, np.uint8).reshape(h, w, 4)
         if i == still_frame or best is None:
             best = rgba.copy()
-        small = np.asarray(Image.fromarray(rgba, 'RGBA').resize((hw, hh), Image.LANCZOS))
-        row = np.concatenate([composite(small, bg_dark), composite(small, bg_light)], axis=1)
+        if single:
+            row = composite(rgba, bg_dark)
+        else:
+            small = np.asarray(Image.fromarray(rgba, 'RGBA').resize((hw, hh), Image.LANCZOS))
+            row = np.concatenate([composite(small, bg_dark), composite(small, bg_light)], axis=1)
         enc.stdin.write(row.tobytes())
         i += 1
     enc.stdin.close()
@@ -125,7 +142,7 @@ def previews(mov, base, still_at, vertical):
     img.save(base.parent / (base.name + '-check.png'))
     alpha_max = int(best[..., 3].max())
     return {'frames': i, 'width': w, 'height': h, 'pix_fmt': pix, 'has_audio': has_audio,
-            'still_frame': still_frame, 'still_alpha_max': alpha_max}
+            'still_frame': still_frame, 'still_alpha_max': alpha_max, 'single': single}
 
 
 def main():
