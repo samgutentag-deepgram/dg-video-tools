@@ -1,46 +1,228 @@
 [
-  {"template": "intro/title-card"},
-  {"template": "intro/title-card", "name": "title-card-teal", "vars": {"texture": "b-teal", "kicker": "Flux / voice agents", "title": "Barge-in,\\nhandled"}},
-  {"template": "outro/brand-card"},
-  {"template": "outro/brand-card", "name": "brand-card-props", "vars": {"look": "props", "texture": "d-green"}},
-  {"template": "outro/brand-card", "name": "brand-card-endscreen", "still": 8, "vars": {"endscreen": 1, "guides": 1, "headline": "Next: build\\na voice agent"}},
-  {"template": "lower-third/speak-band"},
-  {"template": "lower-third/speak-band/vertical.html"},
-  {"template": "lower-third/speak-band", "name": "speak-band-teal", "vars": {"texture": "a-teal", "globe": "assets/official/artifacts/artifact-globe-copper.png"}},
-  {"template": "popover/stat-count"},
-  {"template": "popover/stat-count/vertical.html"},
-  {"template": "popover/quote-card"},
-  {"template": "popover/quote-card/vertical.html"},
-  {"template": "popover/quote-card", "name": "quote-card-plain", "vars": {"shape": ""}, "still": 2.6},
-  {"template": "popover/link-card"},
-  {"template": "popover/link-card/vertical.html"},
-  {"template": "popover/terminal-oneliner"},
-  {"template": "popover/terminal-oneliner/vertical.html"},
-  {"template": "popover/tip-warning"},
-  {"template": "popover/tip-warning/vertical.html"},
-  {"template": "popover/tip-warning", "name": "tip-warning-tip", "vars": {"kind": "tip", "message": "Set sample_rate to match your player and skip the resample."}},
-  {"template": "popover/docs-callout"},
-  {"template": "popover/docs-callout/vertical.html"},
-  {"template": "popover/voice-card"},
-  {"template": "popover/voice-card/vertical.html"},
-  {"template": "popover/voice-card", "name": "voice-card-colin", "vars": {"voice": "colin", "descriptor": "British warm narrator"}},
-  {"template": "transition/felt-wipe", "still": 0.12},
-  {"template": "transition/stone-fall", "still": 0.22},
-  {"template": "extra/chapter-card"},
-  {"template": "extra/chapter-card/vertical.html"},
-  {"template": "extra/shorts-progress"},
-  {"template": "extra/follow-nudge"},
-  {"template": "extra/follow-nudge", "name": "follow-nudge-card", "vars": {"look": "card"}},
-  {"template": "extra/kinetic-number"},
-  {"template": "extra/kinetic-number", "name": "kinetic-number-dusk", "vars": {"value": "<300", "suffix": "ms", "label": "the budget for a reply that feels instant", "texture": "dusk"}},
-  {"template": "extra/before-after", "still": 2.6},
-  {"template": "extra/before-after", "name": "before-after-felt", "still": 2.6, "vars": {"texture": "green", "before_value": "Poll for the\\nwhole transcript", "after_value": "Stream words as\\nthey are spoken", "before_note": "", "after_note": "listen.v1 websocket"}},
-  {"template": "extra/caption-styles", "name": "caption-styles-outline", "vars": {"style": "outline"}},
-  {"template": "extra/caption-styles", "name": "caption-styles-glass", "vars": {"style": "glass"}},
-  {"template": "extra/caption-styles", "name": "caption-styles-pill", "vars": {"style": "pill"}},
-  {"template": "extra/thumbnail"},
-  {"template": "extra/thumbnail", "name": "thumbnail-right", "vars": {"layout": "right", "headline": "Barge-in,\\nhandled", "hero": "handled", "shape": "glass", "tag": "Flux / voice agents", "texture": "b-teal"}},
-  {"template": "extra/voice-pill"},
-  {"template": "extra/voice-pill/vertical.html"},
-  {"template": "extra/voice-pill", "name": "voice-pill-haley", "vars": {"voice": "haley"}}
+  {
+    "template": "intro/title-card"
+  },
+  {
+    "template": "intro/title-card",
+    "name": "title-card-teal",
+    "vars": {
+      "texture": "b-teal",
+      "kicker": "Flux / voice agents",
+      "title": "Barge-in,\\nhandled"
+    }
+  },
+  {
+    "template": "outro/brand-card"
+  },
+  {
+    "template": "outro/brand-card",
+    "name": "brand-card-props",
+    "vars": {
+      "look": "props",
+      "texture": "d-green"
+    }
+  },
+  {
+    "template": "outro/brand-card",
+    "name": "brand-card-endscreen",
+    "still": 8,
+    "vars": {
+      "endscreen": 1,
+      "guides": 1,
+      "headline": "Next: build\\na voice agent"
+    }
+  },
+  {
+    "template": "lower-third/speak-band"
+  },
+  {
+    "template": "lower-third/speak-band/vertical.html"
+  },
+  {
+    "template": "lower-third/speak-band",
+    "name": "speak-band-teal",
+    "vars": {
+      "texture": "a-teal",
+      "globe": "assets/official/artifacts/artifact-globe-copper.png"
+    }
+  },
+  {
+    "template": "popover/stat-count"
+  },
+  {
+    "template": "popover/stat-count/vertical.html"
+  },
+  {
+    "template": "popover/quote-card"
+  },
+  {
+    "template": "popover/quote-card/vertical.html"
+  },
+  {
+    "template": "popover/quote-card",
+    "name": "quote-card-plain",
+    "vars": {
+      "shape": ""
+    },
+    "still": 2.6
+  },
+  {
+    "template": "popover/link-card"
+  },
+  {
+    "template": "popover/link-card/vertical.html"
+  },
+  {
+    "template": "popover/terminal-oneliner"
+  },
+  {
+    "template": "popover/terminal-oneliner/vertical.html"
+  },
+  {
+    "template": "popover/tip-warning"
+  },
+  {
+    "template": "popover/tip-warning/vertical.html"
+  },
+  {
+    "template": "popover/tip-warning",
+    "name": "tip-warning-tip",
+    "vars": {
+      "kind": "tip",
+      "message": "Set sample_rate to match your player and skip the resample."
+    }
+  },
+  {
+    "template": "popover/docs-callout"
+  },
+  {
+    "template": "popover/docs-callout/vertical.html"
+  },
+  {
+    "template": "popover/voice-card"
+  },
+  {
+    "template": "popover/voice-card/vertical.html"
+  },
+  {
+    "template": "popover/voice-card",
+    "name": "voice-card-colin",
+    "vars": {
+      "voice": "colin",
+      "descriptor": "British warm narrator"
+    }
+  },
+  {
+    "template": "transition/felt-wipe",
+    "still": 0.12
+  },
+  {
+    "template": "transition/stone-fall",
+    "still": 0.22
+  },
+  {
+    "template": "extra/chapter-card"
+  },
+  {
+    "template": "extra/chapter-card/vertical.html"
+  },
+  {
+    "template": "extra/shorts-progress"
+  },
+  {
+    "template": "extra/follow-nudge"
+  },
+  {
+    "template": "extra/follow-nudge",
+    "name": "follow-nudge-card",
+    "vars": {
+      "look": "card"
+    }
+  },
+  {
+    "template": "extra/kinetic-number"
+  },
+  {
+    "template": "extra/kinetic-number",
+    "name": "kinetic-number-dusk",
+    "vars": {
+      "value": "<300",
+      "suffix": "ms",
+      "label": "the budget for a reply that feels instant",
+      "texture": "dusk"
+    }
+  },
+  {
+    "template": "extra/before-after",
+    "still": 2.6
+  },
+  {
+    "template": "extra/before-after",
+    "name": "before-after-felt",
+    "still": 2.6,
+    "vars": {
+      "texture": "green",
+      "before_value": "Poll for the\\nwhole transcript",
+      "after_value": "Stream words as\\nthey are spoken",
+      "before_note": "",
+      "after_note": "listen.v1 websocket"
+    }
+  },
+  {
+    "template": "extra/before-after",
+    "name": "before-after-side",
+    "vars": {
+      "width": 440,
+      "x": 1384
+    }
+  },
+  {
+    "template": "extra/caption-styles",
+    "name": "caption-styles-outline",
+    "vars": {
+      "style": "outline"
+    }
+  },
+  {
+    "template": "extra/caption-styles",
+    "name": "caption-styles-glass",
+    "vars": {
+      "style": "glass"
+    }
+  },
+  {
+    "template": "extra/caption-styles",
+    "name": "caption-styles-pill",
+    "vars": {
+      "style": "pill"
+    }
+  },
+  {
+    "template": "extra/thumbnail"
+  },
+  {
+    "template": "extra/thumbnail",
+    "name": "thumbnail-right",
+    "vars": {
+      "layout": "right",
+      "headline": "Barge-in,\\nhandled",
+      "hero": "handled",
+      "shape": "glass",
+      "tag": "Flux / voice agents",
+      "texture": "b-teal"
+    }
+  },
+  {
+    "template": "extra/voice-pill"
+  },
+  {
+    "template": "extra/voice-pill/vertical.html"
+  },
+  {
+    "template": "extra/voice-pill",
+    "name": "voice-pill-haley",
+    "vars": {
+      "voice": "haley"
+    }
+  }
 ]

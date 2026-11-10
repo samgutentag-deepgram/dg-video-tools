@@ -405,6 +405,9 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `after_note` | send_flush() and listen | Right note (mono), empty to hide |
 | `accent` | fuchsia | After kicker dot color |
 | `seconds` | 5 | On screen, seconds |
+| `width` | 0 | Width of the whole piece, px; 0 = the default pair across the middle. Under 900 the cards stack, before above after, so the piece fits a side band beside a face (svt uses 440) |
+| `x` | -1 | Left edge, px; -1 = centered (the side bands start at 96 and 1384) |
+| `y` | -1 | Top edge, px; -1 = centered vertically |
 | `texture` |  | Voice Texture backdrop: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty to sit over footage |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off; only with a texture backdrop) |
 
