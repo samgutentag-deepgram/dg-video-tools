@@ -17,14 +17,21 @@
   // How each material catches light. base is the flat fallback color, kind picks the lighting.
   // Paper is applied with multiply blending, per the brand kit's note on paper artifacts.
   const MATERIALS = {
+    // base colors of clay, stone, bakelite, aluminum and dark stone are the median of their
+    // official swatches (tools/build_materials.py); the rest come from the brand kit page
     glass:    { base: '#f2f2f0', kind: 'glass' },
+    // the Speak glass waveform glyph: bars that touch, a thin light rim, see-through
+    'glass-outline': { base: '#ffffff', kind: 'outline' },
+    // the voice agent card waveform: solid white pills and dots, no lighting
+    flat:     { base: '#fcfaf8', kind: 'flat' },
     paper:    { base: '#e9e6e0', kind: 'matte', blend: 'multiply' },
-    clay:     { base: '#b4473a', kind: 'matte' },
-    stone:    { base: '#e4dac8', kind: 'matte' },
-    bakelite: { base: '#c45a17', kind: 'gloss' },
+    clay:     { base: '#be4e2f', kind: 'matte' },
+    stone:    { base: '#e3d4ce', kind: 'matte' },
+    'dark-stone': { base: '#312a32', kind: 'matte' },
+    bakelite: { base: '#ce560c', kind: 'gloss' },
     vinyl:    { base: '#1e1e20', kind: 'satin' },
     copper:   { base: '#c27b5c', kind: 'metal' },
-    aluminum: { base: '#a9a8a7', kind: 'metal' },
+    aluminum: { base: '#8a8a8a', kind: 'metal' },
   }
 
   const DEFAULTS = {
@@ -411,7 +418,7 @@
           const jag = 0.7 + 0.3 * Math.sin(i * 2.39 + this.t * 11)
           v = Math.max(o.minHeight, Math.min(1, v * (1 + f * (lv * jag * 1.6 - 0.6))))
         }
-        const bh = Math.max(bw * 0.9, h * v)  // never shorter than square, so corners stay round
+        const bh = Math.max(bw * (o.radius >= 0.5 ? 1 : 0.9), h * v)  // never shorter than square, so corners stay round
         const bx = x0 + i * slot + (slot - bw) / 2
         const by = o.align === 'bottom' ? y0 + h - bh : o.align === 'top' ? y0 : y0 + (h - bh) / 2
         if (!showProgress || this.unplayedStyle() === 'same') {
@@ -451,7 +458,10 @@
 
     unplayedStyle() {
       const u = this.o.unplayed
-      return u === 'auto' || !u ? (this.brickMaterial() ? 'flat' : 'outline') : u
+      if (u && u !== 'auto') return u
+      if (this.brickMaterial()) return 'flat'
+      const k = (MATERIALS[this.o.material] || {}).kind
+      return k === 'outline' || k === 'flat' ? 'ghost' : 'outline'
     }
 
     barDepth(w) {
@@ -502,6 +512,30 @@
     paint(ctx, x, y, w, h, r, mat, i, full, noShadow, flush) {
       const o = this.o
       const dpr = this.canvas._dpr || (root.devicePixelRatio || 1)
+      if (mat.kind === 'flat') {
+        roundRect(ctx, x, y, w, h, r)
+        ctx.fillStyle = o.tint || mat.base
+        ctx.fill()
+        return
+      }
+      if (mat.kind === 'outline') {
+        // measured from the entrance video at 1080p: rim about 1.5 px on a 33 px bar
+        ctx.save()
+        roundRect(ctx, x, y, w, h, r)
+        const g = ctx.createLinearGradient(0, y, 0, y + h)
+        g.addColorStop(0, 'rgba(255,255,255,0.14)')
+        g.addColorStop(1, 'rgba(255,255,255,0.06)')
+        ctx.fillStyle = g
+        ctx.fill()
+        if (o.tint) { ctx.fillStyle = rgba(o.tint, 0.18); ctx.fill() }
+        const lw = Math.max(1, w * 0.045)
+        roundRect(ctx, x + lw / 2, y + lw / 2, w - lw, h - lw, Math.max(0, r - lw / 2))
+        ctx.strokeStyle = 'rgba(255,255,255,0.78)'
+        ctx.lineWidth = lw
+        ctx.stroke()
+        ctx.restore()
+        return
+      }
       const glass = mat.kind === 'glass'
 
       // standing out of the surface: the face moves up-left and the sides show down-right
@@ -745,8 +779,10 @@
       if (!img || !img.complete || !img.naturalWidth || typeof document === 'undefined') return null
       this._tiles = this._tiles || {}
       if (!this._tiles[name]) {
-        // turned on its side, so brushed metal runs along the slab like the site's copper brick
-        const iw = img.naturalHeight, ih = img.naturalWidth
+        // a tall kit swatch is turned on its side so brushed metal runs along the slab; the
+        // official strips are already cut along the slab
+        const turn = img.naturalHeight > img.naturalWidth
+        const iw = turn ? img.naturalHeight : img.naturalWidth, ih = turn ? img.naturalWidth : img.naturalHeight
         const t = document.createElement('canvas')
         t.width = iw * 2; t.height = ih * 2
         const g = t.getContext('2d')
@@ -755,8 +791,8 @@
           g.translate(fx ? iw * 2 : 0, fy ? ih * 2 : 0)
           g.scale(fx ? -1 : 1, fy ? -1 : 1)
           g.translate(iw / 2, ih / 2)
-          g.rotate(Math.PI / 2)
-          g.drawImage(img, -ih / 2, -iw / 2)
+          if (turn) { g.rotate(Math.PI / 2); g.drawImage(img, -ih / 2, -iw / 2) }
+          else g.drawImage(img, -iw / 2, -ih / 2)
           g.restore()
         }
         this._tiles[name] = t

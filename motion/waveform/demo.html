@@ -57,6 +57,10 @@
     <button id="mic" aria-pressed="false">Mic</button>
     <button id="listen" aria-pressed="false" title="Drive scroll/spectrum/level from the playing file">Live from file</button>
   </div>
+  <div class="row" title="Settings measured from the official Speak entrance video">
+    <button data-preset="glyph">Speak glass glyph</button>
+    <button data-preset="card">Voice card dots</button>
+  </div>
   <div class="row">
     <button id="pick">Open file</button>
     <input type="file" id="file" accept="audio/*,video/*" hidden>
@@ -230,6 +234,23 @@ document.getElementById('file').onchange = e => e.target.files[0] && load(e.targ
 stage.addEventListener('dragover', e => { e.preventDefault(); stage.classList.add('over') })
 stage.addEventListener('dragleave', () => stage.classList.remove('over'))
 stage.addEventListener('drop', e => { e.preventDefault(); stage.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) load(f) })
+
+// presets measured from Deepgram-Entry-Experience.mp4: the chapter glyph (t=2.3 s) and the
+// voice agent card (t=164.7 s). Everything else is left as it is.
+const PRESETS = {
+  glyph: { material: 'glass-outline', brick: '', panel: 'none', bars: 21, gap: 0.04, radius: 0.16, minheight: 0.3,
+    shadow: 'false', unplayed: 'auto', playhead: 'false', align: 'center' },
+  card: { material: 'flat', brick: '', panel: 'none', bars: 48, gap: 0.46, radius: 0.5, minheight: 0.18,
+    shadow: 'false', unplayed: 'same', playhead: 'true', align: 'center' },
+}
+for (const b of document.querySelectorAll('[data-preset]')) b.onclick = () => {
+  for (const [k, v] of Object.entries(PRESETS[b.dataset.preset])) {
+    const c = document.querySelector(`[data-k=${k}]`)
+    if (!c) continue
+    c.value = String(v)
+    c.dispatchEvent(new Event('input'))
+  }
+}
 
 // what to paste: only the attributes that differ from the defaults
 function snippet() {

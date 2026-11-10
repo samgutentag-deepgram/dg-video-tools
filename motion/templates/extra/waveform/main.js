@@ -23,6 +23,7 @@ K.ready(async () => {
     mode: v.style, material: v.material, unplayed: v.unplayed, bars: v.bars, gap: v.gap,
     radius: v.radius, align: v.align, scale: v.scale, gain: v.gain, playhead: Number(v.playhead) === 1,
     tint: v.tint, pulse: v.pulse, pulseWidth: v.pulse_width, brick: v.brick, depth: v.depth,
+    minHeight: v.min_height, shadow: Number(v.shadow) !== 0,
   })
   wf.fit(1)
   if (data) wf.load(data)
