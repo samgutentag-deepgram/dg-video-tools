@@ -1,4 +1,4 @@
-// stat-count pop-over: a big Perfektta number counts up, a fine accent line draws under it,
+// stat-count pop-over: a big Work Sans number counts up, a fine accent line draws under it,
 // the label rises line by line, the source follows. Every number traces to the claims table.
 
 // Shared by the pop-overs (copied into each main.js so a template stands alone).

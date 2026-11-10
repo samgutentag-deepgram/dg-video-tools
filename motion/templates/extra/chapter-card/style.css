@@ -1,15 +1,9 @@
-#pane { left: 240px; width: 1440px; padding: 72px; display: flex; align-items: center; gap: 64px; }
-.mask { overflow: hidden; padding: 0.06em 0 0.1em; margin-bottom: -0.1em; }
-.mask > span, #num { display: inline-block; white-space: nowrap; }
-#numbox { flex: none; }
-#num { font-size: 300px; color: #FCFAF8; text-shadow: 0 2px 24px rgba(20,16,14,.18); }
-#rule { flex: none; align-self: stretch; width: 2px; background: rgba(252,250,248,0.55); transform-origin: 50% 0; }
-#text { flex: 0 1 auto; min-width: 0; }
-#kicker { font: 500 28px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: #FCFAF8;
-          display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+#block { position: absolute; left: 160px; right: 160px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.mask { overflow: hidden; padding: 0.06em 0 0.12em; margin-bottom: -0.12em; }
+.mask > span { display: inline-block; white-space: nowrap; }
+#kicker { font: 400 30px var(--mono); letter-spacing: 0.03em; text-transform: uppercase; color: #FCFAF8;
+          display: flex; align-items: center; gap: 14px; margin-bottom: 36px; }
 #dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
-#title { font-size: 128px; color: #FCFAF8; text-shadow: 0 2px 24px rgba(20,16,14,.18); }
-.v #pane { left: 65px; width: 895px; padding: 64px 56px 72px; flex-direction: column; align-items: flex-start; gap: 36px; }
-.v #num { font-size: 360px; }
-.v #rule { align-self: stretch; width: auto; height: 2px; transform-origin: 0 50%; }
-.v #title { font-size: 120px; }
+#title { font-size: 150px; color: #FCFAF8; text-shadow: 0 2px 30px rgba(20,16,14,.22); }
+.v #block { left: 85px; right: 85px; }
+.v #title { font-size: 130px; }

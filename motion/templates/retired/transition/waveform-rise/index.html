@@ -1,0 +1,81 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"bars","type":"number","label":"Number of paper strips","default":22},
+  {"id":"texture","type":"string","label":"Felt texture behind the strips (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green)","default":"purple"},
+  {"id":"seed","type":"number","label":"Waveform seed","default":6},
+  {"id":"seconds","type":"number","label":"Length, seconds (full cover at the midpoint)","default":1.3},
+  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Limestone paper strips rise from the center line as a speech waveform, widen into a wall of paper with felt showing in the seams at the midpoint, then fold back down to the line. Center the clip on the cut.">
+<meta name="still" content="0.3">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  /* felt sits behind the strips and fills the gaps once they stand tall */
+  #back { inset: 0; overflow: hidden; }
+  #back .felt { inset: 0; }
+  .strip { top: -90px; height: 1260px; border-radius: 12px; transform: scaleY(0); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div id="back" class="abs"><div class="felt"></div><div class="grain"></div></div>
+  <div id="row"></div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+K.ready(() => {
+  const v = K.vars()
+  const n = Math.max(8, Math.round(Number(v.bars) || 22))
+  K.$('#back .felt').style.backgroundImage = `url("assets/textures/${v.texture || 'purple'}-wide.png")`
+  const pitch = K.W / n
+  const w = pitch * 0.62
+  const heights = K.voice(n, v.seed)
+  const strips = heights.map((_, i) => {
+    const s = document.createElement('div')
+    s.className = 'strip paper'
+    s.style.width = w + 'px'
+    s.style.left = (pitch * i + (pitch - w) / 2) + 'px'
+    K.$('#row').appendChild(s)
+    return s
+  })
+
+  const T = Number(v.seconds)
+  const half = T / 2
+  const tl = gsap.timeline({ paused: true })
+  const c = (n - 1) / 2
+
+  // the felt opens from the center line behind the strips: closed at both ends of the clip
+  tl.fromTo('#back', { scaleY: 0 }, { scaleY: 1, duration: half * 0.85, ease: K.EASE.inOut }, half * 0.1)
+  tl.to('#back', { scaleY: 0, duration: half * 0.55, ease: K.EASE.in }, half + 0.04 + c * 0.008)
+  tl.fromTo('#back', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04, ease: 'none' }, half * 0.1)
+  tl.to('#back', { autoAlpha: 0, duration: 0.04, ease: 'none' }, T - 0.08)
+  tl.fromTo('.felt', { scale: 1 }, { scale: 1.05, duration: T, ease: 'none' }, 0)
+
+  strips.forEach((s, i) => {
+    const t0 = Math.abs(i - c) * 0.008
+    // 1. rise to the waveform; 2. stand to full height just before the cut
+    tl.fromTo(s, { scaleY: 0 }, { scaleY: 0.12 + heights[i] * 0.7, duration: half * 0.45, ease: K.EASE.out }, t0)
+    tl.to(s, { scaleY: 1, scaleX: (pitch * 0.86) / w, duration: half * 0.45, ease: K.EASE.inOut }, half * 0.42 - 0.04 + t0 * 0.5)
+    // 3. fold back to the line, center last so the frame opens from the edges
+    tl.to(s, { scaleY: 0, scaleX: 1, duration: half * 0.7, ease: K.EASE.in }, half + 0.04 + (c - Math.abs(i - c)) * 0.008)
+  })
+
+  const grains = K.$$('.grain')
+  if (v.grain === 0 || v.grain === '0') grains.forEach(g => g.remove())
+  else {
+    grains.forEach(g => { if (v.grain != null) g.style.opacity = String(v.grain) })
+    const rg = K.rng(99)
+    for (let t = 0; t < T; t += 1 / 12) tl.set(grains, { x: Math.round(rg() * 60 - 30), y: Math.round(rg() * 60 - 30) }, t)
+  }
+
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+})
+</script>
+</body>
+</html>

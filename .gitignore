@@ -6,3 +6,4 @@ __pycache__/
 *.sha
 brand/textures/
 brand/site/
+brand/official/

@@ -21,7 +21,6 @@
     ready(fn) {
       const faces = ['400', '500', '600', '700', '800', '900'].map(w => `${w} 100px "Work Sans"`)
         .concat(['400', '500', '700'].map(w => `${w} 100px "Azeret Mono"`))
-        .concat(['400', '600'].map(w => `${w} 100px "Perfektta"`))
       Promise.all(faces.map(f => document.fonts.load(f).catch(() => null)))
         .then(() => fn(), () => fn())
     },
@@ -236,6 +235,35 @@
       const r = K.rng(99)
       for (let t = 0; t < Number(seconds); t += 1 / 12) {
         tl.set(el, { x: Math.round(r() * 60 - 30), y: Math.round(r() * 60 - 30) }, t)
+      }
+    },
+
+    // Official props and paper shapes (Speak 2026 Figma library), cut tight to their edges by
+    // tools/official_assets.py into assets/official/shapes. Names: column-01..04, rock-a1..a10,
+    // rock-b1..b10, globe-<material>, block-<material>, soundbar-<material>, speaker-clay, ...
+    // The deepgram.com site shape names used before still work and map to the nearest official piece.
+    SHAPES: {
+      column_02: 'column-02', column_03: 'column-03', column_04: 'column-04',
+      rock_02: 'rock-b9', rock_03: 'rock-a2', rock_06: 'rock-b1', rock_06_wide: 'rock-b2', rock_07: 'rock-a4',
+      globe_paper: 'globe-paper', block_paper: 'block-paper', block_stone: 'block-stone',
+    },
+    shape(name) {
+      const n = String(name || '').trim()
+      if (!n) return ''
+      if (n.includes('/')) return n
+      return `assets/official/shapes/${K.SHAPES[n] || n}.png`
+    },
+
+    // The closing beat: Mac's logo animation (white wordmark builds, then holds), centered and alone.
+    // Needs <video id="logo-anim"> in the template; it starts at `at` seconds and plays to the end.
+    // v.logo_sting 1 adds the animation's own sound through <audio id="sting">.
+    logoEnd(v, at) {
+      const vid = document.getElementById('logo-anim')
+      const sting = document.getElementById('sting')
+      if (vid) vid.setAttribute('data-start', String(at))
+      if (sting) {
+        if (v.logo_sting === 0 || v.logo_sting === '0') sting.remove()
+        else sting.setAttribute('data-start', String(at))
       }
     },
 

@@ -1,0 +1,14 @@
+# Retired templates
+
+Moved here on 2026-11-10 when the templates were rebuilt from the official Speak 2026 files
+(Mac's Figma library and videos in ~/VideoContent/brand-official). They are kept so the change can
+be undone with `git mv`; they are not rendered, not in previews.json and not in the gallery.
+
+| Retired | Replaced by |
+|---|---|
+| lower-third/glass-bar, glass-terminal-tag, paper-label, paper-stack, photo-circle, waveform-chip | lower-third/speak-band (the Figma lower third) |
+| intro/glass-terminal, paper-wave, stone-shapes, type-stack | intro/title-card (was glass-title) |
+| transition/paper-sheets, glass-sweep, waveform-rise, felt-iris | transition/felt-wipe and transition/stone-fall |
+
+Their `assets` links point one level too shallow from here; move a template back to its category
+before rendering it.

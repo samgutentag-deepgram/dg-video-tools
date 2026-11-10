@@ -26,10 +26,9 @@ html, body { margin: 0; padding: 0; background: transparent; }
 .nowrap { white-space: nowrap; }
 
 /* ---- Brand materials (2026 kit p14, deepgram.com). Site assets: `svt site`; felt: `svt textures`. */
-@font-face { font-family: 'Perfektta'; src: url('site/fonts/Perfektta-SemiBold.woff2'); font-weight: 600; }
-@font-face { font-family: 'Perfektta'; src: url('site/fonts/Perfektta-Regular.woff2'); font-weight: 400; }
-:root { --display: 'Perfektta', 'Work Sans', sans-serif; }
-/* headlines as the site sets them: Perfektta SemiBold, 90% leading, -3% tracking */
+/* Headlines: Work Sans SemiBold, 90% leading, -3% tracking. Design sets these in Perfektta, which is
+   design-team only, so we keep its metrics in Work Sans. */
+:root { --display: 'Work Sans', sans-serif; }
 .display { font-family: var(--display); font-weight: 600; line-height: 0.9; letter-spacing: -0.03em; }
 /* a kit felt gradient, full frame; K.felt picks the texture and pushes in slowly */
 .felt { position: absolute; inset: -2%; background-size: cover; background-position: center; }

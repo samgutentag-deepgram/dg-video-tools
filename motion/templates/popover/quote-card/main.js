@@ -1,4 +1,4 @@
-// quote-card pop-over: limestone paper (or glass), the quote rises line by line in Perfektta,
+// quote-card pop-over: limestone paper (or glass), the quote rises line by line in Work Sans,
 // the attribution follows in mono. A site shape can sit behind the top-right corner.
 
 // Shared by the pop-overs (copied into each main.js so a template stands alone).
@@ -61,7 +61,7 @@ function build(v) {
   K.place(card, v)
   const shape = K.$('#shape')
   if (v.shape) {
-    shape.src = `assets/site/shapes/${v.shape}.png`
+    shape.src = K.shape(v.shape)
     // tucked behind the top-right corner, most of it hidden by the card
     shape.style.left = (card.offsetLeft + card.offsetWidth - (K.vertical ? 270 : 230)) + 'px'
     shape.style.top = (card.offsetTop - 150) + 'px'

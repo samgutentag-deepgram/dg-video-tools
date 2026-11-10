@@ -6,20 +6,20 @@
   {"id":"photo","type":"string","label":"Cutout photo (transparent PNG), empty for none (a placeholder figure shows with glass or no shape)","default":""},
   {"id":"logo","type":"string","label":"Logo file (dark version = off-white wordmark)","default":"assets/logo/deepgram-logo-2026-dark.svg"},
   {"id":"layout","type":"string","label":"Text side: left or right","default":"left"},
-  {"id":"texture","type":"string","label":"Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber)","default":"purple"},
-  {"id":"shape","type":"string","label":"Behind the photo: a site shape (column_04, rock_06_wide, globe_paper, block_stone...), glass, or empty","default":"column_02"},
+  {"id":"texture","type":"string","label":"Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green)","default":"purple"},
+  {"id":"shape","type":"string","label":"Behind the photo: an official prop (column-03, rock-b2, globe-copper, block-stone...), glass, or empty","default":"column-03"},
   {"id":"accent","type":"string","label":"Tag dot color","default":"fuchsia"},
   {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35},
   {"id":"seconds","type":"number","label":"Length (a still: keep it short)","default":0.5}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="YouTube thumbnail still (1280x720): felt and grain, a Perfektta headline with the key phrase on a limestone paper strip, a cutout photo in front of a site shape or a glass pane, logo in the corner.">
+<meta name="description" content="YouTube thumbnail still (1280x720): felt and grain, a Work Sans headline with the key phrase on a limestone paper strip, a cutout photo in front of an official prop or a glass pane, logo in the corner.">
 <meta name="still" content="0.2">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
   #root { width: 1280px; height: 720px; }
-  /* site shapes come on padded canvases of different shapes: fit each into one box on the photo side */
+  /* props come in different proportions: fit each into one box on the photo side */
   #shape { bottom: -20px; width: 560px; height: 600px; object-fit: contain; object-position: 50% 100%; }
   #pane { top: 96px; bottom: -40px; width: 470px; }
   #ph { bottom: 0; height: 640px; }
@@ -66,7 +66,7 @@ K.ready(() => {
   else {
     K.$('#pane').remove()
     if (shape) {
-      K.$('#shape').src = `assets/site/shapes/${shape}.png`
+      K.$('#shape').src = K.shape(shape)
     } else K.$('#shape').remove()
   }
   const head = String(v.headline).replace(/\\n/g, '\n')

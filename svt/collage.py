@@ -1,6 +1,6 @@
 """Word-board B-roll (W17): for sections with no footage. The section's phrases stack on a
 glass pane over a kit felt texture, one whole line at a time, one of them on a paper strip;
-the site's paper and stone pieces (or your images, mounted on paper) drift in at the sides.
+the official paper and stone props (or your images, mounted on paper) drift in at the sides.
 Free and local: HyperFrames renders motion/collage.
 
 Which sections: every beat with `broll` in its angles, or --sections. What goes on it:
@@ -13,13 +13,13 @@ Which sections: every beat with `broll` in its angles, or --sections. What goes 
   hero = 3                        # which phrase sits on paper (default: the last; -1 for none)
   seconds = 12                    # default: the section's estimate plus 2
   texture = "teal"                # default: the [shorts.look] rotation, one step per collage
-  shapes = ["rock_06", "column_03"]  # site shapes for the sides (default: picked by seed)
+  shapes = ["rock-b1", "column-03"]  # official props for the sides (default: picked by seed)
   seed = 3                        # another arrangement of the same pieces
 
 Words are required: the render stops and asks for them when they are missing. Images: put
 screenshots or photos in <project>/broll/images/<section id>/ and up to three are mounted on
-paper at the sides. Everything that must be read stays in the center 9:16 column. The site
-shapes come from `svt site`.
+paper at the sides. Everything that must be read stays in the center 9:16 column. The props
+come from motion/templates/tools/official_assets.py (old site shape names still work).
 
 The render lands in <project>/broll/<stem>-<hash>.mp4, named like a take, so
 `svt assemble SHOTLIST --takes <project>/broll` puts it on the section's broll angle.
@@ -71,8 +71,8 @@ def render(data, beat, brand, index, project_dir):
   cfg = brand['shorts']['look']
   name = look.texture_name(cfg, {'id': beat['id'], 'texture': spec.get('texture')}, index)
   look.texture_path(name)   # fails early with the hint when textures were never cut
-  if not (MOTION_DIR / 'collage' / 'assets' / 'site' / 'shapes').is_dir():
-    raise SystemExit('The site shapes and fonts are missing. Run: python3 -m svt site')
+  if not (MOTION_DIR / 'collage' / 'assets' / 'official' / 'shapes').is_dir():
+    raise SystemExit('The official props are missing. Run: python3 motion/templates/tools/official_assets.py')
   variables = {'words': '\n'.join(words_for(data, beat)), 'images': '\n'.join(images_for(project_dir, beat)),
                'texture': name, 'hero': int(spec.get('hero', 0)), 'shapes': ','.join(spec.get('shapes', [])),
                'seconds': float(spec.get('seconds', beat.get('est', 8) + 2)),

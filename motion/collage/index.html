@@ -3,7 +3,7 @@
   {"id":"words","type":"string","label":"Phrases, one per line (the section&apos;s own words)","default":"Speak\nFlush\naudio back"},
   {"id":"hero","type":"number","label":"Which phrase sits on paper (1 = first, 0 = last, -1 = none)","default":0},
   {"id":"images","type":"string","label":"Images for the sides, one path per line (svt copies them from your folder)","default":""},
-  {"id":"shapes","type":"string","label":"With no images: site shapes for the sides, comma separated (empty = picked by seed)","default":""},
+  {"id":"shapes","type":"string","label":"With no images: official props for the sides, comma separated (empty = picked by seed)","default":""},
   {"id":"texture","type":"string","label":"Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber)","default":"purple"},
   {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35},
   {"id":"seconds","type":"number","label":"Length, seconds","default":6},
@@ -90,7 +90,7 @@ K.ready(() => {
       pieces.push({ el: m, left: x < 960, rot: range(-5, 5) })
     })
   } else {
-    const all = ['column_03', 'rock_06', 'globe_paper', 'block_paper', 'column_04', 'rock_02', 'block_stone', 'rock_07', 'column_02', 'rock_03']
+    const all = ['column-03', 'rock-b1', 'globe-paper', 'block-paper', 'column-04', 'rock-b9', 'block-stone', 'rock-a4', 'column-02', 'rock-a2']
     let names = String(v.shapes || '').split(',').map(s => s.trim()).filter(Boolean)
     if (!names.length) {
       const start = Math.floor(r() * all.length)
@@ -101,7 +101,7 @@ K.ready(() => {
       const [x, y, w] = slots[i]
       const img = document.createElement('img')
       img.className = 'shape'
-      img.src = `assets/site/shapes/${n}.png`
+      img.src = K.shape(n)
       Object.assign(img.style, { left: x + range(-30, 30) + 'px', top: y + range(-30, 30) + 'px', width: w + 'px' })
       sides.appendChild(img)
       pieces.push({ el: img, left: x < 960, rot: range(-8, 8) })

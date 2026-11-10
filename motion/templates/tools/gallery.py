@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build motion/renders/templates/index.html: one column per category, every template's looping
+"""Build motion/renders/templates/index.html: one tab per category, grouped by template, every template's looping
 preview, its variables, and the command that renders it. Reads the .json that render.py writes.
 
     python3 motion/templates/tools/gallery.py
@@ -67,7 +67,12 @@ def main():
         built = sorted(p.parent.name for p in (TEMPLATES / key).glob('*/index.html'))
         missing = [s for s in built if s not in styles]
         total += len(items)
-        body = ''.join(card(r) for r in sorted(items, key=lambda r: (r['style'], r['name'])))
+        # one row per template style, so every variant of a lower third (16:9, 9:16, topic, link) sits together
+        by_style = {}
+        for r in sorted(items, key=lambda r: (r['style'], r['height'] > r['width'], r['name'])):
+            by_style.setdefault(r['style'], []).append(r)
+        body = ''.join(f'<h3 class="style">{esc(st)} <span class="count">{len(rs)}</span></h3>'
+                       f'<div class="grid">{"".join(card(r) for r in rs)}</div>' for st, rs in by_style.items())
         if not items:
             body = '<p class="empty">Not rendered yet.</p>'
         note = f'<p class="empty">Built but not rendered: {esc(", ".join(missing))}</p>' if missing else ''
@@ -76,7 +81,7 @@ def main():
   <h2>{esc(title)} <span class="count">{len(styles)} styles, {len(items)} renders</span></h2>
   <p class="blurb">{esc(blurb)}</p>
   {note}
-  <div class="grid">{body}</div>
+  {body}
 </section>''')
     stills = sorted(p for p in (OUT_ROOT / 'stills').glob('*') if p.suffix.lower() in ('.png', '.jpg', '.jpeg'))
     if stills:
@@ -106,10 +111,11 @@ def main():
   .count {{ font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 8px; }}
   .blurb, .empty {{ color: var(--muted); margin: 6px 0 16px; }}
   nav a, .files a {{ color: inherit; }}
-  .grid {{ display: flex; flex-direction: column; gap: 40px; }}
+  .grid {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }}
+  h3.style {{ margin: 28px 0 10px; font-size: 20px; }}
   .card {{ background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }}
   .card video {{ display: block; width: 100%; background: #000; }}
-  .card.vertical video {{ max-height: 85vh; object-fit: contain; }}
+  .card.vertical video {{ max-height: 70vh; object-fit: contain; }}
   .body {{ padding: 12px 16px 16px; }}
   h3 {{ margin: 0 0 4px; font-size: 18px; }}
   .tag {{ font-size: 12px; font-weight: 500; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; color: var(--muted); }}
@@ -119,7 +125,8 @@ def main():
   pre {{ background: var(--code); padding: 8px 10px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; word-break: break-all; margin: 10px 0 0; }}
   #theme-toggle {{ position: fixed; bottom: 16px; right: 16px; z-index: 20; font: 13px system-ui; padding: 6px 10px; border-radius: 6px;
                   border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }}
-  @media (max-width: 560px) {{ body {{ padding: 16px; }} .grid {{ gap: 24px; }} }}
+  @media (max-width: 1100px) {{ .grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
+  @media (max-width: 640px) {{ body {{ padding: 16px; }} .grid {{ grid-template-columns: 1fr; }} }}
   @media print {{ #theme-toggle, video {{ display: none; }} }}
 </style></head>
 <body>

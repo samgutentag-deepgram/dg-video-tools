@@ -1,5 +1,5 @@
 // docs-callout pop-over: a slice of a docs page on limestone paper (or glass). Breadcrumb in mono,
-// the heading rises line by line in Perfektta, the excerpt follows with a soft marker on the key
+// the heading rises line by line in Work Sans, the excerpt follows with a soft marker on the key
 // phrase, the URL sits at the foot.
 
 // Shared by the pop-overs (copied into each main.js so a template stands alone).

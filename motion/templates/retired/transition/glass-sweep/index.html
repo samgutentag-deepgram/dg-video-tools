@@ -1,0 +1,82 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"texture","type":"string","label":"Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green)","default":"teal"},
+  {"id":"direction","type":"string","label":"Travel direction: left or right","default":"left"},
+  {"id":"seconds","type":"number","label":"Length, seconds (full cover at the midpoint)","default":1.3},
+  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Tall panes of deepgram.com glass sweep across ahead of a felt panel; the felt covers the cut at the midpoint while a wide pane glides over it, then the felt slides out behind a second pair of panes. Center the clip on the cut.">
+<meta name="still" content="0.2">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  #panel { left: 0; top: 0; width: 1920px; height: 1080px; }
+  #feltbox { inset: 0; overflow: hidden; box-shadow: 0 0 80px rgba(20, 16, 14, 0.4); }
+  #feltbox .felt { inset: 0; }
+  .glass { top: 90px; height: 900px; z-index: 30; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div id="panel" class="abs">
+    <div id="feltbox" class="abs"><div class="felt"></div><div class="grain"></div></div>
+  </div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+K.ready(() => {
+  const v = K.vars()
+  const sign = String(v.direction || 'left').toLowerCase() === 'right' ? 1 : -1
+  K.$('.felt').style.backgroundImage = `url("assets/textures/${v.texture || 'teal'}-wide.png")`
+  const pane = w => {
+    const el = document.createElement('div')
+    el.className = 'glass'
+    el.style.width = w + 'px'
+    el.style.left = '0px'
+    K.root.appendChild(el)
+    return el
+  }
+  // x that puts a pane of width w just off the start side, or just off the far side
+  const offStart = w => (sign > 0 ? -w - 120 : K.W + 120)
+  const offEnd = w => (sign > 0 ? K.W + 120 : -w - 120)
+
+  const T = Number(v.seconds)
+  const half = T / 2
+  const span = K.W + 160
+  const tl = gsap.timeline({ paused: true })
+
+  // the felt: in with a long settle, out accelerating
+  tl.fromTo('#panel', { x: -span * sign }, { x: 0, duration: half - 0.04, ease: K.EASE.soft }, 0)
+  tl.to('#panel', { x: span * sign, duration: half - 0.08, ease: K.EASE.in }, half + 0.04)
+  tl.fromTo('.felt', { scale: 1.02, x: 20 * sign }, { scale: 1.06, x: -20 * sign, duration: T, ease: 'none' }, 0)
+
+  // panes ahead of the felt: they cross the whole frame while the felt only reaches it
+  ;[[300, 0], [150, 0.05]].forEach(([w, d]) => {
+    tl.fromTo(pane(w), { x: offStart(w) }, { x: offEnd(w), duration: half - 0.02 - d, ease: K.EASE.soft }, d)
+  })
+  // one wide pane glides over the held felt, so the cover is never a still frame
+  const wide = 760
+  tl.fromTo(pane(wide), { x: offStart(wide) }, { x: offEnd(wide), duration: T * 0.62, ease: K.EASE.inOut }, T * 0.19)
+  // panes that trail the felt out
+  ;[[150, 0], [300, 0.05]].forEach(([w, d]) => {
+    tl.fromTo(pane(w), { x: offStart(w) }, { x: offEnd(w), duration: half - 0.06 - d, ease: K.EASE.in }, half + 0.04 + d)
+  })
+
+  const grains = K.$$('.grain')
+  if (v.grain === 0 || v.grain === '0') grains.forEach(g => g.remove())
+  else {
+    grains.forEach(g => { if (v.grain != null) g.style.opacity = String(v.grain) })
+    const rg = K.rng(99)
+    for (let t = 0; t < T; t += 1 / 12) tl.set(grains, { x: Math.round(rg() * 60 - 30), y: Math.round(rg() * 60 - 30) }, t)
+  }
+
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+})
+</script>
+</body>
+</html>

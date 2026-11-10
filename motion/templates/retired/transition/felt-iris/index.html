@@ -1,0 +1,93 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"texture","type":"string","label":"Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green)","default":"magenta"},
+  {"id":"shape","type":"string","label":"Official prop the iris opens from (globe-paper, globe-copper, block-stone ...), empty for none","default":"globe-paper"},
+  {"id":"cx","type":"number","label":"Iris center, x px","default":960},
+  {"id":"cy","type":"number","label":"Iris center, y px","default":540},
+  {"id":"seconds","type":"number","label":"Length, seconds (full cover at the midpoint)","default":1.3},
+  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="An official paper globe rolls in and a felt disc with a limestone rim grows out of it to cover the cut; then a hole opens in the felt from the same point as the globe drops away. Center the clip on the cut.">
+<meta name="still" content="0.4">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  #iris { position: absolute; left: 0; top: 0; filter: drop-shadow(0 10px 40px rgba(20, 16, 14, 0.4)); }
+  #globe { width: 300px; z-index: 30; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <svg id="iris" width="1920" height="1080" viewBox="0 0 1920 1080">
+    <defs>
+      <filter id="noise" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+        <feColorMatrix type="saturate" values="0"/>
+      </filter>
+      <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+        <circle id="disc" fill="#fff" r="0"/>
+        <circle id="hole" fill="#000" r="0"/>
+      </mask>
+    </defs>
+    <g mask="url(#m)">
+      <image id="feltimg" x="-40" y="-22" width="2000" height="1124" preserveAspectRatio="xMidYMid slice"/>
+      <rect id="grainrect" x="-60" y="-60" width="2040" height="1200" filter="url(#noise)" style="mix-blend-mode: overlay" opacity="0.35"/>
+    </g>
+    <!-- limestone rims on the edge of the disc and the edge of the hole -->
+    <circle id="discrim" fill="none" stroke="#FCFAF8" stroke-width="16" r="0"/>
+    <circle id="holerim" fill="none" stroke="#FCFAF8" stroke-width="16" r="0"/>
+  </svg>
+  <img id="globe" class="shape" alt="">
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+K.ready(() => {
+  const v = K.vars()
+  const cx = Number(v.cx), cy = Number(v.cy)
+  K.$('#feltimg').setAttribute('href', `assets/textures/${v.texture || 'magenta'}-wide.png`)
+  ;['#disc', '#hole', '#discrim', '#holerim'].forEach(s => { K.$(s).setAttribute('cx', cx); K.$(s).setAttribute('cy', cy) })
+  // far enough to clear the farthest corner, rim included
+  const R = Math.hypot(Math.max(cx, K.W - cx), Math.max(cy, K.H - cy)) + 40
+
+  const globe = K.$('#globe')
+  if (v.shape) {
+    globe.src = K.shape(v.shape)
+    globe.style.left = (cx - 150) + 'px'
+    globe.style.top = (cy - 150) + 'px'
+  } else globe.remove()
+
+  const T = Number(v.seconds)
+  const half = T / 2
+  const tl = gsap.timeline({ paused: true })
+  const ring = (sel, r0, r1, dur, ease, at) => tl.fromTo(sel, { attr: { r: r0 } }, { attr: { r: r1 }, duration: dur, ease }, at)
+
+  // in: the globe rolls in, the felt disc grows out of it and covers just before the cut
+  if (v.shape) tl.fromTo(globe, { scale: 0, rotation: -60 }, { scale: 1, rotation: 0, duration: half * 0.6, ease: K.EASE.out }, 0)
+  ring('#disc', 0, R, half * 0.82, K.EASE.inOut, half * 0.14)
+  ring('#discrim', 0, R + 8, half * 0.82, K.EASE.inOut, half * 0.14)
+  // out: the globe drops away and a hole opens from the same point
+  if (v.shape) tl.to(globe, { scale: 0, rotation: 40, duration: half * 0.45, ease: K.EASE.in }, half + 0.02)
+  ring('#hole', 0, R, half * 0.85, K.EASE.inOut, half + 0.06)
+  ring('#holerim', 0, R + 8, half * 0.85, K.EASE.inOut, half + 0.06)
+  tl.set('#discrim', { autoAlpha: 0 }, half)
+  tl.fromTo('#holerim', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, half + 0.06)
+  tl.fromTo('#feltimg', { scale: 1, transformOrigin: '50% 50%' }, { scale: 1.05, duration: T, ease: 'none' }, 0)
+
+  const g = K.$('#grainrect')
+  if (v.grain === 0 || v.grain === '0') g.remove()
+  else {
+    if (v.grain != null) g.setAttribute('opacity', String(v.grain))
+    const rg = K.rng(99)
+    for (let t = 0; t < T; t += 1 / 12) tl.set(g, { attr: { x: -60 + Math.round(rg() * 60), y: -60 + Math.round(rg() * 60) } }, t)
+  }
+
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+})
+</script>
+</body>
+</html>

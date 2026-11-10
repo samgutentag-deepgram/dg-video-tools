@@ -1,0 +1,95 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"words","type":"string","label":"Title, one line per | (2 to 4 lines)","default":"Stream|TTS in|10 lines"},
+  {"id":"hero","type":"number","label":"Which line sits on a paper strip (1 = first, 0 = none)","default":2},
+  {"id":"beat","type":"number","label":"Seconds between lines (match the music)","default":0.3},
+  {"id":"seconds","type":"number","label":"Length, seconds","default":3.2},
+  {"id":"texture","type":"string","label":"Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green), empty for transparent","default":"magenta"},
+  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35},
+  {"id":"logo","type":"string","label":"Logo file (dark version = off-white wordmark)","default":"assets/logo/deepgram-logo-2026-dark.svg"},
+  {"id":"music","type":"string","label":"Music file, empty for none","default":"assets/music/prettyjohn1-no-copyright-music-591301.mp3"},
+  {"id":"music_offset","type":"number","label":"Start this far into the track, seconds","default":5.15},
+  {"id":"music_volume","type":"number","label":"Music gain (1 = as is)","default":0.9}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Big display type on felt: each line lifts in on the beat, one line is set on a strip of paper. Whole lines, never single letters.">
+<meta name="still" content="1.7">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  #stack { left: 192px; right: 192px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+  .row { position: relative; overflow: hidden; padding: 0.04em 0 0.12em; align-self: flex-start; }
+  .row.hero { overflow: visible; }
+  .word { display: inline-block; font-size: 190px; color: #FCFAF8; white-space: nowrap; position: relative; z-index: 1; }
+  .hero .word { color: #1D1D1D; padding: 0 0.12em; }
+  .strip { left: 0; top: 0.06em; bottom: 0.08em; right: 0; transform-origin: 0 50%; }
+  #logo { right: 96px; top: 72px; height: 44px; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div class="felt"></div>
+  <div id="stack" class="abs display"></div>
+  <img id="logo" class="abs" alt="">
+  <div class="grain"></div>
+  <audio id="music" src="assets/music/prettyjohn1-no-copyright-music-591301.mp3" data-start="0" data-fade-in="0.05" data-fade-out="0.6"></audio>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+K.ready(() => {
+  const v = K.vars()
+  K.music(v)
+  K.$('#logo').src = v.logo
+  const lines = String(v.words).split('|').map(s => s.trim()).filter(Boolean).slice(0, 4)
+  const hero = Number(v.hero)
+  const stack = K.$('#stack')
+  const rows = lines.map((text, i) => {
+    const row = document.createElement('div')
+    row.className = 'row' + (i + 1 === hero ? ' hero' : '')
+    const strip = document.createElement('div')
+    if (i + 1 === hero) { strip.className = 'strip paper'; row.appendChild(strip) }
+    const w = document.createElement('div')
+    w.className = 'word'
+    w.textContent = text
+    row.appendChild(w)
+    stack.appendChild(row)
+    return { row, w, strip: i + 1 === hero ? strip : null }
+  })
+  // one size for every line, fit to the widest line and to the frame height
+  const maxH = 860 / lines.length / 1.05
+  let size = Math.min(190, maxH)
+  rows.forEach(r => { r.w.style.fontSize = size + 'px'; size = Math.min(size, K.fit(r.w, 1500)) })
+  rows.forEach(r => { r.w.style.fontSize = size + 'px' })
+
+  const T = Number(v.seconds)
+  const beat = Number(v.beat)
+  const tl = gsap.timeline({ paused: true })
+  K.felt(tl, v, T)
+  K.grain(tl, v, T)
+  rows.forEach((r, i) => {
+    const t = 0.15 + i * beat
+    if (r.strip) {
+      tl.fromTo(r.strip, { scaleX: 0, rotation: -1 }, { scaleX: 1, rotation: -1, duration: 0.5, ease: K.EASE.out }, t)
+      tl.fromTo(r.w, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.5, ease: K.EASE.out }, t + 0.12)
+    } else {
+      tl.fromTo(r.w, { yPercent: 105 }, { yPercent: 0, duration: 0.7, ease: K.EASE.out }, t)
+    }
+  })
+  tl.fromTo('#logo', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.7)
+  // out: lines lift away in the order they came
+  rows.forEach((r, i) => {
+    const t = T - 0.55 + i * 0.05
+    if (r.strip) tl.to(r.row, { opacity: 0, y: -30, duration: 0.3, ease: K.EASE.in }, t)
+    else tl.to(r.w, { yPercent: -105, duration: 0.35, ease: K.EASE.in }, t)
+  })
+  tl.to('#logo', { opacity: 0, duration: 0.3 }, T - 0.35)
+
+  K.done(tl, T)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+})
+</script>
+</body>
+</html>

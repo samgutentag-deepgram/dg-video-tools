@@ -1,5 +1,5 @@
 // link-card pop-over: glass (or paper). Site kicker in mono, the page title rises line by line in
-// Perfektta, a one-line description, then the URL row settles with an arrow that nudges.
+// Work Sans, a one-line description, then the URL row settles with an arrow that nudges.
 
 // Shared by the pop-overs (copied into each main.js so a template stands alone).
 // material: put the card on glass or paper; look falls back to the style's default.

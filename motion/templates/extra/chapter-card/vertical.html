@@ -1,17 +1,17 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id":"number","type":"string","label":"Chapter number, empty to hide","default":"02"},
-  {"id":"label","type":"string","label":"Small mono line above the title, empty to hide","default":"Chapter"},
+  {"id":"number","type":"string","label":"Chapter number, in the kicker after the label, empty to hide","default":"02"},
+  {"id":"label","type":"string","label":"Mono kicker word, shown before the number (CHAPTER 02), empty to hide","default":"Chapter"},
   {"id":"title","type":"string","label":"Chapter title, one line per \\n","default":"Flush,\nthen listen"},
   {"id":"accent","type":"string","label":"Kicker dot color (brand name or hex)","default":"off_white"},
-  {"id":"center_y","type":"number","label":"9:16 only: center of the pane, px","default":760},
+  {"id":"center_y","type":"number","label":"9:16 only: center of the type block, px","default":760},
   {"id":"seconds","type":"number","label":"On screen, seconds","default":3},
-  {"id":"texture","type":"string","label":"Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent","default":"violet"},
+  {"id":"texture","type":"string","label":"Voice Texture: a to d with pink, teal, amber, green or rose (b-teal), or an old felt name; empty for transparent","default":"b-teal"},
   {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Chapter card on felt: a glass pane rises, the chapter number lifts out of its mask, then the kicker and the title lines. 16:9 sets them side by side, 9:16 stacks them in the safe area.">
+<meta name="description" content="Chapter card on a Voice Texture, no panel: a mono kicker (CHAPTER 02) and the title rise centered as whole lines, then lift away. 9:16 centers the same block in the safe area.">
 <meta name="still" content="1.6">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">

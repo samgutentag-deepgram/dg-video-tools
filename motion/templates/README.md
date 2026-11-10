@@ -29,25 +29,45 @@ Categories: `intro`, `outro`, `lower-third`, `popover`, `transition`, `extra`.
 
 ## Brand materials
 
-Intros and outros are built from the 2026 kit's materials and deepgram.com's own styling. The
-shared pieces live in `assets/kit.css` and `assets/kit.js`:
+Templates are rebuilt from the official Speak 2026 assets (`~/VideoContent/brand-official/`: Mac's
+Figma library and videos). The look: type straight on a Voice Texture with no panel, official props
+around it, and the Deepgram wordmark centered and alone as the last beat. Panels stay only where
+text sits over footage (pop-overs, the lower-third band). Retired styles are in `retired/`.
+The shared pieces live in `assets/kit.css` and `assets/kit.js`:
 
-- **Felt** (`.felt`, `K.felt`): a kit felt gradient behind everything, pushed in slowly. The
-  `texture` variable picks it (purple, violet, green, mint, teal, magenta, dusk, amber); empty
-  leaves the frame transparent. The felt is never still: it sways a few pixels, breathes a
+- **Felt** (`.felt`, `K.felt`): an official Voice Texture behind everything, pushed in slowly. The
+  `texture` variable picks it: an official name, `<image>-<color>` with image a to d and color
+  pink, teal, amber, green or rose (`d-pink` is the lower-third band), or one of the old names
+  (purple, violet, green, mint, teal, magenta, dusk, amber), each mapped to the nearest official
+  texture. Empty leaves the frame transparent. The felt is never still: it sways a few pixels, breathes a
   little brighter and back every few seconds, and a soft pool of light wanders across it.
   Pass `felt_motion` in `--vars` to scale that (0 = still, 1 = default, 2 = twice as much).
 - **Glass** (`.glass`): deepgram.com's panel: white at 18%, blur 14 px, saturate 1.35, a rim
-  bright at two corners, a soft shadow. It blurs what is behind it in the same composition.
+  bright at two corners, a soft shadow. It blurs what is behind it in the same composition. The
+  pop-overs use the Figma voice agent card's glass instead (white 5%, radius 26, no stroke) over a
+  smoked off-black 62% under-layer, since an alpha render has nothing behind it to blur.
 - **Paper** (`.paper`): limestone stock with grain and a contact shadow, for labels and strips.
-- **Shapes** (`.shape`): the paper and stone pieces from the site, in `assets/site/shapes`.
+- **Props** (`.shape`, `K.shape(name)`): the official props and paper shapes, cut tight into
+  `assets/official/shapes/`: `column-01` to `column-04`, `rock-a1` to `rock-b10`,
+  `globe-<material>`, `block-<material>`, `soundbar-<material>` (materials: aluminium, bakelite,
+  clay, copper, glass, paper, stone, vinyl) and `speaker-clay`, `trophy-vinyl`, `megaphone-copper`,
+  `bulb-stone`, `player-bakelite`, `sand-clock-aluminium`, `key-paper`. The old site names
+  (`rock_06`, `globe_paper`, ...) still work and map to the nearest official piece (`K.SHAPES`).
+- **Logo animation** (`K.logoEnd`): Mac's logo animation (white wordmark with alpha, played as
+  `assets/official/logo/logo-white.webm`) and its sting (`logo-sting.wav`). Intros and outros end on it.
 - **Grain** (`.grain`, `K.grain`): film grain that moves 12 times a second; `grain` 0 turns it off.
-- **Type**: headlines in Perfektta SemiBold (`.display`: 90% leading, -3% tracking), body in
-  Work Sans, code and labels in Azeret Mono. Motion uses the site's fast-out, long-settle easing
+- **Type**: headlines in Work Sans SemiBold (`.display`: 90% leading, -3% tracking), body in
+  Work Sans, code and labels in Azeret Mono. Design sets headlines in Perfektta, which is
+  design-team only; we keep its metrics in Work Sans. Motion uses the site's fast-out, long-settle easing
   (`K.EASE.out`). Text moves by whole lines or words, never single letters.
 
-The felt comes from the brand kit PDF (`python3 -m svt textures`); Perfektta and the shapes come
-from deepgram.com (`python3 -m svt site`). Both land in gitignored folders under `brand/`.
+The Voice Textures come from the Speak 2026 Figma library: `python3 motion/templates/tools/official_textures.py`
+copies them from `brand-official/08-figma-assets/` into `brand/textures/`, under both the official and
+the old names. `python3 -m svt textures` still writes the older brand-kit PDF cuts over the old names,
+so rerun the script after it. `python3 motion/templates/tools/official_assets.py` copies the props
+and paper shapes, cuts each one tight, and converts the logo animation into `brand/official/` (needs
+ffmpeg with libvpx-vp9). Everything lands in gitignored folders under `brand/`, because these are
+Deepgram's files.
 
 ## Edit words, colors, and timing
 
@@ -57,9 +77,9 @@ keeps its default:
 
 ```
 cd motion
-npx hyperframes render templates/lower-third/glass-bar --format mov --fps 30000/1001 \
+npx hyperframes render templates/lower-third/speak-band --format mov --fps 30000/1001 \
   -o renders/templates/lower-third/my-name.mov \
-  --variables '{"line1":"Sam Gutentag","line2":"Developer Advocate, Deepgram","seconds":6}'
+  --variables '{"name":"Sam Gutentag","title":"Developer Advocate","company":"Deepgram","seconds":6}'
 ```
 
 - **Colors** take a brand name from `brand/brand.toml` (`fuchsia`, `off_white`, `off_black`,
@@ -76,12 +96,13 @@ npx hyperframes render templates/lower-third/glass-bar --format mov --fps 30000/
 
 ## Swap assets
 
-- **Logo**: `logo` variable, default `assets/logo/deepgram-logo-2026-dark.svg` (off-white
-  wordmark, for dark footage). Over light footage use `assets/logo/deepgram-logo-2026-light.svg`.
-  Only those kit files; the logo stands alone, top right, never locked up with another element
-  (RULES 7). Templates that show the logo keep it apart from the title in space or in time.
-- **Photos**: `photo` (lower-third `photo-circle`, `extra/follow-nudge`, `extra/thumbnail`) and
-  `shapes` (`intro/stone-shapes`, `outro/brand-card`: names from `brand/site/shapes`). Put the file inside `motion/templates/` (for example
+- **Logo**: intros and outros end on Mac's logo animation, centered and alone (`logo_seconds`
+  sets how much of it plays, `logo_sting` 0 silences its sound). The end screen and the thumbnail
+  use the static wordmark, `assets/logo/deepgram-logo-2026-dark.svg` (off-white) or
+  `-light.svg` (off-black). The logo is never locked up with another element (RULES 7).
+- **Photos**: `photo` (`extra/follow-nudge`, `extra/thumbnail`). Props: `shapes` and `shape`
+  (`outro/brand-card` props look, `transition/stone-fall`, `popover/quote-card`, `extra/thumbnail`)
+  take the official names above. Put photo files inside `motion/templates/` (for example
   `motion/templates/assets/photos/sam.png`, gitignore it if it is large) and pass the path
   relative to the template folder, like `assets/photos/sam.png`. Keep files under
   `motion/templates/`: the renderer serves the template folder, and absolute paths were not
@@ -97,8 +118,8 @@ One template, with previews (alpha MOV, MP4 over a dark and a light test backgro
 PNG still, and a check PNG with the safe area drawn in):
 
 ```
-python3 motion/templates/tools/render.py intro/glass-title
-python3 motion/templates/tools/render.py lower-third/glass-bar/vertical.html
+python3 motion/templates/tools/render.py intro/title-card
+python3 motion/templates/tools/render.py lower-third/speak-band/vertical.html
 python3 motion/templates/tools/render.py outro/brand-card --name brand-card-endscreen \
   --vars '{"endscreen":1,"seconds":20}' --still 8
 ```
@@ -159,195 +180,68 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 
 ### Intro bumpers
 
-**`intro/glass-terminal`** (16:9 `index.html`). A glass terminal window on felt types a command and prints its output, then the title rises under it in display type.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `command` | python stream_tts.py | Command typed at the prompt |
-| `output` | connecting to api.deepgram.com ... ok\nmodel flux-haley-en, 24 kHz\nfirst audio in 186 ms | Output lines, one per \n |
-| `title` | Stream TTS in 10 lines | Title under the window |
-| `window_title` | ~/demos/flux | Window title bar |
-| `prompt` | $ | Prompt |
-| `seconds` | 4.2 | Length, seconds |
-| `texture` | dusk | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
-| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
-| `music_offset` | 5.15 | Start this far into the track, seconds |
-| `music_volume` | 0.9 | Music gain (1 = as is) |
-
-**`intro/glass-title`** (16:9 `index.html`). Felt backdrop, a pane of frosted glass rises into the frame, the title lifts line by line inside it. The brand look at its plainest.
+**`intro/title-card`** (16:9 `index.html`). Episode title on a Voice Texture, centered white type with no panel, then Mac's logo animation alone in the center, with its sting. The official look: type straight on the texture, the wordmark as the last beat.
 
 | Variable | Default | What it does |
 |---|---|---|
 | `title` | Stream TTS\nin 10 lines | Title, one line per \n |
-| `kicker` | Episode 03 | Small line above the title |
+| `kicker` | Episode 03 | Small mono line above the title, empty to hide |
 | `accent` | off_white | Kicker dot color (brand name or hex) |
-| `seconds` | 3.5 | Length, seconds |
-| `texture` | purple | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
+| `title_seconds` | 2.6 | How long the title holds before the logo, seconds |
+| `logo` | 1 | 1 = end on the official logo animation, 0 = title only |
+| `logo_seconds` | 3 | How much of the logo animation to play, seconds (it builds in 1.2 s, then holds) |
+| `logo_sting` | 1 | 1 = the logo animation sound under the logo, 0 = silent |
+| `texture` | d-pink | Voice Texture: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty for transparent |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
-| `music_offset` | 5.15 | Start this far into the track, seconds |
-| `music_volume` | 0.9 | Music gain (1 = as is) |
-
-**`intro/paper-wave`** (16:9 `index.html`). Strips of paper rise off the felt as a speech waveform and talk for a beat, then fold down into one paper label that carries the title.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `title` | Stream TTS in 10 lines | Title (one line) |
-| `kicker` | Episode 03 | Small line under the title |
-| `seed` | 7 | Wave shape seed |
-| `seconds` | 3.8 | Length, seconds |
-| `texture` | teal | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
-| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
-| `music_offset` | 5.15 | Start this far into the track, seconds |
-| `music_volume` | 0.9 | Music gain (1 = as is) |
-
-**`intro/stone-shapes`** (16:9 `index.html`). The paper and stone pieces from deepgram.com slide in from the edges and settle around a glass title pane on felt, with a slow parallax drift.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `title` | Stream TTS\nin 10 lines | Title, one line per \n |
-| `kicker` | Episode 03 | Small line above the title |
-| `shapes` | column_03,rock_06,globe_paper,block_paper | Shapes from brand/site/shapes, left then right, comma separated |
-| `seconds` | 3.8 | Length, seconds |
-| `texture` | green | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
-| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
-| `music_offset` | 5.15 | Start this far into the track, seconds |
-| `music_volume` | 0.9 | Music gain (1 = as is) |
-
-**`intro/type-stack`** (16:9 `index.html`). Big display type on felt: each line lifts in on the beat, one line is set on a strip of paper. Whole lines, never single letters.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `words` | Stream\|TTS in\|10 lines | Title, one line per \| (2 to 4 lines) |
-| `hero` | 2 | Which line sits on a paper strip (1 = first, 0 = none) |
-| `beat` | 0.3 | Seconds between lines (match the music) |
-| `seconds` | 3.2 | Length, seconds |
-| `texture` | magenta | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
-| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
-| `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
-| `music_offset` | 5.15 | Start this far into the track, seconds |
+| `music` |  | Music under the title, empty for none |
+| `music_offset` | 0 | Start this far into the track, seconds |
 | `music_volume` | 0.9 | Music gain (1 = as is) |
 
 ### Outro bumpers
 
-**`outro/brand-card`** (16:9 `index.html`). Sign-off on felt: the logo alone, then headline, name and links on glass, on paper, or on glass among the site's stone pieces. End-screen mode holds 20 s with glass frames under the YouTube video boxes.
+**`outro/brand-card`** (16:9 `index.html`). Sign-off on a Voice Texture: headline, name and links centered with no panel, then Mac's logo animation alone in the center. The props look brings official props in at the sides. End-screen mode holds 20 s with the type at the left and frames under the YouTube video boxes.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `look` | glass | Material: glass, paper, or stone (glass pane among the site shapes) |
+| `look` | plain | plain (type alone on the texture) or props (official props drift in at the sides). Old names: glass and paper = plain, stone = props |
 | `headline` | Thanks for\nwatching | Headline, one line per \n |
 | `name` | Sam Gutentag | Name |
 | `role` | Developer Advocate, Deepgram | Role |
 | `links` | developers.deepgram.com\n@samgutentag | Link lines, one per \n (mono) |
 | `next_label` | Watch next | End screen: label over the video boxes |
-| `shapes` | column_04,rock_02,block_stone | stone look: shapes from brand/site/shapes, comma separated |
+| `shapes` | column-04,globe-copper,block-stone | props look: official props, comma separated (column-04, rock-b9, globe-copper, block-stone ...; old site names still work) |
 | `endscreen` | 0 | 1 = end-screen layout, 0 = short outro |
 | `guides` | 0 | 1 = draw the end-screen boxes (placement check only) |
-| `seconds` | 4.5 | Length, seconds (20 for an end screen) |
-| `texture` | purple | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
+| `text_seconds` | 3 | Short outro: how long the text holds before the logo, seconds |
+| `logo_seconds` | 3 | Short outro: how much of the logo animation to play, seconds (0 = no logo) |
+| `logo_sting` | 1 | 1 = the logo animation sound under the logo, 0 = silent |
+| `seconds` | 20 | End screen only: length, seconds |
+| `texture` | d-pink | Voice Texture: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty for transparent |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
+| `logo` | assets/logo/deepgram-logo-2026-dark.svg | End screen: static wordmark file (dark version = off-white wordmark) |
 | `music` | assets/music/prettyjohn1-no-copyright-music-591301.mp3 | Music file, empty for none |
 | `music_offset` | 40 | Start this far into the track, seconds |
 | `music_volume` | 0.8 | Music gain (1 = as is) |
 
 ### Lower thirds
 
-**`lower-third/glass-bar`** (16:9 `index.html`, 9:16 `vertical.html`). Frosted glass bar over footage: the pane lifts in, the name rises line by line in Perfektta, the role in Work Sans under a thin rule. Name, topic, or link.
+**`lower-third/speak-band`** (16:9 `index.html`, 9:16 `vertical.html`). Speak 2026 lower third (Figma: Speak26_Lower thirds direction): a full-width band of Voice Texture rises from the bottom edge, a stone sound bar and a chrome globe break its top edge, the name in Work Sans over a mono caps title and company. Built to Mac's Figma spec.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `line1` | Sam Gutentag | Main line: name, topic, or URL |
-| `line2` | Developer Advocate, Deepgram | Second line, empty to hide |
-| `label` |  | Small mono tag above, like Topic or Link; empty to hide |
-| `mono1` | 0 | 1 = main line in mono (for URLs and commands) |
-| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
-| `x` | 192 | Left edge, px |
-| `y` | 950 | Bottom edge, px |
-| `seconds` | 5 | On screen, seconds |
-
-**`lower-third/glass-terminal-tag`** (16:9 `index.html`, 9:16 `vertical.html`). Smoked glass tag in Azeret Mono: a prompt and the command rise in as one line, the second line prints as a comment, the cursor holds.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `line1` | whoami | Main line: name, topic, or URL |
-| `line2` | Sam Gutentag, Developer Advocate | Second line, empty to hide |
-| `label` |  | Small mono tag above, like Topic or Link; empty to hide |
-| `mono1` | 0 | 1 = main line in mono (for URLs and commands) |
-| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
-| `x` | 192 | Left edge, px |
-| `y` | 950 | Bottom edge, px |
-| `prompt` | $ | Prompt before the main line |
-| `seconds` | 5 | On screen, seconds |
-
-**`lower-third/paper-label`** (16:9 `index.html`, 9:16 `vertical.html`). Paper label with a small stone or paper shape from deepgram.com tucked behind its corner; the shape drifts in, the paper lifts and settles.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `line1` | Sam Gutentag | Main line: name, topic, or URL |
-| `line2` | Developer Advocate, Deepgram | Second line, empty to hide |
-| `label` |  | Small mono tag above, like Topic or Link; empty to hide |
-| `mono1` | 0 | 1 = main line in mono (for URLs and commands) |
-| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
-| `x` | 192 | Left edge, px |
-| `y` | 950 | Bottom edge, px |
-| `shape` | globe_paper | Corner shape from assets/site/shapes (rock_02, block_paper, globe_paper, column_03...), empty for none |
-| `seconds` | 5 | On screen, seconds |
-
-**`lower-third/paper-stack`** (16:9 `index.html`, 9:16 `vertical.html`). Limestone paper card with the name in Perfektta, a smaller off-black tab under it with the role; both lift in and the lines rise out of a mask.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `line1` | Sam Gutentag | Main line: name, topic, or URL |
-| `line2` | Developer Advocate, Deepgram | Second line, empty to hide |
-| `label` |  | Small mono tag above, like Topic or Link; empty to hide |
-| `mono1` | 0 | 1 = main line in mono (for URLs and commands) |
-| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
-| `x` | 192 | Left edge, px |
-| `y` | 950 | Bottom edge, px |
-| `seconds` | 5 | On screen, seconds |
-
-**`lower-third/photo-circle`** (16:9 `index.html`, 9:16 `vertical.html`). A limestone paper disc with a photo or initials and a glass rim, the frosted name card opens from behind it.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `line1` | Sam Gutentag | Main line: name, topic, or URL |
-| `line2` | Developer Advocate, Deepgram | Second line, empty to hide |
-| `label` |  | Small mono tag above, like Topic or Link; empty to hide |
-| `mono1` | 0 | 1 = main line in mono (for URLs and commands) |
-| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
-| `x` | 192 | Left edge, px |
-| `y` | 950 | Bottom edge, px |
-| `photo` |  | Headshot image path, empty for initials |
-| `initials` | SG | Initials when there is no photo |
-| `seconds` | 5 | On screen, seconds |
-
-**`lower-third/waveform-chip`** (16:9 `index.html`, 9:16 `vertical.html`). Frosted glass chip with a calm speaking meter beside the name. For who is talking, or what is playing.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `line1` | Sam Gutentag | Main line: name, topic, or URL |
-| `line2` | Developer Advocate, Deepgram | Second line, empty to hide |
-| `label` |  | Small mono tag above, like Topic or Link; empty to hide |
-| `mono1` | 0 | 1 = main line in mono (for URLs and commands) |
-| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
-| `x` | 192 | Left edge, px |
-| `y` | 950 | Bottom edge, px |
-| `bars` | 5 | Meter bars, 3 to 9 |
-| `seed` | 5 | Meter motion seed |
+| `name` | Sam Gutentag | Name |
+| `title` | Developer Advocate | Job title (mono caps), empty to hide |
+| `company` | Deepgram | Company, after the dot; empty to hide |
+| `texture` | d-pink | Band fill: an official Voice Texture, <image>-<color> (a to d; pink, teal, amber, green, rose) |
+| `slab` | assets/official/artifacts/artifact-soundbar-stone.png | Prop cut off by the band top edge (assets/official/artifacts), empty for none |
+| `globe` | assets/official/artifacts/artifact-globe-aluminium.png | Prop that sits on the band top edge (assets/official/artifacts), empty for none |
+| `rock` | 1 | 1 = paper rock at the right end (multiply), 0 = none |
+| `y` | 1080 | Band bottom edge, px (16:9 default 1080, the frame bottom) |
 | `seconds` | 5 | On screen, seconds |
 
 ### Pop-overs
 
-**`popover/docs-callout`** (16:9 `index.html`, 9:16 `vertical.html`). Docs callout on limestone paper: breadcrumb in mono, the heading rises in Perfektta, the excerpt follows with a soft accent marker on the key phrase, the URL at the foot.
+**`popover/docs-callout`** (16:9 `index.html`, 9:16 `vertical.html`). Docs callout on limestone paper: breadcrumb in mono, the heading rises in Work Sans, the excerpt follows with a soft accent marker on the key phrase, the URL at the foot.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -364,7 +258,7 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `width` | 780 | 16:9 only: card width, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`popover/link-card`** (16:9 `index.html`, 9:16 `vertical.html`). Link on frosted glass: site kicker in mono, the page title rises in Perfektta, the URL settles in below with an arrow that nudges.
+**`popover/link-card`** (16:9 `index.html`, 9:16 `vertical.html`). Link on glass (the Figma card glass over a smoked layer): site kicker in mono, the page title rises in Work Sans, the URL settles in below with an arrow that nudges.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -380,7 +274,7 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `width` | 760 | 16:9 only: card width, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`popover/quote-card`** (16:9 `index.html`, 9:16 `vertical.html`). Quote on limestone paper: the card lifts in, the quote rises line by line in Perfektta, the attribution follows in mono. An optional site shape sits behind the corner.
+**`popover/quote-card`** (16:9 `index.html`, 9:16 `vertical.html`). Quote on limestone paper: the card lifts in, the quote rises line by line in Work Sans, the attribution follows in mono. An optional official prop sits behind the corner.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -391,11 +285,11 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `center_y` | 731 | 9:16 only: card center, px (between headline and captions) |
 | `quote` | The first byte of audio is the only latency your user hears. | The quote |
 | `attribution` | Sam Gutentag, building a voice agent | Who said it |
-| `shape` | column_03 | Site shape behind the corner (assets/site/shapes), empty for none |
+| `shape` | column-03 | Official prop behind the corner (column-03, rock-b9, globe-copper ...), empty for none |
 | `width` | 760 | 16:9 only: card width, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`popover/stat-count`** (16:9 `index.html`, 9:16 `vertical.html`). Stat callout on frosted glass: a big Perfektta number counts up, a fine accent line draws under it, the label rises line by line, the source follows in mono.
+**`popover/stat-count`** (16:9 `index.html`, 9:16 `vertical.html`). Stat callout on glass (the Figma card glass over a smoked layer): a big Work Sans number counts up, a fine accent line draws under it, the label rises line by line, the source follows in mono.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -415,7 +309,7 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `width` | 680 | 16:9 only: card width, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`popover/terminal-oneliner`** (16:9 `index.html`, 9:16 `vertical.html`). Terminal one-liner on frosted glass: the window lifts in, types one command, prints one result, and a small paper chip settles beside the title bar.
+**`popover/terminal-oneliner`** (16:9 `index.html`, 9:16 `vertical.html`). Terminal one-liner on glass (the Figma card glass over a smoked layer): the window lifts in, types one command, prints one result, and a small paper chip settles beside the title bar.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -451,64 +345,23 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 
 ### Transitions
 
-**`transition/felt-iris`** (16:9 `index.html`). A paper globe from deepgram.com rolls in and a felt disc with a limestone rim grows out of it to cover the cut; then a hole opens in the felt from the same point as the globe drops away. Center the clip on the cut.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `texture` | magenta | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber) |
-| `shape` | globe_paper | Shape from brand/site/shapes the iris opens from, empty for none |
-| `cx` | 960 | Iris center, x px |
-| `cy` | 540 | Iris center, y px |
-| `seconds` | 1.3 | Length, seconds (full cover at the midpoint) |
-| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
-
 **`transition/felt-wipe`** (16:9 `index.html`). A full-frame felt panel with limestone paper edges slides across, settles over the cut at the midpoint, and carries on out the far side. Center the clip on the cut.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `texture` | violet | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber) |
+| `texture` | violet | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green) |
 | `direction` | right | Travel direction: right, left, down, up |
 | `seconds` | 1.2 | Length, seconds (full cover at the midpoint) |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 
-**`transition/glass-sweep`** (16:9 `index.html`). Tall panes of deepgram.com glass sweep across ahead of a felt panel; the felt covers the cut at the midpoint while a wide pane glides over it, then the felt slides out behind a second pair of panes. Center the clip on the cut.
+**`transition/stone-fall`** (16:9 `index.html`). Official stone and paper props tumble down the frame carrying a Voice Texture curtain behind them; the felt covers the cut at the midpoint and a second row of shapes trails it out. Center the clip on the cut.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `texture` | teal | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber) |
-| `direction` | left | Travel direction: left or right |
-| `seconds` | 1.3 | Length, seconds (full cover at the midpoint) |
-| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
-
-**`transition/paper-sheets`** (16:9 `index.html`). A felt sheet, a limestone sheet and a second felt sheet sweep through in a stack: each lands a beat after the last, the felt one covers the cut, then they lift off top sheet first. Center the clip on the cut.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `texture` | amber | Felt texture of the top sheet (purple, violet, green, mint, teal, magenta, dusk, amber) |
-| `under` | dusk | Felt texture of the bottom sheet |
-| `direction` | up | Travel direction: up, down, left, right |
-| `seed` | 3 | Sheet angle seed |
-| `seconds` | 1.3 | Length, seconds (full cover at the midpoint) |
-| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
-
-**`transition/stone-fall`** (16:9 `index.html`). The stone and paper shapes from deepgram.com tumble down the frame carrying a felt curtain behind them; the felt covers the cut at the midpoint and a second row of shapes trails it out. Center the clip on the cut.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `texture` | green | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber) |
-| `shapes` | rock_03,column_03,globe_paper,block_stone,rock_07,block_paper | Shapes from brand/site/shapes, comma separated, along the leading edge (reversed on the trailing edge) |
+| `texture` | green | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green) |
+| `shapes` | rock-a2,column-03,globe-stone,block-stone,rock-b9,block-paper | Official props, comma separated, along the leading edge (reversed on the trailing edge) |
 | `direction` | down | Travel direction: down or up |
 | `seed` | 4 | Placement and tumble seed |
-| `seconds` | 1.3 | Length, seconds (full cover at the midpoint) |
-| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
-
-**`transition/waveform-rise`** (16:9 `index.html`). Limestone paper strips rise from the center line as a speech waveform, widen into a wall of paper with felt showing in the seams at the midpoint, then fold back down to the line. Center the clip on the cut.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `bars` | 22 | Number of paper strips |
-| `texture` | purple | Felt texture behind the strips (purple, violet, green, mint, teal, magenta, dusk, amber) |
-| `seed` | 6 | Waveform seed |
 | `seconds` | 1.3 | Length, seconds (full cover at the midpoint) |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 
@@ -526,10 +379,10 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `after_note` | send_flush() and listen | Right note (mono), empty to hide |
 | `accent` | fuchsia | After kicker dot color |
 | `seconds` | 5 | On screen, seconds |
-| `texture` |  | Felt backdrop (purple, violet, green, mint, teal, magenta, dusk, amber), empty to sit over footage |
+| `texture` |  | Felt backdrop (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green), empty to sit over footage |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off; only with a felt backdrop) |
 
-**`extra/caption-styles`** (9:16 `index.html`). Brand captions for shorts (9:16), Perfektta, 2 to 4 words at a time, each chunk lifting in whole: outline (off-white with a dark outline, the active word in fuchsia), glass (the chunk on a frosted glass chip, a marker glides under the active word) or paper (a limestone chip glides from word to word).
+**`extra/caption-styles`** (9:16 `index.html`). Brand captions for shorts (9:16), Work Sans, 2 to 4 words at a time, each chunk lifting in whole: outline (off-white with a dark outline, the active word in fuchsia), glass (the chunk on a frosted glass chip, a marker glides under the active word) or paper (a limestone chip glides from word to word).
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -542,20 +395,20 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `active` | fuchsia | outline: active word color; glass: marker under the active word |
 | `seconds` | 0 | Length, seconds; 0 = fit the text |
 
-**`extra/chapter-card`** (16:9 `index.html`, 9:16 `vertical.html`). Chapter card on felt: a glass pane rises, the chapter number lifts out of its mask, then the kicker and the title lines. 16:9 sets them side by side, 9:16 stacks them in the safe area.
+**`extra/chapter-card`** (16:9 `index.html`, 9:16 `vertical.html`). Chapter card on a Voice Texture, no panel: a mono kicker (CHAPTER 02) and the title rise centered as whole lines, then lift away. 9:16 centers the same block in the safe area.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `number` | 02 | Chapter number, empty to hide |
-| `label` | Chapter | Small mono line above the title, empty to hide |
+| `number` | 02 | Chapter number, in the kicker after the label, empty to hide |
+| `label` | Chapter | Mono kicker word, shown before the number (CHAPTER 02), empty to hide |
 | `title` | Flush,\nthen listen | Chapter title, one line per \n |
 | `accent` | off_white | Kicker dot color (brand name or hex) |
-| `center_y` | 760 | 9:16 only: center of the pane, px |
+| `center_y` | 760 | 9:16 only: center of the type block, px |
 | `seconds` | 3 | On screen, seconds |
-| `texture` | violet | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
+| `texture` | b-teal | Voice Texture: a to d with pink, teal, amber, green or rose (b-teal), or an old felt name; empty for transparent |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 
-**`extra/follow-nudge`** (16:9 `index.html`). Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a paper card (or frosted glass) lifts in at the bottom right with a felt avatar, the handle in Perfektta and a bell that swings once.
+**`extra/follow-nudge`** (16:9 `index.html`). Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a paper card (or frosted glass) lifts in at the bottom right with a felt avatar, the handle in Work Sans and a bell that swings once.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -564,13 +417,13 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `initials` | SG | Initials in the circle (when there is no photo) |
 | `photo` |  | Headshot image path, empty for initials |
 | `look` | paper | Card material: paper or glass (frosted, for busy footage) |
-| `texture` | purple | Felt behind the initials (purple, violet, green, mint, teal, magenta, dusk, amber) |
+| `texture` | purple | Felt behind the initials (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green) |
 | `accent` | fuchsia | Bell dot color |
 | `right` | 192 | Gap from the right edge, px |
 | `bottom` | 140 | Gap from the bottom edge, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`extra/kinetic-number`** (16:9 `index.html`). Kinetic number on felt, full frame 16:9: a huge Perfektta number lifts out of its mask and counts up to the value as one line, then a rule draws and the label follows.
+**`extra/kinetic-number`** (16:9 `index.html`). Kinetic number on felt, full frame 16:9: a huge Work Sans number lifts out of its mask and counts up to the value as one line, then a rule draws and the label follows.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -581,7 +434,7 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `count` | 1 | 1 = the number counts up as it lifts in, 0 = it lifts in as is |
 | `accent` | fuchsia | Source dot color |
 | `seconds` | 4 | On screen, seconds |
-| `texture` | teal | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber), empty for transparent |
+| `texture` | teal | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green), empty for transparent |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 
 **`extra/shorts-progress`** (9:16 `index.html`). Shorts progress (9:16 only): a frosted glass track along the top of the safe area fills over the whole short, a gap at each section break, and a paper chip names each section as it starts.
@@ -595,7 +448,7 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `accent` | fuchsia | Leading dot color |
 | `y` | 286 | Bar top, px (the safe rectangle starts at 270) |
 
-**`extra/thumbnail`** (1280x720 `index.html`). YouTube thumbnail still (1280x720): felt and grain, a Perfektta headline with the key phrase on a limestone paper strip, a cutout photo in front of a site shape or a glass pane, logo in the corner.
+**`extra/thumbnail`** (1280x720 `index.html`). YouTube thumbnail still (1280x720): felt and grain, a Work Sans headline with the key phrase on a limestone paper strip, a cutout photo in front of an official prop or a glass pane, logo in the corner.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -605,10 +458,70 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `photo` |  | Cutout photo (transparent PNG), empty for none (a placeholder figure shows with glass or no shape) |
 | `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
 | `layout` | left | Text side: left or right |
-| `texture` | purple | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber) |
-| `shape` | column_02 | Behind the photo: a site shape (column_04, rock_06_wide, globe_paper, block_stone...), glass, or empty |
+| `texture` | purple | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green) |
+| `shape` | column-02 | Behind the photo: an official prop (column-04, rock-b2, globe-copper, block-stone...), glass, or empty |
 | `accent` | fuchsia | Tag dot color |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 | `seconds` | 0.5 | Length (a still: keep it short) |
+
+**`extra/waveform`** (16:9 `index.html`, 9:16 `vertical.html`). A real waveform of the clip's audio, as bars in a brand material, filling as it plays. Also scroll, spectrum and level styles that move with the voice.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `data` | media/sample.json | Waveform data from tools/waveform.py peaks |
+| `audio` | media/sample.mp3 | Audio to carry in the MOV, empty for silent |
+| `style` | progress | progress (whole clip, fills as it plays), scroll, spectrum, level |
+| `material` | glass | glass paper clay stone bakelite vinyl copper aluminum |
+| `unplayed` | auto | Bars not yet played: auto, outline, flat, ghost, glass, same, hidden |
+| `brick` |  | Slab behind the bars: empty for none, match (same material as the bars), or a material name; use panel none and a taller height |
+| `depth` | -1 | How far bars stand out, fraction of bar width; -1 = auto (raised on a brick) |
+| `panel` | frost | Panel behind the bars: frost or none |
+| `bars` | 28 | Number of bars |
+| `gap` | 0.16 | Gap between bars, fraction of each slot |
+| `radius` | 0.24 | Bar corner radius, fraction of bar width (0.5 = pill) |
+| `min_height` | 0.07 | Shortest bar, fraction of full height, so silence still shows |
+| `shadow` | 1 | 1 = soft drop shadow under each bar |
+| `align` | center | center, bottom, top |
+| `scale` | linear | Loudness to height: linear, sqrt, db |
+| `gain` | 1 | Height multiplier |
+| `pulse` | 0.8 | Progress style: how much bars near the play point bounce with the voice, 0 = still |
+| `pulse_width` | 4 | Bars either side of the play point that bounce |
+| `playhead` | 0 | 1 = thin line at the play point |
+| `tint` |  | Color washed over glass bars, hex, empty for none |
+| `width` | 1100 | Panel width, px |
+| `height` | 300 | Panel height, px |
+| `cx` | 960 | Panel center x, px |
+| `cy` | 540 | Panel center y, px |
+| `entrance` | 1 | 1 = rise in and fade out, 0 = on for the whole clip |
+| `seconds` | 0 | Length, seconds; 0 = the audio length |
+
+**`extra/waveform-captions`** (16:9 `index.html`). The clip's waveform with captions under it from a Deepgram transcript: each line appears whole and the word being spoken lights up.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `data` | media/sample.json | Waveform data from tools/waveform.py peaks |
+| `words` | media/sample.transcript.json | Transcript from tools/transcript.py (Deepgram word timings) |
+| `audio` | media/sample.mp3 | Audio to carry in the MOV, empty for silent |
+| `style` | progress | Waveform: progress, scroll, spectrum, level |
+| `material` | glass | Waveform material (placeholder looks until design sends real textures) |
+| `unplayed` | auto | Bars not yet played: auto, outline, flat, ghost, glass, same, hidden |
+| `panel` | frost | Panels behind waveform and captions: frost or none |
+| `bars` | 28 | Number of bars |
+| `gap` | 0.16 | Gap between bars, fraction of each slot |
+| `radius` | 0.24 | Bar corner radius, fraction of bar width |
+| `min_height` | 0.07 | Shortest bar, fraction of full height, so silence still shows |
+| `shadow` | 1 | 1 = soft drop shadow under each bar |
+| `playhead` | 0 | 1 = thin line at the play point |
+| `pulse` | 0.8 | Progress style: bounce near the play point, 0 = still |
+| `width` | 1100 | Width of both panels, px |
+| `height` | 260 | Waveform panel height, px |
+| `cx` | 960 | Center x, px |
+| `cy` | 430 | Waveform center y, px |
+| `caption_y` | 720 | Caption center y, px |
+| `size` | 56 | Caption font size, px |
+| `max_chars` | 36 | Longest caption line, characters |
+| `active` | fuchsia | Color of the word being spoken |
+| `entrance` | 1 | 1 = rise in and fade out, 0 = on for the whole clip |
+| `seconds` | 0 | Length, seconds; 0 = the audio length |
 
 <!-- CATALOG END -->
