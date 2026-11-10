@@ -1,0 +1,6 @@
+/* Figma "Agent" pill: 77 px tall, radius 74, padding 7.7 / 28.5 right / 15.4 left, gap 15.4.
+   Icon 54.6 px, clips the avatar. Figma overflows a padded 102 px image; our avatars are cut tight, so 60 px shows the same amount of the object. Glass from kit.css .pill-glass. */
+#pill { display: flex; align-items: center; gap: 15.4px; height: 77px; padding: 7.7px 28.5px 7.7px 15.4px; transform-origin: 0 0; }
+#icon { position: relative; width: 54.6px; height: 54.6px; border-radius: 50%; overflow: hidden; flex: none; }
+#obj { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; object-fit: contain; }
+#label { font: 500 22px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: #FCFAF8; }

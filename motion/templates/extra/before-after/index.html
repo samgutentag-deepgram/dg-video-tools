@@ -8,35 +8,27 @@
   {"id":"after_note","type":"string","label":"Right note (mono), empty to hide","default":"send_flush() and listen"},
   {"id":"accent","type":"string","label":"After kicker dot color","default":"fuchsia"},
   {"id":"seconds","type":"number","label":"On screen, seconds","default":5},
-  {"id":"texture","type":"string","label":"Felt backdrop (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green), empty to sit over footage","default":""},
-  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off; only with a felt backdrop)","default":0.35}
+  {"id":"texture","type":"string","label":"Voice Texture backdrop: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty to sit over footage","default":""},
+  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off; only with a texture backdrop)","default":0.35}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Before and after, 16:9: the before side lands on frosted glass, then the after side lifts in on limestone paper beside it and the before side steps back. Transparent over footage, or on felt.">
+<meta name="description" content="Before and after, 16:9: two cards in the official card glass. The before side lands, then the after side lifts in beside it and the before side steps back. Transparent over footage, or on a Voice Texture.">
 <meta name="still" content="2.4">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
   #root { width: 1920px; height: 1080px; }
   .card { width: 728px; padding: 56px 60px 60px; display: flex; flex-direction: column; justify-content: center; }
   #before { left: 200px; }
-  #after { left: 992px; border-radius: 6px; }
-  /* frosted tint: over transparent footage nothing gets blurred, so the glass brings its own dark under-layer */
-  .frost { position: absolute; border-radius: 24px; color: #FCFAF8;
-           background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"), linear-gradient(rgba(255,255,255,0.16), rgba(255,255,255,0.08)), rgba(24,20,18,0.7);
-           backdrop-filter: blur(14px) saturate(1.35); -webkit-backdrop-filter: blur(14px) saturate(1.35);
-           box-shadow: 0 24px 70px rgba(20,16,14,0.35); }
-  .frost::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
-    background: linear-gradient(135deg, rgba(255,255,255,.9) 0%, rgba(255,255,255,.3) 18%, transparent 38% 62%, rgba(255,255,255,.25) 82%, rgba(255,255,255,.8) 100%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  #after { left: 992px; }
   .kick { font: 500 26px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
   .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
-  #before .dot { background: rgba(252,250,248,0.6); }
-  .val { font-size: 96px; white-space: pre-line; }
+  #before .dot { background: rgba(252,250,248,0.5); }
+  .val { font-size: 96px; white-space: pre; color: #FCFAF8; }  /* lines break only at \n; K.fit shrinks to fit */
   .note { font: 500 27px var(--mono); margin-top: 30px; }
-  #before .kick, #before .note { color: rgba(252,250,248,0.78); }
-  #after .val { color: #1D1D1D; }
-  #after .kick, #after .note { color: #4a4640; }
+  #before .kick, #before .note { color: rgba(252,250,248,0.6); }
+  #before .val { color: rgba(252,250,248,0.72); }
+  #after .kick, #after .note { color: rgba(252,250,248,0.86); }
   #arrow { width: 84px; height: 84px; border-radius: 50%; z-index: 5; display: flex; align-items: center; justify-content: center; }
   #arrow svg { width: 38px; height: 38px; }
 </style>
@@ -44,17 +36,17 @@
 <body>
 <div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
   <div class="felt"></div>
-  <div class="card frost" id="before">
+  <div class="card card-glass" id="before">
     <div class="kick"><div class="dot"></div><span id="bl"></span></div>
     <div class="val display" id="bv"></div>
     <div class="note" id="bn"></div>
   </div>
-  <div class="card paper" id="after">
+  <div class="card card-glass" id="after">
     <div class="kick"><div class="dot" data-bg="accent"></div><span id="al"></span></div>
     <div class="val display" id="av"></div>
     <div class="note" id="an"></div>
   </div>
-  <div id="arrow" class="paper"><svg viewBox="0 0 40 40"><path d="M6 20 H32 M22 10 L32 20 L22 30" fill="none" stroke="#1D1D1D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div id="arrow" class="pill-glass"><svg viewBox="0 0 40 40"><path d="M6 20 H32 M22 10 L32 20 L22 30" fill="none" stroke="#FCFAF8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="grain"></div>
 </div>
 <script src="assets/gsap.min.js"></script>
@@ -84,7 +76,7 @@ K.ready(() => {
   if (v.texture) K.grain(tl, v, T); else K.$('.grain').remove()
   tl.fromTo(before, { y: 70, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: K.EASE.out }, 0.05)
   tl.fromTo('#before > *', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out, stagger: 0.1 }, 0.3)
-  tl.fromTo(after, { y: 90, opacity: 0, rotation: 0 }, { y: 0, opacity: 1, rotation: -0.8, duration: 0.9, ease: K.EASE.out }, 1.2)
+  tl.fromTo(after, { y: 90, opacity: 0, rotation: 0 }, { y: 0, opacity: 1, rotation: 0, duration: 0.9, ease: K.EASE.out }, 1.2)
   tl.fromTo('#after > *', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out, stagger: 0.1 }, 1.4)
   tl.fromTo('#arrow', { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.7, ease: K.EASE.out }, 1.35)
   // the before side steps back once the after side lands

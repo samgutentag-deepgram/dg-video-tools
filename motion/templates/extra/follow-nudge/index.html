@@ -4,8 +4,8 @@
   {"id":"line","type":"string","label":"Line under the handle","default":"Subscribe for the next build"},
   {"id":"initials","type":"string","label":"Initials in the circle (when there is no photo)","default":"SG"},
   {"id":"photo","type":"string","label":"Headshot image path, empty for initials","default":""},
-  {"id":"look","type":"string","label":"Card material: paper or glass (frosted, for busy footage)","default":"paper"},
-  {"id":"texture","type":"string","label":"Felt behind the initials (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green)","default":"purple"},
+  {"id":"look","type":"string","label":"pill (the official name-pill glass) or card (the official card glass, darker, for busy footage). Old names: paper = pill, glass = card","default":"pill"},
+  {"id":"texture","type":"string","label":"Voice Texture behind the initials: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name","default":"d-pink"},
   {"id":"accent","type":"string","label":"Bell dot color","default":"fuchsia"},
   {"id":"right","type":"number","label":"Gap from the right edge, px","default":192},
   {"id":"bottom","type":"number","label":"Gap from the bottom edge, px","default":140},
@@ -13,38 +13,26 @@
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a paper card (or frosted glass) lifts in at the bottom right with a felt avatar, the handle in Work Sans and a bell that swings once.">
+<meta name="description" content="Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a pill in the official name-pill glass (or the darker card glass) lifts in at the bottom right with a Voice Texture avatar, the handle in Work Sans and a bell that swings once.">
 <meta name="still" content="1.6">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
   #root { width: 1920px; height: 1080px; }
-  #card { display: flex; align-items: center; gap: 26px; padding: 20px 36px 20px 20px; border-radius: 6px; }
-  /* frosted tint: a transparent overlay has nothing behind it to blur, so the glass carries
-     its own dark under-layer under a white veil and reads over dark and light footage */
-  .frost { position: absolute; border-radius: 24px; color: #FCFAF8;
-           background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"), linear-gradient(rgba(255,255,255,0.16), rgba(255,255,255,0.08)), rgba(24,20,18,0.7);
-           backdrop-filter: blur(14px) saturate(1.35); -webkit-backdrop-filter: blur(14px) saturate(1.35);
-           box-shadow: 0 24px 70px rgba(20,16,14,0.35); }
-  .frost::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
-    background: linear-gradient(135deg, rgba(255,255,255,.9) 0%, rgba(255,255,255,.3) 18%, transparent 38% 62%, rgba(255,255,255,.25) 82%, rgba(255,255,255,.8) 100%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  #card { display: flex; align-items: center; gap: 26px; padding: 16px 40px 16px 16px; }
+  #card.card-glass { border-radius: 26px; padding: 20px 40px 20px 20px; }
   #av { width: 104px; height: 104px; border-radius: 50%; overflow: hidden; flex: none; position: relative;
         display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center;
         font-size: 46px; color: #FCFAF8; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.45); }
   #av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  #handle { font-size: 54px; white-space: nowrap; color: #1D1D1D; }
-  #line { font: 400 28px var(--sans); white-space: nowrap; margin-top: 8px; color: #4a4640; }
-  #card.frost { border-radius: 28px; padding-right: 40px; }
-  .frost #handle { color: #FCFAF8; }
-  .frost #line { color: rgba(252,250,248,0.82); }
+  #handle { font-size: 54px; white-space: nowrap; color: #FCFAF8; }
+  #line { font: 500 28px var(--sans); white-space: nowrap; margin-top: 8px; color: rgba(252,250,248,0.86); }
   #bell { width: 56px; height: 56px; margin-left: 14px; flex: none; overflow: visible; }
-  #bellg path, #bellg circle.clap { fill: #1D1D1D; }
-  .frost #bellg path, .frost #bellg circle.clap { fill: #FCFAF8; }
+  #bellg path, #bellg circle.clap { fill: #FCFAF8; }
 </style>
 </head>
 <body>
 <div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
-  <div id="card" class="paper">
+  <div id="card" class="pill-glass">
     <div id="av" class="display"></div>
     <div><div id="handle" class="display"></div><div id="line"></div></div>
     <svg id="bell" viewBox="0 0 64 64"><g id="bellg"><path d="M32 8 C22 8 16 16 16 26 V38 L10 46 H54 L48 38 V26 C48 16 42 8 32 8 Z"/><circle class="clap" cx="32" cy="52" r="6"/></g><circle cx="49" cy="14" r="9" data-fill="accent"/></svg>
@@ -56,13 +44,14 @@
 K.ready(() => {
   const v = K.vars()
   const card = K.$('#card')
-  if (String(v.look).toLowerCase() === 'glass') card.className = 'frost'
+  const look = String(v.look || 'pill').toLowerCase()
+  if (look === 'card' || look === 'glass') card.className = 'card-glass'
   K.text('#handle', v.handle)
   K.text('#line', v.line)
   if (!v.line) K.$('#line').remove()
   const av = K.$('#av')
   K.text(av, v.initials)
-  av.style.backgroundImage = `url("assets/textures/${v.texture || 'purple'}.png")`
+  av.style.backgroundImage = `url("assets/textures/${v.texture || 'd-pink'}.png")`
   if (v.photo) { av.textContent = ''; const i = document.createElement('img'); i.src = v.photo; av.appendChild(i) }
   // long handles or lines shrink rather than run the card off the frame
   K.fit('#handle', 900)
@@ -72,7 +61,7 @@ K.ready(() => {
   card.style.top = (1080 - Number(v.bottom) - card.offsetHeight) + 'px'
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
-  tl.fromTo(card, { y: 60, opacity: 0, rotation: 0 }, { y: 0, opacity: 1, rotation: card.className === 'paper' ? -0.8 : 0, duration: 0.9, ease: K.EASE.out }, 0)
+  tl.fromTo(card, { y: 60, opacity: 0, rotation: 0 }, { y: 0, opacity: 1, rotation: 0, duration: 0.9, ease: K.EASE.out }, 0)
   tl.fromTo(['#handle', '#line'], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out, stagger: 0.1 }, 0.25)
   tl.fromTo('#bell', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.5)
   // one calm swing, then rest

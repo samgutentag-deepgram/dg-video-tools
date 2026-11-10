@@ -1,34 +1,25 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id":"texture","type":"string","label":"Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green)","default":"violet"},
+  {"id":"texture","type":"string","label":"Voice Texture: a to d with pink, teal, amber, green or rose (c-pink), or an old felt name","default":"c-pink"},
   {"id":"direction","type":"string","label":"Travel direction: right, left, down, up","default":"right"},
   {"id":"seconds","type":"number","label":"Length, seconds (full cover at the midpoint)","default":1.2},
   {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="A full-frame felt panel with limestone paper edges slides across, settles over the cut at the midpoint, and carries on out the far side. Center the clip on the cut.">
+<meta name="description" content="A full-frame Voice Texture panel with a soft shadow edge slides across, settles over the cut at the midpoint, and carries on out the far side. Center the clip on the cut.">
 <meta name="still" content="0.12">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
   #root { width: 1920px; height: 1080px; }
   #panel { left: 0; top: 0; width: 1920px; height: 1080px; }
   #feltbox { inset: 0; overflow: hidden; box-shadow: 0 0 70px rgba(20, 16, 14, 0.4); }
-  .edge { border-radius: 2px; }
-  /* horizontal travel: paper strips on the left and right edges */
-  .h .edge { top: -60px; bottom: -60px; width: 64px; }
-  .h #e0 { left: -64px; } .h #e1 { left: 1920px; }
-  /* vertical travel: strips on the top and bottom edges */
-  .v .edge { left: -60px; right: -60px; height: 64px; }
-  .v #e0 { top: -64px; } .v #e1 { top: 1080px; }
 </style>
 </head>
 <body>
 <div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
   <div id="panel" class="abs">
     <div id="feltbox" class="abs"><div class="felt"></div><div class="grain"></div></div>
-    <div id="e0" class="edge paper"></div>
-    <div id="e1" class="edge paper"></div>
   </div>
 </div>
 <script src="assets/gsap.min.js"></script>
@@ -40,15 +31,15 @@ K.ready(() => {
   const horiz = dir === 'right' || dir === 'left'
   const sign = dir === 'right' || dir === 'down' ? 1 : -1
   K.root.classList.add(horiz ? 'h' : 'v')
-  K.$('.felt').style.backgroundImage = `url("assets/textures/${v.texture || 'violet'}-wide.png")`
+  K.$('.felt').style.backgroundImage = `url("assets/textures/${v.texture || 'c-pink'}-wide.png")`
 
   const T = Number(v.seconds)
   const half = T / 2
-  const span = (horiz ? K.W : K.H) + 64 + 90
+  const span = (horiz ? K.W : K.H) + 90
   const prop = horiz ? 'x' : 'y'
   const tl = gsap.timeline({ paused: true })
 
-  // in: fast out of the gate, long settle onto the cut; out: eases away and accelerates off
+  // in: fast out, long settle onto the cut; out: eases away and accelerates off
   tl.fromTo('#panel', { [prop]: -span * sign }, { [prop]: 0, duration: half - 0.04, ease: K.EASE.soft }, 0)
   tl.to('#panel', { [prop]: span * sign, duration: half - 0.08, ease: K.EASE.in }, half + 0.04)
   // the felt drifts against the travel so the held frame is never frozen

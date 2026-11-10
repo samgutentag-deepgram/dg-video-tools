@@ -13,11 +13,14 @@ assets/official/:
                          size: column-01 to column-04, rock-a1 ... rock-b10 (one per rock on the two
                          sheets), globe-<material>, block-<material>, soundbar-<material>, and the
                          subjects (speaker-clay, trophy-vinyl, ...)
+  avatars/<voice>.png    the 17 voice agent avatars (Figma "Voice Avatars" and the storyboard row), cut tight
+                         and capped at 1200 px; voices.json maps each voice to its tile color
   logo/logo-white.webm   Mac's logo animation (white wordmark, alpha) as VP9 with alpha, which Chrome
                          and so HyperFrames can play; logo/logo-sting.wav is its sound
 
 brand/official is gitignored: these are Deepgram's files. Needs ffmpeg with libvpx-vp9.
 """
+import json
 import shutil
 import subprocess
 import sys
@@ -30,6 +33,17 @@ OFFICIAL = Path('~/VideoContent/brand-official').expanduser()
 FIGMA = OFFICIAL / '08-figma-assets'
 LOGO = OFFICIAL / '01-logo-animation' / 'render' / 'Deepgram - Logo Animation (white alpha).mov'
 OUT = Path(__file__).resolve().parents[3] / 'brand' / 'official'
+
+# Tile and progress color per voice, from the Speak 2026 file's variables (08-figma-assets/notes.md)
+VOICES = {
+    'colin': '#FA8100', 'gemma': '#FA8100',
+    'alexis': '#7F39FF', 'brittany': '#7F39FF',
+    'haley': '#F7F300', 'kit': '#F7F300', 'sean': '#F7F300', 'sienna': '#F7F300',
+    'kai': '#00B2FF', 'miles': '#00B2FF', 'cliff': '#00B2FF', 'brooke': '#00B2FF',
+    'meena': '#E042FF', 'bree': '#E042FF',
+    'cole': '#EB2A2E', 'hannah': '#EB2A2E',
+    'heather': '#7CD941',
+}
 
 
 def trim(image, pad=8):
@@ -90,6 +104,18 @@ def main():
         name = f.stem.replace('artifact-', '').replace('subject-', '')
         trim(Image.open(f).convert('RGBA')).save(shapes / f'{name}.png')
         count += 1
+    # voice agent avatars: the same image serves the card tile and the name pill's round icon
+    avatars = OUT / 'avatars'
+    avatars.mkdir(exist_ok=True)
+    n_av = 0
+    for f in sorted((FIGMA / 'voice-agent-card' / 'avatars').glob('avatar-*.png')):
+        if 'source' in f.stem:
+            continue
+        img = trim(Image.open(f).convert('RGBA'))
+        img.thumbnail((1200, 1200), Image.LANCZOS)
+        img.save(avatars / f'{f.stem.replace("avatar-", "")}.png')
+        n_av += 1
+    (avatars / 'voices.json').write_text(json.dumps(VOICES, indent=2) + '\n')
     logo = OUT / 'logo'
     logo.mkdir(exist_ok=True)
     if LOGO.exists():
@@ -99,7 +125,7 @@ def main():
                         str(logo / 'logo-sting.wav')], check=True)
     else:
         print(f'no logo animation at {LOGO}; skipped logo/')
-    print(f'props, paper, {count} shapes and the logo animation -> {OUT}')
+    print(f'props, paper, {count} shapes, {n_av} avatars and the logo animation -> {OUT}')
 
 
 if __name__ == '__main__':

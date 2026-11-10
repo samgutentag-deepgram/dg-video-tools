@@ -1,7 +1,7 @@
 <!doctype html>
 <html data-composition-variables='[
   {"id":"text","type":"string","label":"What is said","default":"Send a flush and the audio starts while the model is still talking"},
-  {"id":"style","type":"string","label":"outline (over a face), glass (over a screen), or paper (active word on a paper chip). Old names stroke, box, pop still work","default":"outline"},
+  {"id":"style","type":"string","label":"outline (over a face), glass (over a screen), or pill (active word on a glass pill). Old names stroke, box, pop and paper still work","default":"outline"},
   {"id":"words_per_chunk","type":"number","label":"Words on screen at a time (brand: 2 to 4)","default":3},
   {"id":"word_seconds","type":"number","label":"Seconds per word (even timing for the sample)","default":0.3},
   {"id":"center_y","type":"number","label":"Caption center, px (brand: 1100, or 1150 over a face)","default":1100},
@@ -11,7 +11,7 @@
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Brand captions for shorts (9:16), Work Sans, 2 to 4 words at a time, each chunk lifting in whole: outline (off-white with a dark outline, the active word in fuchsia), glass (the chunk on a frosted glass chip, a marker glides under the active word) or paper (a limestone chip glides from word to word).">
+<meta name="description" content="Brand captions for shorts (9:16), Work Sans, 2 to 4 words at a time, each chunk lifting in whole: outline (off-white with a dark outline, the active word in the accent color, the official tagline look), glass (the chunk on the official card glass, a marker glides under the active word) or pill (a pill in the official name-pill glass glides from word to word).">
 <meta name="still" content="1.2">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
@@ -21,18 +21,17 @@
         line-height: 1.08; letter-spacing: -0.01em; color: #FCFAF8; }
   .w { display: inline-block; white-space: pre; position: relative; z-index: 2; }
   .s-outline .w { -webkit-text-stroke: 9px #1D1D1D; paint-order: stroke fill; text-shadow: 0 6px 24px rgba(20,16,14,0.35); }
-  .s-paper .w { -webkit-text-stroke: 7px rgba(29,29,29,0.9); paint-order: stroke fill; text-shadow: 0 6px 24px rgba(20,16,14,0.35); }
-  .s-paper .in { word-spacing: 0.14em; }
-  .s-paper .w.on { -webkit-text-stroke: 0; text-shadow: none; }
-  /* frosted tint: over transparent footage nothing gets blurred, so the glass brings its own dark under-layer */
-  .s-glass .in { padding: 18px 30px 24px; border-radius: 22px;
-           background: linear-gradient(rgba(255,255,255,0.16), rgba(255,255,255,0.08)), rgba(24,20,18,0.66);
-           backdrop-filter: blur(14px) saturate(1.35); -webkit-backdrop-filter: blur(14px) saturate(1.35);
-           box-shadow: 0 20px 60px rgba(20,16,14,0.35); }
-  .s-glass .in::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
-    background: linear-gradient(135deg, rgba(255,255,255,.9) 0%, rgba(255,255,255,.3) 18%, transparent 38% 62%, rgba(255,255,255,.25) 82%, rgba(255,255,255,.8) 100%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-  .chip { position: absolute; left: 0; top: 0; z-index: 1; border-radius: 6px; }
+  .s-pill .w { -webkit-text-stroke: 7px rgba(29,29,29,0.9); paint-order: stroke fill; text-shadow: 0 6px 24px rgba(20,16,14,0.35); }
+  .s-pill .in { word-spacing: 0.14em; }
+  .s-pill .w.on { -webkit-text-stroke: 0; text-shadow: 0 1px 12px rgba(20,16,14,0.3); }
+  /* the official card glass (white 5%, radius 26) over a smoked layer: nothing behind an alpha render can blur */
+  .s-glass .in { padding: 18px 30px 24px; border-radius: 26px;
+           background: linear-gradient(rgba(255,255,255,0.05), rgba(255,255,255,0.05)), rgba(29,29,29,0.62);
+           box-shadow: 0 2px 4px rgba(20,16,14,0.18), 0 20px 60px rgba(20,16,14,0.34); }
+  /* the official name-pill glass: white 20%, white stroke 18% at 0.5 px, over a smoked layer */
+  .chip { position: absolute; left: 0; top: 0; z-index: 1; border-radius: 999px;
+          background: linear-gradient(rgba(255,255,255,0.20), rgba(255,255,255,0.20)), rgba(29,29,29,0.42);
+          box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.18), 0 10px 30px rgba(20,16,14,0.28); }
   .mark { position: absolute; left: 0; top: 0; z-index: 1; height: 6px; border-radius: 3px; }
 </style>
 </head>
@@ -43,10 +42,10 @@
 <script>
 K.ready(() => {
   const v = K.vars()
-  const alias = { stroke: 'outline', box: 'glass', pop: 'paper' }
+  const alias = { stroke: 'outline', box: 'glass', pop: 'pill', paper: 'pill' }
   let style = String(v.style || 'outline').toLowerCase().trim()
   style = alias[style] || style
-  if (!['outline', 'glass', 'paper'].includes(style)) style = 'outline'
+  if (!['outline', 'glass', 'pill'].includes(style)) style = 'outline'
   const words = String(v.text).split(/\s+/).filter(Boolean)
   const per = Math.max(1, Number(v.words_per_chunk))
   const ws = Number(v.word_seconds)
@@ -69,7 +68,7 @@ K.ready(() => {
       return s
     })
     let moving = null
-    if (style === 'paper') { moving = document.createElement('div'); moving.className = 'chip paper' }
+    if (style === 'pill') { moving = document.createElement('div'); moving.className = 'chip' }
     if (style === 'glass') { moving = document.createElement('div'); moving.className = 'mark'; moving.style.background = active }
     if (moving) inner.appendChild(moving)
     c.appendChild(inner)
@@ -84,21 +83,21 @@ K.ready(() => {
   const T = Number(v.seconds) > 0 ? Number(v.seconds) : words.length * ws + 0.5
   const tl = gsap.timeline({ paused: true })
   const place = (b, chip) => chip
-    ? { x: b.x - 12, y: b.y + b.h * 0.06, width: b.w + 24, height: b.h * 0.98 }
+    ? { x: b.x - 20, y: b.y + b.h * 0.04, width: b.w + 40, height: b.h * 1.0 }
     : { x: b.x + 2, y: b.y + b.h * 1.0 - 4, width: Math.max(12, b.w - 4) }
   let t = 0.1
   els.forEach(({ c, words: wd, moving, boxes }) => {
     tl.fromTo(c, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.22, ease: K.EASE.out }, t)
     if (style === 'glass') tl.set(wd, { opacity: 0.62 }, t)
-    if (moving) tl.set(moving, { ...place(boxes[0], style === 'paper'), opacity: 1 }, t)
+    if (moving) tl.set(moving, { ...place(boxes[0], style === 'pill'), opacity: 1 }, t)
     wd.forEach((w, k) => {
       const tw = t + k * ws
-      if (moving && k > 0) tl.to(moving, { ...place(boxes[k], style === 'paper'), duration: 0.16, ease: K.EASE.out }, tw)
+      if (moving && k > 0) tl.to(moving, { ...place(boxes[k], style === 'pill'), duration: 0.16, ease: K.EASE.out }, tw)
       if (style === 'outline') { tl.set(w, { color: active }, tw); tl.set(w, { color: ink }, tw + ws) }
       if (style === 'glass') tl.set(w, { opacity: 1 }, tw)
-      if (style === 'paper') {
-        tl.set(w, { color: '#1D1D1D', className: 'w on' }, tw)
-        tl.set(w, { color: ink, className: 'w' }, tw + ws)
+      if (style === 'pill') {
+        tl.set(w, { className: 'w on' }, tw)
+        tl.set(w, { className: 'w' }, tw + ws)
       }
     })
     t += wd.length * ws

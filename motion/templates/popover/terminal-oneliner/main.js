@@ -1,12 +1,12 @@
 // terminal-oneliner pop-over: a glass terminal window lifts in, types one command (the only typed
-// text in the category, as intro/glass-terminal does), prints one result, and a paper chip settles.
+// text in the category, as intro/glass-terminal does), prints one result, and a glass pill settles.
 
 // Shared by the pop-overs (copied into each main.js so a template stands alone).
-// material: put the card on glass or paper; look falls back to the style's default.
+// material: every card is the official card glass now. The old paper look was our own limestone,
+// not an official material, so look = paper falls back to glass and old settings keep working.
 function material(card, v, def) {
-  const look = ['glass', 'paper'].includes(String(v.look)) ? String(v.look) : def
-  card.classList.add(look)
-  return look
+  card.classList.add('glass')
+  return 'glass'
 }
 // Break an element's text into its laid-out lines, one .ln > span per line, so whole lines
 // can rise through a mask. Call after the element has its final width and font size.

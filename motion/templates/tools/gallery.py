@@ -6,6 +6,7 @@ preview, its variables, and the command that renders it. Reads the .json that re
 """
 import html
 import json
+import shutil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -57,6 +58,44 @@ def card(rec):
 </article>'''
 
 
+OFFICIAL_CLIPS = TEMPLATES / 'official-clips.json'
+
+
+def official(key):
+    """Mac's finished clips for a category (official-clips.json), shown first and used as is. The mp4 is
+    copied next to the renders so the gallery (and the Fly copy) can play it; the .mov master is linked."""
+    if not OFFICIAL_CLIPS.exists():
+        return ''
+    out = OUT_ROOT / 'official'
+    cards = []
+    for c in json.loads(OFFICIAL_CLIPS.read_text()):
+        if c['category'] != key:
+            continue
+        src = Path(c['mp4']).expanduser()
+        if not src.exists():
+            continue
+        out.mkdir(parents=True, exist_ok=True)
+        dst = out / (c['name'] + '.mp4')
+        if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+            shutil.copy2(src, dst)
+        mov = Path(c.get('mov', '')).expanduser()
+        link = out / (c['name'] + '.mov')
+        if c.get('mov') and mov.exists() and not link.exists():
+            link.symlink_to(mov)
+        cards.append(f'''
+<article class="card">
+  <video src="official/{esc(c['name'])}.mp4" loop muted playsinline controls preload="none"></video>
+  <div class="body">
+    <h3>{esc(c['name'])} <span class="tag">16:9</span> <span class="tag">official, use as is</span></h3>
+    <p>{esc(c['description'])}</p>
+    <p class="files"><a href="official/{esc(c['name'])}.mov">ProRes master</a> (local only)</p>
+  </div>
+</article>''')
+    if not cards:
+        return ''
+    return f'<h3 class="style">official <span class="count">{len(cards)}</span></h3><div class="grid">{"".join(cards)}</div>'
+
+
 def main():
     recs = [json.loads(p.read_text()) for p in sorted(OUT_ROOT.glob('*/*.json'))]
     sections = []
@@ -75,6 +114,7 @@ def main():
                        f'<div class="grid">{"".join(card(r) for r in rs)}</div>' for st, rs in by_style.items())
         if not items:
             body = '<p class="empty">Not rendered yet.</p>'
+        body = official(key) + body
         note = f'<p class="empty">Built but not rendered: {esc(", ".join(missing))}</p>' if missing else ''
         sections.append(f'''
 <section id="{key}">

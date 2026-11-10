@@ -1,12 +1,12 @@
-// quote-card pop-over: limestone paper (or glass), the quote rises line by line in Work Sans,
+// quote-card pop-over: the official card glass, the quote rises line by line in Work Sans,
 // the attribution follows in mono. A site shape can sit behind the top-right corner.
 
 // Shared by the pop-overs (copied into each main.js so a template stands alone).
-// material: put the card on glass or paper; look falls back to the style's default.
+// material: every card is the official card glass now. The old paper look was our own limestone,
+// not an official material, so look = paper falls back to glass and old settings keep working.
 function material(card, v, def) {
-  const look = ['glass', 'paper'].includes(String(v.look)) ? String(v.look) : def
-  card.classList.add(look)
-  return look
+  card.classList.add('glass')
+  return 'glass'
 }
 // Break an element's text into its laid-out lines, one .ln > span per line, so whole lines
 // can rise through a mask. Call after the element has its final width and font size.
@@ -68,7 +68,7 @@ function build(v) {
   } else shape.remove()
 
   const T = Number(v.seconds)
-  const tilt = look === 'paper' ? -0.8 : 0
+  const tilt = 0
   const tl = gsap.timeline({ paused: true })
   if (v.shape) {
     tl.fromTo(shape, { opacity: 0, y: 50, rotation: 10 }, { opacity: 1, y: 0, rotation: 6, duration: 1.0, ease: K.EASE.out }, 0.05)

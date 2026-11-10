@@ -1,12 +1,12 @@
-// tip-warning pop-over: limestone paper (or glass). A mono label with a dot in the kind's color,
+// tip-warning pop-over: the official card glass. A mono label with a dot in the kind's color,
 // a fine rule draws down, the message rises line by line. kind = tip, warning, or note.
 
 // Shared by the pop-overs (copied into each main.js so a template stands alone).
-// material: put the card on glass or paper; look falls back to the style's default.
+// material: every card is the official card glass now. The old paper look was our own limestone,
+// not an official material, so look = paper falls back to glass and old settings keep working.
 function material(card, v, def) {
-  const look = ['glass', 'paper'].includes(String(v.look)) ? String(v.look) : def
-  card.classList.add(look)
-  return look
+  card.classList.add('glass')
+  return 'glass'
 }
 // Break an element's text into its laid-out lines, one .ln > span per line, so whole lines
 // can rise through a mask. Call after the element has its final width and font size.

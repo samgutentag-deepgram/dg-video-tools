@@ -9,21 +9,22 @@
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Shorts progress (9:16 only): a frosted glass track along the top of the safe area fills over the whole short, a gap at each section break, and a paper chip names each section as it starts.">
+<meta name="description" content="Shorts progress (9:16 only): a track in the official name-pill glass along the top of the safe area fills over the whole short, a gap at each section break, and a glass pill names each section as it starts.">
 <meta name="still" content="10">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
   #root { width: 1080px; height: 1920px; }
   #bar { left: 65px; width: 895px; height: 18px; }
-  /* frosted tint: nothing behind it to blur in the render, so a dark under-layer under a white veil */
+  /* the official name-pill glass (white 20%, white stroke 18% at 0.5 px) over a smoked under-layer,
+     since nothing behind an alpha render can be blurred */
   .seg { position: absolute; top: 0; height: 18px; border-radius: 9px; overflow: hidden;
-         background: linear-gradient(rgba(255,255,255,0.34), rgba(255,255,255,0.22)), rgba(20,16,14,0.38);
-         box-shadow: 0 4px 14px rgba(20,16,14,0.28), inset 0 0 0 1px rgba(255,255,255,0.35); }
+         background: linear-gradient(rgba(255,255,255,0.20), rgba(255,255,255,0.20)), rgba(29,29,29,0.42);
+         box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.18), 0 4px 14px rgba(20,16,14,0.28); }
   .seg .f { position: absolute; left: 3px; top: 3px; bottom: 3px; right: 3px; border-radius: 6px; transform-origin: 0 50%;
             box-shadow: 0 0 0 0.5px rgba(20,16,14,0.2); }
   #head { position: absolute; top: -3px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%;
           box-shadow: 0 0 0 3px #FCFAF8, 0 4px 12px rgba(20,16,14,0.35); }
-  #lab { top: 40px; padding: 10px 16px 9px; font: 500 24px var(--mono); letter-spacing: 0.14em; text-transform: uppercase;
+  #lab { top: 40px; padding: 10px 20px 9px 16px; font: 500 24px var(--mono); color: #FCFAF8; letter-spacing: 0.14em; text-transform: uppercase;
          white-space: nowrap; display: flex; align-items: center; gap: 12px; }
   #lab .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 </style>
@@ -31,7 +32,7 @@
 <body>
 <div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0">
   <div id="bar" class="abs">
-    <div id="lab" class="paper"><div class="dot" data-bg="accent"></div><span id="labt"></span></div>
+    <div id="lab" class="pill-glass"><div class="dot" data-bg="accent"></div><span id="labt"></span></div>
     <div id="head" data-bg="accent"></div>
   </div>
 </div>

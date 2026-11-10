@@ -42,17 +42,27 @@ The shared pieces live in `assets/kit.css` and `assets/kit.js`:
   texture. Empty leaves the frame transparent. The felt is never still: it sways a few pixels, breathes a
   little brighter and back every few seconds, and a soft pool of light wanders across it.
   Pass `felt_motion` in `--vars` to scale that (0 = still, 1 = default, 2 = twice as much).
-- **Glass** (`.glass`): deepgram.com's panel: white at 18%, blur 14 px, saturate 1.35, a rim
-  bright at two corners, a soft shadow. It blurs what is behind it in the same composition. The
-  pop-overs use the Figma voice agent card's glass instead (white 5%, radius 26, no stroke) over a
-  smoked off-black 62% under-layer, since an alpha render has nothing behind it to blur.
-- **Paper** (`.paper`): limestone stock with grain and a contact shadow, for labels and strips.
+- **Glass**: two official glasses from the Speak 2026 Figma, in `kit.css`. `.card-glass` is the voice
+  agent card's (white 5%, radius 26, no stroke); every pop-over, the end-screen frames and the
+  before-after cards use it. `.pill-glass` is the voice name pill's (white 20%, white stroke 18% at
+  0.5 px, fully rounded); the follow nudge, the shorts progress bar, caption pills and the terminal
+  chip use it. Figma's Glass effect refracts what is behind it, but an alpha render has nothing behind
+  it, so both carry a smoked off-black under-layer to keep the type legible over footage. The old
+  deepgram.com `.glass` stays in `kit.css` for retired templates only.
+- **Paper is retired.** The limestone `.paper` stock was our own texture, not an official material.
+  Any `look = paper` now falls back to glass, and the caption style `paper` (old name `pop`) is now
+  `pill`.
 - **Props** (`.shape`, `K.shape(name)`): the official props and paper shapes, cut tight into
   `assets/official/shapes/`: `column-01` to `column-04`, `rock-a1` to `rock-b10`,
   `globe-<material>`, `block-<material>`, `soundbar-<material>` (materials: aluminium, bakelite,
   clay, copper, glass, paper, stone, vinyl) and `speaker-clay`, `trophy-vinyl`, `megaphone-copper`,
   `bulb-stone`, `player-bakelite`, `sand-clock-aluminium`, `key-paper`. The old site names
   (`rock_06`, `globe_paper`, ...) still work and map to the nearest official piece (`K.SHAPES`).
+- **Voice avatars**: the 17 official voice agent avatars in `assets/official/avatars/<voice>.png`,
+  with each voice's tile color from the Figma variables. `popover/voice-card` and `extra/voice-pill`
+  pick them by `voice`.
+- **Official clips**: Mac's finished clips that are used as is (the intro bumper) are listed in
+  `official-clips.json`. The gallery shows them first in their category and links the ProRes masters.
 - **Logo animation** (`K.logoEnd`): Mac's logo animation (white wordmark with alpha, played as
   `assets/official/logo/logo-white.webm`) and its sting (`logo-sting.wav`). Intros and outros end on it.
 - **Grain** (`.grain`, `K.grain`): film grain that moves 12 times a second; `grain` 0 turns it off.
@@ -64,8 +74,8 @@ The shared pieces live in `assets/kit.css` and `assets/kit.js`:
 The Voice Textures come from the Speak 2026 Figma library: `python3 motion/templates/tools/official_textures.py`
 copies them from `brand-official/08-figma-assets/` into `brand/textures/`, under both the official and
 the old names. `python3 -m svt textures` still writes the older brand-kit PDF cuts over the old names,
-so rerun the script after it. `python3 motion/templates/tools/official_assets.py` copies the props
-and paper shapes, cuts each one tight, and converts the logo animation into `brand/official/` (needs
+so rerun the script after it. `python3 motion/templates/tools/official_assets.py` copies the props,
+paper shapes and voice avatars, cuts each one tight, and converts the logo animation into `brand/official/` (needs
 ffmpeg with libvpx-vp9). Everything lands in gitignored folders under `brand/`, because these are
 Deepgram's files.
 
@@ -241,11 +251,11 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 
 ### Pop-overs
 
-**`popover/docs-callout`** (16:9 `index.html`, 9:16 `vertical.html`). Docs callout on limestone paper: breadcrumb in mono, the heading rises in Work Sans, the excerpt follows with a soft accent marker on the key phrase, the URL at the foot.
+**`popover/docs-callout`** (16:9 `index.html`, 9:16 `vertical.html`). Docs callout on the official card glass: breadcrumb in mono, the heading rises in Work Sans, the excerpt follows with a soft accent marker on the key phrase, the URL at the foot.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `look` | paper | Material: glass (frosted tint, reads over any footage) or paper (limestone) |
+| `look` | glass | Material: glass, the official card glass (paper is retired and falls back to glass) |
 | `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
 | `x` | 920 | 16:9 only: left edge, px |
 | `y` | 210 | 16:9 only: top edge, px |
@@ -262,7 +272,7 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 
 | Variable | Default | What it does |
 |---|---|---|
-| `look` | glass | Material: glass (frosted tint, reads over any footage) or paper (limestone) |
+| `look` | glass | Material: glass, the official card glass (paper is retired and falls back to glass) |
 | `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
 | `x` | 920 | 16:9 only: left edge, px |
 | `y` | 250 | 16:9 only: top edge, px |
@@ -274,11 +284,11 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `width` | 760 | 16:9 only: card width, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`popover/quote-card`** (16:9 `index.html`, 9:16 `vertical.html`). Quote on limestone paper: the card lifts in, the quote rises line by line in Work Sans, the attribution follows in mono. An optional official prop sits behind the corner.
+**`popover/quote-card`** (16:9 `index.html`, 9:16 `vertical.html`). Quote on the official card glass: the card lifts in, the quote rises line by line in Work Sans, the attribution follows in mono. An optional official prop sits behind the corner.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `look` | paper | Material: glass (frosted tint, reads over any footage) or paper (limestone) |
+| `look` | glass | Material: glass, the official card glass (paper is retired and falls back to glass) |
 | `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
 | `x` | 900 | 16:9 only: left edge, px |
 | `y` | 230 | 16:9 only: top edge, px |
@@ -293,7 +303,7 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 
 | Variable | Default | What it does |
 |---|---|---|
-| `look` | glass | Material: glass (frosted tint, reads over any footage) or paper (limestone) |
+| `look` | glass | Material: glass, the official card glass (paper is retired and falls back to glass) |
 | `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
 | `x` | 1000 | 16:9 only: left edge, px |
 | `y` | 220 | 16:9 only: top edge, px |
@@ -309,11 +319,11 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `width` | 680 | 16:9 only: card width, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`popover/terminal-oneliner`** (16:9 `index.html`, 9:16 `vertical.html`). Terminal one-liner on glass (the Figma card glass over a smoked layer): the window lifts in, types one command, prints one result, and a small paper chip settles beside the title bar.
+**`popover/terminal-oneliner`** (16:9 `index.html`, 9:16 `vertical.html`). Terminal one-liner on glass (the Figma card glass over a smoked layer): the window lifts in, types one command, prints one result, and a small glass pill settles beside the title bar.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `look` | glass | Material: glass (frosted tint, reads over any footage) or paper (limestone) |
+| `look` | glass | Material: glass, the official card glass (paper is retired and falls back to glass) |
 | `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
 | `x` | 410 | 16:9 only: left edge, px |
 | `y` | 170 | 16:9 only: top edge, px |
@@ -327,11 +337,11 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `width` | 1100 | 16:9 only: card width, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`popover/tip-warning`** (16:9 `index.html`, 9:16 `vertical.html`). Tip, warning or note on limestone paper: a mono label with a colored dot, the message rises line by line. kind = tip, warning, or note.
+**`popover/tip-warning`** (16:9 `index.html`, 9:16 `vertical.html`). Tip, warning or note on the official card glass: a mono label with a colored dot, the message rises line by line. kind = tip, warning, or note.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `look` | paper | Material: glass (frosted tint, reads over any footage) or paper (limestone) |
+| `look` | glass | Material: glass, the official card glass (paper is retired and falls back to glass) |
 | `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
 | `x` | 900 | 16:9 only: left edge, px |
 | `y` | 230 | 16:9 only: top edge, px |
@@ -343,13 +353,29 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `width` | 800 | 16:9 only: card width, px |
 | `seconds` | 5 | On screen, seconds |
 
-### Transitions
-
-**`transition/felt-wipe`** (16:9 `index.html`). A full-frame felt panel with limestone paper edges slides across, settles over the cut at the midpoint, and carries on out the far side. Center the clip on the cut.
+**`popover/voice-card`** (16:9 `index.html`, 9:16 `vertical.html`). Voice agent card from the Speak 2026 Figma: the official avatar on a tile in the voice color, the name in Work Sans, a mono descriptor and a player whose progress plays along. 17 voices. The official card glass over a smoked layer.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `texture` | violet | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green) |
+| `voice` | kai | Voice: colin, alexis, haley, kai, meena, cole, gemma, hannah, miles, kit, sean, cliff, bree, sienna, brittany, brooke or heather (picks the avatar and tile color) |
+| `name` |  | Name on the card, empty for the voice name |
+| `descriptor` | Singaporean clear & professional | Mono line: the first word shows at full white, the rest at 50% |
+| `color` |  | Tile color, empty for the voice color from Figma (brand name or hex) |
+| `avatar` |  | Avatar image, empty for the official one for the voice |
+| `progress` | 1 | 1 = the progress fill plays along the track, 0 = a still player |
+| `scale` | 0.8 | Card size (1 = Figma master size, 644x813) |
+| `x` | 1180 | 16:9 only: left edge, px |
+| `y` | 215 | 16:9 only: top edge, px |
+| `center_y` | 731 | 9:16 only: card center, px (between headline and captions) |
+| `seconds` | 5 | On screen, seconds |
+
+### Transitions
+
+**`transition/felt-wipe`** (16:9 `index.html`). A full-frame Voice Texture panel with a soft shadow edge slides across, settles over the cut at the midpoint, and carries on out the far side. Center the clip on the cut.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `texture` | c-pink | Voice Texture: a to d with pink, teal, amber, green or rose (c-pink), or an old felt name |
 | `direction` | right | Travel direction: right, left, down, up |
 | `seconds` | 1.2 | Length, seconds (full cover at the midpoint) |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
@@ -358,7 +384,7 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 
 | Variable | Default | What it does |
 |---|---|---|
-| `texture` | green | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green) |
+| `texture` | d-green | Voice Texture: a to d with pink, teal, amber, green or rose (d-green), or an old felt name |
 | `shapes` | rock-a2,column-03,globe-stone,block-stone,rock-b9,block-paper | Official props, comma separated, along the leading edge (reversed on the trailing edge) |
 | `direction` | down | Travel direction: down or up |
 | `seed` | 4 | Placement and tumble seed |
@@ -367,7 +393,7 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 
 ### Extras
 
-**`extra/before-after`** (16:9 `index.html`). Before and after, 16:9: the before side lands on frosted glass, then the after side lifts in on limestone paper beside it and the before side steps back. Transparent over footage, or on felt.
+**`extra/before-after`** (16:9 `index.html`). Before and after, 16:9: two cards in the official card glass. The before side lands, then the after side lifts in beside it and the before side steps back. Transparent over footage, or on a Voice Texture.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -379,15 +405,15 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `after_note` | send_flush() and listen | Right note (mono), empty to hide |
 | `accent` | fuchsia | After kicker dot color |
 | `seconds` | 5 | On screen, seconds |
-| `texture` |  | Felt backdrop (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green), empty to sit over footage |
-| `grain` | 0.35 | Grain strength 0 to 1 (0 = off; only with a felt backdrop) |
+| `texture` |  | Voice Texture backdrop: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty to sit over footage |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off; only with a texture backdrop) |
 
-**`extra/caption-styles`** (9:16 `index.html`). Brand captions for shorts (9:16), Work Sans, 2 to 4 words at a time, each chunk lifting in whole: outline (off-white with a dark outline, the active word in fuchsia), glass (the chunk on a frosted glass chip, a marker glides under the active word) or paper (a limestone chip glides from word to word).
+**`extra/caption-styles`** (9:16 `index.html`). Brand captions for shorts (9:16), Work Sans, 2 to 4 words at a time, each chunk lifting in whole: outline (off-white with a dark outline, the active word in the accent color, the official tagline look), glass (the chunk on the official card glass, a marker glides under the active word) or pill (a pill in the official name-pill glass glides from word to word).
 
 | Variable | Default | What it does |
 |---|---|---|
 | `text` | Send a flush and the audio starts while the model is still talking | What is said |
-| `style` | outline | outline (over a face), glass (over a screen), or paper (active word on a paper chip). Old names stroke, box, pop still work |
+| `style` | outline | outline (over a face), glass (over a screen), or pill (active word on a glass pill). Old names stroke, box, pop and paper still work |
 | `words_per_chunk` | 3 | Words on screen at a time (brand: 2 to 4) |
 | `word_seconds` | 0.3 | Seconds per word (even timing for the sample) |
 | `center_y` | 1100 | Caption center, px (brand: 1100, or 1150 over a face) |
@@ -408,7 +434,7 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `texture` | b-teal | Voice Texture: a to d with pink, teal, amber, green or rose (b-teal), or an old felt name; empty for transparent |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 
-**`extra/follow-nudge`** (16:9 `index.html`). Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a paper card (or frosted glass) lifts in at the bottom right with a felt avatar, the handle in Work Sans and a bell that swings once.
+**`extra/follow-nudge`** (16:9 `index.html`). Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a pill in the official name-pill glass (or the darker card glass) lifts in at the bottom right with a Voice Texture avatar, the handle in Work Sans and a bell that swings once.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -416,14 +442,14 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `line` | Subscribe for the next build | Line under the handle |
 | `initials` | SG | Initials in the circle (when there is no photo) |
 | `photo` |  | Headshot image path, empty for initials |
-| `look` | paper | Card material: paper or glass (frosted, for busy footage) |
-| `texture` | purple | Felt behind the initials (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green) |
+| `look` | pill | pill (the official name-pill glass) or card (the official card glass, darker, for busy footage). Old names: paper = pill, glass = card |
+| `texture` | d-pink | Voice Texture behind the initials: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name |
 | `accent` | fuchsia | Bell dot color |
 | `right` | 192 | Gap from the right edge, px |
 | `bottom` | 140 | Gap from the bottom edge, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`extra/kinetic-number`** (16:9 `index.html`). Kinetic number on felt, full frame 16:9: a huge Work Sans number lifts out of its mask and counts up to the value as one line, then a rule draws and the label follows.
+**`extra/kinetic-number`** (16:9 `index.html`). Kinetic number on a Voice Texture, full frame 16:9: a huge Work Sans number lifts out of its mask and counts up to the value as one line, then a rule draws and the label follows.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -434,10 +460,10 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `count` | 1 | 1 = the number counts up as it lifts in, 0 = it lifts in as is |
 | `accent` | fuchsia | Source dot color |
 | `seconds` | 4 | On screen, seconds |
-| `texture` | teal | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green), empty for transparent |
+| `texture` | b-teal | Voice Texture: a to d with pink, teal, amber, green or rose (b-teal), or an old felt name, empty for transparent |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 
-**`extra/shorts-progress`** (9:16 `index.html`). Shorts progress (9:16 only): a frosted glass track along the top of the safe area fills over the whole short, a gap at each section break, and a paper chip names each section as it starts.
+**`extra/shorts-progress`** (9:16 `index.html`). Shorts progress (9:16 only): a track in the official name-pill glass along the top of the safe area fills over the whole short, a gap at each section break, and a glass pill names each section as it starts.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -448,21 +474,35 @@ Generated from each template's HTML by `python3 motion/templates/tools/catalog.p
 | `accent` | fuchsia | Leading dot color |
 | `y` | 286 | Bar top, px (the safe rectangle starts at 270) |
 
-**`extra/thumbnail`** (1280x720 `index.html`). YouTube thumbnail still (1280x720): felt and grain, a Work Sans headline with the key phrase on a limestone paper strip, a cutout photo in front of an official prop or a glass pane, logo in the corner.
+**`extra/thumbnail`** (1280x720 `index.html`). YouTube thumbnail still (1280x720): a Voice Texture and grain, a white Work Sans headline with the key phrase in the accent color, a cutout photo in front of an official prop or a card-glass pane, logo in the corner.
 
 | Variable | Default | What it does |
 |---|---|---|
 | `headline` | Stream TTS\nin 10 lines | Headline, 2 to 5 words (\n for a line break) |
-| `hero` | 10 lines | Word or phrase in the headline set on a paper strip (one line of it) |
+| `hero` | 10 lines | Word or phrase in the headline set in the accent color, the official tagline look (one line of it) |
 | `tag` | Flux TTS / Python | Small mono tag, empty to hide |
 | `photo` |  | Cutout photo (transparent PNG), empty for none (a placeholder figure shows with glass or no shape) |
 | `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark) |
 | `layout` | left | Text side: left or right |
-| `texture` | purple | Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green) |
-| `shape` | column-02 | Behind the photo: an official prop (column-04, rock-b2, globe-copper, block-stone...), glass, or empty |
-| `accent` | fuchsia | Tag dot color |
+| `texture` | d-pink | Voice Texture: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name |
+| `shape` | column-03 | Behind the photo: an official prop (column-03, rock-b2, globe-copper, block-stone...), glass, or empty |
+| `accent` | fuchsia | Accent: the hero phrase and the tag dot (brand name or hex) |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 | `seconds` | 0.5 | Length (a still: keep it short) |
+
+**`extra/voice-pill`** (16:9 `index.html`, 9:16 `vertical.html`). Voice name pill from the Speak 2026 Figma: the official avatar in a round icon of the voice color, the name in Azeret Mono caps, on the official name-pill glass. A light label for naming a voice on screen. 17 voices.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `voice` | colin | Voice: colin, alexis, haley, kai, meena, cole, gemma, hannah, miles, kit, sean, cliff, bree, sienna, brittany, brooke or heather (picks the avatar and icon color) |
+| `label` |  | Text in the pill, empty for the voice name |
+| `color` |  | Icon color, empty for the voice color from Figma (brand name or hex) |
+| `avatar` |  | Avatar image, empty for the official one for the voice |
+| `scale` | 1.5 | Pill size (1 = Figma size, 77 px tall) |
+| `x` | 192 | 16:9 only: left edge, px |
+| `y` | 840 | 16:9 only: top edge, px |
+| `center_y` | 1150 | 9:16 only: pill center, px |
+| `seconds` | 4 | On screen, seconds |
 
 **`extra/waveform`** (16:9 `index.html`, 9:16 `vertical.html`). A real waveform of the clip's audio, as bars in a brand material, filling as it plays. Also scroll, spectrum and level styles that move with the voice.
 

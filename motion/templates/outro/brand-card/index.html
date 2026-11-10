@@ -33,11 +33,11 @@
   .es #headline { font-size: 104px; }
   .hl { overflow: hidden; padding: 0.06em 0 0.12em; margin-bottom: -0.12em; }
   .hl > span { display: inline-block; white-space: nowrap; }
-  #name { font: 600 46px var(--sans); color: #FCFAF8; margin-top: 52px; }
-  #role { font: 400 32px var(--sans); color: rgba(252,250,248,0.88); margin-top: 6px; }
-  #links { margin-top: 26px; font: 400 26px/1.6 var(--mono); letter-spacing: 0.03em; white-space: pre-line; color: rgba(252,250,248,0.88); }
-  .slot { border-radius: 16px; }
-  .slot-label { font: 400 24px var(--mono); letter-spacing: 0.03em; text-transform: uppercase; color: #FCFAF8;
+  #name { font: 600 46px var(--sans); color: #FCFAF8; margin-top: 52px; text-shadow: 0 1px 16px rgba(20,16,14,.28); }
+  #role { font: 500 32px var(--sans); color: #FCFAF8; margin-top: 6px; text-shadow: 0 1px 16px rgba(20,16,14,.28); }
+  #links { margin-top: 26px; font: 500 26px/1.6 var(--mono); letter-spacing: 0.03em; white-space: pre-line; color: #FCFAF8; text-shadow: 0 1px 16px rgba(20,16,14,.28); }
+  .slot { border-radius: 26px; }
+  .slot-label { font: 500 24px var(--mono); letter-spacing: 0.03em; text-transform: uppercase; color: #FCFAF8;
                 display: flex; align-items: center; gap: 12px; }
   .slot-label::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #FCFAF8; }
   #sub { border-radius: 50%; }
@@ -112,7 +112,7 @@ K.ready(() => {
     for (const k of ['videoA', 'videoB', 'subscribe']) {
       const [x, y, w, h] = K.ENDSCREEN[k]
       const d = document.createElement('div')
-      d.className = 'glass slot'
+      d.className = 'card-glass slot'
       if (k === 'subscribe') d.id = 'sub'
       const pad = k === 'subscribe' ? 10 : 12
       Object.assign(d.style, { left: (x - pad) + 'px', top: (y - pad) + 'px', width: (w + 2 * pad) + 'px', height: (h + 2 * pad) + 'px' })

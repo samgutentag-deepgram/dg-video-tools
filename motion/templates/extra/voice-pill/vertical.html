@@ -1,0 +1,36 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id": "voice", "type": "string", "label": "Voice: colin, alexis, haley, kai, meena, cole, gemma, hannah, miles, kit, sean, cliff, bree, sienna, brittany, brooke or heather (picks the avatar and icon color)", "default": "colin"},
+  {"id": "label", "type": "string", "label": "Text in the pill, empty for the voice name", "default": ""},
+  {"id": "color", "type": "string", "label": "Icon color, empty for the voice color from Figma (brand name or hex)", "default": ""},
+  {"id": "avatar", "type": "string", "label": "Avatar image, empty for the official one for the voice", "default": ""},
+  {"id": "scale", "type": "number", "label": "Pill size (1 = Figma size, 77 px tall)", "default": 1.6},
+  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 192},
+  {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 860},
+  {"id": "center_y", "type": "number", "label": "9:16 only: pill center, px", "default": 1150},
+  {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 4}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Voice name pill from the Speak 2026 Figma: the official avatar in a round icon of the voice color, the name in Azeret Mono caps, on the official name-pill glass. A light label for naming a voice on screen. 17 voices.">
+<meta name="still" content="1.4">
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="stylesheet" href="style.css">
+<style>#root { width: 1080px; height: 1920px; }</style>
+</head>
+<body>
+<!-- 9:16. Markup and motion live in main.js; style in style.css. -->
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0">
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script src="main.js"></script>
+<script>
+K.ready(() => {
+  const v = K.vars()
+  const tl = build(v)
+  K.done(tl, v.seconds)
+})
+</script>
+</body>
+</html>

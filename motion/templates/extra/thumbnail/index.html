@@ -1,20 +1,20 @@
 <!doctype html>
 <html data-composition-variables='[
   {"id":"headline","type":"string","label":"Headline, 2 to 5 words (\\n for a line break)","default":"Stream TTS\\nin 10 lines"},
-  {"id":"hero","type":"string","label":"Word or phrase in the headline set on a paper strip (one line of it)","default":"10 lines"},
+  {"id":"hero","type":"string","label":"Word or phrase in the headline set in the accent color, the official tagline look (one line of it)","default":"10 lines"},
   {"id":"tag","type":"string","label":"Small mono tag, empty to hide","default":"Flux TTS / Python"},
   {"id":"photo","type":"string","label":"Cutout photo (transparent PNG), empty for none (a placeholder figure shows with glass or no shape)","default":""},
   {"id":"logo","type":"string","label":"Logo file (dark version = off-white wordmark)","default":"assets/logo/deepgram-logo-2026-dark.svg"},
   {"id":"layout","type":"string","label":"Text side: left or right","default":"left"},
-  {"id":"texture","type":"string","label":"Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber, or an official one like a-pink, c-teal, d-green)","default":"purple"},
+  {"id":"texture","type":"string","label":"Voice Texture: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name","default":"d-pink"},
   {"id":"shape","type":"string","label":"Behind the photo: an official prop (column-03, rock-b2, globe-copper, block-stone...), glass, or empty","default":"column-03"},
-  {"id":"accent","type":"string","label":"Tag dot color","default":"fuchsia"},
+  {"id":"accent","type":"string","label":"Accent: the hero phrase and the tag dot (brand name or hex)","default":"fuchsia"},
   {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35},
   {"id":"seconds","type":"number","label":"Length (a still: keep it short)","default":0.5}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="YouTube thumbnail still (1280x720): felt and grain, a Work Sans headline with the key phrase on a limestone paper strip, a cutout photo in front of an official prop or a glass pane, logo in the corner.">
+<meta name="description" content="YouTube thumbnail still (1280x720): a Voice Texture and grain, a white Work Sans headline with the key phrase in the accent color, a cutout photo in front of an official prop or a card-glass pane, logo in the corner.">
 <meta name="still" content="0.2">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
@@ -27,8 +27,8 @@
   #silhouette { bottom: 0; width: 440px; height: 540px; }
   #headline { top: 0; bottom: 0; width: 680px; display: flex; flex-direction: column; justify-content: center; }
   #hl { font-size: 136px; white-space: pre; color: #FCFAF8; text-shadow: 0 3px 30px rgba(20,16,14,.25); }
-  .hero.paper { position: relative; display: inline-block; padding: 0.08em 0.12em 0.03em; margin: 0.06em -0.04em 0.02em;
-                transform: rotate(-1.6deg); text-shadow: none; color: #1D1D1D; }
+  /* the official tagline look: white type, one phrase in the accent color */
+  .hero { color: inherit; }
   #tag { top: 48px; font: 500 22px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: #FCFAF8;
          display: flex; align-items: center; gap: 12px; }
   #dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
@@ -44,7 +44,7 @@
 <div id="root" data-composition-id="root" data-width="1280" data-height="720" data-start="0">
   <div class="felt"></div>
   <img id="shape" class="shape" alt="">
-  <div id="pane" class="glass"></div>
+  <div id="pane" class="card-glass"></div>
   <div id="ph" class="abs"></div>
   <svg id="silhouette" class="abs" viewBox="0 0 440 540"><circle cx="220" cy="165" r="105" fill="rgba(252,250,248,0.28)"/><path d="M20 540 C20 370 115 300 220 300 C325 300 420 370 420 540 Z" fill="rgba(252,250,248,0.28)"/><text x="220" y="450" text-anchor="middle" font-family="Azeret Mono" font-size="20" fill="rgba(252,250,248,0.75)">photo goes here</text></svg>
   <div id="headline" class="abs"><div id="hl" class="display"></div></div>
@@ -74,9 +74,9 @@ K.ready(() => {
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
   const i = hero ? head.indexOf(hero) : -1
   K.$('#hl').innerHTML = i < 0 ? esc(head)
-    : `${esc(head.slice(0, i))}<span class="hero paper">${esc(hero)}</span>${esc(head.slice(i + hero.length))}`
+    : `${esc(head.slice(0, i))}<span class="hero" data-c="accent">${esc(hero)}</span>${esc(head.slice(i + hero.length))}`
   K.fit('#hl', 680, 520)
-  // the placeholder figure shows only on glass or bare felt; a site shape reads fine on its own
+  // the placeholder figure shows only on glass or a bare texture; a prop reads fine on its own
   if (v.photo || (shape && shape !== 'glass')) K.$('#silhouette').remove()
   if (v.photo) {
     const img = document.createElement('img'); img.src = v.photo; K.$('#ph').appendChild(img)
