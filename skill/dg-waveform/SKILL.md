@@ -22,9 +22,7 @@ bricks) is a **placeholder** until the design team sends real textures. Only the
 
 ## 0. Preflight (one check, a few seconds)
 
-1. `git -C ~/VideoContent/sam-video-tools branch --show-current` must print `feat/waveform`.
-   The tool is parked on that branch. If it prints anything else, stop and tell Sam; do not
-   switch branches yourself, another session may be working there.
+1. `motion/waveform/` exists in the repo (it is on main).
 2. Audio path exists. Any format ffmpeg reads; a video file works too (its audio is used).
 3. Captions only: `DEEPGRAM_API_KEY` in the environment or `sam-video-tools/.env`.
 

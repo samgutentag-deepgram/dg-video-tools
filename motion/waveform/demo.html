@@ -20,7 +20,7 @@
   h1 { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
   .sub { color: var(--muted); margin: 0 0 16px; font-size: 13px; }
   .mono, label span, code, pre { font-family: 'Azeret Mono', ui-monospace, monospace; }
-  label { display: grid; grid-template-columns: 96px 1fr 40px; gap: 8px; align-items: center; margin: 7px 0; font-size: 13px; }
+  label { display: grid; grid-template-columns: 116px 1fr 36px; gap: 8px; align-items: center; margin: 7px 0; font-size: 13px; }
   label span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
   label output { font-size: 12px; text-align: right; color: var(--muted); }
   select, input[type=text] { width: 100%; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; }
@@ -44,6 +44,29 @@
   .tile p { margin: 8px 2px 0; color: #fff; font: 11px 'Azeret Mono', monospace; text-transform: uppercase; letter-spacing: 0.05em; }
   pre { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow-x: auto;
     font-size: 12px; margin: 0; white-space: pre-wrap; word-break: break-all; }
+  /* help: hover or focus any setting for what it does, with small previews of its values */
+  button[data-help]::after { content: '?'; }
+  label span .q, button[data-help]::after { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-left: 4px; border-radius: 50%;
+    border: 1px solid var(--muted); font: 600 9px 'Work Sans', sans-serif; text-transform: none; letter-spacing: 0; vertical-align: 1px; opacity: 0.7; }
+  label:hover span, label:focus-within span { color: var(--ink); }
+  .help { position: fixed; z-index: 10; width: 400px; max-width: calc(100vw - 32px); max-height: calc(100vh - 24px); overflow: auto;
+    background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25); font-size: 13px; display: none; pointer-events: none; }
+  .help.on { display: block; }
+  .help h3 { margin: 0 0 4px; font: 600 13px 'Azeret Mono', monospace; text-transform: uppercase; letter-spacing: 0.04em; }
+  .help p { margin: 0 0 8px; }
+  .help .opts { margin: 0 0 8px; padding: 0; list-style: none; display: grid; gap: 3px; }
+  .help .opts b { font: 600 12px 'Azeret Mono', monospace; }
+  .help .opts li.cur b { color: #E042FF; }
+  .help .meta { color: var(--muted); font-size: 12px; margin: 0 0 4px; }
+  .help .meta code { font-size: 11px; }
+  .help .warn { color: #c2410c; font-size: 12px; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .help .warn { color: #fdba74; } }
+  .help .pv { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin: 10px 0 2px; }
+  .help .pv figure { margin: 0; border-radius: 10px; padding: 6px; background: #3a3d42 center/cover; }
+  .help .pv figure.cur { outline: 2px solid #E042FF; }
+  .help .pv dg-waveform { width: 100%; height: 54px; --dg-pad: 6px; --dg-radius: 8px; }
+  .help .pv figcaption { color: #fff; font: 10px 'Azeret Mono', monospace; text-align: center; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -55,9 +78,9 @@
   <div class="row">
     <button class="primary" id="play">Play</button>
     <button id="mic" aria-pressed="false">Mic</button>
-    <button id="listen" aria-pressed="false" title="Drive scroll/spectrum/level from the playing file">Live from file</button>
+    <button id="listen" aria-pressed="false">Live from file</button>
   </div>
-  <div class="row" title="Settings measured from the official Speak entrance video">
+  <div class="row">
     <button data-preset="glyph">Speak glass glyph</button>
     <button data-preset="card">Voice card dots</button>
   </div>
@@ -116,9 +139,11 @@
   </section>
 </main>
 </div>
+<div class="help" id="help" role="tooltip"></div>
 
 <script src="dg-materials.js"></script>
 <script src="dg-waveform.js"></script>
+<script src="lab-help.js"></script>
 <script>
 const wf = document.getElementById('wf')
 const stage = document.getElementById('stage')
@@ -162,7 +187,7 @@ for (const c of document.querySelectorAll('[data-k]')) {
     snippet()
   }
   c.addEventListener('input', apply)
-  if (c.type === 'range' && out) out.textContent = c.value
+  if (c.type === 'range' && out) out.textContent = c.dataset.k === 'depth' && c.value === '-1' ? 'auto' : c.value
 }
 
 // gallery: all eight materials, mirroring the main waveform frame by frame
@@ -276,6 +301,7 @@ function snippet() {
     `--style ${styleSel.value} --panel ${cliPanel}${sets.length ? ' ' + sets.join(' ') : ''}`
 }
 snippet()
+LabHelp.init({ wf, stage, modeOf: () => styleSel.value })
 </script>
 </body>
 </html>

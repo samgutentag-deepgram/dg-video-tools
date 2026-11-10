@@ -3,7 +3,7 @@
 A real audio waveform drawn as bars, plus captions that light up the word being spoken. The same
 code draws it on a website and in the HyperFrames templates that render it to alpha video.
 
-> **Status: parked, 2026-11-09, on branch `feat/waveform`.** It works and is fine to use, but every
+> **Status: parked, 2026-11-09.** It works and is fine to use, but every
 > textured material is a **placeholder**. Design has the asks
 > (`~/Desktop/design-asks-waveform-materials.md`). Only the two presets, `glyph` and `card`, are
 > matched to the official Speak assets by measurement. See [Picking back up](#picking-back-up).
@@ -16,6 +16,7 @@ For other Claude sessions: the `dg-waveform` skill (`skill/dg-waveform/SKILL.md`
 | `dg-transcript.js` | `<dg-transcript>`: caption lines from a Deepgram transcript, current word highlighted. |
 | `dg-materials.js` | The material swatches, as embedded JPEGs. Generated, don't edit. |
 | `demo.html` | Waveform lab: every option, every material at once, presets, a file or the mic. |
+| `lab-help.js` | The lab's hover help: what each setting does, with live previews of its values. |
 | `transcript-demo.html` | Captions lab: line and page modes over the sample clip. |
 | `tools/waveform.py` | `peaks` writes the data JSON; `render` makes an alpha MOV, with or without captions. |
 | `tools/transcript.py` | Fetches a nova-3 transcript with word timings (`<audio>.transcript.json`). |
