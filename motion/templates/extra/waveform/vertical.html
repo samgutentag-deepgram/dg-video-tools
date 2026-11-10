@@ -1,0 +1,48 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id": "data", "type": "string", "label": "Waveform data from tools/waveform.py peaks", "default": "media/sample.json"},
+  {"id": "audio", "type": "string", "label": "Audio to carry in the MOV, empty for silent", "default": "media/sample.mp3"},
+  {"id": "style", "type": "string", "label": "progress (whole clip, fills as it plays), scroll, spectrum, level", "default": "progress"},
+  {"id": "material", "type": "string", "label": "glass paper clay stone bakelite vinyl copper aluminum", "default": "glass"},
+  {"id": "unplayed", "type": "string", "label": "Bars not yet played: auto, outline, flat, ghost, glass, same, hidden", "default": "auto"},
+  {"id": "brick", "type": "string", "label": "Slab behind the bars: empty for none, match (same material as the bars), or a material name; use panel none and a taller height", "default": ""},
+  {"id": "depth", "type": "number", "label": "How far bars stand out, fraction of bar width; -1 = auto (raised on a brick)", "default": -1},
+  {"id": "panel", "type": "string", "label": "Panel behind the bars: frost or none", "default": "frost"},
+  {"id": "bars", "type": "number", "label": "Number of bars", "default": 28},
+  {"id": "gap", "type": "number", "label": "Gap between bars, fraction of each slot", "default": 0.16},
+  {"id": "radius", "type": "number", "label": "Bar corner radius, fraction of bar width (0.5 = pill)", "default": 0.24},
+  {"id": "align", "type": "string", "label": "center, bottom, top", "default": "center"},
+  {"id": "scale", "type": "string", "label": "Loudness to height: linear, sqrt, db", "default": "linear"},
+  {"id": "gain", "type": "number", "label": "Height multiplier", "default": 1},
+  {"id": "pulse", "type": "number", "label": "Progress style: how much bars near the play point bounce with the voice, 0 = still", "default": 0.8},
+  {"id": "pulse_width", "type": "number", "label": "Bars either side of the play point that bounce", "default": 4},
+  {"id": "playhead", "type": "number", "label": "1 = thin line at the play point", "default": 0},
+  {"id": "tint", "type": "string", "label": "Color washed over glass bars, hex, empty for none", "default": ""},
+  {"id": "width", "type": "number", "label": "Panel width, px", "default": 900},
+  {"id": "height", "type": "number", "label": "Panel height, px", "default": 260},
+  {"id": "cx", "type": "number", "label": "Panel center x, px", "default": 512},
+  {"id": "cy", "type": "number", "label": "Panel center y, px", "default": 1150},
+  {"id": "entrance", "type": "number", "label": "1 = rise in and fade out, 0 = on for the whole clip", "default": 1},
+  {"id": "seconds", "type": "number", "label": "Length, seconds; 0 = the audio length", "default": 0}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="A real waveform of the clip's audio, as bars in a brand material, filling as it plays. Also scroll, spectrum and level styles that move with the voice.">
+<meta name="still" content="5.0">
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="stylesheet" href="style.css">
+<style>#root { width: 1080px; height: 1920px; }</style>
+</head>
+<body>
+<!-- 9:16. Drawing lives in assets/waveform/dg-waveform.js (shared with websites); motion in main.js. -->
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0">
+  <div class="wf-panel abs"><canvas class="wf-canvas"></canvas></div>
+  <audio id="music" data-start="0" data-fade-in="0.02" data-fade-out="0.2"></audio>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/waveform/dg-materials.js"></script>
+<script src="assets/waveform/dg-waveform.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
