@@ -260,6 +260,21 @@ def _headline(image, brand, rules, text, center_y, width, style='flat', grain=0)
       image.alpha_composite(Image.merge('RGBA', (*[Image.new('L', shadow.size, 0)] * 3, shadow)),
                             (box[0] - 30, box[1] - 30))
       image.alpha_composite(chip, box[:2])
+    elif style == 'glass':
+      # the Figma voice-name pill (kit.css .pill-glass): white 20% over a smoked off-black 42%, which
+      # flattens to one gray at 54%, a white 18% hairline, fully rounded, a soft drop shadow
+      size = (box[2] - box[0], box[3] - box[1])
+      radius = size[1] // 2
+      shadow = Image.new('L', (size[0] + 90, size[1] + 90), 0)
+      ImageDraw.Draw(shadow).rounded_rectangle((45, 55, 45 + size[0], 55 + size[1]), radius=radius, fill=255)
+      shadow = shadow.filter(ImageFilter.GaussianBlur(15)).point(lambda v: round(v * 0.28))
+      image.alpha_composite(Image.merge('RGBA', (Image.new('L', shadow.size, 20), Image.new('L', shadow.size, 16),
+                                                 Image.new('L', shadow.size, 14), shadow)), (box[0] - 45, box[1] - 45))
+      pill = Image.new('RGBA', size, (0, 0, 0, 0))
+      ImageDraw.Draw(pill).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), radius=radius,
+                                             fill=(113, 113, 113, 137), outline=(255, 255, 255, 46), width=1)
+      image.alpha_composite(pill, box[:2])
+      ink = color(brand, 'off_white')
     else:
       draw.rounded_rectangle(box, radius=16, fill=(*fill, 245))
     draw.text((width / 2, y + (height - 8) / 2), line, font=font, fill=(*ink, 255), anchor='mm')

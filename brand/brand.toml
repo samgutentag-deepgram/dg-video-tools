@@ -145,7 +145,7 @@ rotate = true               # each short in shorts.toml takes the next one; fals
 grain = 8                   # film grain added to textures and paper, 0 for none
 corner_radius = 36          # the shrunk face's rounded corners
 shadow = { blur = 40, opacity = 0.6, offset_y = 24 }
-headline = "paper"          # "paper" (grain, rough edges, shadow) or "flat" (the plain box)
+headline = "glass"          # "glass" (the official voice-name pill), "paper" (grain, rough edges) or "flat" (plain box)
 card = "glass"              # code pop-over: "glass" (frosted, kit: glass is for info panels) or "dark"
 
 [shorts.look.sources]
