@@ -1,0 +1,5 @@
+*
+!.gitignore
+!sample.mp3
+!sample.json
+!sample.transcript.json

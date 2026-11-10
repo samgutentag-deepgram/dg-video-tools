@@ -8,6 +8,7 @@
     python3 motion/waveform/tools/waveform.py render talk.mp3 --material copper --style progress
     python3 motion/waveform/tools/waveform.py render talk.mp3 --style spectrum --panel none \
         --set bars=24 --set align=bottom
+    python3 motion/waveform/tools/waveform.py render talk.mp3 --preset card --captions
 
 render copies the audio and its data into the template's media/ folder, then runs
 motion/templates/tools/render.py extra/waveform. Output lands in motion/renders/templates/extra/.
@@ -26,6 +27,19 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 MOTION = HERE.parent.parent
 TEMPLATE = MOTION / 'templates' / 'extra' / 'waveform'
+CAPTIONS = MOTION / 'templates' / 'extra' / 'waveform-captions'
+TRANSCRIPT = HERE / 'transcript.py'
+
+# Looks measured from the official Speak video, the same ones as the lab's preset buttons.
+# They set template variables; --material, --panel and --set still win over them.
+PRESETS = {
+    # the outline glass glyph at the start of each chapter: bars that touch, thin rim
+    'glyph': {'material': 'glass-outline', 'panel': 'none', 'bars': 21, 'gap': 0.04, 'radius': 0.16,
+              'min_height': 0.3, 'shadow': 0, 'unplayed': 'auto', 'playhead': 0, 'align': 'center'},
+    # the voice agent card: small white pills with a thin playhead
+    'card': {'material': 'flat', 'panel': 'none', 'bars': 48, 'gap': 0.46, 'radius': 0.5,
+             'min_height': 0.18, 'shadow': 0, 'unplayed': 'same', 'playhead': 1, 'align': 'center'},
+}
 RENDER = MOTION / 'templates' / 'tools' / 'render.py'
 SR = 16000
 
@@ -112,7 +126,8 @@ def cmd_render(a):
     src = Path(a.audio)
     if not src.exists():
         sys.exit(f'no such file: {src}')
-    media = TEMPLATE / 'media'
+    template = CAPTIONS if a.captions else TEMPLATE
+    media = template / 'media'
     media.mkdir(exist_ok=True)
     audio_dst = media / src.name
     if src.resolve() != audio_dst.resolve():
@@ -121,8 +136,27 @@ def cmd_render(a):
     data_dst = media / (src.stem + '.json')
     data_dst.write_text(json.dumps(data, separators=(',', ':')))
 
-    v = {'data': f'media/{data_dst.name}', 'audio': '' if a.silent else f'media/{audio_dst.name}',
-         'material': a.material, 'style': a.style, 'panel': a.panel}
+    v = dict(PRESETS[a.preset]) if a.preset else {}
+    v.update({'data': f'media/{data_dst.name}', 'audio': '' if a.silent else f'media/{audio_dst.name}', 'style': a.style})
+    if a.material or 'material' not in v:
+        v['material'] = a.material or 'glass'
+    if a.panel or 'panel' not in v:
+        v['panel'] = a.panel or 'frost'
+
+    if a.captions:
+        words = Path(a.words) if a.words else src.with_suffix('.transcript.json')
+        if not words.exists():
+            cmd = [sys.executable, str(TRANSCRIPT), str(src), '-o', str(words)]
+            for k in a.keyterm or []:
+                cmd += ['--keyterm', k]
+            print('transcribing', src.name, flush=True)
+            if subprocess.call(cmd) != 0:
+                sys.exit('transcript failed; pass --words with an existing transcript JSON')
+        words_dst = media / (src.stem + '.transcript.json')
+        if words.resolve() != words_dst.resolve():
+            shutil.copyfile(words, words_dst)
+        v['words'] = f'media/{words_dst.name}'
+
     for kv in a.set or []:
         if '=' not in kv:
             sys.exit(f'--set wants key=value, got {kv}')
@@ -132,11 +166,15 @@ def cmd_render(a):
         except json.JSONDecodeError:
             pass
         v[k] = val
-    name = a.name or f'waveform-{src.stem}-{a.style}-{a.material}'
-    cmd = [sys.executable, str(RENDER), 'extra/waveform', '--vars', json.dumps(v), '--name', name]
+    kind = 'captions' if a.captions else 'waveform'
+    name = a.name or f'{kind}-{src.stem}-{a.preset or a.style}-{v["material"]}'
+    target = f'extra/{template.name}'
     if a.vertical:
-        cmd[2] = 'extra/waveform/vertical.html'
-    print('rendering', cmd[2], 'as', name, flush=True)
+        if a.captions:
+            sys.exit('captions are 16:9 only for now')
+        target += '/vertical.html'
+    cmd = [sys.executable, str(RENDER), target, '--vars', json.dumps(v), '--name', name]
+    print('rendering', target, 'as', name, flush=True)
     sys.exit(subprocess.call(cmd))
 
 
@@ -152,10 +190,13 @@ def main():
 
     r = sub.add_parser('render', help='render the waveform for an audio file as an alpha MOV')
     r.add_argument('audio')
-    r.add_argument('--material', default='glass',
-                   help='glass paper clay stone bakelite vinyl copper aluminum')
+    r.add_argument('--preset', choices=sorted(PRESETS), help='glyph (Speak glass outline) or card (voice agent dots)')
+    r.add_argument('--material', help='glass glass-outline flat paper clay stone dark-stone bakelite vinyl copper aluminum')
     r.add_argument('--style', default='progress', help='progress, scroll, spectrum, level')
-    r.add_argument('--panel', default='frost', help='frost or none (glass blur needs footage behind it)')
+    r.add_argument('--panel', help='frost (default) or none; glass blur needs footage behind it')
+    r.add_argument('--captions', action='store_true', help='add Deepgram captions under the waveform (extra/waveform-captions)')
+    r.add_argument('--words', help='captions: an existing transcript JSON; default <audio>.transcript.json, fetched if missing')
+    r.add_argument('--keyterm', action='append', help='captions: a term to spell right, e.g. Deepgram (repeatable)')
     r.add_argument('--set', action='append', help='any other template variable, key=value (repeatable)')
     r.add_argument('--silent', action='store_true', help='leave the audio out of the MOV')
     r.add_argument('--vertical', action='store_true', help='9:16 composition')
