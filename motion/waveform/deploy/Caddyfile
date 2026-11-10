@@ -1,0 +1,11 @@
+:8080 {
+	handle /healthz {
+		respond "ok"
+	}
+
+	handle {
+		root * /srv
+		header Cache-Control no-cache
+		file_server
+	}
+}
