@@ -7,3 +7,6 @@ __pycache__/
 brand/textures/
 brand/site/
 brand/official/
+
+# per-template links to outside media (render.py link_media)
+motion/templates/*/*/media/

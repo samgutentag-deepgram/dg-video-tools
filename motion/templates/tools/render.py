@@ -16,6 +16,7 @@ Writes to motion/renders/templates/<category>/:
 Only numpy, Pillow and ffmpeg, which are already installed. Telemetry stays off.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -145,6 +146,26 @@ def previews(mov, base, still_at, vertical):
             'still_frame': still_frame, 'still_alpha_max': alpha_max, 'single': single}
 
 
+def link_media(variables, tdir):
+    """A variable that names a file outside the template (an absolute or ~ path, like a screenshot or
+    a talking-head clip) is linked into <template>/media/ and passed as media/<name>, because the
+    render only serves files from inside the template folder. media/ is gitignored."""
+    out = {}
+    for k, val in variables.items():
+        if isinstance(val, str) and val.strip() and (val.startswith('/') or val.startswith('~')):
+            src = Path(val).expanduser()
+            if src.is_file():
+                media = tdir / 'media'
+                media.mkdir(exist_ok=True)
+                tag = hashlib.sha1(str(src.resolve()).encode()).hexdigest()[:10]
+                link = media / f'{tag}{src.suffix.lower()}'
+                if not link.exists():
+                    link.symlink_to(src.resolve())
+                val = f'media/{link.name}'
+        out[k] = val
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('template', help='e.g. intro/glass-title or lower-third/glass-bar/vertical.html')
@@ -166,6 +187,8 @@ def main():
     base = out_dir / name
     mov = base.with_suffix('.mov')
 
+    if args.vars:
+        args.vars = json.dumps(link_media(json.loads(args.vars), tdir))
     cmd = ['npx', 'hyperframes', 'render', str(tdir), '--format', 'mov', '--fps', FPS, '--quiet', '-o', str(mov)]
     if vertical:
         cmd += ['-c', comp.name]

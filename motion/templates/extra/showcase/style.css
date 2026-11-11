@@ -1,0 +1,33 @@
+/* showcase: a full-screen insert. The talking head behind it blurs (when `backdrop` is given the
+   template blurs that clip itself; otherwise a smoked layer covers the frame and Resolve blurs the
+   face track under it). A centered official card glass frame holds a screenshot, an inset video or
+   a longer quote. */
+#bd, #bd video, #bd img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#bd { overflow: hidden; }
+#bd > * { transform: scale(1.08); }
+#smoke { position: absolute; inset: 0; background: rgba(29,29,29,0.55); }
+#tint { position: absolute; inset: 0; mix-blend-mode: soft-light; opacity: 0.55; background-size: cover; background-position: center; }
+
+#frame { position: absolute; color: #FCFAF8; border-radius: 26px; padding: 28px;
+  background: linear-gradient(rgba(255,255,255,0.05), rgba(255,255,255,0.05)), rgba(29,29,29,0.62);
+  box-shadow: 0 2px 4px rgba(20,16,14,0.18), 0 40px 110px rgba(20,16,14,0.45); }
+#media { position: relative; border-radius: 14px; overflow: hidden; background: #111; }
+#media img, #media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+#media .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font: 500 40px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(252,250,248,0.45);
+  border: 2px dashed rgba(252,250,248,0.25); border-radius: 14px; }
+.kick { font: 500 24px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; display: flex; align-items: center; gap: 14px; color: rgba(252,250,248,0.86); }
+.kick .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+#top { margin: 4px 6px 22px; }
+#cap { font: 500 26px var(--mono); color: rgba(252,250,248,0.78); margin: 22px 6px 2px; }
+
+/* quote mode */
+#frame.quote { padding: 80px 90px 70px; }
+#mark { font-size: 170px; line-height: 0.6; height: 70px; margin-bottom: 6px; }
+#quote { font-size: 84px; color: #FCFAF8; }
+#who { display: flex; align-items: center; gap: 18px; margin-top: 46px; }
+#rule { display: inline-block; width: 52px; height: 2px; transform-origin: 0 50%; flex: none; }
+#attr { font: 500 28px var(--mono); letter-spacing: 0.04em; color: rgba(252,250,248,0.86); }
+.ln { overflow: hidden; }
+.ln > span { display: inline-block; white-space: nowrap; }
+.display .ln { padding: 0.06em 0 0.12em; margin-bottom: -0.18em; }

@@ -153,9 +153,10 @@ The finished MOV lands in `motion/renders/templates/<category>/<name>.mov`.
   (`outro/brand-card` props look, `transition/stone-fall`, `popover/quote-card`, `extra/thumbnail`)
   take the official names above. Put photo files inside `motion/templates/` (for example
   `motion/templates/assets/photos/sam.png`, gitignore it if it is large) and pass the path
-  relative to the template folder, like `assets/photos/sam.png`. Keep files under
-  `motion/templates/`: the renderer serves the template folder, and absolute paths were not
-  tested.
+  relative to the template folder, like `assets/photos/sam.png`. Or pass an absolute or `~` path:
+  `render.py` links any outside file into the template's gitignored `media/` folder first, because
+  the renderer only serves the template folder. (`npx hyperframes render` run directly does not do
+  this, so link the file in yourself.)
 - **Music**: `music`, `music_offset` (where to start in the track), `music_volume`. Off by
   default: title-card and brand-card render picture only, with no audio track. Set `music` (for
   example `assets/music/prettyjohn1-no-copyright-music-591301.mp3` at `music_offset` 5.15, where
@@ -671,6 +672,42 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `fill` | off_white | Fill color (brand name or hex) |
 | `accent` | fuchsia | Leading dot color |
 | `y` | 286 | Bar top, px (the safe rectangle starts at 270) |
+
+**`extra/showcase`** (16:9 `index.html`, 9:16 `vertical.html`). Showcase, 16:9: a full-screen insert for a screenshot, an inset video or a longer quote. The talking head behind it blurs and darkens (pass backdrop, or blur the face track in Resolve under the alpha render), a centered official card glass frame lifts in, and it all reverses at the end.
+
+Text slots (the default text is the slot name, so a render with no text shows which is which):
+
+| Slot | Shows by default | How much fits |
+|---|---|---|
+| `label` | Label | one short line |
+| `caption` | Caption | one line; shrinks to fit |
+| `quote` | Quote | one or two sentences |
+| `attribution` | Attribution | a name and a few words |
+
+| Variable | Default | What it does |
+|---|---|---|
+| `mode` | auto | What the frame holds: auto (from the media file: image or video), image, video, or quote. With no media and no mode, it shows an empty Media placeholder |
+| `media` |  | Screenshot or inset video: a file path (absolute paths are linked in by render.py), empty for the placeholder |
+| `media_start` | 0 | Inset video: start this far into the clip, seconds |
+| `media_audio` | 0 | Inset video: 1 keeps its sound, 0 mutes it |
+| `fit` | contain | Media fit in its box: contain (whole picture, letterboxed) or cover (fill and crop) |
+| `aspect` | 16:9 | Media box shape, like 16:9, 4:3, 1:1 or 9:16 |
+| `media_width` | 1280 | 16:9 only: media box width, px (the height follows aspect, capped at 740) |
+| `label` | Label | Mono dot kicker above, empty to hide |
+| `caption` | Caption | Mono line under the media, empty to hide |
+| `quote` | Quote | Quote mode: the quote (wraps and shrinks to fit) |
+| `attribution` | Attribution | Quote mode: who said it, empty to hide |
+| `backdrop` |  | The talking-head clip (or a still) to blur behind the frame; empty renders alpha over footage with a smoked layer (blur the face clip in Resolve for the same span) |
+| `backdrop_start` | 0 | Backdrop clip in-point, seconds |
+| `blur` | 36 | Backdrop blur, px |
+| `dim` | 0.55 | Smoked layer strength 0 to 1 when there is no backdrop |
+| `texture` |  | Voice Texture background instead of footage (a to d with pink, teal, amber, green or rose), empty for none; ignored when backdrop is set |
+| `grain` | 0.35 | Grain strength 0 to 1 (with a texture background) |
+| `accent` | fuchsia | Kicker dot and quote mark color |
+| `prop` |  | Official prop behind a corner of the frame, by name, auto to pick by prop_seed, auto:<pool>, empty for none |
+| `prop_seed` | 1 | Which prop auto picks |
+| `center_y` | 900 | 9:16 only: frame center, px |
+| `seconds` | 8 | On screen, seconds (blur in and out included) |
 
 **`extra/thumbnail`** (1280x720 `index.html`). YouTube thumbnail still (1280x720): a Voice Texture and grain, a white Work Sans headline with the key phrase in the accent color, a cutout photo in front of an official prop or a card-glass pane, logo in the corner.
 

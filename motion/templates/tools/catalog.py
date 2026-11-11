@@ -26,7 +26,7 @@ def parse(html):
 NOT_TEXT = {'look', 'accent', 'texture', 'shapes', 'shape', 'prop', 'slab', 'globe', 'logo', 'music', 'photo', 'avatar',
             'color', 'voice', 'kind', 'style', 'layout', 'data', 'words', 'audio', 'material', 'unplayed', 'brick',
             'panel', 'align', 'scale', 'tint', 'active', 'fill', 'kind_color', 'ok_color', 'direction', 'chapters',
-            'highlight'}
+            'highlight', 'mode', 'media', 'fit', 'aspect', 'backdrop'}
 # how much fits, by slot name; anything else is a short line
 LENGTH = {
     'title': 'a few words; wraps to 3 balanced lines, then shrinks', 'headline': 'a few words; wraps to 3 lines',
@@ -36,7 +36,7 @@ LENGTH = {
     'command': 'one command; shrinks to fit, never wraps', 'output': 'one line', 'url': 'a URL; shrinks to fit',
     'breadcrumb': 'parts split by /', 'links': 'one link per \\n', 'descriptor': 'a few words',
     'before_value': 'a few words', 'after_value': 'a few words', 'text': 'a sentence; shown a few words at a time',
-    'labels': 'section names split by |', 'role': 'one line', 'company': 'one or two words', 'hero': 'a phrase from the headline',
+    'labels': 'section names split by |', 'caption': 'one line; shrinks to fit', 'role': 'one line', 'company': 'one or two words', 'hero': 'a phrase from the headline',
 }
 
 

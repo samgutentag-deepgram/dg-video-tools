@@ -702,5 +702,60 @@
     "vars": {
       "voice": "haley"
     }
+  },
+  {
+    "template": "extra/showcase",
+    "name": "showcase-slots"
+  },
+  {
+    "template": "extra/showcase",
+    "name": "showcase-screenshot",
+    "still": 3,
+    "vars": {
+      "media": "samples/waveform-lab.jpg",
+      "label": "Waveform lab",
+      "caption": "localhost:8790/waveform/demo.html",
+      "backdrop": "/Users/samgutentag/Movies/Elgato Studio/Elgato Studio 2026-11-10_14-16-13.mov",
+      "backdrop_start": 40,
+      "prop": "auto",
+      "prop_seed": 3
+    }
+  },
+  {
+    "template": "extra/showcase",
+    "name": "showcase-video",
+    "still": 4,
+    "vars": {
+      "media": "/Users/samgutentag/VideoContent/brand-official/02-speak-intro-bumper/Deepgram_IntroBumper_Clean.mp4",
+      "label": "Inset video",
+      "caption": "Deepgram_IntroBumper_Clean.mp4",
+      "backdrop": "/Users/samgutentag/Movies/Elgato Studio/Elgato Studio 2026-11-10_14-16-13.mov",
+      "backdrop_start": 60
+    }
+  },
+  {
+    "template": "extra/showcase",
+    "name": "showcase-quote",
+    "still": 4,
+    "vars": {
+      "mode": "quote",
+      "quote": "The first byte of audio is the only latency your user ever hears, so that is the number to watch.",
+      "attribution": "Sam Gutentag, building a voice agent",
+      "label": "",
+      "texture": "b-teal",
+      "prop": "auto",
+      "prop_seed": 5
+    }
+  },
+  {
+    "template": "extra/showcase/vertical.html",
+    "name": "showcase-vertical",
+    "still": 3,
+    "vars": {
+      "media": "samples/waveform-lab.jpg",
+      "label": "Waveform lab",
+      "caption": "localhost:8790",
+      "texture": "d-pink"
+    }
   }
 ]
