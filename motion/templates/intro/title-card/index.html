@@ -1,21 +1,22 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id":"title","type":"string","label":"Title, one line per \\n","default":"Stream TTS\nin 10 lines"},
-  {"id":"kicker","type":"string","label":"Small mono line above the title, empty to hide","default":"Episode 03"},
-  {"id":"accent","type":"string","label":"Kicker dot color (brand name or hex)","default":"off_white"},
-  {"id":"title_seconds","type":"number","label":"How long the title holds before the logo, seconds","default":2.6},
-  {"id":"logo","type":"number","label":"1 = end on the official logo animation, 0 = title only","default":1},
-  {"id":"logo_seconds","type":"number","label":"How much of the logo animation to play, seconds (it builds in 1.2 s, then holds)","default":3},
-  {"id":"logo_sting","type":"number","label":"1 = the logo animation sound under the logo, 0 = silent","default":1},
-  {"id":"texture","type":"string","label":"Voice Texture: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty for transparent","default":"d-pink"},
-  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35},
-  {"id":"music","type":"string","label":"Music under the title, empty for none","default":""},
-  {"id":"music_offset","type":"number","label":"Start this far into the track, seconds","default":0},
-  {"id":"music_volume","type":"number","label":"Music gain (1 = as is)","default":0.9}
+  {"id": "title", "type": "string", "label": "Title, centered, up to 3 lines: wraps on its own, or break with \\n. Best under 30 characters", "default": "Title"},
+  {"id": "kicker", "type": "string", "label": "Small mono line above the title, like Episode 03; empty to hide", "default": "Kicker"},
+  {"id": "accent", "type": "string", "label": "Kicker dot color (brand name or hex)", "default": "off_white"},
+  {"id": "title_seconds", "type": "number", "label": "How long the title holds before the logo, seconds", "default": 2.6},
+  {"id": "logo", "type": "number", "label": "1 = end on the official logo animation, 0 = title only", "default": 1},
+  {"id": "logo_seconds", "type": "number", "label": "How much of the logo animation to play, seconds (it builds in 1.2 s, then holds)", "default": 3},
+  {"id": "logo_sting", "type": "number", "label": "1 = the logo animation sound under the logo, 0 = silent (default: our generated bumpers are picture only)", "default": 0},
+  {"id": "texture", "type": "string", "label": "Voice Texture: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty for transparent", "default": "d-pink"},
+  {"id": "grain", "type": "number", "label": "Grain strength 0 to 1 (0 = off)", "default": 0.35},
+  {"id": "wobble", "type": "number", "label": "How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong", "default": 0.35},
+  {"id": "music", "type": "string", "label": "Music file, empty for none (default: picture only, no audio track; svt or a person can set one)", "default": ""},
+  {"id": "music_offset", "type": "number", "label": "Start this far into the track, seconds", "default": 0},
+  {"id": "music_volume", "type": "number", "label": "Music gain (1 = as is)", "default": 0.9}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Episode title on a Voice Texture, centered white type with no panel, then Mac's logo animation alone in the center, with its sting. The official look: type straight on the texture, the wordmark as the last beat.">
+<meta name="description" content="The default intro. Episode title on a Voice Texture, centered white type with no panel, then Mac's logo animation alone in the center. Picture only by default (no music, no sting). The official look: type straight on the texture, the wordmark as the last beat.">
 <meta name="still" content="1.6">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
@@ -41,7 +42,6 @@
   <video id="logo-anim" src="assets/official/logo/logo-white.webm" data-start="2.8" muted playsinline></video>
   <div class="grain"></div>
   <audio id="music" src="" data-start="0" data-fade-in="0.05" data-fade-out="0.6"></audio>
-  <audio id="sting" src="assets/official/logo/logo-sting.wav" data-start="2.8"></audio>
 </div>
 <script src="assets/gsap.min.js"></script>
 <script src="assets/kit.js"></script>
@@ -52,7 +52,7 @@ K.ready(() => {
   K.text('#kick', v.kicker)
   if (!v.kicker) K.$('#kicker').remove()
   const title = K.$('#title')
-  const lines = String(v.title).replace(/\\n/g, '\n').split('\n').slice(0, 3).map(t => {
+  const lines = K.wrapLines(v.title, title, 1500, 3).slice(0, 3).map(t => {
     const line = document.createElement('div')
     line.className = 'line'
     const s = document.createElement('span')
@@ -72,10 +72,11 @@ K.ready(() => {
   const logoAt = TT + 0.15
   const T = withLogo ? logoAt + Number(v.logo_seconds) : TT
   if (withLogo) K.logoEnd(v, logoAt)
-  else { K.$('#logo-anim').remove(); K.$('#sting').remove() }
+  else { K.$('#logo-anim').remove(); K.$('#sting')?.remove() }
 
   const tl = gsap.timeline({ paused: true })
   K.felt(tl, v, T)
+  K.wobble(tl, v, T, 0.35)
   K.grain(tl, v, T)
   tl.fromTo('#kicker', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out }, 0.25)
   tl.fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.12 }, 0.35)

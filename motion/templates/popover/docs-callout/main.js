@@ -64,10 +64,10 @@ function build(v) {
   const i = hi ? ex.indexOf(hi) : -1
   K.$('#excerpt').innerHTML = i < 0 ? esc(ex)
     : `${esc(ex.slice(0, i))}<span class="mark">${esc(hi)}</span>${esc(ex.slice(i + hi.length))}`
-  if (v.breadcrumb) K.fit('#crumb', inner)
-  K.fit('#heading', inner, K.vertical ? 300 : 200)
-  K.fit('#excerpt', inner, K.vertical ? 320 : 200)
-  if (v.url) K.fit('#url', inner - 34)
+  if (v.breadcrumb) K.fit('#crumb', inner, 0, 14)
+  K.fit('#heading', inner, K.vertical ? 300 : 200, 34)
+  K.fit('#excerpt', inner, K.vertical ? 320 : 200, 22)
+  if (v.url) K.fit('#url', inner - 34, 0, 14)
   const rows = lines(K.$('#heading'))
   // the marker is a background on the inline phrase, so it follows the phrase across a line wrap;
   // painted here because runtime colors do not reach the frames through CSS variables
@@ -83,6 +83,8 @@ function build(v) {
 
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
+  // an official prop behind the corner: v.prop by name, `auto` picks by v.prop_seed, '' for none
+  K.cornerProp(card, v, tl)
   tl.fromTo(card, { opacity: 0, y: 60, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: K.EASE.out }, 0)
   if (v.breadcrumb) tl.fromTo('#crumb', { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.6, ease: K.EASE.out }, 0.25)
   tl.fromTo(rows, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.12 }, 0.3)

@@ -25,7 +25,7 @@
 #foot { display: flex; align-items: center; gap: 14px; margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(29,29,29,0.14); }
 .glass #foot { border-top-color: rgba(252,250,248,0.22); }
 #page { width: 20px; height: 26px; flex: none; }
-#url { font: 500 22px var(--mono); white-space: nowrap; }
+#url { font: 500 22px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .v #heading { font-size: 86px; }
 .v #excerpt { font-size: 42px; }
 .v #url { font-size: 26px; }

@@ -33,8 +33,19 @@ function build(v) {
   const place = (sel, [x, y]) => { const el = K.$(sel); el.style.left = x + 'px'; el.style.top = y + 'px'; return el }
   place('#rock', L.rock)
   place('#slab', L.slab)
-  if (Number(v.rock) !== 1) K.$('#rock').remove()
-  if (v.slab) K.$('#slab img').src = v.slab
+  // rock: 1 = the Figma rock (a crop of the paper-shape sheet), 0 or empty = none, or any official
+  // paper shape or prop by name (rock-a6, column-02 ...), multiplied over the fill the same way
+  const rockv = String(v.rock == null ? '1' : v.rock).trim()
+  if (rockv === '0' || rockv === '' || rockv === 'none') K.$('#rock').remove()
+  else if (rockv !== '1') {
+    const src = K.prop(rockv === 'auto' ? 'auto:rock' : rockv, v.prop_seed, 3)
+    K.$('#rock').innerHTML = `<div class="turn"><img alt="" src="${src}" style="width: 560px; max-width: none;"></div>`
+  }
+  // props by name (soundbar-stone, globe-copper ...), a path, or auto (auto picks a sound bar for the
+  // slab and a globe for the globe, by prop_seed); empty for none
+  const slab = K.prop(v.slab === 'auto' ? 'auto:soundbar' : v.slab, v.prop_seed, 1)
+  const globe = K.prop(v.globe === 'auto' ? 'auto:globe' : v.globe, v.prop_seed, 2)
+  if (slab) K.$('#slab img').src = slab
   else K.$('#slab').remove()
 
   // the globe is not part of the band, so the band does not crop it; the clip box ends at the band's
@@ -45,7 +56,7 @@ function build(v) {
   clip.style.top = (top - 400) + 'px'
   clip.style.height = (400 + 182) + 'px'
   clip.style.overflow = 'hidden'
-  if (v.globe) { K.$('#globe').src = v.globe; place('#globe', [L.globe[0], 400 + L.globe[1]]) }
+  if (globe) { K.$('#globe').src = globe; place('#globe', [L.globe[0], 400 + L.globe[1]]) }
   else clip.remove()
 
   K.text('#name > span', v.name)
@@ -55,15 +66,39 @@ function build(v) {
   if (!v.title) K.$('#title').remove()
   if (!v.company) K.$('#company').remove()
   if (!v.title && !v.company) K.$('#meta').remove()
-  K.fit('#name > span', L.textMax)
-  if (K.$('#meta')) K.fit('#meta > span', L.textMax)
+  // Long text: shrink to a floor first, then wrap onto a second line (balanced) inside the column
+  const maxW = Number(v.width) > 0 ? Math.min(Number(v.width), L.textMax) : L.textMax
+  const fitOrWrap = (sel, floor) => {
+    const el = K.$(sel)
+    K.fit(el, maxW, 0, floor)
+    if (el.getBoundingClientRect().width > maxW + 1) {
+      // two lines: a normal line height and no cap trim, so the lines and the next row don't overlap
+      Object.assign(el.style, { whiteSpace: 'normal', width: maxW + 'px', lineHeight: '1', textBox: 'none' })
+      Object.assign(el.parentElement.style, { paddingBottom: '0.06em', marginBottom: '0.12em' })
+    }
+  }
+  fitOrWrap('#name > span', K.vertical ? 46 : 50)
+  if (K.$('#meta')) fitOrWrap('#meta > span', 20)
+  // two-line text needs a taller band: grow it upward from the bottom edge
+  const need = K.$('#text').offsetHeight + 70
+  if (need > 182) {
+    const extra = need - 182
+    band.style.height = need + 'px'
+    band.style.top = (top - extra) + 'px'
+    K.$('#fill').style.top = (-461 + extra / 2) + 'px'
+    clip.style.top = (top - extra - 400) + 'px'
+    clip.style.height = (400 + 182 + extra) + 'px'
+    for (const sel of ['#rock', '#slab']) { const el = K.$(sel); if (el) el.style.top = (parseFloat(el.style.top) + extra) + 'px' }
+    if (globe) K.$('#globe').style.top = (400 + L.globe[1]) + 'px'
+  }
 
   const T = Number(v.seconds)
   const lines = K.$$('#text > .ln > span')
   const props = ['#slab', '#globe'].filter(s => K.$(s))
+  const bandH = band.offsetHeight
   const tl = gsap.timeline({ paused: true })
   // in: the band rises from below its bottom edge, the props settle a beat later, the lines follow
-  tl.fromTo(band, { y: 182 }, { y: 0, duration: 0.8, ease: K.EASE.out }, 0)
+  tl.fromTo(band, { y: bandH }, { y: 0, duration: 0.8, ease: K.EASE.out }, 0)
   tl.fromTo('#fill', { scale: 1.06 }, { scale: 1, duration: T, ease: 'none' }, 0)
   if (K.$('#rock')) tl.fromTo('#rock', { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: K.EASE.out }, 0.15)
   if (props.length) tl.fromTo(props, { y: 120 }, { y: 0, duration: 0.9, ease: K.EASE.soft, stagger: 0.08 }, 0.3)
@@ -71,6 +106,6 @@ function build(v) {
   // out: the same moves in reverse, lines first, then the props, then the band
   tl.to(lines, { yPercent: 115, duration: 0.35, ease: K.EASE.in, stagger: 0.05 }, T - 0.8)
   if (props.length) tl.to(props, { y: 240, duration: 0.45, ease: K.EASE.in, stagger: 0.05 }, T - 0.7)
-  tl.to(band, { y: 182, duration: 0.45, ease: K.EASE.in }, T - 0.5)
+  tl.to(band, { y: bandH, duration: 0.45, ease: K.EASE.in }, T - 0.5)
   return tl
 }

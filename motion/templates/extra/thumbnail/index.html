@@ -1,16 +1,17 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id":"headline","type":"string","label":"Headline, 2 to 5 words (\\n for a line break)","default":"Stream TTS\\nin 10 lines"},
-  {"id":"hero","type":"string","label":"Word or phrase in the headline set in the accent color, the official tagline look (one line of it)","default":"10 lines"},
-  {"id":"tag","type":"string","label":"Small mono tag, empty to hide","default":"Flux TTS / Python"},
-  {"id":"photo","type":"string","label":"Cutout photo (transparent PNG), empty for none (a placeholder figure shows with glass or no shape)","default":""},
-  {"id":"logo","type":"string","label":"Logo file (dark version = off-white wordmark)","default":"assets/logo/deepgram-logo-2026-dark.svg"},
-  {"id":"layout","type":"string","label":"Text side: left or right","default":"left"},
-  {"id":"texture","type":"string","label":"Voice Texture: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name","default":"d-pink"},
-  {"id":"shape","type":"string","label":"Behind the photo: an official prop (column-03, rock-b2, globe-copper, block-stone...), glass, or empty","default":"column-03"},
-  {"id":"accent","type":"string","label":"Accent: the hero phrase and the tag dot (brand name or hex)","default":"fuchsia"},
-  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35},
-  {"id":"seconds","type":"number","label":"Length (a still: keep it short)","default":0.5}
+  {"id": "headline", "type": "string", "label": "Headline, 2 to 5 words (\\n for a line break)", "default": "Headline with Hero"},
+  {"id": "hero", "type": "string", "label": "Word or phrase in the headline set in the accent color, the official tagline look (one line of it)", "default": "Hero"},
+  {"id": "tag", "type": "string", "label": "Small mono tag, empty to hide", "default": "Tag"},
+  {"id": "photo", "type": "string", "label": "Cutout photo (transparent PNG), empty for none (a placeholder figure shows with glass or no shape)", "default": ""},
+  {"id": "logo", "type": "string", "label": "Logo file (dark version = off-white wordmark)", "default": "assets/logo/deepgram-logo-2026-dark.svg"},
+  {"id": "layout", "type": "string", "label": "Text side: left or right", "default": "left"},
+  {"id": "texture", "type": "string", "label": "Voice Texture: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name", "default": "d-pink"},
+  {"id": "shape", "type": "string", "label": "Official prop beside the headline, by name (column-03, globe-copper, speaker-clay ...), auto to pick by prop_seed, auto:<pool> for one pool, glass for a glass pane instead, empty for none", "default": "column-03"},
+  {"id": "accent", "type": "string", "label": "Accent: the hero phrase and the tag dot (brand name or hex)", "default": "fuchsia"},
+  {"id": "grain", "type": "number", "label": "Grain strength 0 to 1 (0 = off)", "default": 0.35},
+  {"id": "prop_seed", "type": "number", "label": "Which prop auto picks: any whole number, the same number always gives the same prop", "default": 1},
+  {"id": "seconds", "type": "number", "label": "Length (a still: keep it short)", "default": 0.5}
 ]'>
 <head>
 <meta charset="utf-8">
@@ -66,7 +67,7 @@ K.ready(() => {
   else {
     K.$('#pane').remove()
     if (shape) {
-      K.$('#shape').src = K.shape(shape)
+      K.$('#shape').src = K.prop(shape, v.prop_seed, 0)
     } else K.$('#shape').remove()
   }
   const head = String(v.headline).replace(/\\n/g, '\n')

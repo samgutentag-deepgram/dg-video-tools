@@ -1,11 +1,13 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id":"texture","type":"string","label":"Voice Texture: a to d with pink, teal, amber, green or rose (d-green), or an old felt name","default":"d-green"},
-  {"id":"shapes","type":"string","label":"Official props, comma separated, along the leading edge (reversed on the trailing edge)","default":"rock-a2,column-03,globe-stone,block-stone,rock-b9,block-paper"},
-  {"id":"direction","type":"string","label":"Travel direction: down or up","default":"down"},
-  {"id":"seed","type":"number","label":"Placement and tumble seed","default":4},
-  {"id":"seconds","type":"number","label":"Length, seconds (full cover at the midpoint)","default":1.3},
-  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35}
+  {"id": "texture", "type": "string", "label": "Voice Texture: a to d with pink, teal, amber, green or rose (d-green), or an old felt name", "default": "d-green"},
+  {"id": "shapes", "type": "string", "label": "Props along the curtain edges: a set (stones, copper, glass, warm, objects, columns, mixed), or official props by name, comma separated (rock-a2,globe-copper,speaker-clay ...); auto picks one by prop_seed", "default": "stones"},
+  {"id": "direction", "type": "string", "label": "Travel direction: down or up", "default": "down"},
+  {"id": "seed", "type": "number", "label": "Placement and tumble seed", "default": 4},
+  {"id": "prop_seed", "type": "number", "label": "Which props auto picks: any whole number, the same number always gives the same props", "default": 1},
+  {"id": "wobble", "type": "number", "label": "How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong", "default": 0},
+  {"id": "seconds", "type": "number", "label": "Length, seconds (full cover at the midpoint)", "default": 1.3},
+  {"id": "grain", "type": "number", "label": "Grain strength 0 to 1 (0 = off)", "default": 0.35}
 ]'>
 <head>
 <meta charset="utf-8">
@@ -34,7 +36,8 @@ K.ready(() => {
   const v = K.vars()
   const sign = String(v.direction || 'down').toLowerCase() === 'up' ? -1 : 1
   K.$('.felt').style.backgroundImage = `url("assets/textures/${v.texture || 'green'}-wide.png")`
-  const names = String(v.shapes).split(',').map(s => s.trim()).filter(Boolean)
+  // a set name, or official props by name; auto entries pick by prop_seed
+  const names = K.props(v.shapes, v.prop_seed)
   const r = K.rng(v.seed)
   const panel = K.$('#panel')
   const PH = 1780
@@ -83,6 +86,7 @@ K.ready(() => {
     for (let t = 0; t < T; t += 1 / 12) tl.set(grains, { x: Math.round(rg() * 60 - 30), y: Math.round(rg() * 60 - 30) }, t)
   }
 
+  K.wobble(tl, v, T, 0)
   K.done(tl, T)
   window.__timelines = window.__timelines || {}
   window.__timelines['root'] = tl

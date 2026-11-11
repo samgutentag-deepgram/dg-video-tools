@@ -14,7 +14,7 @@ TEMPLATES = HERE.parent
 OUT_ROOT = TEMPLATES.parent / 'renders' / 'templates'
 
 CATEGORIES = [
-    ('intro', 'Intro bumpers', '2 to 4 s, picture and music. Alpha MOV carries the music track; mute it in Resolve to use the picture alone.'),
+    ('intro', 'Intro bumpers', 'title-card is the default intro: your episode title on a Voice Texture, then the logo animation. The two official Speak bumpers below were made for the Speak event; use them only when asked for by name (svt cue: intro: official bumper).'),
     ('outro', 'Outro bumpers', 'Short outros, plus end-screen versions that hold 20 s with clear boxes for the YouTube end-screen elements.'),
     ('lower-third', 'Lower thirds', 'Name and title, plus topic or link variants. 16:9 and 9:16.'),
     ('popover', 'Pop-overs', 'Callouts that are not code: stat, quote, link, terminal one-liner, tip or warning, docs pointer.'),
@@ -86,14 +86,70 @@ def official(key):
 <article class="card">
   <video src="official/{esc(c['name'])}.mp4" loop muted playsinline controls preload="none"></video>
   <div class="body">
-    <h3>{esc(c['name'])} <span class="tag">16:9</span> <span class="tag">official, use as is</span></h3>
+    <h3>{esc(c['name'])} <span class="tag">16:9</span> <span class="tag">Official Speak bumper, use only when asked for by name</span></h3>
     <p>{esc(c['description'])}</p>
     <p class="files"><a href="official/{esc(c['name'])}.mov">ProRes master</a> (local only)</p>
   </div>
 </article>''')
     if not cards:
         return ''
-    return f'<h3 class="style">official <span class="count">{len(cards)}</span></h3><div class="grid">{"".join(cards)}</div>'
+    return f'<h3 class="style">official Speak bumper <span class="count">{len(cards)}</span></h3><div class="grid">{"".join(cards)}</div>'
+
+
+REF_TEXTURES = ['a', 'b', 'c', 'd']
+REF_COLORS = ['pink', 'teal', 'amber', 'green', 'rose']
+ALIASES = {'purple': 'd-pink', 'violet': 'c-pink', 'magenta': 'a-pink', 'teal': 'b-teal', 'mint': 'd-teal',
+           'green': 'd-green', 'amber': 'd-amber', 'dusk': 'a-rose'}
+
+
+def thumb(src, dst, width):
+    """A small PNG of src for the reference tabs, rebuilt only when src is newer."""
+    from PIL import Image
+    if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
+        return
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    im = Image.open(src)
+    im.thumbnail((width, width * 4))
+    im.save(dst)
+
+
+def reference():
+    """Two reference tabs: the 20 official Voice Textures (the texture variable) and every official prop
+    (prop, shape, shapes, slab, globe), each with the exact name to type."""
+    tex_dir = TEMPLATES.parent.parent / 'brand' / 'textures'
+    shapes_dir = TEMPLATES.parent.parent / 'brand' / 'official' / 'shapes'
+    out = []
+    cards = []
+    for i in REF_TEXTURES:
+        for c in REF_COLORS:
+            name = f'{i}-{c}'
+            src = tex_dir / f'{name}-wide.png'
+            if not src.exists():
+                continue
+            thumb(src, OUT_ROOT / 'reference' / 'textures' / f'{name}.png', 480)
+            alias = ', '.join(k for k, v in ALIASES.items() if v == name)
+            cards.append(f'<article class="card still"><img src="reference/textures/{esc(name)}.png" alt="" loading="lazy">'
+                         f'<div class="body"><h3><code>{esc(name)}</code></h3>'
+                         + (f'<p class="files">old name: {esc(alias)}</p>' if alias else '') + '</div></article>')
+    if cards:
+        out.append(('colors', 'Colors', 'Every official Voice Texture. Pass the name as texture, like texture d-pink. Images a to d, five colorways each. The old felt names still work and map to the one shown.', f'<div class="grid ref">{"".join(cards)}</div>'))
+    if shapes_dir.is_dir():
+        groups = {}
+        for src in sorted(shapes_dir.glob('*.png')):
+            n = src.stem
+            g = ('globe' if n.startswith('globe') else 'block' if n.startswith('block') else 'soundbar' if n.startswith('soundbar')
+                 else 'column' if n.startswith('column') else 'rock' if n.startswith('rock') else 'subject')
+            thumb(src, OUT_ROOT / 'reference' / 'props' / f'{n}.png', 320)
+            groups.setdefault(g, []).append(n)
+        body = ''
+        for g in ('globe', 'block', 'soundbar', 'subject', 'column', 'rock'):
+            if g not in groups:
+                continue
+            body += (f'<h3 class="style">{g} <span class="count">auto:{g}</span></h3><div class="grid ref props">'
+                     + ''.join(f'<article class="card still"><div class="chk"><img src="reference/props/{esc(n)}.png" alt="" loading="lazy"></div>'
+                               f'<div class="body"><h3><code>{esc(n)}</code></h3></div></article>' for n in groups[g]) + '</div>')
+        out.append(('props', 'Props', 'Every official prop. Pass a name as prop (pop-overs), shape (thumbnail), slab or globe (speak-band), or in a comma list as shapes (stone-fall, the outro props look). auto picks one by prop_seed; auto:globe picks a globe. Sets for shapes: stones, copper, glass, warm, objects, columns, mixed.', body))
+    return out
 
 
 def main():
@@ -114,7 +170,8 @@ def main():
                        f'<div class="grid">{"".join(card(r) for r in rs)}</div>' for st, rs in by_style.items())
         if not items:
             body = '<p class="empty">Not rendered yet.</p>'
-        body = official(key) + body
+        # the templates first (title-card is the default intro); the official Speak clips after them
+        body = body + official(key)
         note = f'<p class="empty">Built but not rendered: {esc(", ".join(missing))}</p>' if missing else ''
         sections.append(f'''
 <section id="{key}">
@@ -130,7 +187,10 @@ def main():
                        f'<div class="body"><h3>{esc(p.stem)}</h3></div></article>' for p in stills)
         sections.append(f'<section id="{key}"><h2>{esc(title)} <span class="count">{len(stills)}</span></h2>'
                         f'<p class="blurb">{esc(blurb)}</p><div class="grid">{body}</div></section>')
-    tabs = CATEGORIES + ([STILLS] if stills else [])
+    refs = reference()
+    for key, title, blurb, body in refs:
+        sections.append(f'<section id="{key}"><h2>{esc(title)}</h2><p class="blurb">{esc(blurb)}</p>{body}</section>')
+    tabs = CATEGORIES + ([STILLS] if stills else []) + [(k, t, b) for k, t, b, _ in refs]
     nav = ''.join(f'<a href="#{k}">{esc(t)}</a>' for k, t, _ in tabs)
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -153,6 +213,11 @@ def main():
   nav a, .files a {{ color: inherit; }}
   .grid {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }}
   h3.style {{ margin: 28px 0 10px; font-size: 20px; }}
+  .grid.ref {{ grid-template-columns: repeat(5, minmax(0, 1fr)); }}
+  .grid.ref.props {{ grid-template-columns: repeat(6, minmax(0, 1fr)); }}
+  .chk {{ aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 12px;
+          background: repeating-conic-gradient(#e8e5df 0 25%, #f6f4f0 0 50%) 0 0/20px 20px; }}
+  .chk img {{ max-width: 100%; max-height: 100%; object-fit: contain; }}
   .card {{ background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }}
   .card video {{ display: block; width: 100%; background: #000; }}
   .card.vertical video {{ max-height: 70vh; object-fit: contain; }}
@@ -166,7 +231,7 @@ def main():
   #theme-toggle {{ position: fixed; bottom: 16px; right: 16px; z-index: 20; font: 13px system-ui; padding: 6px 10px; border-radius: 6px;
                   border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }}
   @media (max-width: 1100px) {{ .grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
-  @media (max-width: 640px) {{ body {{ padding: 16px; }} .grid {{ grid-template-columns: 1fr; }} }}
+  @media (max-width: 640px) {{ body {{ padding: 16px; }} .grid {{ grid-template-columns: 1fr; }} .grid.ref, .grid.ref.props {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
   @media print {{ #theme-toggle, video {{ display: none; }} }}
 </style></head>
 <body>

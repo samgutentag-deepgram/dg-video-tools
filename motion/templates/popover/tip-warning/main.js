@@ -60,13 +60,15 @@ function build(v) {
   card.style.width = w + 'px'
   K.text('#labelt', v.label || kind.label)
   K.text('#body', v.message)
-  K.fit('#body', w - 100 - 29, K.vertical ? 560 : 330)
+  K.fit('#body', w - 100 - 29, K.vertical ? 560 : 330, 26)
   const rows = lines(K.$('#body'))
   K.theme(v)
   K.place(card, v)
 
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
+  // an official prop behind the corner: v.prop by name, `auto` picks by v.prop_seed, '' for none
+  K.cornerProp(card, v, tl)
   tl.fromTo(card, { opacity: 0, y: 60, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: K.EASE.out }, 0)
   tl.fromTo('#label', { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.6, ease: K.EASE.out }, 0.25)
   tl.fromTo('#bar', { scaleY: 0 }, { scaleY: 1, duration: 0.9, ease: K.EASE.out }, 0.35)

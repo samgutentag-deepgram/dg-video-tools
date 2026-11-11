@@ -41,7 +41,6 @@ function lines(el) {
 function build(v) {
   if (K.vertical) K.root.classList.add('v')
   K.root.insertAdjacentHTML('afterbegin', `
-    <img id="shape" class="shape" alt="">
     <div id="card" class="abs">
       <div id="mark" class="display" data-c="accent">“</div>
       <div id="quote" class="display"></div>
@@ -54,26 +53,16 @@ function build(v) {
   K.text('#quote', v.quote)
   K.text('#attr', v.attribution)
   if (!v.attribution) K.$('#who').remove()
-  K.fit('#quote', inner, K.vertical ? 560 : 420)
-  if (v.attribution) K.fit('#attr', inner - 60)
+  K.fit('#quote', inner, K.vertical ? 560 : 420, 34)
+  if (v.attribution) K.fit('#attr', inner - 60, 0, 16)
   const rows = lines(K.$('#quote'))
   K.theme(v)
   K.place(card, v)
-  const shape = K.$('#shape')
-  if (v.shape) {
-    shape.src = K.shape(v.shape)
-    // tucked behind the top-right corner, most of it hidden by the card
-    shape.style.left = (card.offsetLeft + card.offsetWidth - (K.vertical ? 270 : 230)) + 'px'
-    shape.style.top = (card.offsetTop - 150) + 'px'
-  } else shape.remove()
-
   const T = Number(v.seconds)
   const tilt = 0
   const tl = gsap.timeline({ paused: true })
-  if (v.shape) {
-    tl.fromTo(shape, { opacity: 0, y: 50, rotation: 10 }, { opacity: 1, y: 0, rotation: 6, duration: 1.0, ease: K.EASE.out }, 0.05)
-    tl.to(shape, { y: -10, duration: Math.max(0.5, T - 1.6), ease: 'none' }, 1.05)
-  }
+  // an official prop behind the corner: v.prop by name, `auto` picks by v.prop_seed, '' for none
+  K.cornerProp(card, v, tl)
   tl.fromTo(card, { opacity: 0, y: 60, scale: 0.97, rotation: tilt }, { opacity: 1, y: 0, scale: 1, rotation: tilt, duration: 0.8, ease: K.EASE.out }, 0)
   tl.fromTo('#mark', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: K.EASE.out }, 0.2)
   tl.fromTo(rows, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.12 }, 0.3)
@@ -82,6 +71,6 @@ function build(v) {
     tl.fromTo('#rule', { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: K.EASE.out }, after)
     tl.fromTo('#attr', { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.6, ease: K.EASE.out }, after + 0.1)
   }
-  tl.to([card, shape], { opacity: 0, y: -20, duration: 0.4, ease: K.EASE.in }, T - 0.45)
+  tl.to(card, { opacity: 0, y: -20, duration: 0.4, ease: K.EASE.in }, T - 0.45)
   return tl
 }

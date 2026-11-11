@@ -70,7 +70,9 @@ function build(v) {
   if (v.output) {
     const out = K.$('#out')
     out.style.fontSize = Math.min(30, Math.round(size * 0.68)) + 'px'
-    K.fit(out, inner)
+    K.fit(out, inner, 0, 18)
+    // still too long at the floor: wrap it rather than shrink it out of reach
+    if (out.getBoundingClientRect().width > inner + 1) Object.assign(out.style, { whiteSpace: 'pre-wrap', wordBreak: 'break-all' })
   }
   // hold the full height, so the card does not grow while the command types
   card.style.height = card.offsetHeight + 'px'
@@ -80,6 +82,8 @@ function build(v) {
 
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
+  // an official prop behind the corner: v.prop by name, `auto` picks by v.prop_seed, '' for none
+  K.cornerProp(card, v, tl)
   tl.fromTo(card, { opacity: 0, y: 60, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: K.EASE.out }, 0)
   // type the command, a character every 35 ms, capped at 1.2 s for long commands
   const t0 = 0.5

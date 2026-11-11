@@ -62,8 +62,8 @@ function build(v) {
   // size the number for its final width so it never reflows while counting
   K.text('#val', fmt(value))
   K.fit('#num', inner)
-  K.fit('#label', inner, K.vertical ? 260 : 160)
-  if (v.source) K.fit('#source', inner)
+  K.fit('#label', inner, K.vertical ? 260 : 160, 22)
+  if (v.source) K.fit('#source', inner, 0, 14)
   const rows = lines(K.$('#label'))
   K.text('#val', fmt(0))
   K.theme(v)
@@ -75,6 +75,8 @@ function build(v) {
   const st = { n: 0 }
   const val = K.$('#val')
   const tl = gsap.timeline({ paused: true })
+  // an official prop behind the corner: v.prop by name, `auto` picks by v.prop_seed, '' for none
+  K.cornerProp(card, v, tl)
   tl.fromTo(card, { opacity: 0, y: 60, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: K.EASE.out }, 0)
   tl.to(st, { n: value, duration: cs, ease: K.EASE.out, onUpdate: () => { val.textContent = fmt(st.n) } }, 0.2)
   tl.fromTo('#fill', { scaleX: 0 }, { scaleX: pct, duration: cs + 0.2, ease: K.EASE.out }, 0.3)

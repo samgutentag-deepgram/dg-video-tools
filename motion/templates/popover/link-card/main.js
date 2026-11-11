@@ -58,8 +58,8 @@ function build(v) {
   K.text('#url', v.url)
   if (!v.site) K.$('#site').remove()
   if (!v.description) K.$('#desc').remove()
-  K.fit('#title', inner, K.vertical ? 320 : 200)
-  if (v.description) K.fit('#desc', inner, K.vertical ? 160 : 90)
+  K.fit('#title', inner, K.vertical ? 320 : 200, 34)
+  if (v.description) K.fit('#desc', inner, K.vertical ? 160 : 90, 22)
   const urlSize = K.fit('#url', inner - 44 - 58)  // row padding and the arrow
   if (urlSize < 22) Object.assign(K.$('#url').style, { fontSize: '22px', textOverflow: 'ellipsis' })
   const rows = lines(K.$('#title'))
@@ -68,6 +68,8 @@ function build(v) {
 
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
+  // an official prop behind the corner: v.prop by name, `auto` picks by v.prop_seed, '' for none
+  K.cornerProp(card, v, tl)
   tl.fromTo(card, { opacity: 0, y: 60, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: K.EASE.out }, 0)
   if (v.site) tl.fromTo('#site', { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.6, ease: K.EASE.out }, 0.25)
   tl.fromTo(rows, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.12 }, 0.3)

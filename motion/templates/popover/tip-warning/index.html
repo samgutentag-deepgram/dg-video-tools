@@ -7,10 +7,12 @@
   {"id": "center_y", "type": "number", "label": "9:16 only: card center, px (between headline and captions)", "default": 731},
   {"id": "kind", "type": "string", "label": "tip, warning, or note", "default": "warning"},
   {"id": "label", "type": "string", "label": "Label, empty for the kind default (Tip, Heads up, Note)", "default": ""},
-  {"id": "message", "type": "string", "label": "The message", "default": "Send Close when you are done so the socket shuts down cleanly."},
+  {"id": "message", "type": "string", "label": "The message", "default": "Message"},
   {"id": "kind_color", "type": "string", "label": "Override the kind dot color, empty for default", "default": ""},
-  {"id": "width", "type": "number", "label": "16:9 only: card width, px", "default": 800},
-  {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5}
+  {"id": "width", "type": "number", "label": "16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit", "default": 800},
+  {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5},
+  {"id": "prop", "type": "string", "label": "Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none", "default": "auto"},
+  {"id": "prop_seed", "type": "number", "label": "Which prop auto picks: any whole number, the same number always gives the same prop", "default": 1}
 ]'>
 <head>
 <meta charset="utf-8">

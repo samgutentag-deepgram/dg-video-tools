@@ -1,13 +1,13 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id":"words","type":"string","label":"Phrases, one per line (the section&apos;s own words)","default":"Speak\nFlush\naudio back"},
-  {"id":"hero","type":"number","label":"Which phrase sits on paper (1 = first, 0 = last, -1 = none)","default":0},
-  {"id":"images","type":"string","label":"Images for the sides, one path per line (svt copies them from your folder)","default":""},
-  {"id":"shapes","type":"string","label":"With no images: official props for the sides, comma separated (empty = picked by seed)","default":""},
-  {"id":"texture","type":"string","label":"Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber)","default":"purple"},
-  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35},
-  {"id":"seconds","type":"number","label":"Length, seconds","default":6},
-  {"id":"seed","type":"number","label":"Layout seed: same seed, same board","default":7}
+  {"id": "words", "type": "string", "label": "Phrases, one per line (the section&apos;s own words)", "default": "Speak\nFlush\naudio back"},
+  {"id": "hero", "type": "number", "label": "Which phrase sits on paper (1 = first, 0 = last, -1 = none)", "default": 0},
+  {"id": "images", "type": "string", "label": "Images for the sides, one path per line (svt copies them from your folder)", "default": ""},
+  {"id": "shapes", "type": "string", "label": "With no images: props for the sides, comma separated: official props by name, auto (picked by seed), or a set (stones, copper, glass, warm, objects, columns, mixed); empty = paper shapes picked by seed", "default": ""},
+  {"id": "texture", "type": "string", "label": "Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber)", "default": "purple"},
+  {"id": "grain", "type": "number", "label": "Grain strength 0 to 1 (0 = off)", "default": 0.35},
+  {"id": "seconds", "type": "number", "label": "Length, seconds", "default": 6},
+  {"id": "seed", "type": "number", "label": "Layout seed: same seed, same board", "default": 7}
 ]'>
 <head>
 <meta charset="utf-8">
@@ -92,6 +92,8 @@ K.ready(() => {
   } else {
     const all = ['column-03', 'rock-b1', 'globe-paper', 'block-paper', 'column-04', 'rock-b9', 'block-stone', 'rock-a4', 'column-02', 'rock-a2']
     let names = String(v.shapes || '').split(',').map(s => s.trim()).filter(Boolean)
+    // a set name or auto entries resolve through the kit's prop pools, picked by the layout seed
+    if (K.PROP_SETS[String(v.shapes).trim()] || names.some(n => n.startsWith('auto'))) names = K.props(v.shapes, v.seed)
     if (!names.length) {
       const start = Math.floor(r() * all.length)
       names = [0, 1, 2, 3].map(k => all[(start + k * 3) % all.length])

@@ -1,28 +1,32 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id":"look","type":"string","label":"plain (type alone on the texture) or props (official props drift in at the sides). Old names: glass and paper = plain, stone = props","default":"plain"},
-  {"id":"headline","type":"string","label":"Headline, one line per \\n","default":"Thanks for\nwatching"},
-  {"id":"name","type":"string","label":"Name","default":"Sam Gutentag"},
-  {"id":"role","type":"string","label":"Role","default":"Developer Advocate, Deepgram"},
-  {"id":"links","type":"string","label":"Link lines, one per \\n (mono)","default":"developers.deepgram.com\n@samgutentag"},
-  {"id":"next_label","type":"string","label":"End screen: label over the video boxes","default":"Watch next"},
-  {"id":"shapes","type":"string","label":"props look: official props, comma separated (column-04, rock-b9, globe-copper, block-stone ...; old site names still work)","default":"column-04,globe-copper,block-stone"},
-  {"id":"endscreen","type":"number","label":"1 = end-screen layout, 0 = short outro","default":0},
-  {"id":"guides","type":"number","label":"1 = draw the end-screen boxes (placement check only)","default":0},
-  {"id":"text_seconds","type":"number","label":"Short outro: how long the text holds before the logo, seconds","default":3},
-  {"id":"logo_seconds","type":"number","label":"Short outro: how much of the logo animation to play, seconds (0 = no logo)","default":3},
-  {"id":"logo_sting","type":"number","label":"1 = the logo animation sound under the logo, 0 = silent","default":1},
-  {"id":"seconds","type":"number","label":"End screen only: length, seconds","default":20},
-  {"id":"texture","type":"string","label":"Voice Texture: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty for transparent","default":"d-pink"},
-  {"id":"grain","type":"number","label":"Grain strength 0 to 1 (0 = off)","default":0.35},
-  {"id":"logo","type":"string","label":"End screen: static wordmark file (dark version = off-white wordmark)","default":"assets/logo/deepgram-logo-2026-dark.svg"},
-  {"id":"music","type":"string","label":"Music file, empty for none","default":"assets/music/prettyjohn1-no-copyright-music-591301.mp3"},
-  {"id":"music_offset","type":"number","label":"Start this far into the track, seconds","default":40},
-  {"id":"music_volume","type":"number","label":"Music gain (1 = as is)","default":0.8}
+  {"id": "look", "type": "string", "label": "plain (type alone on the texture) or props (official props drift in at the sides). Old names: glass and paper = plain, stone = props", "default": "plain"},
+  {"id": "headline", "type": "string", "label": "Headline, one line per \\n", "default": "Headline"},
+  {"id": "name", "type": "string", "label": "Name", "default": "Name"},
+  {"id": "role", "type": "string", "label": "Role", "default": "Role"},
+  {"id": "links", "type": "string", "label": "Link lines, one per \\n (mono)", "default": "Link one\nLink two"},
+  {"id": "next_label", "type": "string", "label": "End screen: label over the video boxes", "default": "Next label"},
+  {"id": "shapes", "type": "string", "label": "Up to 3 props: in the props look at the sides, on the end screen in the gaps. auto picks by prop_seed (auto:globe for a globe), or name them (column-04,globe-copper ...), or a set (stones, copper, glass, warm, objects, columns, mixed)", "default": "auto,auto,auto"},
+  {"id": "endscreen", "type": "number", "label": "1 = end-screen layout, 0 = short outro", "default": 0},
+  {"id": "es_props", "type": "number", "label": "End screen only: 1 = official props in the gaps around the type and the YouTube boxes (never over them), 0 = none", "default": 1},
+  {"id": "prop", "type": "string", "label": "Same as shapes (the name the other templates use); when set it wins over shapes", "default": ""},
+  {"id": "guides", "type": "number", "label": "1 = draw the end-screen boxes (placement check only)", "default": 0},
+  {"id": "text_seconds", "type": "number", "label": "Short outro: how long the text holds before the logo, seconds", "default": 3},
+  {"id": "logo_seconds", "type": "number", "label": "Short outro: how much of the logo animation to play, seconds (0 = no logo)", "default": 3},
+  {"id": "logo_sting", "type": "number", "label": "1 = the logo animation sound under the logo, 0 = silent (default: our generated bumpers are picture only)", "default": 0},
+  {"id": "prop_seed", "type": "number", "label": "Which props auto picks: any whole number, the same number always gives the same props", "default": 1},
+  {"id": "wobble", "type": "number", "label": "How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong", "default": 0},
+  {"id": "seconds", "type": "number", "label": "End screen only: length, seconds", "default": 20},
+  {"id": "texture", "type": "string", "label": "Voice Texture: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty for transparent", "default": "d-pink"},
+  {"id": "grain", "type": "number", "label": "Grain strength 0 to 1 (0 = off)", "default": 0.35},
+  {"id": "logo", "type": "string", "label": "End screen: static wordmark file (dark version = off-white wordmark)", "default": "assets/logo/deepgram-logo-2026-dark.svg"},
+  {"id": "music", "type": "string", "label": "Music file, empty for none (default: picture only, no audio track; svt or a person can set one)", "default": ""},
+  {"id": "music_offset", "type": "number", "label": "Start this far into the track, seconds", "default": 40},
+  {"id": "music_volume", "type": "number", "label": "Music gain (1 = as is)", "default": 0.8}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Sign-off on a Voice Texture: headline, name and links centered with no panel, then Mac's logo animation alone in the center. The props look brings official props in at the sides. End-screen mode holds 20 s with the type at the left and frames under the YouTube video boxes.">
+<meta name="description" content="Sign-off on a Voice Texture: headline, name and links centered with no panel, then Mac's logo animation alone in the center. The props look brings official props in at the sides. End-screen mode holds 20 s with the type at the left, frames under the YouTube video boxes, and official props in the gaps (never over the type or the boxes). Picture only by default (no music, no sting).">
 <meta name="still" content="1.8">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
@@ -59,8 +63,7 @@
   <img id="wordmark" class="abs" alt="">
   <video id="logo-anim" src="assets/official/logo/logo-white.webm" data-start="3.2" muted playsinline></video>
   <div class="grain"></div>
-  <audio id="music" src="assets/music/prettyjohn1-no-copyright-music-591301.mp3" data-start="0" data-fade-in="0.3" data-fade-out="1.2"></audio>
-  <audio id="sting" src="assets/official/logo/logo-sting.wav" data-start="3.2"></audio>
+  <audio id="music" src="" data-start="0" data-fade-in="0.3" data-fade-out="1.2"></audio>
 </div>
 <script src="assets/gsap.min.js"></script>
 <script src="assets/kit.js"></script>
@@ -76,7 +79,7 @@ K.ready(() => {
   K.text('#links', v.links)
   if (!v.links) K.$('#links').remove()
   const head = K.$('#headline')
-  const lines = String(v.headline).replace(/\\n/g, '\n').split('\n').slice(0, 3).map(t => {
+  const lines = K.wrapLines(v.headline, head, 1500, 3).slice(0, 3).map(t => {
     const d = document.createElement('div')
     d.className = 'hl'
     const s = document.createElement('span')
@@ -91,11 +94,15 @@ K.ready(() => {
   lines.forEach(s => { s.style.fontSize = '' })
   ;['#name', '#role'].forEach(s => K.fit(s, inner))
 
-  // props only in the props look, and not on the end screen, where the right side is YouTube's
-  const names = props && !es ? String(v.shapes).split(',').map(s => s.trim()) : []
+  // Props: in the props look, and on the end screen by default (es_props 0 turns them off there).
+  // A set name, or official props by name; auto entries pick by prop_seed, so each video can differ.
+  // `prop` is the same list under the name the other templates use, and wins over `shapes`.
+  const showProps = es ? Number(v.es_props) !== 0 : props
+  const list = v.prop != null && String(v.prop).trim() !== '' ? v.prop : v.shapes
+  const names = showProps ? K.props(list, v.prop_seed) : []
   const shapes = [0, 1, 2].map(i => {
     const el = K.$('#s' + i)
-    if (names[i]) { el.src = K.shape(names[i]); return el }
+    if (names[i]) { el.src = names[i]; return el }
     el.remove()
     return null
   }).filter(Boolean)
@@ -122,8 +129,27 @@ K.ready(() => {
     // the type has to end above the subscribe circle: drop the links if it would not
     if (card.offsetTop + card.offsetHeight > K.ENDSCREEN.subscribe[1] - 24 && K.$('#links')) K.$('#links').remove()
     K.$('#wordmark').src = v.logo
+    // props in the gaps the end screen leaves: under the type, off the top-right corner, under the
+    // lower video box. Each is checked against the type and every YouTube box and dropped if it
+    // would cover one.
+    const ES_SPOTS = [[560, 790, 300], [1792, 24, 230], [1430, 958, 300]]
+    const pad = 16
+    const keep = []
+    const blocks = [card, ...slots].map(el => el.getBoundingClientRect())
+      .concat(Object.values(K.ENDSCREEN).map(([x, y, w, h]) => ({ left: x, top: y, right: x + w, bottom: y + h })))
+    shapes.forEach((el, i) => {
+      const [x, y, w] = ES_SPOTS[i]
+      const h = el.naturalWidth ? w * el.naturalHeight / el.naturalWidth : w
+      const r = { left: x, top: y, right: x + w, bottom: y + h }
+      const hits = blocks.some(b => r.left < b.right + pad && r.right > b.left - pad && r.top < b.bottom + pad && r.bottom > b.top - pad)
+      if (hits) { el.remove(); return }
+      Object.assign(el.style, { left: x + 'px', top: y + 'px', right: 'auto', width: w + 'px' })
+      keep.push(el)
+    })
+    shapes.length = 0
+    shapes.push(...keep)
     K.$('#logo-anim').remove()
-    K.$('#sting').remove()
+    K.$('#sting')?.remove()
   } else {
     card.style.top = Math.round((1080 - card.offsetHeight) / 2) + 'px'
     K.$('#wordmark').remove()
@@ -135,16 +161,17 @@ K.ready(() => {
   const logoAt = TT + 0.15
   const T = es ? Number(v.seconds) : (withLogo ? logoAt + Number(v.logo_seconds) : TT)
   if (withLogo) K.logoEnd(v, logoAt)
-  else if (!es) { K.$('#logo-anim').remove(); K.$('#sting').remove() }
+  else if (!es) { K.$('#logo-anim').remove(); K.$('#sting')?.remove() }
   K.music(v)
 
   const tl = gsap.timeline({ paused: true })
   K.felt(tl, v, T)
+  K.wobble(tl, v, T, 0)
   K.grain(tl, v, T)
   const t0 = 0.2
   if (es) tl.fromTo('#wordmark', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.1)
   shapes.forEach((el, i) => {
-    const left = el.id === 's0'
+    const left = es ? false : el.id === 's0'
     tl.fromTo(el, { x: left ? -520 : 520, rotation: (i - 1) * 8 }, { x: 0, rotation: (i - 1) * 5, duration: 1.0, ease: K.EASE.out }, t0 + i * 0.08)
     tl.to(el, { y: (i % 2 ? -1 : 1) * 18, duration: Math.max(0.5, TT - t0 - 1), ease: 'none' }, t0 + 1)
   })

@@ -5,16 +5,18 @@
   {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 1000},
   {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 220},
   {"id": "center_y", "type": "number", "label": "9:16 only: card center, px (between headline and captions)", "default": 731},
-  {"id": "value", "type": "number", "label": "The number", "default": 186},
+  {"id": "value", "type": "number", "label": "The number", "default": 123},
   {"id": "prefix", "type": "string", "label": "Before the number, like $ or ~", "default": ""},
-  {"id": "suffix", "type": "string", "label": "After the number, like ms or %", "default": "ms"},
+  {"id": "suffix", "type": "string", "label": "After the number, like ms or %", "default": "Suffix"},
   {"id": "decimals", "type": "number", "label": "Decimal places", "default": 0},
-  {"id": "label", "type": "string", "label": "What the number is", "default": "to the first byte of audio"},
-  {"id": "source", "type": "string", "label": "Where it comes from (claims table), empty to hide", "default": "source: claims table, row 3"},
+  {"id": "label", "type": "string", "label": "What the number is", "default": "Label"},
+  {"id": "source", "type": "string", "label": "Where it comes from (claims table), empty to hide", "default": "Source"},
   {"id": "fill", "type": "number", "label": "How far the accent line draws, 0 to 1", "default": 0.62},
   {"id": "count_seconds", "type": "number", "label": "Count-up time, seconds", "default": 1.2},
-  {"id": "width", "type": "number", "label": "16:9 only: card width, px", "default": 680},
-  {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5}
+  {"id": "width", "type": "number", "label": "16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit", "default": 680},
+  {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5},
+  {"id": "prop", "type": "string", "label": "Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none", "default": "auto"},
+  {"id": "prop_seed", "type": "number", "label": "Which prop auto picks: any whole number, the same number always gives the same prop", "default": 1}
 ]'>
 <head>
 <meta charset="utf-8">

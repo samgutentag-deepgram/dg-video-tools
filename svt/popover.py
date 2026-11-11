@@ -49,7 +49,8 @@ def fit_font(lines, cfg):
   """The largest code size, up to max_font, at which the longest line fits the card."""
   font = ImageFont.truetype(str(BRAND_DIR / 'fonts' / 'AzeretMono-Medium.ttf'), 100)
   advance = font.getlength('M') / 100
-  room = cfg['width'] - 2 * cfg['pad_x']
+  # the code's real room: the card minus its side padding and its border on both sides
+  room = cfg['width'] - 2 * cfg['pad_x'] - 2 * cfg.get('border', 0)
   longest = max(len(line) for line in lines)
   size = min(cfg['max_font'], math.floor(room / (advance * max(longest, 1))))
   if size < cfg['min_font']:

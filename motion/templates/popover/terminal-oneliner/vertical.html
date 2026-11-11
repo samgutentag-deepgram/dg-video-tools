@@ -5,14 +5,16 @@
   {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 410},
   {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 170},
   {"id": "center_y", "type": "number", "label": "9:16 only: card center, px (between headline and captions)", "default": 731},
-  {"id": "command", "type": "string", "label": "The command", "default": "pip install deepgram-sdk"},
-  {"id": "output", "type": "string", "label": "One result line, empty to hide", "default": "Successfully installed deepgram-sdk"},
+  {"id": "command", "type": "string", "label": "The command", "default": "command"},
+  {"id": "output", "type": "string", "label": "One result line, empty to hide", "default": "Output"},
   {"id": "prompt", "type": "string", "label": "Prompt", "default": "$"},
-  {"id": "window_title", "type": "string", "label": "Window title", "default": "zsh"},
-  {"id": "chip", "type": "string", "label": "Chip text, empty to hide", "default": "copy this"},
+  {"id": "window_title", "type": "string", "label": "Window title", "default": "Window title"},
+  {"id": "chip", "type": "string", "label": "Chip text, empty to hide", "default": "Chip"},
   {"id": "ok_color", "type": "string", "label": "Result line color, empty for the material default", "default": ""},
-  {"id": "width", "type": "number", "label": "16:9 only: card width, px", "default": 1100},
-  {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5}
+  {"id": "width", "type": "number", "label": "16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit", "default": 1100},
+  {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5},
+  {"id": "prop", "type": "string", "label": "Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none", "default": "auto"},
+  {"id": "prop_seed", "type": "number", "label": "Which prop auto picks: any whole number, the same number always gives the same prop", "default": 1}
 ]'>
 <head>
 <meta charset="utf-8">

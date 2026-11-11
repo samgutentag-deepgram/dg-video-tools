@@ -14,7 +14,8 @@ function build(v) {
   K.text('#kick', kick)
   if (!kick) K.$('#kicker').remove()
   const title = K.$('#title')
-  const lines = String(v.title).replace(/\\n/g, '\n').split('\n').slice(0, 3).map(t => {
+  const room0 = K.vertical ? K.SAFE.right - K.SAFE.left - 40 : 1500
+  const lines = K.wrapLines(v.title, title, room0, 3).slice(0, 3).map(t => {
     const line = document.createElement('div')
     line.className = 'mask'
     const s = document.createElement('span')
@@ -35,6 +36,7 @@ function build(v) {
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
   K.felt(tl, v, T)
+  K.wobble(tl, v, T, 0.35)
   K.grain(tl, v, T)
   tl.fromTo('#kicker', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out }, 0.2)
   tl.fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.12 }, 0.3)

@@ -13,7 +13,9 @@ Which sections: every beat with `broll` in its angles, or --sections. What goes 
   hero = 3                        # which phrase sits on paper (default: the last; -1 for none)
   seconds = 12                    # default: the section's estimate plus 2
   texture = "teal"                # default: the [shorts.look] rotation, one step per collage
-  shapes = ["rock-b1", "column-03"]  # official props for the sides (default: picked by seed)
+  shapes = ["rock-b1", "column-03"]  # official props for the sides by name, "auto", or one set name
+                                  # like ["copper"] (stones, copper, glass, warm, objects, columns, mixed);
+                                  # default: paper shapes picked by seed
   seed = 3                        # another arrangement of the same pieces
 
 Words are required: the render stops and asks for them when they are missing. Images: put

@@ -1,13 +1,15 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id": "name", "type": "string", "label": "Name", "default": "Sam Gutentag"},
-  {"id": "title", "type": "string", "label": "Job title (mono caps), empty to hide", "default": "Developer Advocate"},
-  {"id": "company", "type": "string", "label": "Company, after the dot; empty to hide", "default": "Deepgram"},
-  {"id": "texture", "type": "string", "label": "Band fill: an official Voice Texture, <image>-<color> (a to d; pink, teal, amber, green, rose)", "default": "d-pink"},
-  {"id": "slab", "type": "string", "label": "Prop cut off by the band top edge (assets/official/artifacts), empty for none", "default": "assets/official/artifacts/artifact-soundbar-stone.png"},
-  {"id": "globe", "type": "string", "label": "Prop that sits on the band top edge (assets/official/artifacts), empty for none", "default": "assets/official/artifacts/artifact-globe-aluminium.png"},
-  {"id": "rock", "type": "number", "label": "1 = paper rock at the right end (multiply), 0 = none", "default": 1},
+  {"id": "name", "type": "string", "label": "Name", "default": "Name"},
+  {"id": "title", "type": "string", "label": "Job title (mono caps), empty to hide", "default": "Title"},
+  {"id": "company", "type": "string", "label": "Company, after the dot; empty to hide", "default": "Company"},
+  {"id": "texture", "type": "string", "label": "Band fill: an official Voice Texture, a to d with pink, teal, amber, green or rose (d-pink); old felt names work too", "default": "d-pink"},
+  {"id": "slab", "type": "string", "label": "Prop the band top edge cuts off: an official prop by name (soundbar-stone, block-copper ...), a path, auto to pick a sound bar by prop_seed, empty for none", "default": "soundbar-stone"},
+  {"id": "globe", "type": "string", "label": "Prop sitting on the band top edge: an official prop by name (globe-aluminium, globe-copper ...), a path, auto to pick a globe by prop_seed, empty for none", "default": "globe-aluminium"},
+  {"id": "rock", "type": "string", "label": "Paper shape at the right end, multiplied over the fill: 1 = the Figma rock, a paper shape or prop by name (rock-a6, column-02 ...), auto to pick a rock by prop_seed, 0 for none", "default": "1"},
   {"id": "y", "type": "number", "label": "Band bottom edge, px (16:9 default 1080, the frame bottom)", "default": 1080},
+  {"id": "prop_seed", "type": "number", "label": "Which props auto picks: any whole number, the same number always gives the same props", "default": 1},
+  {"id": "width", "type": "number", "label": "Widest the name and title may run, px; 0 = up to the props. Longer text shrinks, then wraps onto a second line and the band grows", "default": 0},
   {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5}
 ]'>
 <head>

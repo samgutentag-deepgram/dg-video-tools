@@ -1,6 +1,10 @@
 [
   {
-    "template": "intro/title-card"
+    "template": "intro/title-card",
+    "vars": {
+      "title": "Title",
+      "kicker": "Kicker"
+    }
   },
   {
     "template": "intro/title-card",
@@ -12,14 +16,49 @@
     }
   },
   {
-    "template": "outro/brand-card"
+    "template": "intro/title-card",
+    "name": "title-card-slots"
+  },
+  {
+    "template": "intro/title-card",
+    "name": "title-card-amber",
+    "vars": {
+      "title": "Stream TTS in 10 lines",
+      "kicker": "Episode 03",
+      "texture": "a-amber"
+    }
+  },
+  {
+    "template": "intro/title-card",
+    "name": "title-card-wobble",
+    "vars": {
+      "title": "Stream TTS in 10 lines",
+      "kicker": "Episode 03",
+      "texture": "c-pink",
+      "wobble": 1
+    }
+  },
+  {
+    "template": "outro/brand-card",
+    "vars": {
+      "headline": "Thanks for\nwatching",
+      "name": "Sam Gutentag",
+      "role": "Developer Advocate, Deepgram",
+      "links": "developers.deepgram.com\n@samgutentag",
+      "next_label": "Watch next"
+    }
   },
   {
     "template": "outro/brand-card",
     "name": "brand-card-props",
     "vars": {
       "look": "props",
-      "texture": "d-green"
+      "texture": "d-green",
+      "headline": "Thanks for\nwatching",
+      "name": "Sam Gutentag",
+      "role": "Developer Advocate, Deepgram",
+      "links": "developers.deepgram.com\n@samgutentag",
+      "next_label": "Watch next"
     }
   },
   {
@@ -29,60 +68,311 @@
     "vars": {
       "endscreen": 1,
       "guides": 1,
-      "headline": "Next: build\\na voice agent"
+      "headline": "Next: build\\na voice agent",
+      "name": "Sam Gutentag",
+      "role": "Developer Advocate, Deepgram",
+      "links": "developers.deepgram.com\n@samgutentag",
+      "next_label": "Watch next"
     }
   },
   {
-    "template": "lower-third/speak-band"
+    "template": "outro/brand-card",
+    "name": "brand-card-slots",
+    "vars": {
+      "seconds": 8
+    }
   },
   {
-    "template": "lower-third/speak-band/vertical.html"
+    "template": "outro/brand-card",
+    "name": "brand-card-teal",
+    "vars": {
+      "headline": "Thanks for\nwatching",
+      "name": "Sam Gutentag",
+      "role": "Developer Advocate, Deepgram",
+      "links": "developers.deepgram.com\n@samgutentag",
+      "texture": "b-teal"
+    }
+  },
+  {
+    "template": "outro/brand-card",
+    "name": "brand-card-props-amber",
+    "vars": {
+      "headline": "Thanks for\nwatching",
+      "name": "Sam Gutentag",
+      "role": "Developer Advocate, Deepgram",
+      "links": "developers.deepgram.com\n@samgutentag",
+      "look": "props",
+      "texture": "c-amber",
+      "prop_seed": 7
+    }
+  },
+  {
+    "template": "outro/brand-card",
+    "name": "brand-card-endscreen-props",
+    "vars": {
+      "headline": "Thanks for\nwatching",
+      "name": "Sam Gutentag",
+      "role": "Developer Advocate, Deepgram",
+      "links": "developers.deepgram.com\n@samgutentag",
+      "next_label": "Watch next",
+      "endscreen": 1,
+      "prop_seed": 3
+    }
+  },
+  {
+    "template": "outro/brand-card",
+    "name": "brand-card-endscreen-props-teal",
+    "vars": {
+      "headline": "Thanks for\nwatching",
+      "name": "Sam Gutentag",
+      "role": "Developer Advocate, Deepgram",
+      "links": "developers.deepgram.com\n@samgutentag",
+      "next_label": "Watch next",
+      "endscreen": 1,
+      "texture": "b-teal",
+      "prop_seed": 9
+    }
+  },
+  {
+    "template": "lower-third/speak-band",
+    "vars": {
+      "name": "Sam Gutentag",
+      "title": "Developer Advocate",
+      "company": "Deepgram"
+    }
+  },
+  {
+    "template": "lower-third/speak-band/vertical.html",
+    "vars": {
+      "name": "Sam Gutentag",
+      "title": "Developer Advocate",
+      "company": "Deepgram"
+    }
   },
   {
     "template": "lower-third/speak-band",
     "name": "speak-band-teal",
     "vars": {
       "texture": "a-teal",
-      "globe": "assets/official/artifacts/artifact-globe-copper.png"
+      "globe": "assets/official/artifacts/artifact-globe-copper.png",
+      "name": "Sam Gutentag",
+      "title": "Developer Advocate",
+      "company": "Deepgram"
     }
   },
   {
-    "template": "popover/stat-count"
+    "template": "lower-third/speak-band",
+    "name": "speak-band-slots"
   },
   {
-    "template": "popover/stat-count/vertical.html"
+    "template": "lower-third/speak-band",
+    "name": "speak-band-long",
+    "vars": {
+      "name": "Alexandra Montgomery-Fitzgerald",
+      "title": "Senior Developer Relations Engineer",
+      "company": "Deepgram",
+      "slab": "auto",
+      "globe": "auto",
+      "prop_seed": 4
+    }
   },
   {
-    "template": "popover/quote-card"
+    "template": "lower-third/speak-band",
+    "name": "speak-band-amber",
+    "vars": {
+      "name": "Sam Gutentag",
+      "title": "Developer Advocate",
+      "company": "Deepgram",
+      "texture": "c-amber"
+    }
   },
   {
-    "template": "popover/quote-card/vertical.html"
+    "template": "lower-third/speak-band",
+    "name": "speak-band-green",
+    "vars": {
+      "name": "Sam Gutentag",
+      "title": "Developer Advocate",
+      "company": "Deepgram",
+      "texture": "b-green"
+    }
+  },
+  {
+    "template": "lower-third/speak-band",
+    "name": "speak-band-props",
+    "vars": {
+      "name": "Sam Gutentag",
+      "title": "Developer Advocate",
+      "company": "Deepgram",
+      "texture": "d-rose",
+      "slab": "block-copper",
+      "globe": "globe-glass",
+      "rock": "rock-a6"
+    }
+  },
+  {
+    "template": "popover/stat-count",
+    "vars": {
+      "value": 186,
+      "suffix": "ms",
+      "label": "to the first byte of audio",
+      "source": "source: claims table, row 3",
+      "prop_seed": 2
+    }
+  },
+  {
+    "template": "popover/stat-count/vertical.html",
+    "vars": {
+      "value": 186,
+      "suffix": "ms",
+      "label": "to the first byte of audio",
+      "source": "source: claims table, row 3"
+    }
+  },
+  {
+    "template": "popover/stat-count",
+    "name": "stat-count-slots"
+  },
+  {
+    "template": "popover/stat-count",
+    "name": "stat-count-narrow",
+    "vars": {
+      "width": 460,
+      "x": 1360,
+      "y": 200,
+      "value": 186,
+      "suffix": "ms",
+      "label": "to the first byte of audio, measured over a hundred runs on a laptop",
+      "source": "source: claims table, row 3",
+      "prop_seed": 12
+    }
+  },
+  {
+    "template": "popover/quote-card",
+    "vars": {
+      "quote": "The first byte of audio is the only latency your user hears.",
+      "attribution": "Sam Gutentag, building a voice agent",
+      "prop_seed": 3
+    }
+  },
+  {
+    "template": "popover/quote-card/vertical.html",
+    "vars": {
+      "quote": "The first byte of audio is the only latency your user hears.",
+      "attribution": "Sam Gutentag, building a voice agent"
+    }
   },
   {
     "template": "popover/quote-card",
     "name": "quote-card-plain",
     "vars": {
-      "shape": ""
+      "shape": "",
+      "quote": "The first byte of audio is the only latency your user hears.",
+      "attribution": "Sam Gutentag, building a voice agent"
     },
     "still": 2.6
   },
   {
-    "template": "popover/link-card"
+    "template": "popover/quote-card",
+    "name": "quote-card-slots"
   },
   {
-    "template": "popover/link-card/vertical.html"
+    "template": "popover/quote-card",
+    "name": "quote-card-narrow",
+    "vars": {
+      "width": 460,
+      "x": 1360,
+      "y": 200,
+      "quote": "The first byte of audio is the only latency your user ever really hears",
+      "attribution": "Sam Gutentag, building a voice agent",
+      "prop_seed": 13
+    }
   },
   {
-    "template": "popover/terminal-oneliner"
+    "template": "popover/link-card",
+    "vars": {
+      "url": "developers.deepgram.com/docs/tts-websocket",
+      "site": "Deepgram docs",
+      "title": "Streaming TTS over WebSockets",
+      "description": "Send text, get audio back in chunks.",
+      "prop_seed": 4
+    }
   },
   {
-    "template": "popover/terminal-oneliner/vertical.html"
+    "template": "popover/link-card/vertical.html",
+    "vars": {
+      "url": "developers.deepgram.com/docs/tts-websocket",
+      "site": "Deepgram docs",
+      "title": "Streaming TTS over WebSockets",
+      "description": "Send text, get audio back in chunks."
+    }
   },
   {
-    "template": "popover/tip-warning"
+    "template": "popover/link-card",
+    "name": "link-card-slots"
   },
   {
-    "template": "popover/tip-warning/vertical.html"
+    "template": "popover/link-card",
+    "name": "link-card-narrow",
+    "vars": {
+      "width": 460,
+      "x": 1360,
+      "y": 200,
+      "url": "developers.deepgram.com/docs/tts-websocket",
+      "site": "Deepgram docs",
+      "title": "Streaming text to speech over WebSockets, end to end",
+      "description": "Send text, get audio back in chunks as it is made.",
+      "prop_seed": 14
+    }
+  },
+  {
+    "template": "popover/terminal-oneliner",
+    "vars": {
+      "command": "pip install deepgram-sdk",
+      "output": "Successfully installed deepgram-sdk",
+      "window_title": "zsh",
+      "chip": "copy this",
+      "prop_seed": 5
+    }
+  },
+  {
+    "template": "popover/terminal-oneliner/vertical.html",
+    "vars": {
+      "command": "pip install deepgram-sdk",
+      "output": "Successfully installed deepgram-sdk",
+      "window_title": "zsh",
+      "chip": "copy this"
+    }
+  },
+  {
+    "template": "popover/terminal-oneliner",
+    "name": "terminal-oneliner-slots"
+  },
+  {
+    "template": "popover/terminal-oneliner",
+    "name": "terminal-oneliner-narrow",
+    "vars": {
+      "width": 460,
+      "x": 1360,
+      "y": 200,
+      "command": "pip install deepgram-sdk --upgrade",
+      "output": "Successfully installed deepgram-sdk-4.1.0",
+      "chip": "copy this",
+      "window_title": "zsh",
+      "prop": ""
+    }
+  },
+  {
+    "template": "popover/tip-warning",
+    "vars": {
+      "message": "Send Close when you are done so the socket shuts down cleanly.",
+      "prop_seed": 6
+    }
+  },
+  {
+    "template": "popover/tip-warning/vertical.html",
+    "vars": {
+      "message": "Send Close when you are done so the socket shuts down cleanly."
+    }
   },
   {
     "template": "popover/tip-warning",
@@ -93,16 +383,72 @@
     }
   },
   {
-    "template": "popover/docs-callout"
+    "template": "popover/tip-warning",
+    "name": "tip-warning-slots"
   },
   {
-    "template": "popover/docs-callout/vertical.html"
+    "template": "popover/tip-warning",
+    "name": "tip-warning-narrow",
+    "vars": {
+      "width": 460,
+      "x": 1360,
+      "y": 200,
+      "kind": "warning",
+      "message": "Send Close when you are done so the socket shuts down cleanly and you stop paying for idle time.",
+      "prop_seed": 16
+    }
   },
   {
-    "template": "popover/voice-card"
+    "template": "popover/docs-callout",
+    "vars": {
+      "breadcrumb": "Docs / Text-to-speech / Streaming",
+      "heading": "Flush to hear it now",
+      "excerpt": "Send a Flush message to get audio for the text buffered so far.",
+      "highlight": "Send a Flush message",
+      "url": "developers.deepgram.com/docs/tts-websocket",
+      "prop_seed": 7
+    }
   },
   {
-    "template": "popover/voice-card/vertical.html"
+    "template": "popover/docs-callout/vertical.html",
+    "vars": {
+      "breadcrumb": "Docs / Text-to-speech / Streaming",
+      "heading": "Flush to hear it now",
+      "excerpt": "Send a Flush message to get audio for the text buffered so far.",
+      "highlight": "Send a Flush message",
+      "url": "developers.deepgram.com/docs/tts-websocket"
+    }
+  },
+  {
+    "template": "popover/docs-callout",
+    "name": "docs-callout-slots"
+  },
+  {
+    "template": "popover/docs-callout",
+    "name": "docs-callout-narrow",
+    "vars": {
+      "width": 460,
+      "x": 1360,
+      "y": 200,
+      "breadcrumb": "Docs / Text-to-speech / Streaming",
+      "heading": "Flush to hear the buffered text right now",
+      "excerpt": "Send a Flush message to get audio for the text buffered so far, without closing the socket.",
+      "highlight": "Send a Flush message",
+      "url": "developers.deepgram.com/docs/tts-websocket",
+      "prop_seed": 17
+    }
+  },
+  {
+    "template": "popover/voice-card",
+    "vars": {
+      "descriptor": "Singaporean clear & professional"
+    }
+  },
+  {
+    "template": "popover/voice-card/vertical.html",
+    "vars": {
+      "descriptor": "Singaporean clear & professional"
+    }
   },
   {
     "template": "popover/voice-card",
@@ -113,34 +459,126 @@
     }
   },
   {
+    "template": "popover/voice-card",
+    "name": "voice-card-slots"
+  },
+  {
     "template": "transition/felt-wipe",
     "still": 0.12
+  },
+  {
+    "template": "transition/felt-wipe",
+    "name": "felt-wipe-teal",
+    "vars": {
+      "texture": "b-teal"
+    }
+  },
+  {
+    "template": "transition/felt-wipe",
+    "name": "felt-wipe-amber",
+    "vars": {
+      "texture": "d-amber"
+    }
   },
   {
     "template": "transition/stone-fall",
     "still": 0.22
   },
   {
-    "template": "extra/chapter-card"
+    "template": "transition/stone-fall",
+    "name": "stone-fall-copper",
+    "vars": {
+      "shapes": "copper",
+      "texture": "a-amber"
+    }
   },
   {
-    "template": "extra/chapter-card/vertical.html"
+    "template": "transition/stone-fall",
+    "name": "stone-fall-objects",
+    "vars": {
+      "shapes": "objects",
+      "texture": "b-teal"
+    }
   },
   {
-    "template": "extra/shorts-progress"
+    "template": "extra/chapter-card",
+    "vars": {
+      "number": "02",
+      "label": "Chapter",
+      "title": "Flush,\nthen listen"
+    }
   },
   {
-    "template": "extra/follow-nudge"
+    "template": "extra/chapter-card/vertical.html",
+    "vars": {
+      "number": "02",
+      "label": "Chapter",
+      "title": "Flush,\nthen listen"
+    }
+  },
+  {
+    "template": "extra/chapter-card",
+    "name": "chapter-card-slots"
+  },
+  {
+    "template": "extra/chapter-card",
+    "name": "chapter-card-pink",
+    "vars": {
+      "number": "02",
+      "label": "Chapter",
+      "title": "Flush, then listen",
+      "texture": "d-pink"
+    }
+  },
+  {
+    "template": "extra/chapter-card",
+    "name": "chapter-card-green",
+    "vars": {
+      "number": "03",
+      "label": "Chapter",
+      "title": "Measure the first byte",
+      "texture": "d-green"
+    }
+  },
+  {
+    "template": "extra/shorts-progress",
+    "vars": {
+      "labels": "hook|build|result"
+    }
+  },
+  {
+    "template": "extra/shorts-progress",
+    "name": "shorts-progress-slots"
+  },
+  {
+    "template": "extra/follow-nudge",
+    "vars": {
+      "handle": "@samgutentag",
+      "line": "Subscribe for the next build",
+      "initials": "SG"
+    }
   },
   {
     "template": "extra/follow-nudge",
     "name": "follow-nudge-card",
     "vars": {
-      "look": "card"
+      "look": "card",
+      "handle": "@samgutentag",
+      "line": "Subscribe for the next build",
+      "initials": "SG"
     }
   },
   {
-    "template": "extra/kinetic-number"
+    "template": "extra/follow-nudge",
+    "name": "follow-nudge-slots"
+  },
+  {
+    "template": "extra/kinetic-number",
+    "vars": {
+      "value": "10",
+      "suffix": "lines",
+      "label": "of Python, start to first audio"
+    }
   },
   {
     "template": "extra/kinetic-number",
@@ -153,8 +591,20 @@
     }
   },
   {
+    "template": "extra/kinetic-number",
+    "name": "kinetic-number-slots"
+  },
+  {
     "template": "extra/before-after",
-    "still": 2.6
+    "still": 2.6,
+    "vars": {
+      "before_label": "Before",
+      "before_value": "Wait for the whole file",
+      "before_note": "speak(text) then play(mp3)",
+      "after_label": "After",
+      "after_value": "Play as it streams",
+      "after_note": "send_flush() and listen"
+    }
   },
   {
     "template": "extra/before-after",
@@ -165,7 +615,9 @@
       "before_value": "Poll for the\\nwhole transcript",
       "after_value": "Stream words as\\nthey are spoken",
       "before_note": "",
-      "after_note": "listen.v1 websocket"
+      "after_note": "listen.v1 websocket",
+      "before_label": "Before",
+      "after_label": "After"
     }
   },
   {
@@ -173,32 +625,54 @@
     "name": "before-after-side",
     "vars": {
       "width": 440,
-      "x": 1384
+      "x": 1384,
+      "before_label": "Before",
+      "before_value": "Wait for the whole file",
+      "before_note": "speak(text) then play(mp3)",
+      "after_label": "After",
+      "after_value": "Play as it streams",
+      "after_note": "send_flush() and listen"
     }
+  },
+  {
+    "template": "extra/before-after",
+    "name": "before-after-slots"
   },
   {
     "template": "extra/caption-styles",
     "name": "caption-styles-outline",
     "vars": {
-      "style": "outline"
+      "style": "outline",
+      "text": "Send a flush and the audio starts while the model is still talking"
     }
   },
   {
     "template": "extra/caption-styles",
     "name": "caption-styles-glass",
     "vars": {
-      "style": "glass"
+      "style": "glass",
+      "text": "Send a flush and the audio starts while the model is still talking"
     }
   },
   {
     "template": "extra/caption-styles",
     "name": "caption-styles-pill",
     "vars": {
-      "style": "pill"
+      "style": "pill",
+      "text": "Send a flush and the audio starts while the model is still talking"
     }
   },
   {
-    "template": "extra/thumbnail"
+    "template": "extra/caption-styles",
+    "name": "caption-styles-slots"
+  },
+  {
+    "template": "extra/thumbnail",
+    "vars": {
+      "headline": "Stream TTS\\nin 10 lines",
+      "hero": "10 lines",
+      "tag": "Flux TTS / Python"
+    }
   },
   {
     "template": "extra/thumbnail",
@@ -211,6 +685,10 @@
       "tag": "Flux / voice agents",
       "texture": "b-teal"
     }
+  },
+  {
+    "template": "extra/thumbnail",
+    "name": "thumbnail-slots"
   },
   {
     "template": "extra/voice-pill"
