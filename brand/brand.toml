@@ -103,7 +103,7 @@ punch_tight = 1.18            # how far the punch-in pushes past the wide framin
 # caption_y: a face layout keeps its captions low, on the chest, under the chin
 # shrink_top: where a face shot with `shrink` set in takes.toml (too close, from before
 # the face guide) puts its top edge; a blurred copy fills the frame behind it
-face_full = { face = [0, 0, 1080, 1920], headline_y = 330, caption = "stroke", caption_y = 1150, shrink_top = 100 }
+face_full = { face = [0, 0, 1080, 1920], headline_y = 240, caption = "stroke", caption_y = 1150, shrink_top = 100 }
 screen_full = { screen = [0, 0, 1080, 1920], headline_y = 330, caption = "box" }
 stacked_face_top = { face = [0, 0, 1080, 640], screen = [0, 640, 1080, 1280], headline_y = 740, caption = "box", face_tight = 1.4 }
 stacked_screen_top = { screen = [0, 0, 1080, 1350], face = [0, 1350, 1080, 570], headline_y = 330, caption = "box", face_tight = 1.8 }
