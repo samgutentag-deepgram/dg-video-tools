@@ -1,4 +1,4 @@
-# Look and format rules
+# Look, format and editing rules
 
 Every video this tool builds follows these rules. The numbers live in
 `brand/brand.toml`, which the renderer and the Resolve builder read. This file explains
@@ -271,3 +271,29 @@ From the kit's voice rules (p18-19) and the decks skill:
 - Takes recorded by OBS carry several audio tracks. svt maps each take to its mic track
   only, so nothing but the voice lands on A1.
 
+
+## 12. Cuts
+
+Editing rules for every cut, landscape and shorts alike.
+
+- **Every jump cut is covered.** A cut between two takes of the same angle sits under
+  B-roll or a transition (`transition/felt-wipe`, `transition/stone-fall`). The cover
+  starts at least 0.5 s before the cut and ends at least 0.5 s after it, so the cut never
+  lands at the edge of the cover. That leaves voice edits free to drop flubs without
+  worrying about the face jumping.
+- **A punch-in is the last resort.** A scale change of 15% or more at the cut also hides
+  it, but use it only where no B-roll or transition fits, such as a face-only short, and
+  never twice in a row. The shorts reframe rhythm in section 1b is separate: it sets
+  pacing, it does not cover cuts.
+- **Voice cuts land in silence.** Cut on a breath or a pause, never inside a word. Every
+  audio cut gets a 2 to 4 frame crossfade so it doesn't click. Pauses between sentences
+  run 0.5 s at most, which is what two `handle_seconds` (0.25 s) give at a take seam.
+- **Split the audio at section changes.** Use a J-cut or an L-cut: the next section's
+  audio starts about 0.5 s before its picture, or the last section's audio runs about
+  0.5 s over the new picture. A section change should never be a hard stop on both
+  tracks at once.
+- **Don't cut before the result lands.** In screen takes, hold about 1 s after a result
+  appears. A long wait, like an install, is cut out or sped up, and a speed-up stays
+  visible on screen.
+- **No clip under 1 s.** No clip shorter than 1 s unless it's a deliberate flash, no
+  gaps between clips, and B-roll used as cover stays up for at least 1.5 s.

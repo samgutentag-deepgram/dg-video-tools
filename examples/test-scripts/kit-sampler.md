@@ -1,4 +1,4 @@
-# Script T0 · graphics test: The whole kit in one take
+# Script: graphics test: The whole kit in one take
 
 ~2:00 · face cam all the way · any day, one sitting
 For: trying as many graphics as possible from one recording. The script talks about the
@@ -23,13 +23,13 @@ Graphics this script calls for, in order:
 
 ---
 
-## [P] Cold open · 0:00-0:06 · 13 words
+## [P] Cold open · 0:00-0:06 · 18 words
 
 **Cue:** to camera
 
 **Prompter:**
 
-> this video is a test. every graphic I have, in about two minutes.
+> this video is a test. I'm going to show you every graphic I have in about two minutes.
 > [CUE · intro bumper]
 
 ## [B] Hello · 0:06-0:20 · 25 words
@@ -40,7 +40,7 @@ Graphics this script calls for, in order:
 
 > hi, I'm Sam.
 > [CUE · lower third: name]
-> I make developer videos, and I just rebuilt all of my on screen graphics. so this one is
+> I make developer videos, and I just rebuilt all of my on screen graphics, so this one is
 > about the graphics themselves.
 > [CUE · lower third: topic, "The new graphics kit"]
 
@@ -57,7 +57,7 @@ Graphics this script calls for, in order:
 > [CUE · lower third: terminal tag, "pip install requests"]
 > and they all sit low and stay out of the way.
 
-## [B] Callouts · 0:42-1:22 · 57 words
+## [B] Callouts · 0:42-1:22 · 63 words
 
 **Cue:** to camera
 
@@ -65,14 +65,14 @@ Graphics this script calls for, in order:
 
 > [CUE · transition]
 > [CUE · chapter card: 02 Callouts]
-> part two, callouts. these pop up beside me for a few seconds. a tip, for the thing I wish
-> someone told me sooner.
+> part two, callouts. these pop up beside me for a few seconds. a tip is for the thing I wish
+> someone had told me sooner.
 > [CUE · pop-over: tip, "Name your takes before you shoot them."]
-> a warning, for the thing that will bite you.
+> a warning is for the thing that will bite you.
 > [CUE · pop-over: warning, "Never record over your only take."]
-> a quote, when someone else said it better.
+> a quote is for when someone else said it better.
 > [CUE · pop-over: quote, "Make it work, then make it pretty."]
-> a link card, a page from the docs,
+> there's a link card, a page from the docs,
 > [CUE · pop-over: link card]
 > [CUE · pop-over: docs callout]
 > and a one line command with what it prints.
@@ -86,21 +86,21 @@ Graphics this script calls for, in order:
 
 > [CUE · transition]
 > [CUE · chapter card: 03 Numbers]
-> part three, numbers. a stat that counts up, like the thirty one graphics in this kit.
+> part three, numbers. a stat counts up, like the thirty one graphics in this kit.
 > [CUE · pop-over: stat, 31, "graphics in the kit"]
-> a big number that takes the whole screen.
+> a big number takes over the whole screen.
 > [CUE · big number, 62]
-> and a before and after, for when something got better.
+> and a before and after shows when something got better.
 > [CUE · before and after: "flat dark cards", "glass and paper"]
 
-## [B] What it's made of · 1:50-2:10 · 42 words
+## [B] What it's made of · 1:50-2:10 · 40 words
 
 **Cue:** b-roll · word board, no footage
 
 **Spoken:**
 
-> and when there's no footage for a section, the kit makes some. it's built from the same
-> things as the website. felt for the background, glass for panels, paper for the one thing
+> and when a section has no footage, the kit makes some. it uses the same materials as the
+> website. felt for the background, glass for panels, paper for the one thing
 > you should read, and a little grain over everything.
 
 ## [P] Closer · 2:10-2:24 · 26 words

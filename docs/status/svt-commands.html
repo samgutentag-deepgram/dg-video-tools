@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<!--
+  Canonical print-ready HTML document template for Sam.
+  Source of truth for ALL standalone HTML docs authored under ~/Developer
+  (reports, specs, notes, briefs, study guides, checklists, reference).
+
+  Referenced by ~/.claude/CLAUDE.md > Document Format.
+
+  RULES FOR CLAUDE:
+  - Use the <style> block, the #theme-toggle button, and the theme <script>
+    VERBATIM. Do not restyle, rename variables, reorder, or regenerate them
+    from memory. They must look and behave identically in every document.
+  - Only replace the <title>, the visible content between the markers, and
+    (if needed) ADD new content-specific classes at the END of the <style>
+    block. Never edit the theme variables or the toggle chrome.
+  - The base rules already encode Sam's conventions: serif body, system-sans
+    headings, minimal color, page-break-friendly, no external assets.
+  - No em dashes in the content. Preserve any verbatim quoted text exactly.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>svt-commands: status and guide</title>
+<style>
+  /* ===== THEME CHROME — DO NOT EDIT (keep identical across all docs) ===== */
+  :root {
+    --bg: #fff;
+    --text: #1a1a1a;
+    --heading: #111;
+    --muted: #555;
+    --muted2: #444;
+    --faint: #666;
+    --rule: #ddd;
+    --dot: #e2e2e2;
+    --code-bg: #f2f2f2;
+    --setup-bg: #f6f6f4;
+    --setup-border: #e0e0dc;
+    --watch-bg: #fbf7ec;
+    --watch-border: #b58900;
+    --btn-bg: #f0f0ee;
+    --btn-border: #ccc;
+    --accent: #c9a227;
+  }
+  html[data-theme="dark"] {
+    --bg: #17191d;
+    --text: #cfd2d6;
+    --heading: #f1f2f4;
+    --muted: #9aa0a6;
+    --muted2: #b3b8bd;
+    --faint: #888e94;
+    --rule: #34383e;
+    --dot: #2b2f34;
+    --code-bg: #262a30;
+    --setup-bg: #1e2126;
+    --setup-border: #34383e;
+    --watch-bg: #241f14;
+    --watch-border: #c9a227;
+    --btn-bg: #23262b;
+    --btn-border: #3a3f45;
+  }
+  #theme-toggle {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    font-family: system-ui, sans-serif;
+    font-size: 0.85rem;
+    color: var(--text);
+    background: var(--btn-bg);
+    border: 1px solid var(--btn-border);
+    border-radius: 6px;
+    padding: 0.4rem 0.7rem;
+    cursor: pointer;
+    z-index: 10;
+  }
+  #theme-toggle:hover { border-color: var(--faint); }
+  /* ===== END THEME CHROME ===== */
+
+  /* ===== BASE DOCUMENT STYLE (Sam's standing conventions) ===== */
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--text);
+    max-width: 46rem;
+    margin: 2.5rem auto;
+    padding: 0 1.5rem;
+    background: var(--bg);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  h1, h2, h3 {
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.25;
+    color: var(--heading);
+  }
+  h1 { font-size: 1.7rem; margin: 0 0 0.25rem; }
+  h2 {
+    font-size: 1.2rem;
+    margin: 2.2rem 0 0.6rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--rule);
+    page-break-after: avoid;
+  }
+  h3 { font-size: 1.02rem; margin: 1.5rem 0 0.4rem; }
+  p, li { color: var(--text); }
+  a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); }
+  code {
+    font-family: 'SF Mono', ui-monospace, Menlo, monospace;
+    font-size: 0.85em;
+    background: var(--code-bg);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+  }
+  pre {
+    background: var(--code-bg);
+    padding: 0.9rem 1.1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    page-break-inside: avoid;
+  }
+  pre code { background: none; padding: 0; }
+  blockquote {
+    border-left: 3px solid var(--watch-border);
+    background: var(--watch-bg);
+    margin: 0.8rem 0;
+    padding: 0.7rem 0.9rem;
+    page-break-inside: avoid;
+  }
+  table { border-collapse: collapse; width: 100%; margin: 0.8rem 0; page-break-inside: avoid; }
+  th, td { border: 1px solid var(--rule); padding: 0.45rem 0.7rem; text-align: left; font-size: 0.95rem; }
+  th { font-family: system-ui, sans-serif; }
+  .meta { margin-top: 2.5rem; color: var(--faint); font-size: 0.85rem; font-family: system-ui, sans-serif; }
+  /* ===== END BASE ===== */
+
+  /* ===== PRINT: force clean light, hide the toggle ===== */
+  @media print {
+    /* html[data-theme="dark"] outranks :root, so the dark variables are reset here too; otherwise a
+       document printed while dark mode is on comes out dark. Fixed 2026-09-30. */
+    :root, html[data-theme="dark"] {
+      --bg:#fff; --text:#1a1a1a; --heading:#111; --muted:#555; --muted2:#444; --faint:#666;
+      --rule:#ddd; --dot:#e2e2e2; --code-bg:#f2f2f2; --setup-bg:#f6f6f4; --setup-border:#e0e0dc;
+      --watch-bg:#fbf7ec; --watch-border:#b58900; --btn-bg:#f0f0ee; --btn-border:#ccc;
+    }
+    body { margin: 0; font-size: 12pt; }
+    blockquote, pre { background: none; }
+    #theme-toggle { display: none; }
+  }
+
+  /* ===== Document-specific styles may be ADDED below this line ===== */
+  .session { display:inline-block; font-family: system-ui, sans-serif; font-size:0.85rem; border:1px solid var(--accent); border-radius:4px; padding:0.15rem 0.5rem; margin:0.3rem 0 0.8rem; }
+  .id { font-family: system-ui, sans-serif; font-weight:600; white-space:nowrap; }
+  .tag { font-family: system-ui, sans-serif; font-size:0.78rem; color: var(--muted); }
+  .proposed { font-family: system-ui, sans-serif; font-size:0.72rem; border:1px dashed var(--faint); border-radius:3px; padding:0 0.3rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<button id="theme-toggle" type="button" aria-label="Toggle dark mode">Light mode</button>
+
+<!-- ===== CONTENT START ===== -->
+<h1>svt-commands: status and user guide</h1>
+<div class="session">Session: <strong>svt-commands</strong> (Claude Code, started in <code>~/VideoContent</code>)</div>
+<p class="tag">Written 2026-11-09, updated 2026-11-10 (T1 built). Repo: <code>~/VideoContent/sam-video-tools</code> (<a href="https://github.com/samgutentag/sam-video-tools">GitHub, private</a>). Every item has an ID so we can talk about it: S for done, T for to do, G for guide steps, Q for questions.</p>
+
+<h2>Which session is which</h2>
+<table>
+<tr><th>Session</th><th>Owns</th><th>Status</th></tr>
+<tr><td><strong>svt-commands</strong> (this one)</td><td>The svt command line: <code>new</code>, script format, <code>prompter</code>, <code>export</code>. Python under <code>svt/</code> except the files below. <code>docs/RULES.md</code>, the video-builder skill</td><td>T1 built, waiting on your review; T2 next</td></tr>
+<tr><td>video-motion</td><td>Graphics: <code>motion/</code>, <code>svt/shorts.py</code>, <code>popover.py</code>, <code>collage.py</code>, <code>cards.py</code>, <code>brand/</code>, the waveform tool</td><td>Active</td></tr>
+<tr><td>video-pipeline</td><td>The planning interview. Wrote <code>~/VideoContent/pipeline/pipeline.md</code> and <code>decisions.md</code></td><td>Done</td></tr>
+</table>
+<p>The two active sessions share one checkout of the repo. Each one stages only its own files, and they message each other before touching a shared file.</p>
+
+<h2>Where we are in one paragraph</h2>
+<p>svt already takes a script to a branded placeholder edit in Resolve, swaps in your real takes, and builds 9:16 shorts with captions. You reviewed the first cuts, liked them, and want to reshoot to work on delivery. The pipeline interview set the full two-week loop (one video, its shorts, two blogs). What is missing is the front and back of that loop: a command to start a project, the new script format, the prompter step, and the export step. Those are this session's work.</p>
+
+<h2>Done</h2>
+<table>
+<tr><th>ID</th><th>What</th><th>Where</th></tr>
+<tr><td class="id">S1</td><td>Core loop: plan a shot list from a script, render placeholder cards with a scratch read, build the Resolve project, ingest and transcribe real clips, assemble the cut, build shorts, read the cut back as text</td><td><code>svt plan / render / build / ingest / assemble / shorts / transcript / status</code></td></tr>
+<tr><td class="id">S2</td><td>Shoot sheet, print-ready, pass by pass</td><td><code>svt sheet</code></td></tr>
+<tr><td class="id">S3</td><td>Rules: every video opens on your face, never an AI voice (a red marker and a warning if not); angles are words; shorts carry no call to action</td><td><code>docs/RULES.md</code> 1b, 1d, 2</td></tr>
+<tr><td class="id">S4</td><td>Face safe-area guide for OBS, plus setup steps</td><td><code>svt guide</code>, <code>docs/obs-setup.md</code></td></tr>
+<tr><td class="id">S5</td><td>Music beds with use tags (intro, broll), license record per video</td><td><code>~/VideoContent/music/music.toml</code></td></tr>
+<tr><td class="id">S6</td><td>Captions moved below the chin on full-face shorts; jev squash traced to the inset, mirrored camera</td><td><code>brand.toml</code>, RULES 1c</td></tr>
+<tr><td class="id">S7</td><td>Media cleanup: 50 unused files (4.5 GB) out of the Resolve pools, moved to the Trash</td><td><code>~/.Trash/svt-w10</code></td></tr>
+<tr><td class="id">S8</td><td>Pipeline spec received from the interview session: 11 steps, 47 decisions, work list P1 to P21</td><td><code>~/VideoContent/pipeline/pipeline.md</code></td></tr>
+<tr><td class="id">S9</td><td>From video-motion, for reference: code pop-over over a blurred face, collage B-roll, brand-material shorts, a template library (intro, outro, lower thirds, pop-overs, transitions, extras), the waveform tool</td><td><code>motion/</code></td></tr>
+<tr><td class="id">S10</td><td>T1 built: <code>svt new</code> asks "from a repo or not?" (or takes <code>--repo</code> / <code>--think</code>), makes the folder as its own git repo with media ignored, writes <code>project.toml</code> with a suggested North Star and archetypes and an empty <code>asana_task</code> field, and <code>brain-dump.md</code> for a think piece. Adopts an existing folder (tts01, tts02, jev) without committing its files. Warns when the repo has no <code>advocacy/advocacy.md</code>. 6 tests pass. Not committed yet (Q43)</td><td><code>svt/new.py</code>, <code>tests/test_new.py</code></td></tr>
+<tr><td class="id">S11</td><td>User guide for svt, read cold, worked through on the kit sampler and curl timing practice videos, with a flow diagram and a file name diagram. Linked from the README. Not committed yet</td><td><code>docs/user-guide.html</code></td></tr>
+</table>
+
+<h2>To do, in order</h2>
+<table>
+<tr><th>ID</th><th>Work</th><th>Session</th><th>Size</th><th>Waits for</th></tr>
+<tr><td class="id">T1</td><td><strong>P1 <code>svt new</code></strong>: project folder, its own git repo, media gitignored, <code>project.toml</code> with North Star and archetypes</td><td>svt-commands</td><td>built, see S10</td><td>your review (Q43)</td></tr>
+<tr><td class="id">T2</td><td><strong>P3, P4, P7 script format</strong>: <code>[Prompter piece]</code> and <code>[Beat]</code> headings (the short <code>[P]</code> and <code>[B]</code> keep working), a warning when a Cue does not start with an angle word, a template, read <code>script.md</code> directly instead of a <code>script-&lt;sha&gt;.md</code> copy</td><td>svt-commands</td><td>about 2 hours</td><td>T1</td></tr>
+<tr><td class="id">T3</td><td><strong>P5 <code>svt prompter</code></strong>: the Elgato prompter paste, replacing two older scripts</td><td>svt-commands</td><td>about 1 hour</td><td>T2</td></tr>
+<tr><td class="id">T4</td><td><strong>First real shoot</strong> with the OBS guide (G5)</td><td>you</td><td>10 min setup, 90 to 120 min shoot</td><td>T1 to T3</td></tr>
+<tr><td class="id">T5</td><td><strong>P8</strong> shape tag and short-only flag in <code>shorts.toml</code></td><td>video-motion</td><td>about 1 hour</td><td>nothing</td></tr>
+<tr><td class="id">T6</td><td><strong>P6 <code>svt export</code></strong>: masters at -14 LUFS, <code>.srt</code>, thumbnail, blog assets</td><td>svt-commands</td><td>a day or more</td><td>T4</td></tr>
+<tr><td class="id">T7</td><td><strong>P2, P9 to P11</strong>: advocacy skills read the script as the blog source</td><td>new session</td><td>about 2 days</td><td>Q36</td></tr>
+<tr><td class="id">T8</td><td>Push the unpushed commits on <code>main</code></td><td>svt-commands</td><td>1 minute</td><td>Q38</td></tr>
+</table>
+<p>Later, after one full loop: intro structure, 7-second cut and carousel, blooper reel, default transitions, and the rest of P12 to P21 in <code>pipeline.md</code>.</p>
+
+<h2>User guide: one video, start to finish</h2>
+<p>Commands run from <code>~/VideoContent/sam-video-tools</code> as <code>python3 -m svt ...</code>. Or ask Claude: the video-builder skill runs these for you. Steps marked <span class="proposed">not built yet</span> are T3 and T6.</p>
+
+<h3>G1. Start the project</h3>
+<pre><code>python3 -m svt new tts03 --repo ~/LABS/tts-lab
+python3 -m svt new why-latency --think</code></pre>
+<p>With neither flag it asks "from a repo or not?" Makes <code>~/VideoContent/projects/&lt;id&gt;/</code> as its own git repo (media ignored) with <code>project.toml</code>, and <code>brain-dump.md</code> for a think piece. Claude picks the North Star and archetypes (<code>--north-star</code>, <code>--long</code>, <code>--shorts</code>); edit <code>project.toml</code> after, and paste the Asana task URL into <code>asana_task</code>.</p>
+
+<h3>G2. Write the script</h3>
+<p>Claude drafts <code>projects/&lt;id&gt;/script.md</code>, you rewrite it in your voice, one commit per pass. Each section starts with <code>## [Prompter piece] Title</code> (read word for word) or <code>## [Beat] Title</code> (spoken from bullets), and has a <code>**Cue:**</code> line that starts with an angle word: face, terminal, editor, browser, screen. A Claims table at the end holds every number. Do a vertical pass (RULES 1c): any code a short shows gets a snippet for the pop-over.</p>
+
+<h3>G3. Shot list and placeholders</h3>
+<pre><code>python3 -m svt plan  projects/tts03/script.md -o projects/tts03/shotlist.toml
+python3 -m svt render projects/tts03/shotlist.toml
+python3 -m svt build  projects/tts03/shotlist.toml
+python3 -m svt sheet  projects/tts03/shotlist.toml</code></pre>
+<p>Check: the placeholder timeline plays end to end in Resolve, and it opens on a face card.</p>
+
+<h3>G4. Prompter <span class="proposed">not built yet</span></h3>
+<pre><code>svt prompter projects/tts03/script.md</code></pre>
+<p>Writes <code>script.prompter.md</code> to paste into the Elgato prompter.</p>
+
+<h3>G5. Set up OBS (once per machine)</h3>
+<p>Canvas 1920x1080 at 30 fps, camera set to Fit to screen, flip it if text reads backwards. Add <code>brand/obs/face-safe-area.png</code> as a locked image source above the camera, and keep it out of the recording (Studio Mode, or a hide hotkey). Head inside the fuchsia box, eyes on the line. Full steps: <code>docs/obs-setup.md</code>.</p>
+
+<h3>G6. Record</h3>
+<p>Face pass end to end first, then screen passes, then B-roll. One rehearsal take you throw away. Open on your face.</p>
+
+<h3>G7. Edit</h3>
+<pre><code>python3 -m svt ingest   projects/tts03/shotlist.toml --clips ~/Movies/takes/tts03
+python3 -m svt assemble projects/tts03/shotlist.toml
+python3 -m svt transcript projects/tts03/shotlist.toml
+python3 -m svt shorts   projects/tts03/shotlist.toml</code></pre>
+<p>Review <code>ingest/takes.toml</code> (keepers, jump cuts, crop) before assembling. Pick shorts from the transcript into <code>shorts.toml</code>: 20 to 45 s, one point each, no call to action. Then your hand pass in Resolve: trims, music levels, the 9:16 crop. You approve every video before export.</p>
+
+<h3>G8. Export <span class="proposed">not built yet</span></h3>
+<pre><code>svt export projects/tts03</code></pre>
+<p>Masters at -14 LUFS, captions, thumbnail, and the blog assets in <code>export/</code>. Then the advocacy skills take over for the blogs and drips.</p>
+
+<h3>G9. Graphics you can drop in</h3>
+<p>Template library in <code>motion/templates/</code>: every word, color and logo is a variable, rendered with a transparent background to stack on its own Resolve track. Gallery: <code>motion/renders/templates/index.html</code>. Owned by video-motion.</p>
+
+<h2>Restart this session</h2>
+<p>To pick this work up in a fresh Claude Code session:</p>
+<ol>
+<li>In a terminal: <code>cd ~/VideoContent/sam-video-tools &amp;&amp; claude</code></li>
+<li>Type <code>/rename svt-commands</code></li>
+<li>Paste the prompt below, with your answers to Q40 to Q42 filled in if you have them.</li>
+</ol>
+<pre><code>You are the svt-commands session. Read these first, in order:
+1. ~/VideoContent/sam-video-tools/docs/status/svt-commands.html (status, to-do list T1-T8, open questions)
+2. ~/VideoContent/pipeline/pipeline.md sections 1 and 7, and decisions.md
+3. ~/VideoContent/sam-video-tools/docs/RULES.md and README.md
+
+Then start T1 (P1, svt new). We work through T1, T2, T3 one at a time, together.
+My answers: Q40 = ___  Q41 = ___  Q42 = ___
+
+Ground rules:
+- The video-motion session shares this checkout. It owns motion/, svt/shorts.py,
+  popover.py, collage.py, cards.py, brand/ and the waveform tool. Don't edit those.
+  Stage only your own files. Message video-motion before touching a shared file, and
+  tell it about anything that changes what it relies on.
+- The script parser must keep reading the short [P] / [B] headings (video-motion's
+  test scripts use them) and keep [beat.collage] tables in shot lists intact.
+- Refresh svt-commands.html when status changes; tell me to refresh the tab.</code></pre>
+
+<h2>Needs your answer</h2>
+<table>
+<tr><th>ID</th><th>Question</th><th>My rec</th></tr>
+<tr><td class="id">Q40</td><td>Built as <code>svt new &lt;id&gt;</code> (your answer was blank, so I used my rec). Keep the name?</td><td>Yes</td></tr>
+<tr><td class="id">Q41</td><td>Built as: Claude fills North Star and archetypes, you edit <code>project.toml</code> after. Keep that?</td><td>Yes</td></tr>
+<tr><td class="id">Q42</td><td>Built as: an empty <code>asana_task</code> field you paste into. Keep that?</td><td>Yes</td></tr>
+<tr><td class="id">Q43</td><td>Commit T1 (<code>svt/new.py</code>, <code>tests/</code>, <code>svt/cli.py</code>, README, video-builder skill) on main?</td><td>Yes</td></tr>
+<tr><td class="id">Q44</td><td>Run <code>svt new</code> on the existing tts01, tts02, jev, jev2 folders so each becomes a git repo with <code>project.toml</code>? Their media stays untracked</td><td>Yes, after T2</td></tr>
+<tr><td class="id">Q36</td><td>Run the advocacy skill changes (T7) in their own session?</td><td>Yes, after the shoot</td></tr>
+<tr><td class="id">Q38</td><td>Push the unpushed commits on <code>main</code>?</td><td>Yes</td></tr>
+<tr><td class="id">Q39</td><td>Template styles: keep all for now, or pick 1 to 2 per category and delete the rest?</td><td>Keep all for now</td></tr>
+</table>
+
+<p class="meta">Source of truth for the plan: <code>~/VideoContent/pipeline/pipeline.md</code>. Rules: <code>sam-video-tools/docs/RULES.md</code>. This page is a snapshot; ask the svt-commands session to refresh it.</p>
+<!-- ===== CONTENT END ===== -->
+
+<script>
+  /* ===== THEME SCRIPT — DO NOT EDIT (keep identical across all docs) ===== */
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('theme-toggle');
+    var stored = null;
+    try { stored = localStorage.getItem('doc-theme'); } catch (e) {}
+    var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var theme = stored || (systemDark ? 'dark' : 'light');
+
+    function apply(t) {
+      root.setAttribute('data-theme', t);
+      btn.textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
+    }
+    apply(theme);
+
+    btn.addEventListener('click', function () {
+      theme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      apply(theme);
+      try { localStorage.setItem('doc-theme', theme); } catch (e) {}
+    });
+  })();
+  /* ===== END THEME SCRIPT ===== */
+</script>
+
+</body>
+</html>

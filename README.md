@@ -12,6 +12,8 @@ script.md ──plan──▶ shotlist.toml ──render──▶ placeholders/*
 ```
 
 The look and the naming rules are in [docs/RULES.md](docs/RULES.md).
+New to it? Start with the user guide, [docs/user-guide.html](docs/user-guide.html): every
+step, worked through on two practice videos.
 
 ## Needs
 
@@ -23,6 +25,10 @@ The look and the naming rules are in [docs/RULES.md](docs/RULES.md).
 ## Use
 
 ```sh
+# 0. start the project folder: its own git repo, media ignored, project.toml
+python3 -m svt new tts03 --repo ~/LABS/tts-lab      # demo-led
+python3 -m svt new why-latency --think              # think piece, writes brain-dump.md
+
 # 1. draft a shot list from a script, then edit it: primary angles, lengths, bumpers
 python3 -m svt plan ~/LABS/tts-video-series/videos/01-what-is-flux-tts/script.md \
   -o examples/01-what-is-flux-tts.shotlist.toml \
@@ -81,6 +87,7 @@ before it goes into `svt/resolve_build.py`.
 
 | Path | What |
 |---|---|
+| `svt/new.py` | `svt new`: project folder, git repo, `.gitignore`, `project.toml` |
 | `svt/script.py` | script.md to beats |
 | `svt/shotlist.py` | shot list draft, load, and the file-name contract |
 | `svt/tts.py` | Flux TTS batch requests, cached, joined per beat |
@@ -97,3 +104,4 @@ before it goes into `svt/resolve_build.py`.
 | `skill/video-builder/` | the Claude skill that drives all of it |
 | `brand/` | `brand.toml` (the rules as data), fonts (OFL), logos from the 2026 kit |
 | `examples/` | a shot list per video built so far |
+| `tests/` | `python3 -m unittest discover tests` |

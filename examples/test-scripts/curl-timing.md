@@ -1,4 +1,4 @@
-# Script T2 · graphics test: Time any API call with curl
+# Script: graphics test: Time any API call with curl
 
 ~1:40 · screen first, a little face cam · any day
 For: graphics test. Exercises the screen kit: the terminal intro, a terminal one-liner pop-over,
@@ -30,7 +30,7 @@ Graphics this script calls for, in order:
 > you don't need a monitoring tool to know how slow an api call is. curl already tells you.
 > [CUE · intro bumper, terminal style]
 
-## [B] The one flag · 0:08-0:35 · 53 words
+## [B] The one flag · 0:08-0:35 · 55 words
 
 **Cue:** screen · terminal
 
@@ -41,7 +41,7 @@ Graphics this script calls for, in order:
 > [PLAY · curl -o /dev/null -s -w '%{time_total}\n' https://example.com]
 > [CUE · pop-over: terminal one-liner]
 > dash o dev null throws the body away, dash s keeps it quiet, and what's left is one number.
-> total time, in seconds. every variable is on the man page.
+> that's the total time, in seconds. every variable is on the man page.
 > [CUE · pop-over: docs link]
 
 ## [B] What the numbers mean · 0:35-1:00 · 62 words
@@ -55,7 +55,7 @@ Graphics this script calls for, in order:
 > that first byte is the one I care about most, because that's when your user stops staring
 > at nothing. then the rest of the body, and you're done.
 
-## [B] Compare · 1:00-1:22 · 38 words
+## [B] Compare · 1:00-1:22 · 42 words
 
 **Cue:** screen · terminal
 
@@ -67,8 +67,8 @@ Graphics this script calls for, in order:
 > the first call took about four tenths
 > of a second. the second one, about a tenth.
 > [CUE · before and after: cold, warm]
-> same
-> request, same server. the difference is everything the first call had to set up.
+> it's the
+> same request to the same server. the difference is everything the first call had to set up.
 
 ## [B] Gotcha · 1:22-1:34 · 26 words
 
@@ -76,7 +76,7 @@ Graphics this script calls for, in order:
 
 **Spoken:**
 
-> so the gotcha. never trust one run.
+> here's the gotcha: never trust one run.
 > [CUE · pop-over: warning]
 > the first call pays for DNS
 > and the handshake. run it five times and look at the middle one.
@@ -87,5 +87,5 @@ Graphics this script calls for, in order:
 
 **Prompter:**
 
-> one flag, and you know where the time goes. the format file I use is linked below.
+> with one flag, you know where the time goes. the format file I use is linked below.
 > [CUE · outro, short]

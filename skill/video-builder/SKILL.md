@@ -25,6 +25,13 @@ recent folders in `~/Downloads`, `~/Movies`, `~/Desktop`). Also ask for the vide
 Project working folder: `~/VideoContent/projects/<id>/`. The shot list, placeholders and
 ingest output go there, never into the clips folder and never into a code repo.
 
+New video, no folder yet: ask "from a repo or not?", then run
+`python3 -m svt new <id> --repo <lab repo>` or `python3 -m svt new <id> --think`. Pick the
+North Star and archetypes from what the repo's `advocacy/advocacy.md` or the brain dump is
+about and pass them (`--north-star NS2 --long Builder --shorts "Curious dev"`); tell Sam
+which you picked in one line; Sam can edit `project.toml` after. For a think piece, Sam
+fills `brain-dump.md` next. A folder that exists without `project.toml` is adopted as is.
+
 ## 1. Preflight
 
 `python3 -m svt doctor`. Every line must say ok. If Resolve is missing, tell Sam to open

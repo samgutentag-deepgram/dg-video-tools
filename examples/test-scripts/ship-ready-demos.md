@@ -1,4 +1,4 @@
-# Script T1 · graphics test: Three checks before I ship a demo
+# Script: graphics test: Three checks before I ship a demo
 
 ~2:00 · face cam first, a little screen · any day, no demo audio
 For: graphics test. Exercises the talking-head kit: intro, name and link lower thirds, chapter
@@ -30,7 +30,7 @@ Graphics this script calls for, in order:
 > every demo I ship gets the same three checks first. they take ten minutes, and they've saved me from every embarrassing live run.
 > [CUE · intro bumper]
 
-## [B] What this is · 0:10-0:25 · 37 words
+## [B] What this is · 0:10-0:25 · 32 words
 
 **Cue:** to camera
 
@@ -40,7 +40,6 @@ Graphics this script calls for, in order:
 > have to run.
 > [CUE · lower third: name]
 > so here's the list I run before I call one done.
-> three checks, about ten minutes.
 
 ## [B] Fresh clone · 0:25-0:52 · 62 words
 
@@ -56,7 +55,7 @@ Graphics this script calls for, in order:
 > folder so nothing from my machine leaks in. if I have to do anything the readme doesn't
 > say, that's a bug in the readme, and I fix it before anything else.
 
-## [B] Cold start · 0:52-1:18 · 50 words
+## [B] Cold start · 0:52-1:18 · 52 words
 
 **Cue:** screen · terminal
 
@@ -64,7 +63,7 @@ Graphics this script calls for, in order:
 
 > [CUE · transition]
 > [CUE · chapter card: 02 Cold start]
-> check two. time the first run, from nothing. no warm cache, no server already up. on my
+> check two. time the first run from nothing, with no warm cache and no server already up. on my
 > laptop this one took nine seconds the first time.
 > [CUE · pop-over: stat, 9 s]
 > nine seconds
@@ -84,14 +83,14 @@ Graphics this script calls for, in order:
 > [CUE · pop-over: quote]
 > a demo is a promise that it works for them too, not just for you.
 
-## [B] Wrap · 1:42-1:52 · 20 words
+## [B] Wrap · 1:42-1:52 · 23 words
 
 **Cue:** to camera
 
 **Spoken:**
 
-> fresh clone, cold start, bad input. that's the list. the template I use for all of this is
-> linked below.
+> that's the list: a fresh clone, a cold start, and bad input. the template I use for all of
+> this is linked below.
 > [CUE · lower third: link]
 
 ## [P] Closer · 1:52-2:02 · 23 words

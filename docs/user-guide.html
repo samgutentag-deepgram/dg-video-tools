@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<!--
+  Canonical print-ready HTML document template for Sam.
+  Source of truth for ALL standalone HTML docs authored under ~/Developer
+  (reports, specs, notes, briefs, study guides, checklists, reference).
+
+  Referenced by ~/.claude/CLAUDE.md > Document Format.
+
+  RULES FOR CLAUDE:
+  - Use the <style> block, the #theme-toggle button, and the theme <script>
+    VERBATIM. Do not restyle, rename variables, reorder, or regenerate them
+    from memory. They must look and behave identically in every document.
+  - Only replace the <title>, the visible content between the markers, and
+    (if needed) ADD new content-specific classes at the END of the <style>
+    block. Never edit the theme variables or the toggle chrome.
+  - The base rules already encode Sam's conventions: serif body, system-sans
+    headings, minimal color, page-break-friendly, no external assets.
+  - No em dashes in the content. Preserve any verbatim quoted text exactly.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>svt user guide</title>
+<style>
+  /* ===== THEME CHROME — DO NOT EDIT (keep identical across all docs) ===== */
+  :root {
+    --bg: #fff;
+    --text: #1a1a1a;
+    --heading: #111;
+    --muted: #555;
+    --muted2: #444;
+    --faint: #666;
+    --rule: #ddd;
+    --dot: #e2e2e2;
+    --code-bg: #f2f2f2;
+    --setup-bg: #f6f6f4;
+    --setup-border: #e0e0dc;
+    --watch-bg: #fbf7ec;
+    --watch-border: #b58900;
+    --btn-bg: #f0f0ee;
+    --btn-border: #ccc;
+    --accent: #c9a227;
+  }
+  html[data-theme="dark"] {
+    --bg: #17191d;
+    --text: #cfd2d6;
+    --heading: #f1f2f4;
+    --muted: #9aa0a6;
+    --muted2: #b3b8bd;
+    --faint: #888e94;
+    --rule: #34383e;
+    --dot: #2b2f34;
+    --code-bg: #262a30;
+    --setup-bg: #1e2126;
+    --setup-border: #34383e;
+    --watch-bg: #241f14;
+    --watch-border: #c9a227;
+    --btn-bg: #23262b;
+    --btn-border: #3a3f45;
+  }
+  #theme-toggle {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    font-family: system-ui, sans-serif;
+    font-size: 0.85rem;
+    color: var(--text);
+    background: var(--btn-bg);
+    border: 1px solid var(--btn-border);
+    border-radius: 6px;
+    padding: 0.4rem 0.7rem;
+    cursor: pointer;
+    z-index: 10;
+  }
+  #theme-toggle:hover { border-color: var(--faint); }
+  /* ===== END THEME CHROME ===== */
+
+  /* ===== BASE DOCUMENT STYLE (Sam's standing conventions) ===== */
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--text);
+    max-width: 46rem;
+    margin: 2.5rem auto;
+    padding: 0 1.5rem;
+    background: var(--bg);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  h1, h2, h3 {
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.25;
+    color: var(--heading);
+  }
+  h1 { font-size: 1.7rem; margin: 0 0 0.25rem; }
+  h2 {
+    font-size: 1.2rem;
+    margin: 2.2rem 0 0.6rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--rule);
+    page-break-after: avoid;
+  }
+  h3 { font-size: 1.02rem; margin: 1.5rem 0 0.4rem; }
+  p, li { color: var(--text); }
+  a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); }
+  code {
+    font-family: 'SF Mono', ui-monospace, Menlo, monospace;
+    font-size: 0.85em;
+    background: var(--code-bg);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+  }
+  pre {
+    background: var(--code-bg);
+    padding: 0.9rem 1.1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    page-break-inside: avoid;
+  }
+  pre code { background: none; padding: 0; }
+  blockquote {
+    border-left: 3px solid var(--watch-border);
+    background: var(--watch-bg);
+    margin: 0.8rem 0;
+    padding: 0.7rem 0.9rem;
+    page-break-inside: avoid;
+  }
+  table { border-collapse: collapse; width: 100%; margin: 0.8rem 0; page-break-inside: avoid; }
+  th, td { border: 1px solid var(--rule); padding: 0.45rem 0.7rem; text-align: left; font-size: 0.95rem; }
+  th { font-family: system-ui, sans-serif; }
+  .meta { margin-top: 2.5rem; color: var(--faint); font-size: 0.85rem; font-family: system-ui, sans-serif; }
+  /* ===== END BASE ===== */
+
+  /* ===== PRINT: force clean light, hide the toggle ===== */
+  @media print {
+    /* html[data-theme="dark"] outranks :root, so the dark variables are reset here too; otherwise a
+       document printed while dark mode is on comes out dark. Fixed 2026-09-30. */
+    :root, html[data-theme="dark"] {
+      --bg:#fff; --text:#1a1a1a; --heading:#111; --muted:#555; --muted2:#444; --faint:#666;
+      --rule:#ddd; --dot:#e2e2e2; --code-bg:#f2f2f2; --setup-bg:#f6f6f4; --setup-border:#e0e0dc;
+      --watch-bg:#fbf7ec; --watch-border:#b58900; --btn-bg:#f0f0ee; --btn-border:#ccc;
+    }
+    body { margin: 0; font-size: 12pt; }
+    blockquote, pre { background: none; }
+    #theme-toggle { display: none; }
+  }
+
+  /* ===== Document-specific styles may be ADDED below this line ===== */
+
+  .subtitle { color: var(--muted); font-style: italic; margin: 0 0 1.2rem; }
+  nav.toc { background: var(--setup-bg); border: 1px solid var(--setup-border); border-radius: 8px; padding: 0.9rem 1.2rem; margin: 1.2rem 0 1.8rem; font-family: system-ui, sans-serif; font-size: 0.9rem; }
+  nav.toc h2 { border: none; padding: 0; margin: 0 0 0.4rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); }
+  nav.toc ol { margin: 0; padding-left: 1.3rem; columns: 2; column-gap: 2rem; }
+  nav.toc a { text-decoration: none; }
+  .defn dt { font-family: system-ui, sans-serif; font-weight: 600; font-size: 0.95rem; margin-top: 0.6rem; }
+  .defn dd { margin: 0.15rem 0 0.4rem 1rem; }
+  .note, .warn { border-left: 3px solid var(--accent); background: var(--setup-bg); padding: 0.55rem 0.9rem; margin: 0.9rem 0; font-size: 0.95rem; page-break-inside: avoid; }
+  .warn { border-left-color: var(--watch-border); background: var(--watch-bg); }
+  .tag { display: inline-block; font-family: system-ui, sans-serif; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.03em; border: 1px solid var(--accent); border-radius: 3px; padding: 0.05rem 0.4rem; margin-left: 0.4rem; vertical-align: middle; color: var(--muted2); }
+  figure { margin: 1.4rem 0; page-break-inside: avoid; }
+  figure .diagram { border: 1px solid var(--rule); border-radius: 8px; padding: 1rem; background: #fff; }
+  figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+  figcaption { font-family: system-ui, sans-serif; font-size: 0.82rem; color: var(--muted); margin-top: 0.5rem; text-align: center; }
+  .svg-label { font-family: -apple-system, 'Segoe UI', system-ui, sans-serif; }
+  td code { white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { svg circle[r="5"] { display: none; } }
+</style>
+</head>
+<body>
+
+<button id="theme-toggle" type="button" aria-label="Toggle dark mode">Light mode</button>
+
+<!-- ===== CONTENT START ===== -->
+<h1>svt: user guide</h1>
+<p class="subtitle">How to take a script to a finished cut in DaVinci Resolve, with two practice videos to try it on. Written to be read cold: no earlier knowledge of the tool assumed.</p>
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#what">What this is</a></li>
+    <li><a href="#setup">Set up once</a></li>
+    <li><a href="#words">Words you need first</a></li>
+    <li><a href="#flow">How a video moves through svt</a></li>
+    <li><a href="#practice">The two practice videos</a></li>
+    <li><a href="#kit">Walkthrough: the kit sampler</a></li>
+    <li><a href="#curl">Add a screen: the curl timing video</a></li>
+    <li><a href="#names">File names are the swap</a></li>
+    <li><a href="#commands">Every command</a></li>
+    <li><a href="#notyet">Not built yet</a></li>
+    <li><a href="#faq">Good to know</a></li>
+  </ol>
+</nav>
+
+<h2 id="what">1. What this is</h2>
+<p>svt is a command line tool in <code>~/VideoContent/sam-video-tools</code>. You hand it a script. It builds a placeholder edit of the whole video in DaVinci Resolve: a card for every section and camera angle, a scratch voice reading the script, music underneath. You can watch the video before you shoot a frame of it.</p>
+<p>After the shoot, it transcribes your recordings, works out which stretch of which recording covers which section of the script, and drops the real footage into a new timeline next to the placeholders, trimmed to your speech. Then it cuts vertical shorts from that footage, with captions burned in.</p>
+<p>What it does not do: upload anything, write the script for you, or make the final creative calls. You still trim, level the music and check the vertical crop by hand in Resolve, and you approve every cut.</p>
+<p>The commands, in the order you use them: <code>new</code>, <code>plan</code>, <code>render</code>, <code>build</code>, <code>sheet</code>, then after the shoot <code>ingest</code>, <code>assemble</code>, <code>transcript</code>, <code>shorts</code>. <code>status</code> and <code>doctor</code> answer questions along the way.</p>
+
+<h2 id="setup">2. Set up once</h2>
+<p>Every command runs from the repo folder as <code>python3 -m svt ...</code>. Before the first run:</p>
+<ol>
+  <li><strong>Python 3.11 or newer</strong> and Pillow: <code>pip install pillow --break-system-packages</code>.</li>
+  <li><strong>ffmpeg and ffprobe</strong>: <code>brew install ffmpeg</code>.</li>
+  <li><strong>DaVinci Resolve Studio 21.1 or newer</strong>, open, with Preferences, System, General, "External scripting using" set to <em>Local</em>. svt drives Resolve while it is running; it cannot start it.</li>
+  <li><strong>A Deepgram key</strong> in <code>DEEPGRAM_API_KEY</code>, or in a <code>.env</code> file in the repo folder, or in any file you pass with <code>--env</code>. It pays for the scratch voice and the transcripts.</li>
+  <li><strong>For word-board B-roll only</strong>: HyperFrames, with <code>npm install</code> inside <code>motion/</code>. The brand textures are already in <code>brand/textures/</code>, cut from the official design files; if they go missing, <code>python3 motion/templates/tools/official_textures.py</code> puts them back.</li>
+  <li><strong>The face guide in your recording app.</strong> <code>brand/obs/face-safe-area.png</code> goes over the camera in OBS Studio as a locked image source that shows in the preview but not the recording. Full steps in <code>docs/obs-setup.md</code>, about 10 minutes.</li>
+</ol>
+<pre><code>cd ~/VideoContent/sam-video-tools
+python3 -m svt doctor</code></pre>
+<p><code>doctor</code> checks ffmpeg, ffprobe, Pillow, the Deepgram key and the connection to Resolve, one line each. Every line should say <code>ok</code>. A <code>MISS</code> line says what to fix.</p>
+
+<h2 id="words">3. Words you need first</h2>
+<dl class="defn">
+  <dt>Project folder</dt>
+  <dd><code>~/VideoContent/projects/&lt;name&gt;/</code>. Everything for one video lives here: the script, the shot list, the placeholders, the transcripts, the shorts. It is its own git repository, so every pass on the script is a commit, but the video and audio files are left out of git.</dd>
+  <dt>Section</dt>
+  <dd>One heading in the script, and one stretch of the video. There are two kinds.</dd>
+  <dt>Prompter piece</dt>
+  <dd>A section you read word for word from the prompter: cold opens and closers, where the exact words matter. Its text sits under <code>**Prompter:**</code>.</dd>
+  <dt>Beat</dt>
+  <dd>A section you speak from the draft in your own words. Its text sits under <code>**Spoken:**</code>. The scratch voice reads that draft so the placeholder runs about as long as you will.</dd>
+  <dt>Angle</dt>
+  <dd>One camera or screen recording, named with a word: <code>face</code>, <code>screen</code>, <code>terminal</code>, <code>editor</code>, <code>browser</code>, <code>wide</code>, <code>broll</code>. Each angle gets its own track in Resolve and its own color on the cards.</dd>
+  <dt>Cue</dt>
+  <dd>The <code>**Cue:**</code> line under each section heading. Its first angle word picks the section's <em>primary angle</em>, the one that fills the frame. "to camera" means <code>face</code>.</dd>
+  <dt>Pass</dt>
+  <dd>Recording one angle from start to finish. You do the face pass first, reading the whole script to camera, then one pass per screen, then B-roll. The face pass carries the voice for every section, even ones where the screen fills the frame.</dd>
+  <dt>Placeholder</dt>
+  <dd>A card and a stretch of scratch voice for one section and one angle, rendered as a video file. It stands in until the real take arrives.</dd>
+  <dt>Scratch read</dt>
+  <dd>The script read aloud by a Deepgram text-to-speech voice (<code>flux-haley-en</code>), only so the placeholder cut has sound and timing. It never stays in a finished video, and no cut may open on it.</dd>
+  <dt>Take</dt>
+  <dd>A stretch of a real recording assigned to one section and one angle. <code>takes.toml</code> lists them.</dd>
+</dl>
+
+<h2 id="flow">4. How a video moves through svt</h2>
+<p>There are two halves, with the shoot in between. The first half turns a script into something you can watch. The second half swaps your footage in. Each command writes a file the next one reads, so you can stop anywhere and pick up later.</p>
+<figure>
+  <div class="diagram">
+  <svg viewBox="0 0 640 300" role="img" aria-label="Before the shoot: script.md, plan, shotlist.toml, render, placeholders, build, the placeholder cut in Resolve. After the shoot: recordings, ingest, takes.toml, assemble, the real cut, shorts.">
+    <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#888"/></marker></defs>
+    <text x="20" y="22" class="svg-label" font-size="11" font-weight="700" fill="#555">BEFORE THE SHOOT</text>
+    <rect x="20" y="36" width="120" height="52" rx="8" fill="#fff" stroke="#9a2bb3"/>
+    <text x="80" y="58" text-anchor="middle" class="svg-label" font-size="12" font-weight="700" fill="#1a1a1a">script.md</text>
+    <text x="80" y="75" text-anchor="middle" class="svg-label" font-size="9.5" fill="#555">you write it</text>
+    <line x1="140" y1="62" x2="182" y2="62" stroke="#888" stroke-width="1.5" marker-end="url(#ar)"/>
+    <text x="161" y="54" text-anchor="middle" class="svg-label" font-size="9.5" fill="#9a2bb3">plan</text>
+    <rect x="184" y="36" width="120" height="52" rx="8" fill="#fff" stroke="#9a2bb3"/>
+    <text x="244" y="58" text-anchor="middle" class="svg-label" font-size="12" font-weight="700" fill="#1a1a1a">shotlist.toml</text>
+    <text x="244" y="75" text-anchor="middle" class="svg-label" font-size="9.5" fill="#555">you check angles</text>
+    <line x1="304" y1="62" x2="346" y2="62" stroke="#888" stroke-width="1.5" marker-end="url(#ar)"/>
+    <text x="325" y="54" text-anchor="middle" class="svg-label" font-size="9.5" fill="#9a2bb3">render</text>
+    <rect x="348" y="36" width="120" height="52" rx="8" fill="#fff" stroke="#9a2bb3"/>
+    <text x="408" y="58" text-anchor="middle" class="svg-label" font-size="12" font-weight="700" fill="#1a1a1a">placeholders/</text>
+    <text x="408" y="75" text-anchor="middle" class="svg-label" font-size="9.5" fill="#555">cards + scratch read</text>
+    <line x1="468" y1="62" x2="510" y2="62" stroke="#888" stroke-width="1.5" marker-end="url(#ar)"/>
+    <text x="489" y="54" text-anchor="middle" class="svg-label" font-size="9.5" fill="#9a2bb3">build</text>
+    <rect x="512" y="36" width="110" height="52" rx="8" fill="#f6eefa" stroke="#9a2bb3"/>
+    <text x="567" y="58" text-anchor="middle" class="svg-label" font-size="12" font-weight="700" fill="#1a1a1a">Resolve</text>
+    <text x="567" y="75" text-anchor="middle" class="svg-label" font-size="9.5" fill="#555">placeholder cut, v1</text>
+
+    <rect x="20" y="122" width="602" height="40" rx="8" fill="#f3f3f1" stroke="#ccc" stroke-dasharray="4 3"/>
+    <text x="321" y="147" text-anchor="middle" class="svg-label" font-size="12" font-weight="700" fill="#444">The shoot: face pass, then screen passes, then B-roll</text>
+
+    <text x="20" y="194" class="svg-label" font-size="11" font-weight="700" fill="#555">AFTER THE SHOOT</text>
+    <rect x="20" y="208" width="120" height="52" rx="8" fill="#fff" stroke="#1d7a4d"/>
+    <text x="80" y="230" text-anchor="middle" class="svg-label" font-size="12" font-weight="700" fill="#1a1a1a">recordings</text>
+    <text x="80" y="247" text-anchor="middle" class="svg-label" font-size="9.5" fill="#555">any names</text>
+    <line x1="140" y1="234" x2="182" y2="234" stroke="#888" stroke-width="1.5" marker-end="url(#ar)"/>
+    <text x="161" y="226" text-anchor="middle" class="svg-label" font-size="9.5" fill="#1d7a4d">ingest</text>
+    <rect x="184" y="208" width="120" height="52" rx="8" fill="#fff" stroke="#1d7a4d"/>
+    <text x="244" y="230" text-anchor="middle" class="svg-label" font-size="12" font-weight="700" fill="#1a1a1a">takes.toml</text>
+    <text x="244" y="247" text-anchor="middle" class="svg-label" font-size="9.5" fill="#555">you pick keepers</text>
+    <line x1="304" y1="234" x2="346" y2="234" stroke="#888" stroke-width="1.5" marker-end="url(#ar)"/>
+    <text x="325" y="226" text-anchor="middle" class="svg-label" font-size="8.5" fill="#1d7a4d">assemble</text>
+    <rect x="348" y="208" width="120" height="52" rx="8" fill="#f1f8f3" stroke="#1d7a4d"/>
+    <text x="408" y="230" text-anchor="middle" class="svg-label" font-size="12" font-weight="700" fill="#1a1a1a">Resolve</text>
+    <text x="408" y="247" text-anchor="middle" class="svg-label" font-size="9.5" fill="#555">real cut, v2</text>
+    <line x1="468" y1="234" x2="510" y2="234" stroke="#888" stroke-width="1.5" marker-end="url(#ar)"/>
+    <text x="489" y="226" text-anchor="middle" class="svg-label" font-size="9.5" fill="#1d7a4d">shorts</text>
+    <rect x="512" y="208" width="110" height="52" rx="8" fill="#f1f8f3" stroke="#1d7a4d"/>
+    <text x="567" y="230" text-anchor="middle" class="svg-label" font-size="12" font-weight="700" fill="#1a1a1a">9:16 shorts</text>
+    <text x="567" y="247" text-anchor="middle" class="svg-label" font-size="9.5" fill="#555">captions burned in</text>
+    <text x="321" y="288" text-anchor="middle" class="svg-label" font-size="10" fill="#555">Both cuts sit side by side in one Resolve project, so you can switch back to the placeholder at any time.</text>
+
+    <circle r="5" fill="#9a2bb3" opacity="0">
+      <animateMotion dur="8s" repeatCount="indefinite" path="M80,62 L567,62" keyPoints="0;1;1" keyTimes="0;0.4;1" calcMode="linear"/>
+      <animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.4;0.42;1"/>
+    </circle>
+    <circle r="5" fill="#1d7a4d" opacity="0">
+      <animateMotion dur="8s" repeatCount="indefinite" path="M80,234 L567,234" keyPoints="0;0;1;1" keyTimes="0;0.5;0.9;1" calcMode="linear"/>
+      <animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.5;0.51;0.9;1"/>
+    </circle>
+  </svg>
+  </div>
+  <figcaption>The files in the middle are the ones you edit. The commands only ever write them as drafts; your edits are what the next command reads.</figcaption>
+</figure>
+
+<h2 id="practice">5. The two practice videos</h2>
+<p>Two short test scripts sit in <code>examples/test-scripts/</code>. Neither is about a product, so you can shoot them any day, and nothing in them can go wrong on camera. Run the kit sampler first: it is face cam only, so it tests the whole loop with the fewest moving parts. The curl timing video adds a screen pass.</p>
+<table>
+  <thead><tr><th>Video</th><th>File</th><th>Length</th><th>What you record</th><th>What it tests</th></tr></thead>
+  <tbody>
+    <tr><td><strong>The kit sampler</strong><br>"The whole kit in one take"</td><td><code>kit-sampler.md</code></td><td>about 2 minutes</td><td>Face cam, one sitting</td><td>The full loop, one word-board B-roll section, a 30 second short, and cue markers for nearly every graphic</td></tr>
+    <tr><td><strong>The curl timing video</strong><br>timing a web request with one curl flag</td><td><code>curl-timing.md</code></td><td>about 1 minute 40</td><td>Terminal, then a little face cam</td><td>A screen pass, real commands you run on camera, waits for a demo to play, and the open-on-your-face warning</td></tr>
+  </tbody>
+</table>
+<div class="note">Both scripts still use the short headings (<code>## [P]</code> for a prompter piece, <code>## [B]</code> for a beat). That is the format svt reads today. Spelled-out headings are coming (see <a href="#notyet">Not built yet</a>), and the short ones will keep working.</div>
+
+<h2 id="kit">6. Walkthrough: the kit sampler</h2>
+<p>Allow about 15 minutes before the shoot, 20 to 30 minutes of recording, and 30 minutes after. Every command below runs from <code>~/VideoContent/sam-video-tools</code>.</p>
+
+<h3>Step 1. Start the project <span class="tag">svt new</span></h3>
+<pre><code>python3 -m svt new kit-sampler --think --title "The whole kit in one take"
+cp examples/test-scripts/kit-sampler.md ~/VideoContent/projects/kit-sampler/script.md</code></pre>
+<p>The first question <code>svt new</code> answers is "from a repo or not?" A video that demos a lab repo passes <code>--repo &lt;path&gt;</code>. Anything else is a think piece, <code>--think</code>, which also writes <code>brain-dump.md</code> for you to pour the idea into. With neither flag it asks you. It prints:</p>
+<pre><code>made ~/VideoContent/projects/kit-sampler (think)
+  wrote project.toml
+  wrote .gitignore
+  wrote brain-dump.md
+  North Star NS1, long Explorer, shorts Curious dev (suggested, edit project.toml)
+  asana_task is empty: paste the parent task URL into project.toml</code></pre>
+<p><code>project.toml</code> records what the video is for: which North Star it counts toward, which developer archetype the long video and the shorts speak to, and the Asana parent task. The values are suggestions; Claude picks better ones when it knows the topic, and you edit the file whenever they change. For a practice video, leave them.</p>
+<p>The folder is a git repository with one commit. Commit <code>script.md</code> now, and again after every rewrite, so you can see how the script changed.</p>
+
+<h3>Step 2. Draft the shot list <span class="tag">svt plan</span></h3>
+<pre><code>python3 -m svt plan ~/VideoContent/projects/kit-sampler/script.md --id kit --angles face,broll \
+  -o ~/VideoContent/projects/kit-sampler/shotlist.toml</code></pre>
+<p><code>--id</code> is the short name in every file name and timeline. Without it, svt takes the number at the front of the script's folder name, and falls back to <code>00</code>, so always pass it. <code>--angles</code> lists only the angles this video uses; the default is face, screen and wide.</p>
+<p>The shot list has one block per section. The kit sampler comes out as seven sections, six on <code>face</code> and one, "What it's made of", on <code>broll</code>, because its cue says "b-roll". Each block has its primary angle, the angles it needs recorded, an estimated length, and the script's lines. Open it and check every primary angle against what you meant. Fix it by hand; that is what the file is for.</p>
+<p>The estimate comes from the times in the heading (<code>0:20-0:42</code> is 22 seconds). A heading without times gets its words divided by 2.6 words a second.</p>
+<p>Then tell the B-roll section what to put on its word board. Under that section's block, add:</p>
+<pre><code>[beat.collage]
+words = ["felt", "glass", "paper", "grain"]
+hero = 2          # the second word sits on a paper strip</code></pre>
+<p>Two to four phrases, 14 characters or fewer each. Run <code>python3 -m svt collage &lt;shotlist&gt;</code> to render it into <code>broll/</code>, named like a take so assemble picks it up later.</p>
+
+<h3>Step 3. Render the placeholders <span class="tag">svt render</span></h3>
+<pre><code>python3 -m svt render ~/VideoContent/projects/kit-sampler/shotlist.toml</code></pre>
+<p>One video file per section per angle in <code>placeholders/</code>: a branded card saying which section, which angle and what to say, with the scratch read under it. About a minute for three minutes of video. Each <code>[PLAY]</code> in a script leaves 6 seconds of silence, so a demo has room to run. Rendering again only rewrites files whose card or audio changed, which keeps Resolve from losing track of them. <code>--no-tts</code> makes silent placeholders if you have no Deepgram key handy.</p>
+
+<h3>Step 4. Build it in Resolve <span class="tag">svt build</span></h3>
+<pre><code>python3 -m svt build ~/VideoContent/projects/kit-sampler/shotlist.toml</code></pre>
+<p>Resolve must be open. This makes the project <code>svt kit the-whole-kit-in-one-take</code> with a bin per angle and the timeline <code>kit the-whole-kit-in-one-take 16x9 v1</code>: one video track per angle, the primary angle switched on per section, a track for titles, the voice on the first audio track and a music bed on the second. Markers sit at the start of each section and at every cue.</p>
+<p><strong>Check:</strong> play it end to end. It should open on a face card, and every cue in the script should show up as a marker. That is your video before you shoot it. If the pacing feels wrong, fix the script now, not after the shoot.</p>
+
+<h3>Step 5. Print the shoot sheet <span class="tag">svt sheet</span></h3>
+<pre><code>python3 -m svt sheet ~/VideoContent/projects/kit-sampler/shotlist.toml</code></pre>
+<p>Writes <code>shoot-sheet.html</code> in the project folder: what to record, pass by pass, with a box to tick per section and the recording-for-vertical checklist from <code>docs/RULES.md</code>. Add a <code>sheet-notes.md</code> in the project folder for notes that only apply to this video.</p>
+
+<h3>Step 6. Record</h3>
+<p>One rehearsal take you throw away, then the face pass straight through, reading every section to camera. Keep your whole head in the fuchsia box of the face guide, eyes on its line. The kit sampler has no screen pass. Name the files anything and put them in one folder, for example <code>~/Movies/takes/kit-sampler</code>. One long recording is fine: svt finds each section inside it from the transcript.</p>
+<div class="warn">Open on your face, in your own voice. The first thing a viewer sees and hears is you, never the scratch voice and never a screen. svt warns and drops a red marker when a cut does not.</div>
+
+<h3>Step 7. Ingest the recordings <span class="tag">svt ingest</span></h3>
+<pre><code>python3 -m svt ingest ~/VideoContent/projects/kit-sampler/shotlist.toml --clips ~/Movies/takes/kit-sampler</code></pre>
+<p>Transcribes every clip with Deepgram, finds the mic among the recording's audio tracks (the loudest one), and matches the words to the script. It writes four files to <code>ingest/</code>:</p>
+<ul>
+  <li><code>clips.md</code>: every clip with its transcript and which sections it matches, as a percentage of the script's words.</li>
+  <li><code>sheet.png</code>: three frames from every clip, to tell the angles apart at a glance.</li>
+  <li><code>takes.toml</code>: the draft, one take per section: which clip, from which second to which second.</li>
+  <li><code>clips.json</code>: the same data for the other commands.</li>
+</ul>
+<p><strong>Review <code>takes.toml</code> before going on.</strong> This is where your judgment goes: is the matched stretch the keeper, or was the better read the one before it? Fix the <code>in</code> and <code>out</code> seconds, set any clip whose angle shows as <code>"?"</code>, and set <code>focus_x</code> (0 is the left edge, 1 the right) to place the vertical crop. Running ingest again never overwrites your reviewed file; it writes <code>takes.draft.toml</code> beside it.</p>
+
+<h3>Step 8. Assemble the real cut <span class="tag">svt assemble</span></h3>
+<pre><code>python3 -m svt assemble ~/VideoContent/projects/kit-sampler/shotlist.toml \
+  --takes ~/VideoContent/projects/kit-sampler/broll</code></pre>
+<p>Reads <code>ingest/takes.toml</code> on its own; <code>--takes</code> adds the word-board render on the B-roll angle. It makes <code>kit the-whole-kit-in-one-take 16x9 v2</code> beside the placeholder timeline. Per section: the picture is the primary angle's real take if there is one; the voice is your real take if there is one, else the scratch read; and the section runs as long as your voice, so narration is never cut. It prints one line per section saying what it used. Sections you have not recorded keep their placeholder, with a red marker.</p>
+
+<h3>Step 9. Read the cut back <span class="tag">svt transcript</span></h3>
+<pre><code>python3 -m svt transcript ~/VideoContent/projects/kit-sampler/shotlist.toml</code></pre>
+<p>Prints what the cut actually says, section by section, with <code>/</code> where a jump cut joins two stretches. It works without Resolve, so you can check the flow anywhere. Read it out loud once. Then do your hand pass in Resolve: final trims, music levels, the crop check.</p>
+
+<h3>Step 10. Cut the short <span class="tag">svt shorts</span></h3>
+<p>The kit sampler's short is the "Three numbers" section. Write <code>shorts.toml</code> in the project folder:</p>
+<pre><code>[[short]]
+id = "three-numbers"
+why = "stat, big number, before and after, in one breath"
+
+[[short.piece]]
+section = "B05"                   # the section's id from shotlist.toml
+from = "part three, numbers"      # first words, as spoken
+to = "something got better."      # last words, as spoken</code></pre>
+<pre><code>python3 -m svt shorts ~/VideoContent/projects/kit-sampler/shotlist.toml</code></pre>
+<p>Each short is a list of pieces, played in the order you list them, so the hook can come first. svt finds the <code>from</code> and <code>to</code> words in the transcript, picks a layout from what was recorded (face only here, so the face fills the frame with a punch-in every few seconds), and burns in captions with the spoken word highlighted. It prints each short's length and flags anything outside 20 to 45 seconds. A short never carries a call to action and never opens on the scratch voice.</p>
+
+<h2 id="curl">7. Add a screen: the curl timing video</h2>
+<p>Same steps, three differences.</p>
+<pre><code>python3 -m svt new curl-timing --think --title "Curl timing"
+cp examples/test-scripts/curl-timing.md ~/VideoContent/projects/curl-timing/script.md
+python3 -m svt plan ~/VideoContent/projects/curl-timing/script.md --id curl \
+  --angles face,terminal,broll -o ~/VideoContent/projects/curl-timing/shotlist.toml</code></pre>
+<ol>
+  <li><strong>Two passes.</strong> Three sections come out on <code>terminal</code>, one on <code>broll</code>, two on <code>face</code>. The face pass still reads the whole script, because it carries the voice over the terminal sections. The terminal pass records the commands. Font 22 to 26 pixels, about 45 columns used, so the code survives the vertical crop.</li>
+  <li><strong>Demo gaps.</strong> The <code>[PLAY]</code> lines run real curl commands. The placeholder leaves 6 seconds for each; set <code>demo_seconds</code> on a section in the shot list if yours takes longer.</li>
+  <li><strong>It opens on the terminal.</strong> The cold open's cue is "screen, terminal", so <code>assemble</code> prints a warning and drops a red <code>OPENS WITHOUT YOUR FACE</code> marker. That is the rule doing its job, and worth seeing once. For a real video, change the cold open's cue to "to camera" and record it in the face pass.</li>
+</ol>
+<p>The word board for "What the numbers mean":</p>
+<pre><code>[beat.collage]
+words = ["DNS", "connect", "first byte", "total"]
+hero = 3</code></pre>
+
+<h2 id="names">8. File names are the swap</h2>
+<p>A placeholder and the real take that replaces it share one file name stem. That is how svt knows which footage belongs where. <code>ingest</code> works the names out for you from the transcript, so you rarely type them. If you prefer to name takes yourself, name them like this, put them in one folder, and pass <code>--takes &lt;folder&gt;</code> to assemble.</p>
+<figure>
+  <div class="diagram">
+  <svg viewBox="0 0 640 210" role="img" aria-label="The file name kit_B03_face take 4.mov split into its parts: kit is the project's short name, B03 is the section's id from the shot list, face is the angle, and anything after a space is ignored.">
+    <text x="100" y="56" textLength="440" lengthAdjust="spacingAndGlyphs" font-family="SF Mono, Menlo, monospace" font-size="30" fill="#1a1a1a"><tspan fill="#9a2bb3" font-weight="700">kit</tspan>_<tspan fill="#0d6cb0" font-weight="700">B03</tspan>_<tspan fill="#1d7a4d" font-weight="700">face</tspan><tspan fill="#999"> take 4</tspan>.mov</text>
+    <line x1="129" y1="70" x2="129" y2="104" stroke="#9a2bb3"/>
+    <line x1="205" y1="70" x2="205" y2="140" stroke="#0d6cb0"/>
+    <line x1="291" y1="70" x2="291" y2="104" stroke="#1d7a4d"/>
+    <line x1="397" y1="70" x2="397" y2="140" stroke="#999"/>
+    <text x="40" y="118" class="svg-label" font-size="12" font-weight="700" fill="#9a2bb3">Project short name</text>
+    <text x="40" y="133" class="svg-label" font-size="10" fill="#555">the --id you gave plan</text>
+    <text x="150" y="156" class="svg-label" font-size="12" font-weight="700" fill="#0d6cb0">Section id</text>
+    <text x="150" y="171" class="svg-label" font-size="10" fill="#555">from shotlist.toml, never renumbered</text>
+    <text x="270" y="118" class="svg-label" font-size="12" font-weight="700" fill="#1d7a4d">Angle</text>
+    <text x="270" y="133" class="svg-label" font-size="10" fill="#555">always a word</text>
+    <text x="380" y="156" class="svg-label" font-size="12" font-weight="700" fill="#777">Anything after a space</text>
+    <text x="380" y="171" class="svg-label" font-size="10" fill="#555">ignored; the newest file wins</text>
+  </svg>
+  </div>
+  <figcaption>The section id is a running number with a letter for its kind. Once takes exist it never changes: a new section goes at the end, or gets a suffix like <code>B03b</code>, so no take ever points at the wrong section.</figcaption>
+</figure>
+<p><code>svt status &lt;shotlist&gt;</code> lists every section with each angle marked <code>REAL</code> or <code>----</code>, and ends with how many sections have their primary angle. Before the shoot it shows every name it wants.</p>
+
+<h2 id="commands">9. Every command</h2>
+<p>Every command that takes a shot list wants its full path. <code>--help</code> on any of them lists the flags.</p>
+<table>
+  <thead><tr><th>Command</th><th>What it does</th><th>Flags worth knowing</th></tr></thead>
+  <tbody>
+    <tr><td><code>new &lt;name&gt;</code></td><td>Project folder, git repository, <code>project.toml</code></td><td><code>--repo</code> or <code>--think</code>, <code>--title</code>, <code>--north-star</code>, <code>--long</code>, <code>--shorts</code>, <code>--asana</code>, <code>--root</code></td></tr>
+    <tr><td><code>plan &lt;script&gt;</code></td><td>Drafts <code>shotlist.toml</code></td><td><code>--id</code>, <code>--angles</code>, <code>-o</code>, <code>--out</code> (placeholder folder), <code>--opener</code>, <code>--closer</code>, <code>--force</code> to overwrite</td></tr>
+    <tr><td><code>render</code></td><td>Cards and scratch read into <code>placeholders/</code></td><td><code>--no-tts</code> for silent cards, <code>--env</code></td></tr>
+    <tr><td><code>collage</code></td><td>Word-board B-roll for sections with no footage</td><td><code>--sections</code></td></tr>
+    <tr><td><code>build</code></td><td>Resolve project and the placeholder timeline</td><td><code>--fresh</code> rebuilds the project, <code>--replace</code>, <code>--music</code>, <code>--full-vertical</code></td></tr>
+    <tr><td><code>sheet</code></td><td>Print-ready shoot sheet</td><td><code>-o</code>, <code>--notes</code></td></tr>
+    <tr><td><code>ingest</code></td><td>Transcripts, contact sheet, draft <code>takes.toml</code></td><td><code>--clips</code> (required), <code>--work</code></td></tr>
+    <tr><td><code>assemble</code></td><td>Real takes in, a new timeline beside the placeholder</td><td><code>--takes</code>, <code>--takes-file</code>, <code>--real-only</code> leaves out unrecorded sections, <code>--sections</code>, <code>--version</code>, <code>--replace</code></td></tr>
+    <tr><td><code>transcript</code></td><td>The cut as text</td><td><code>--shorts</code> for the shorts instead</td></tr>
+    <tr><td><code>shorts</code></td><td>Vertical shorts from <code>shorts.toml</code></td><td><code>--only &lt;id&gt;</code>, <code>--replace</code></td></tr>
+    <tr><td><code>status</code></td><td>Which sections have real takes</td><td><code>--takes</code>, <code>--takes-file</code></td></tr>
+    <tr><td><code>doctor</code></td><td>Checks everything svt needs</td><td><code>--env</code></td></tr>
+    <tr><td><code>guide</code></td><td>Redraws the face guide image for the recording app</td><td><code>-o</code></td></tr>
+  </tbody>
+</table>
+<p>Music: every cut and short gets a bed from <code>~/VideoContent/music/music.toml</code>, picked by its use tag (<code>default</code>, <code>intro</code>, <code>broll</code> and others), set under the voice. <code>--music none</code> leaves it off.</p>
+
+<h2 id="notyet">10. Not built yet</h2>
+<ul>
+  <li><strong>Spelled-out headings.</strong> <code>## [Prompter piece]</code> and <code>## [Beat]</code> in place of the short ones, a warning when a cue does not start with an angle word, and a script template. Next on the list.</li>
+  <li><strong><code>svt prompter</code>.</strong> Turns <code>script.md</code> into the text to paste into the Elgato prompter. Until then, ask Claude to convert it.</li>
+  <li><strong><code>svt export</code>.</strong> Final masters at YouTube loudness, caption files, the thumbnail and blog assets. Until then, export from Resolve by hand.</li>
+</ul>
+
+<h2 id="faq">11. Good to know</h2>
+<dl class="defn">
+  <dt>Is it safe to run a command again?</dt>
+  <dd>Yes. <code>render</code> only rewrites placeholders that changed. <code>build</code> and <code>assemble</code> never overwrite a timeline with the same name unless you pass <code>--replace</code>. <code>ingest</code> never overwrites your reviewed <code>takes.toml</code>. <code>plan</code> refuses to overwrite a shot list without <code>--force</code>, because by then it holds your edits.</dd>
+  <dt>What lands on disk, and where?</dt>
+  <dd>Everything in the project folder: <code>placeholders/</code>, <code>ingest/</code>, <code>broll/</code>, <code>shorts/</code>, <code>music-used.json</code> (which track went where, with its license page), <code>shoot-sheet.html</code>. Your recordings stay where you put them; svt only reads them. Nothing goes into the svt repo.</dd>
+  <dt>Where do the graphics come from?</dt>
+  <dd>The cues in the scripts (lower thirds, pop-overs, chapter cards) become markers on the timeline. The graphics themselves come from the template library in <code>motion/templates/</code> and the official assets from the design team, laid in by hand on the titles track. That side has its own guide.</dd>
+  <dt>I edited the script after planning. Now what?</dt>
+  <dd>Run <code>plan</code> to a new file and copy the changed lines into your shot list, or plan again with <code>--force</code> if you have no edits to keep. Then <code>render</code> and <code>build --replace</code>. Never renumber a section once takes exist.</dd>
+  <dt>Resolve shows "Media Offline" on a placeholder.</dt>
+  <dd>A file it had imported changed underneath it. <code>build --fresh</code> deletes and rebuilds the project.</dd>
+  <dt>Can Claude run all of this?</dt>
+  <dd>Yes. The video-builder skill runs these commands and does the judgment between them: which clip is which angle, which take is the keeper, where the vertical crop sits. Ask it in plain words: "build the template for this script" or "make the video from these clips".</dd>
+</dl>
+
+<hr>
+<p class="meta">Written 2026-11-10 against the code in <code>svt/</code>. If svt behaves differently from this guide, the code is right and the guide needs fixing. Look and naming rules: <code>docs/RULES.md</code>.</p>
+
+<!-- ===== CONTENT END ===== -->
+
+<script>
+  /* ===== THEME SCRIPT — DO NOT EDIT (keep identical across all docs) ===== */
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('theme-toggle');
+    var stored = null;
+    try { stored = localStorage.getItem('doc-theme'); } catch (e) {}
+    var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var theme = stored || (systemDark ? 'dark' : 'light');
+
+    function apply(t) {
+      root.setAttribute('data-theme', t);
+      btn.textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
+    }
+    apply(theme);
+
+    btn.addEventListener('click', function () {
+      theme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      apply(theme);
+      try { localStorage.setItem('doc-theme', theme); } catch (e) {}
+    });
+  })();
+  /* ===== END THEME SCRIPT ===== */
+</script>
+
+</body>
+</html>
