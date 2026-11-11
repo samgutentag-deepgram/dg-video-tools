@@ -196,6 +196,23 @@ def place_segments(media_pool, segments, track, start, length, media_type):
   return pos, items
 
 
+def place_graphics(media_pool, beat, base, cursor, fps, first_track, ends):
+  """Rendered cue graphics over the picture, each on the lowest graphics track free at its
+  frame. ends holds where each graphics track is busy until."""
+  for entry in beat.get('graphics', []):
+    clip = entry.get('clip')
+    if clip is None:
+      continue
+    start = max(0, cursor + to_frames(entry['offset'], fps))
+    length = clip_frames(clip)
+    lane = next((i for i, end in enumerate(ends) if end <= start), None)
+    if lane is None:
+      ends.append(0)
+      lane = len(ends) - 1
+    item = place(media_pool, clip, first_track + lane, base + start, 0, length, 1)
+    ends[lane] = start + item.GetDuration()
+
+
 def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
   """Put every beat of `plan` on `timeline`.
 
@@ -266,11 +283,16 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
         label = 'PLAY' if cue['type'] == 'play' else 'CUE'
         timeline.AddMarker(frame, colors['demo' if cue['type'] == 'play' else 'cue'],
                            f'{beat["id"]} {label}', cue['text'], 1)
+    if not vertical:
+      place_graphics(media_pool, beat, base, cursor, fps, len(tracks) + 1, plan.setdefault('gfx_ends', []))
     cursor += length
     if beat['id'] == opener_after:
       bumper(plan['opener'], 'Opener (title card)')
   plan['span'][1] = cursor
   bumper(plan['closer'], 'Closer')
+  if plan.get('music_into_closer'):
+    # the bed fades out over the first moment of the outro, under the outro's own music
+    plan['span'][1] = min(cursor, plan['span'][1] + to_frames(plan['music_into_closer'], fps))
   return cursor
 
 
@@ -285,8 +307,10 @@ def build_timelines(resolve, project, brand, data, plan, version, replace, full_
   land = brand['formats']['landscape']
   name = f'{video["id"]} {video["slug"]} {land["label"]} {version}'
   timeline = landscape = new_timeline(project, media_pool, name, land, replace)
-  ensure_tracks(timeline, 'video', len(letters) + 1,
-                [data['angles'][l]['name'] for l in letters] + ['GFX titles'])
+  gfx_tracks = max(1, plan.get('graphics_tracks', 1))
+  ensure_tracks(timeline, 'video', len(letters) + gfx_tracks,
+                [data['angles'][l]['name'] for l in letters] + ['GFX titles']
+                + [f'GFX {n}' for n in range(2, gfx_tracks + 1)])
   ensure_tracks(timeline, 'audio', 2, ['Dialog', 'Music'])
   length = lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical=False)
   made.append((name, length))

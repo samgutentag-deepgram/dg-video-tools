@@ -1,0 +1,110 @@
+import unittest
+
+from svt.graphics import POPOVER_SIDES, TEXTURES, schedule, spec, time_cues, video_texture
+
+VIDEO = {'title': 'The whole kit in one take'}
+
+
+def words(text, start=10.0, step=0.5):
+  out = []
+  for i, w in enumerate(text.split()):
+    out.append({'w': w, 'start': start + i * step, 'end': start + i * step + 0.4})
+  return out
+
+
+class TimeCuesTest(unittest.TestCase):
+  def test_cue_lands_after_the_word_before_it(self):
+    parts = [{'type': 'cue', 'text': 'chapter card: 01 Labels'},
+             {'type': 'say', 'text': 'hi, I am Sam.'},
+             {'type': 'cue', 'text': 'lower third: name'},
+             {'type': 'say', 'text': 'I make videos.'}]
+    heard = words('Hi. I am Sam. I make videos.')
+    cues = time_cues(parts, [(9.8, 14.0)], heard)
+    self.assertEqual([c['offset'] for c in cues], [0.0, round(10.0 + 3 * 0.5 + 0.4 - 9.8, 3)])
+
+  def test_flubbed_words_still_place_the_cue(self):
+    parts = [{'type': 'say', 'text': 'a stat that counts up'},
+             {'type': 'cue', 'text': 'pop-over: stat, 31'},
+             {'type': 'say', 'text': 'a big number'}]
+    heard = words('a stat uh that counts up a big number')
+    cues = time_cues(parts, [(10.0, 15.0)], heard)
+    self.assertAlmostEqual(cues[0]['offset'], 5 * 0.5 + 0.4, places=3)
+
+
+class SpecTest(unittest.TestCase):
+  def check(self, text, template, **wanted):
+    got, variables = spec({'type': 'cue', 'text': text}, VIDEO, 0)
+    self.assertEqual(got, template)
+    for key, value in wanted.items():
+      self.assertEqual(variables[key], value)
+
+  def test_kit_sampler_cues(self):
+    self.check('intro bumper', 'intro/title-card', title=VIDEO['title'])
+    got, _ = spec({'type': 'cue', 'text': 'intro: official bumper'}, VIDEO, 0)
+    self.assertTrue(got.endswith('Deepgram_IntroBumper_Clean.mov'))
+    self.check('intro: title card, "Barge-in, handled"', 'intro/title-card', title='Barge-in, handled')
+    self.check('lower third: name', 'lower-third/speak-band')
+    self.check('lower third: link, "github.com/samgutentag"', 'lower-third/speak-band', name='github.com/samgutentag')
+    self.check('chapter card: 02 Callouts', 'extra/chapter-card', number='02', title='Callouts')
+    self.check('pop-over: tip, "Name your takes."', 'popover/tip-warning', kind='tip', message='Name your takes.')
+    self.check('pop-over: stat, 31, "graphics in the kit"', 'popover/stat-count', value=31, label='graphics in the kit')
+    self.check('pop-over: stat, 9 s', 'popover/stat-count', value=9, suffix='s')
+    self.check('big number, 62', 'extra/kinetic-number', value='62')
+    self.check('big number, 1, "take, start to finish"', 'extra/kinetic-number', value='1', label='take, start to finish')
+    self.check('pop-over: voice card, kai', 'popover/voice-card', voice='kai')
+    self.check('voice pill, colin, "Colin"', 'extra/voice-pill', voice='colin', label='Colin')
+    self.check('before and after: cold, warm', 'extra/before-after', before_value='cold', after_value='warm')
+    self.check('outro, end-screen mode', 'outro/brand-card', endscreen=1, music='')
+    self.check('pop-over: link card, "https://github.com/samgutentag/svt", "svt", "Script to Resolve"',
+               'popover/link-card', site='github.com', title='svt', description='Script to Resolve')
+    self.check('pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush", "Send Flush.", "Flush"',
+               'popover/docs-callout', heading='Flush', highlight='Flush', breadcrumb='Docs / Docs / Tts websocket')
+
+  def test_transitions_alternate(self):
+    first, _ = spec({'type': 'cue', 'text': 'transition'}, VIDEO, 0)
+    second, _ = spec({'type': 'cue', 'text': 'transition'}, VIDEO, 1)
+    self.assertNotEqual(first, second)
+
+  def test_unknown_cue_is_skipped_with_a_reason(self):
+    template, why = spec({'type': 'cue', 'text': 'confetti cannon'}, VIDEO, 0)
+    self.assertIsNone(template)
+    self.assertTrue(why)
+
+
+class TextureTest(unittest.TestCase):
+  def test_each_video_gets_its_own_felt_unless_one_is_set(self):
+    picks = {video_texture({'id': f'v{n}'}) for n in range(20)}
+    self.assertGreater(len(picks), 5)
+    self.assertTrue(picks <= set(TEXTURES))
+    self.assertEqual(video_texture({'id': 'kit'}), video_texture({'id': 'kit'}))
+    self.assertEqual(video_texture({'id': 'kit', 'texture': 'd-pink'}), 'd-pink')
+
+
+class ScheduleTest(unittest.TestCase):
+  def entry(self, template, offset, planned=5.0):
+    return {'template': template, 'vars': {}, 'offset': offset, 'planned': planned}
+
+  def test_overlays_keep_off_the_face_and_each_other(self):
+    beat = {'graphics': [self.entry('extra/chapter-card', 0.0, 3.0),
+                         self.entry('lower-third/speak-band', 1.0),
+                         self.entry('lower-third/speak-band', 2.0),
+                         self.entry('popover/tip-warning', 4.0),
+                         self.entry('popover/quote-card', 4.0),
+                         self.entry('popover/link-card', 5.0)]}
+    schedule(beat, 30.0)
+    chapter, name, topic, tip, quote, link = beat['graphics']
+    self.assertEqual(name['offset'], 3.3)          # after the chapter card
+    self.assertGreaterEqual(topic['offset'], name['offset'] + 5.0)
+    self.assertEqual(tip['vars']['x'], POPOVER_SIDES[0]['x'])
+    self.assertEqual(quote['vars']['x'], POPOVER_SIDES[1]['x'])
+    self.assertGreaterEqual(link['offset'], tip['offset'] + 5.0)
+
+  def test_nothing_runs_past_its_section(self):
+    beat = {'graphics': [self.entry('popover/terminal-oneliner', 9.0)]}
+    schedule(beat, 10.0)
+    pop = beat['graphics'][0]
+    self.assertLessEqual(pop['offset'] + pop['vars']['seconds'], 10.0)
+
+
+if __name__ == '__main__':
+  unittest.main()

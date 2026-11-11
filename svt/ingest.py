@@ -180,9 +180,23 @@ def match_sections(beats, words, min_coverage=0.25):
         break
     coverage = len(best) / len(target)
     if coverage >= min_coverage:
-      first, last = words[owner[best[0]]], words[owner[best[-1]]]
-      found[beat['id']] = (round(coverage, 3), max(0.0, first['start'] - 0.3), last['end'] + 0.4)
+      a, z = owner[best[0]], owner[best[-1]]
+      found[beat['id']] = (round(coverage, 3), *pause_bounds(words, a, z))
   return found
+
+
+PAUSE_PAD = 1.0   # at most this much of a pause is kept on each side of a section
+
+
+def pause_bounds(words, first, last):
+  """In and out for words[first..last], cut in the middle of the pause around them so the
+  cut lands in silence, not on a word. Two sections read back to back share the cut point."""
+  start, end = words[first]['start'], words[last]['end']
+  before = words[first - 1]['end'] if first > 0 else max(0.0, start - 2 * PAUSE_PAD)
+  after = words[last + 1]['start'] if last + 1 < len(words) else end + 2 * PAUSE_PAD
+  cut_in = max(start - PAUSE_PAD, (before + start) / 2)
+  cut_out = min(end + PAUSE_PAD, (end + after) / 2)
+  return round(max(0.0, cut_in), 3), round(cut_out, 3)
 
 
 def ingest(folder, data, work, env_files=()):

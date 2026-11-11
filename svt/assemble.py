@@ -154,6 +154,15 @@ def _mic_tracks(data):
   return {c['path']: c['mic_track'] for c in json.loads(path.read_text()) if c.get('mic_track') is not None}
 
 
+def _transcripts(data):
+  """Each ingested clip's transcript words, by path."""
+  import json
+  path = pathlib.Path(data['video']['out']).parent / 'ingest' / 'clips.json'
+  if not path.is_file():
+    return {}
+  return {c['path']: c['words'] for c in json.loads(path.read_text()) if c.get('words')}
+
+
 def keep_only_mic(clip, path, mics):
   """OBS writes several audio tracks (mic, desktop, ...). Map the clip to the mic alone,
   or Resolve spreads the others over the next audio tracks and buries the music."""
@@ -182,6 +191,7 @@ def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
   takes_bin = rb.folder(media_pool, media_pool.GetRootFolder(), 'Takes')
   real = rb.import_into(media_pool, takes_bin, sorted({seg['file'] for segs in takes.values() for seg in segs}))
   mics = _mic_tracks(data)
+  words = _transcripts(data)
   for path, clip in real.items():
     clip.SetClipColor('Green')
     keep_only_mic(clip, path, mics)
@@ -238,7 +248,15 @@ def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
         short = rb.to_source(clip, short) if short > 0 else short
         if short > 0 and end - start > 0:
           beat['clips'][letter] = beat['clips'][letter] + [(clip, start, min(end, start + short))]
+    # cue markers move to where the real take says the words before them; with no transcript
+    # they are dropped, since the scratch read's timing no longer fits
     beat['cues'] = []
+    voice = mine.get(beat['audio_angle'], [])
+    heard = words.get(voice[0]['file']) if voice else None
+    parts = next((b.get('part', []) for b in data['beat'] if b['id'] == beat['id']), [])
+    if heard:
+      from .graphics import time_cues
+      beat['cues'] = time_cues(parts, [(s['in'], s['out']) for s in voice], heard)
     beat['missing'] = [planned_primary] if planned_primary not in recorded else []
     if audio_angles and not any(l in recorded for l in audio_angles):
       beat['missing'].append(f'{audio_angles[0]}-voice')

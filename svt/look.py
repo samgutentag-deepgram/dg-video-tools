@@ -2,8 +2,8 @@
 paper headline chips, film grain. Every knob is in brand.toml [shorts.look]; a short in
 shorts.toml can pick its own texture with `texture = "green"`.
 
-The textures are page images from the brand kit PDF, cut to 9:16 by `svt textures` into
-brand/textures/ (kept out of git: they are Deepgram's images, not this repo's).
+The textures are page images from the brand kit PDF, cut to 9:16 into
+brand/textures/ by motion/templates/tools/official_textures.py (kept out of git).
 """
 import hashlib
 import pathlib
@@ -32,7 +32,7 @@ def texture_name(cfg, short, index):
 def texture_path(name):
   path = TEXTURE_DIR / f'{name}.png'
   if not path.is_file():
-    raise SystemExit(f'No texture {path.name}. Run: python3 -m svt textures')
+    raise SystemExit(f'No texture {path.name}. Run: python3 motion/templates/tools/official_textures.py')
   return path
 
 

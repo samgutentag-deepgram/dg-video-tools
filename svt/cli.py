@@ -1,5 +1,6 @@
 """svt: script in, placeholder template in Resolve out, real takes swapped in later.
 
+  svt new      ID [--repo PATH | --think]        start ~/VideoContent/projects/ID: project.toml, git, .gitignore
   svt plan     SCRIPT.md  [-o shotlist.toml]     draft a shot list from a script
   svt render   SHOTLIST   [--no-tts]             cards + scratch read -> one .mov per section per angle
   svt build    SHOTLIST   [--fresh]              Resolve project, bins, 16x9 and 9x16 placeholder timelines
@@ -7,7 +8,6 @@
   svt assemble SHOTLIST   [--takes-file T] [--takes DIR]
                                                  real takes in, new 16x9 and 9x16 timelines beside v1
   svt shorts   SHOTLIST   [--only ID]            9:16 shorts from shorts.toml: pieces, captions, headline
-  svt textures                                  cut the brand kit's felt textures into brand/textures
   svt site                                      save deepgram.com's headline font and paper shapes into brand/site
   svt collage  SHOTLIST   [--sections B05]       word-board B-roll (glass, paper, site shapes) for sections with no footage
   svt sheet    SHOTLIST                       print-ready shoot sheet, organized by pass
@@ -51,6 +51,16 @@ def _gather_takes(data, args):
   if args.takes:
     takes.update(find_named_takes(data, args.takes))
   return takes, takes_file
+
+
+def cmd_new(args):
+  from .new import create
+  ask = None
+  if not args.repo and not args.think and sys.stdin.isatty():
+    from .new import _ask_source as ask
+  create(args.id, repo=args.repo, think=args.think, title=args.title, north_star=args.north_star,
+         archetype_long=args.long, archetype_shorts=args.shorts, asana_task=args.asana or '',
+         root=args.root, ask=ask)
 
 
 def cmd_plan(args):
@@ -112,6 +122,48 @@ def cmd_build(args):
   resolve.GetProjectManager().SaveProject()
 
 
+def _graphics(rb, project, data, plan, fps):
+  """Render each cue's template and import it, so the build lays it over the picture."""
+  from . import graphics
+  out_dir = pathlib.Path(data['video']['out']).parent / 'graphics'
+  jobs, fresh, skipped = graphics.render_all(plan, data['video'], out_dir, fps)
+  print(f'  graphics: {len(jobs)} placed ({fresh} rendered, {len(jobs) - fresh} cached) in {out_dir}')
+  for beat_id, text, why in skipped:
+    print(f'    {beat_id} skipped "{text}": {why}')
+  for entry in jobs:
+    if entry['template'] in graphics.NEEDS_TEXT and 'url' not in entry['vars']:
+      print(f'    {entry["template"]} has its sample text ("{entry["text"]}" names no words to show)')
+  if not jobs:
+    return
+  media_pool = project.GetMediaPool()
+  imported = rb.import_into(media_pool, rb.folder(media_pool, media_pool.GetRootFolder(), 'Graphics'),
+                            sorted({e['file'] for e in jobs}))
+  for entry in jobs:
+    entry['clip'] = imported.get(entry['file'])
+  for beat in plan['beats']:
+    for entry in [e for e in beat['graphics'] if e['template'] in graphics.BUMPERS]:
+      slot = graphics.BUMPERS[entry['template']]
+      if entry['clip'] is None or plan.get(slot):
+        continue
+      beat['graphics'].remove(entry)
+      plan[slot] = (entry['clip'], rb.clip_frames(entry['clip']))
+      if slot == 'opener':
+        plan['opener_after'] = beat['id']
+      else:
+        plan['music_into_closer'] = 1.0
+  # enough graphics tracks for the most graphics on screen at once
+  spans, start = [], 0.0
+  for beat in plan['beats']:
+    for entry in beat.get('graphics', []):
+      spans.append((start + entry['offset'], start + entry['offset'] + entry['seconds']))
+    start += float(beat['frames'] / fps)
+  busy, peak = [], 0
+  for begin, end in sorted(spans):
+    busy = [e for e in busy if e > begin] + [end]
+    peak = max(peak, len(busy))
+  plan['graphics_tracks'] = max(1, peak)
+
+
 def cmd_assemble(args):
   from .assemble import apply_takes, placeholder_plan
   brand = load_brand()
@@ -143,6 +195,8 @@ def cmd_assemble(args):
     print(f'  real-only cut: left out {", ".join(dropped) or "nothing"}')
   elif args.sections:
     plan['beats'] = [b for b in plan['beats'] if b['id'] in args.sections.split(',')]
+  if args.graphics:
+    _graphics(rb, project, data, plan, fps)
   from .assemble import opening_issue
   plan['opening_issue'] = opening_issue(data, plan['beats'])
   if plan['opening_issue']:
@@ -209,14 +263,6 @@ def cmd_collage(args):
     words = ' / '.join(variables['words'].split('\n'))
     print(f'  {beat["id"]}: {"wrote" if fresh else "have"} {out.name}  [{words}]')
   print(f'Put them on the broll angle: svt assemble {args.shotlist} --takes {project_dir / "broll"}')
-
-
-def cmd_textures(args):
-  from . import look
-  brand = load_brand()
-  fmt = brand['formats']['vertical']
-  for path in look.extract(brand['shorts']['look'], (fmt['width'], fmt['height'])):
-    print(f'wrote {path}')
 
 
 def cmd_site(args):
@@ -302,6 +348,18 @@ def main(argv=None):
                                    formatter_class=argparse.RawDescriptionHelpFormatter)
   sub = parser.add_subparsers(dest='command', required=True)
 
+  p = sub.add_parser('new', help='start a video project folder with project.toml and its own git repo')
+  p.add_argument('id', help='short project id, like tts03')
+  p.add_argument('--repo', help='lab repo the video demos (a demo-led project)')
+  p.add_argument('--think', action='store_true', help='a think piece: no repo, starts from brain-dump.md')
+  p.add_argument('--title')
+  p.add_argument('--north-star', help='NS1 to NS4, default suggested by type')
+  p.add_argument('--long', help='archetype for the long video, default Builder (demo) or Explorer (think)')
+  p.add_argument('--shorts', help='archetype for the shorts, default Curious dev')
+  p.add_argument('--asana', help='advocacy parent task URL, can be pasted into project.toml later')
+  p.add_argument('--root', help='projects folder, default ~/VideoContent/projects (or $SVT_PROJECTS)')
+  p.set_defaults(func=cmd_new)
+
   p = sub.add_parser('plan', help='draft a shot list from a script.md')
   p.add_argument('script')
   p.add_argument('-o', '--output')
@@ -341,6 +399,8 @@ def main(argv=None):
       p.add_argument('--real-only', action='store_true',
                      help='leave out sections whose voice is not a real take: a cut of only what was recorded')
       p.add_argument('--sections', help='comma list of section ids to keep, in shot-list order')
+      p.add_argument('--no-graphics', dest='graphics', action='store_false',
+                     help='skip rendering and placing the cue graphics')
     p.set_defaults(func=func)
 
   p = sub.add_parser('shorts', help='build the 9:16 shorts listed in shorts.toml')
@@ -370,8 +430,6 @@ def main(argv=None):
   p.add_argument('--sections', help='comma list of section ids, default: every section with a broll angle')
   p.set_defaults(func=cmd_collage)
 
-  p = sub.add_parser('textures', help='cut the brand kit\'s felt textures to 9:16 into brand/textures')
-  p.set_defaults(func=cmd_textures)
   p = sub.add_parser('site', help='save deepgram.com\'s Perfektta font and paper shapes into brand/site')
   p.set_defaults(func=cmd_site)
 
