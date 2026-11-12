@@ -479,6 +479,30 @@ def cmd_master(args):
       print('  WARNING: the master missed the target. Check the mix in Resolve for a clipped clip.')
 
 
+def cmd_cues(args):
+  """The motion template gallery with the cue block builder and its live preview, on this machine."""
+  import subprocess
+  import time
+  tools = pathlib.Path(__file__).resolve().parent.parent / 'motion' / 'templates' / 'tools'
+  if not (tools.parent.parent / 'renders' / 'templates').is_dir():
+    print('no renders yet: the builder works, the gallery tabs fill in after motion/templates/tools/render_all.py')
+  server = subprocess.Popen([sys.executable, str(tools / 'serve.py'), '--port', str(args.port)])
+  url = f'http://localhost:{args.port}/#{args.tab}'
+  time.sleep(1.5)
+  if server.poll() is not None:
+    sys.exit(f'the gallery server stopped (is port {args.port} in use? try --port)')
+  if not args.no_open:
+    opened = subprocess.run(['open', '-a', 'Google Chrome', url], capture_output=True).returncode == 0
+    if not opened:
+      import webbrowser
+      webbrowser.open(url)
+  print(f'cue block builder: {url}   (Ctrl-C stops it)')
+  try:
+    server.wait()
+  except KeyboardInterrupt:
+    server.terminate()
+
+
 def cmd_doctor(args):
   from .config import deepgram_key
   ok = True
@@ -642,6 +666,12 @@ def main(argv=None):
   p.add_argument('renders', nargs='+')
   p.add_argument('-o', '--out', help='output file (one render only); default <name>-master.mp4 beside it')
   p.set_defaults(func=cmd_master)
+
+  p = sub.add_parser('cues', help='open the cue block builder: every motion template live, its settings, the block to paste')
+  p.add_argument('--port', type=int, default=8765)
+  p.add_argument('--tab', default='lower-third', help='tab to open: intro, outro, lower-third, popover, transition, extra')
+  p.add_argument('--no-open', action='store_true', help='serve only, do not open Chrome')
+  p.set_defaults(func=cmd_cues)
 
   p = sub.add_parser('doctor', help='check ffmpeg, Pillow, the Deepgram key and Resolve')
   p.add_argument('--env', action='append')

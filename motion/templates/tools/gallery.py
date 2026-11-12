@@ -4,6 +4,7 @@ preview, its variables, and the command that renders it. Reads the .json that re
 
     python3 motion/templates/tools/gallery.py
 """
+import argparse
 import html
 import json
 import shutil
@@ -45,7 +46,7 @@ def card(rec):
         cmd += f" --variables '{{\"{example['id']}\":\"...\"}}'"
     template = f"{rec['category']}/{rec['style']}"
     button = ''
-    if template in DEFS:
+    if template in DEFS and not PUBLIC:
         values = esc(json.dumps(configurator.render_values(rec)))
         button = (f'<button type="button" class="cfg-btn" data-template="{esc(template)}" data-values="{values}" '
                   f'data-video="{esc(rec["category"])}/{esc(name)}.mp4">Cue block</button>')
@@ -70,7 +71,7 @@ DEFS = configurator.defs()
 
 
 def style_button(template):
-    if template not in DEFS:
+    if template not in DEFS or PUBLIC:
         return ''
     return f'<button type="button" class="cfg-btn" data-template="{esc(template)}">Cue block</button>'
 
@@ -195,7 +196,7 @@ def main():
 <section id="{key}">
   <h2>{esc(title)} <span class="count">{len(styles)} styles, {len(items)} renders</span></h2>
   <p class="blurb">{esc(blurb)}</p>
-  {configurator.slot(key)}
+  {'' if PUBLIC else configurator.slot(key)}
   {note}
   {body}
 </section>''')
@@ -211,7 +212,7 @@ def main():
         sections.append(f'<section id="{key}"><h2>{esc(title)}</h2><p class="blurb">{esc(blurb)}</p>{body}</section>')
     tabs = CATEGORIES + ([STILLS] if stills else []) + [(k, t, b) for k, t, b, _ in refs]
     nav = ''.join(f'<a href="#{k}">{esc(t)}</a>' for k, t, _ in tabs)
-    cfg_builder, cfg_script = configurator.script()
+    cfg_builder, cfg_script = ('', '') if PUBLIC else configurator.script()
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Motion templates</title>
@@ -253,7 +254,7 @@ def main():
   @media (max-width: 1100px) {{ .grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
   @media (max-width: 640px) {{ body {{ padding: 16px; }} .grid {{ grid-template-columns: 1fr; }} .grid.ref, .grid.ref.props {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
   @media print {{ #theme-toggle, video {{ display: none; }} }}
-{configurator.CSS}
+{"" if PUBLIC else configurator.CSS}
 </style></head>
 <body>
 <button id="theme-toggle" type="button">Toggle theme</button>
@@ -261,7 +262,7 @@ def main():
 <p class="blurb">{total} renders. Templates with transparency show over a dark and a light test background, side by side;
 templates that fill the frame show once, at full size.
 Edit words, colors, logo, music and timing with <code>--variables</code>; see <code>motion/templates/README.md</code>.
-Each tab starts with a cue block builder: a live preview, the settings, and the block to paste into a script. <strong>Cue block</strong> on any render loads it there.</p>
+{'' if PUBLIC else 'Each tab starts with a cue block builder: a live preview, the settings, and the block to paste into a script. <strong>Cue block</strong> on any render loads it there.'}</p>
 <nav>{nav}</nav>
 {''.join(sections)}
 {cfg_builder}
@@ -292,9 +293,18 @@ Each tab starts with a cue block builder: a live preview, the settings, and the 
 </body></html>
 '''
     OUT_ROOT.mkdir(parents=True, exist_ok=True)
-    (OUT_ROOT / 'index.html').write_text(page)
-    print(f'gallery: {total} renders -> {OUT_ROOT / "index.html"}')
+    out = OUT if OUT else OUT_ROOT / 'index.html'
+    out.write_text(page)
+    print(f'gallery: {total} renders -> {out}' + (' (public: no cue block builder)' if PUBLIC else ''))
 
+
+PUBLIC, OUT = False, None
 
 if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--public', action='store_true',
+                    help='the hosted page: no cue block builder (it needs the brand files, which stay off the web)')
+    ap.add_argument('--out', help='write the page here instead of renders/templates/index.html')
+    a = ap.parse_args()
+    PUBLIC, OUT = a.public, Path(a.out) if a.out else None
     main()
