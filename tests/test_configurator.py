@@ -67,5 +67,12 @@ class RoundTripTest(unittest.TestCase):
         self.assertEqual(place['side'], 'left' if case['def']['sided'] else '')
 
 
+class ReferenceTest(unittest.TestCase):
+  def test_the_field_reference_in_the_docs_is_current(self):
+    import cue_reference
+    text = cue_reference.DOC.read_text()
+    self.assertEqual(cue_reference.render(text), text, 'rerun python3 motion/templates/tools/cue_reference.py')
+
+
 if __name__ == '__main__':
   unittest.main()

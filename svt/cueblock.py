@@ -179,3 +179,31 @@ def resolve(fields):
     placement['ignored'] = f'side is only used by pop-overs and before and after, not {template}'
   return template, out, placement
 
+
+
+def write_value(value):
+  """A value svt reads back unchanged (the same rule as motion/templates/tools/cueblock.js)."""
+  text = str(value).replace('\r\n', '\n').replace('\n', '\\n')
+  quote = text == '' or text != text.strip() or (len(text) > 1 and text[0] == text[-1] == '"')
+  return f'"{text}"' if quote else text
+
+
+def write(template, values=None, side='', at=0):
+  """The fenced block for a template ('popover/tip-warning') and the values to set, in the
+  template's own field order. Values the template doesn't declare come last."""
+  category, _, kind = template.partition('/')
+  lines = [f'```cue {category}']
+  if kind:
+    lines.append(f'type: {kind}')
+  if side:
+    lines.append(f'side: {side}')
+  if at:
+    lines.append(f'at: {at:+g}')
+  values = dict(values or {})
+  order = [v['id'] for v in (declared(template) or [])]
+  for key in sorted(values, key=lambda k: order.index(k) if k in order else len(order)):
+    value = values[key]
+    if isinstance(value, float) and value.is_integer():
+      value = int(value)
+    lines.append(f'{key}: {write_value(value)}')
+  return '\n'.join(lines + ['```'])
