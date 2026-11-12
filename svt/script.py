@@ -6,6 +6,8 @@ something that runs on screen and `[CUE · ...]` marks a change of direction.
 """
 import re
 
+from . import cueblock
+
 HEADING = re.compile(r'^##\s*\[(?P<kind>[PB])\]\s*(?P<title>[^·]+?)\s*(?:·\s*(?P<start>\d+:\d{2})\s*(?:-|to)\s*(?P<end>\d+:\d{2}))?\s*(?:·.*)?$')
 # jev-lab style: `## CAMERA &middot; cold open`, `## SCREEN · the loud room`, `## BROLL · ...`
 ROLE_HEADING = re.compile(r'^##\s*(?P<role>CAMERA|SCREEN|B-?ROLL)\s*(?:·|&middot;)\s*(?P<title>.+?)\s*$', re.I)
@@ -55,8 +57,28 @@ def parse(text):
   block = None
   skipping = False
   in_cue = False
-  for raw in text.splitlines():
+  fence = None   # (category, body lines, line number) while inside a ```cue block
+  for number, raw in enumerate(text.splitlines(), start=1):
     line = raw.rstrip()
+    inner = line[1:].strip() if line.startswith('>') else line.strip()
+    if fence is not None:
+      if inner.startswith('```'):
+        try:
+          fields = cueblock.parse_body(fence[0], fence[1])
+          cueblock.resolve(fields)
+        except cueblock.BlockError as error:
+          raise SystemExit(f'script line {fence[2]}: {error}')
+        if current is not None and block in ('any', 'prompter' if current['kind'] == 'P' else 'spoken'):
+          current['parts'].append({'type': 'cue', 'text': cueblock.encode(fields)})
+        fence = None
+      else:
+        fence[1].append(inner)
+      continue
+    opened = cueblock.FENCE.match(inner)
+    if opened:
+      fence = (opened['category'], [], number)
+      in_cue = False
+      continue
     heading = HEADING.match(line)
     role = ROLE_HEADING.match(line)
     if heading:
@@ -142,6 +164,8 @@ def parse(text):
     else:
       current['parts'].append({'type': 'say', 'text': content})
 
+  if fence is not None:
+    raise SystemExit(f'script line {fence[2]}: cue {fence[0]} has no closing ```')
   out = []
   for number, beat in enumerate(beats, start=1):
     words = sum(len(p['text'].split()) for p in beat['parts'] if p['type'] == 'say')

@@ -16,6 +16,7 @@ import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
+from . import cueblock
 from .media import probe
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -149,6 +150,9 @@ def _media_path(value):
 def spec(cue, video, sequence):
   """(template, variables) for one cue's text, or (None, reason) when nothing renders it.
   sequence counts transitions so each one uses a different style."""
+  fields = cueblock.decode(cue['text'])
+  if fields is not None:
+    return block_spec(fields, video, sequence)
   text = cue['text'].strip()
   kind, _, rest = text.partition(',')
   kind = kind.strip().lower()
@@ -279,6 +283,53 @@ def spec(cue, video, sequence):
   return None, 'no template for this cue'
 
 
+# What svt fills in a block that leaves these out: the same values the one-line cues use.
+def _block_fills(template, video):
+  if template == 'intro/title-card':
+    return {'title': video['title'], 'kicker': '', 'music': '', 'logo_sting': 0}
+  if template == 'outro/brand-card':
+    return {**PRESENTER_OUTRO, 'music': ''}
+  if template == 'extra/thumbnail':
+    return {'headline': video['title'], 'photo': thumbnail_photo(video)}
+  if template == 'lower-third/speak-band':
+    return dict(PRESENTER_BAND)
+  return {}
+
+
+def block_spec(fields, video, sequence):
+  """(template, variables) for a fenced cue block (svt/cueblock.py)."""
+  try:
+    template, variables, place = cueblock.resolve(fields)
+  except cueblock.BlockError as error:
+    return None, str(error)
+  if template == 'intro/official':
+    return OFFICIAL_INTRO, {}
+  if template == 'transition':
+    return TRANSITIONS[sequence % len(TRANSITIONS)], {}
+  variables = {**_block_fills(template, video), **variables}
+  for key in ('media', 'backdrop'):
+    if variables.get(key):
+      variables[key] = str(_media_path(variables[key]))
+  if place['side'] == 'centered' and template.startswith(cueblock.SIDED):
+    if template == 'extra/before-after':
+      variables.update(x=-1, y=-1)
+    else:
+      width = variables.get('width') or POPOVER_WIDTH
+      variables.update(x=round((1920 - width) / 2), width=width)
+  return template, variables
+
+
+def placement(cue):
+  """A block's side and delay ({'side': ..., 'at': seconds}); a one-line cue has neither."""
+  fields = cueblock.decode(cue['text'])
+  if fields is None:
+    return {'side': '', 'at': 0.0}
+  try:
+    return cueblock.resolve(fields)[2]
+  except cueblock.BlockError:
+    return {'side': '', 'at': 0.0}
+
+
 # The face guide's box (brand/obs/face-safe-area.png) spans x 655 to 1335 of 1920, and the 5%
 # action-safe edge is 96 px. Pop-overs go in the clear band on either side, alternating.
 POPOVER_WIDTH = 440
@@ -402,7 +453,8 @@ def schedule(beat, length):
   lower_free, sides_free = 0.0, [0.0, 0.0]
   for entry in sorted(beat['graphics'], key=lambda e: e['offset']):
     kind = entry['template']
-    if not kind.startswith(('lower-third/',) + SIDE_OVERLAYS) or entry['vars'].get('x') == -1:
+    if (not kind.startswith(('lower-third/',) + SIDE_OVERLAYS) or entry['vars'].get('x') == -1
+        or entry.get('side') == 'centered'):
       continue
     begin = entry['offset']
     for start, end in full:
@@ -411,13 +463,15 @@ def schedule(beat, length):
     if kind.startswith('lower-third/'):
       begin = max(begin, lower_free)
     else:
-      side = next((s for s in (0, 1) if sides_free[s] <= begin), min((0, 1), key=lambda s: sides_free[s]))
+      side = {'right': 0, 'left': 1}.get(entry.get('side', ''))
+      if side is None:
+        side = next((s for s in (0, 1) if sides_free[s] <= begin), min((0, 1), key=lambda s: sides_free[s]))
       begin = max(begin, sides_free[side])
       entry['vars'] = dict(entry['vars'], **POPOVER_SIDES[side])
       if kind == 'popover/voice-card':
         # no width setting: at scale 0.65 it is about 440 px, the band's width
         entry['vars'].pop('width')
-        entry['vars']['scale'] = 0.65
+        entry['vars'].setdefault('scale', 0.65)
     seconds = entry['planned']
     # stop before the section ends, or before a full-frame graphic would cover it
     stop = min([length] + [start for start, _ in full if start > begin + 0.5])
@@ -492,13 +546,14 @@ def render_all(plan, video, out_dir, fps, plays=None, source_at=None):
         transitions += 1
       if ((template.startswith(FULL_FRAME) or template in BUMPERS) and not template.startswith('file:')
           and template != 'extra/showcase'):
-        variables = dict(variables, texture=video_texture(video))
+        variables = {'texture': video_texture(video), **variables}
       if template.startswith(PROPPED):
         # a different prop per graphic, the same ones on every rerun of this video
         seed = int(hashlib.sha1(f'{video["id"]}|{beat["id"]}|{cue["text"]}'.encode()).hexdigest(), 16) % 1000
-        variables = dict(variables, prop_seed=seed)
-      entry = {'template': template, 'vars': variables, 'offset': cue['offset'], 'text': cue['text'],
-               'planned': planned_seconds(template, variables)}
+        variables = {'prop_seed': seed, **variables}
+      place = placement(cue)
+      entry = {'template': template, 'vars': variables, 'offset': max(0.0, cue['offset'] + place['at']),
+               'text': cue['text'], 'side': place['side'], 'planned': planned_seconds(template, variables)}
       if template.startswith('transition/'):
         # centered on the cut, so half of it can sit in the section before
         entry['offset'] -= entry['planned'] / 2

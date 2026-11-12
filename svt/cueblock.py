@@ -1,0 +1,181 @@
+"""Fenced cue blocks: a script asks for a motion template by name, with every field written out.
+
+    ```cue popover
+    type: tip-warning
+    side: right
+    message: Name your takes.
+    ```
+
+The info string is `cue <category>` (a folder in motion/templates). `type` is the template in
+that folder. Every other key is one of the template's own variables, read from its
+`data-composition-variables`, so a new template takes blocks with no change here. Two keys are
+svt's, not the template's: `side` (where a pop-over sits) and `at` (seconds after the line
+before the block). Anything left out falls back to the template default, or to what svt fills
+for that template (the video title on the intro, the presenter on the outro).
+
+A block travels through the shot list as one cue line: `<shorthand> block {json}`. The
+shorthand prefix keeps the checks that read a cue's first words (holds, hold_seconds) working.
+The gallery's configurator (motion/templates/tools/cueblock.js) writes the same block text.
+"""
+import json
+import pathlib
+import re
+
+TEMPLATES = pathlib.Path(__file__).resolve().parent.parent / 'motion' / 'templates'
+CATEGORIES = ('intro', 'outro', 'lower-third', 'popover', 'transition', 'extra')
+# the template a category uses when the block has no type
+DEFAULT_TYPE = {'intro': 'title-card', 'outro': 'brand-card', 'lower-third': 'speak-band'}
+FENCE = re.compile(r'^```\s*cue\s+(?P<category>[a-z-]+)\s*$', re.I)
+KEY = re.compile(r'^(?P<key>[a-z_][a-z0-9_ -]*?)\s*:\s?(?P<value>.*)$', re.I)
+MARK = ' block '
+# keys svt reads itself, never passed to the template
+SVT_KEYS = ('type', 'side', 'at')
+# side words -> 'right' | 'left' | 'centered', from the viewer's side of the screen. The camera
+# is not mirrored (docs/obs-setup.md), so the presenter's right hand shows on screen left.
+SIDES = {'right': 'right', 'screen right': 'right', 'left': 'left', 'screen left': 'left',
+         'my right': 'left', 'my left': 'right', 'centered': 'centered', 'center': 'centered',
+         'centre': 'centered', 'auto': '', '': ''}
+# templates that take a side band in 16:9 (svt/graphics.py SIDE_OVERLAYS)
+SIDED = ('popover/', 'extra/before-after')
+# how a block reads in the shot list, Resolve markers and the shoot sheet: the words a one-line
+# cue starts with, so code that looks at those words treats both forms alike
+SHORTHAND = {'intro/title-card': 'intro', 'intro/official': 'intro: official bumper', 'outro/': 'outro',
+             'lower-third/': 'lower third', 'popover/': 'pop-over', 'transition/': 'transition',
+             'extra/chapter-card': 'chapter card', 'extra/kinetic-number': 'big number',
+             'extra/before-after': 'before and after', 'extra/showcase': 'showcase',
+             'extra/thumbnail': 'thumbnail', 'extra/voice-pill': 'voice pill',
+             'extra/waveform-captions': 'waveform with captions', 'extra/waveform': 'waveform'}
+# string variables that are settings, not words on screen (the same list as tools/catalog.py)
+NOT_TEXT = {'look', 'accent', 'texture', 'shapes', 'shape', 'prop', 'slab', 'globe', 'logo', 'music', 'photo', 'avatar',
+            'color', 'voice', 'kind', 'style', 'layout', 'data', 'words', 'audio', 'material', 'unplayed', 'brick',
+            'panel', 'align', 'scale', 'tint', 'active', 'fill', 'kind_color', 'ok_color', 'direction', 'chapters',
+            'highlight', 'mode', 'media', 'fit', 'aspect', 'backdrop', 'rock'}
+
+
+class BlockError(ValueError):
+  pass
+
+
+def read_value(raw):
+  """`"  spaced  "` keeps its spaces, `""` is an empty value, `\\n` is a line break."""
+  value = raw.strip()
+  if len(value) >= 2 and value[0] == value[-1] == '"':
+    value = value[1:-1]
+  return value.replace('\\n', '\n')
+
+
+def parse_body(category, lines):
+  """{'category': ..., key: value} from a block's body lines. Raises BlockError on a bad line."""
+  category = category.lower()
+  if category not in CATEGORIES:
+    raise BlockError(f'no cue category "{category}" (one of: {", ".join(CATEGORIES)})')
+  fields = {'category': category}
+  for raw in lines:
+    line = raw.strip()
+    if not line or line.startswith('#'):
+      continue
+    match = KEY.match(line)
+    if not match:
+      raise BlockError(f'cue {category}: "{line}" is not a "key: value" line')
+    key = match['key'].strip().lower().replace(' ', '_').replace('-', '_')
+    if key in fields:
+      raise BlockError(f'cue {category}: {key} is set twice')
+    fields[key] = read_value(match['value'])
+  return fields
+
+
+def template_name(fields):
+  kind = fields.get('type') or DEFAULT_TYPE.get(fields['category'], '')
+  return f'{fields["category"]}/{kind}' if kind else fields['category']
+
+
+def shorthand(template):
+  for prefix, words in SHORTHAND.items():
+    if template == prefix or (prefix.endswith('/') and template.startswith(prefix)):
+      return words
+  return template.split('/')[-1].replace('-', ' ')
+
+
+def encode(fields):
+  """The shot list's one-line form of a block."""
+  return shorthand(template_name(fields)) + MARK + json.dumps(fields, ensure_ascii=False)
+
+
+def decode(text):
+  """The fields of a block cue line, or None for a one-line cue."""
+  head, mark, body = text.partition(MARK)
+  if not mark or not body.startswith('{'):
+    return None
+  try:
+    fields = json.loads(body)
+  except json.JSONDecodeError:
+    return None
+  return fields if isinstance(fields, dict) and 'category' in fields else None
+
+
+def declared(template):
+  """[{id, type, default, label}] from the template's index.html, or None if there is none."""
+  html = TEMPLATES / template / 'index.html'
+  if not html.is_file():
+    return None
+  match = re.search(r"data-composition-variables='(.*?)'>", html.read_text(), re.S)
+  return json.loads(match.group(1)) if match else []
+
+
+def text_slots(variables):
+  return [v['id'] for v in variables if v.get('type') == 'string' and v['id'] not in NOT_TEXT
+          and not str(v.get('default', '')).startswith('assets/')]
+
+
+def _number(key, value):
+  try:
+    number = float(value)
+  except ValueError:
+    raise BlockError(f'{key} must be a number, not "{value}"')
+  return int(number) if number.is_integer() and '.' not in value else number
+
+
+def resolve(fields):
+  """(template, variables, placement) for a block.
+
+  placement: {'side': 'right'|'left'|'centered'|'', 'at': seconds}. Raises BlockError when the
+  template doesn't exist or a key isn't one of its variables. The official intro bumper is
+  `cue intro` with `type: official` and returns template 'intro/official'."""
+  template = template_name(fields)
+  placement = {'side': '', 'at': 0.0}
+  side = fields.get('side', '').strip().lower()
+  if side not in SIDES:
+    raise BlockError(f'side "{side}" is not one of: right, left, centered, my right, my left, screen right, screen left')
+  placement['side'] = SIDES[side]
+  if fields.get('at', '').strip():
+    placement['at'] = float(_number('at', fields['at'].strip().lstrip('+')))
+  if template in ('intro/official', 'transition'):
+    # a transition with no type takes svt's turn: felt wipe, then stone fall
+    return template, {}, placement
+  if '/' not in template:
+    raise BlockError(f'cue {template} needs a type (a template in motion/templates/{template}/)')
+  variables = declared(template)
+  if variables is None:
+    raise BlockError(f'no template {template} (no motion/templates/{template}/index.html)')
+  by_id = {v['id']: v for v in variables}
+  out = {}
+  for key, value in fields.items():
+    if key in SVT_KEYS or key == 'category':
+      continue
+    target = key
+    if key not in by_id:
+      # two friendly names: text is the template's first text slot, color its texture
+      slots = text_slots(variables)
+      if key == 'text' and slots:
+        target = slots[0]
+      elif key == 'color' and 'texture' in by_id:
+        target = 'texture'
+      else:
+        raise BlockError(f'{template} has no field "{key}" (fields: {", ".join(by_id)})')
+    if target in out:
+      raise BlockError(f'{template}: {key} sets {target} twice')
+    out[target] = _number(key, value) if by_id[target].get('type') == 'number' else value
+  if placement['side'] and not template.startswith(SIDED):
+    placement['ignored'] = f'side is only used by pop-overs and before and after, not {template}'
+  return template, out, placement
+

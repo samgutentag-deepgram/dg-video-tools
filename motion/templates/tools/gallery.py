@@ -9,6 +9,8 @@ import json
 import shutil
 from pathlib import Path
 
+import configurator
+
 HERE = Path(__file__).resolve().parent
 TEMPLATES = HERE.parent
 OUT_ROOT = TEMPLATES.parent / 'renders' / 'templates'
@@ -41,11 +43,17 @@ def card(rec):
     example = next((v for v in rec['variables'] if v.get('type') == 'string'), None)
     if example and '--variables' not in cmd:
         cmd += f" --variables '{{\"{example['id']}\":\"...\"}}'"
+    template = f"{rec['category']}/{rec['style']}"
+    button = ''
+    if template in DEFS:
+        values = esc(json.dumps(configurator.render_values(rec)))
+        button = (f'<button type="button" class="cfg-btn" data-template="{esc(template)}" data-values="{values}" '
+                  f'data-video="{esc(rec["category"])}/{esc(name)}.mp4">Cue block</button>')
     return f'''
 <article class="card{' vertical' if vert else ''}">
   <video src="{esc(rec['category'])}/{esc(name)}.mp4" loop muted playsinline controls preload="none"></video>
   <div class="body">
-    <h3>{esc(name)} <span class="tag">{'9:16' if vert else '16:9'}</span> <span class="tag">{shown}</span></h3>
+    <h3>{esc(name)} <span class="tag">{'9:16' if vert else '16:9'}</span> <span class="tag">{shown}</span>{button}</h3>
     <p>{esc(rec['description'])}</p>
     <p class="files"><a href="{esc(rec['category'])}/{esc(name)}.mov">alpha MOV</a> ·
       <a href="{esc(rec['category'])}/{esc(name)}.png">PNG still</a> ·
@@ -56,6 +64,15 @@ def card(rec):
     <pre>{esc(cmd)}</pre>
   </div>
 </article>'''
+
+
+DEFS = configurator.defs()
+
+
+def style_button(template):
+    if template not in DEFS:
+        return ''
+    return f'<button type="button" class="cfg-btn" data-template="{esc(template)}">Cue block</button>'
 
 
 OFFICIAL_CLIPS = TEMPLATES / 'official-clips.json'
@@ -166,13 +183,14 @@ def main():
         by_style = {}
         for r in sorted(items, key=lambda r: (r['style'], r['height'] > r['width'], r['name'])):
             by_style.setdefault(r['style'], []).append(r)
-        body = ''.join(f'<h3 class="style">{esc(st)} <span class="count">{len(rs)}</span></h3>'
+        body = ''.join(f'<h3 class="style">{esc(st)} <span class="count">{len(rs)}</span>{style_button(f"{key}/{st}")}</h3>'
                        f'<div class="grid">{"".join(card(r) for r in rs)}</div>' for st, rs in by_style.items())
         if not items:
             body = '<p class="empty">Not rendered yet.</p>'
         # the templates first (title-card is the default intro); the official Speak clips after them
         body = body + official(key)
-        note = f'<p class="empty">Built but not rendered: {esc(", ".join(missing))}</p>' if missing else ''
+        note = (f'<p class="empty">Built but not rendered: '
+                + ' '.join(f'{esc(m)}{style_button(f"{key}/{m}")}' for m in missing) + '</p>') if missing else ''
         sections.append(f'''
 <section id="{key}">
   <h2>{esc(title)} <span class="count">{len(styles)} styles, {len(items)} renders</span></h2>
@@ -192,6 +210,7 @@ def main():
         sections.append(f'<section id="{key}"><h2>{esc(title)}</h2><p class="blurb">{esc(blurb)}</p>{body}</section>')
     tabs = CATEGORIES + ([STILLS] if stills else []) + [(k, t, b) for k, t, b, _ in refs]
     nav = ''.join(f'<a href="#{k}">{esc(t)}</a>' for k, t, _ in tabs)
+    cfg_lists, cfg_script = configurator.script()
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Motion templates</title>
@@ -233,15 +252,20 @@ def main():
   @media (max-width: 1100px) {{ .grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
   @media (max-width: 640px) {{ body {{ padding: 16px; }} .grid {{ grid-template-columns: 1fr; }} .grid.ref, .grid.ref.props {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
   @media print {{ #theme-toggle, video {{ display: none; }} }}
+{configurator.CSS}
 </style></head>
 <body>
 <button id="theme-toggle" type="button">Toggle theme</button>
 <h1>Motion templates</h1>
 <p class="blurb">{total} renders. Templates with transparency show over a dark and a light test background, side by side;
 templates that fill the frame show once, at full size.
-Edit words, colors, logo, music and timing with <code>--variables</code>; see <code>motion/templates/README.md</code>.</p>
+Edit words, colors, logo, music and timing with <code>--variables</code>; see <code>motion/templates/README.md</code>.
+<strong>Cue block</strong> on any template opens a form that writes the block to paste into a script.</p>
 <nav>{nav}</nav>
 {''.join(sections)}
+{configurator.PANEL}
+{cfg_lists}
+{cfg_script}
 <script>
   // one tab at a time: the hash picks the section, and only its videos play
   const show = () => {{
