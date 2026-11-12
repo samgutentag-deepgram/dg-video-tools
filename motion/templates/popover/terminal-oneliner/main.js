@@ -51,7 +51,7 @@ function build(v) {
   material(card, v, 'glass')
   card.style.width = (K.vertical ? 895 : Number(v.width)) + 'px'
   const inner = card.clientWidth - 100
-  const cmd = String(v.command)
+  let cmd = String(v.command)
   K.text('#prompt', v.prompt)
   if (!v.prompt) K.$('#prompt').remove()
   K.text('#ttl', v.window_title)
@@ -65,7 +65,7 @@ function build(v) {
   if (size < 30) {
     // too long for one line at a readable size: wrap it instead
     size = 30
-    Object.assign(line.style, { fontSize: '30px', whiteSpace: 'pre-wrap', wordBreak: 'break-all' })
+    cmd = wrapAtSpaces(line, cmd, inner - 40)
   }
   if (v.output) {
     const out = K.$('#out')
@@ -101,4 +101,27 @@ function build(v) {
   }
   tl.to(card, { opacity: 0, y: -20, duration: 0.4, ease: K.EASE.in }, T - 0.45)
   return tl
+}
+
+// Break a long command only at its spaces, so a flag like --version never splits at its
+// hyphens: the line breaks are written into the text and the line stops wrapping on its own.
+// A single word wider than the card still falls back to breaking anywhere.
+function wrapAtSpaces(line, cmd, maxW) {
+  line.style.fontSize = '30px'
+  line.style.whiteSpace = 'pre'
+  const range = document.createRange()
+  const width = () => { range.selectNodeContents(line); return range.getBoundingClientRect().width }
+  const lines = []
+  let cur = ''
+  for (const word of cmd.split(' ')) {
+    const trial = cur ? cur + ' ' + word : word
+    K.text('#cmd', [...lines, trial].join('\n'))
+    if (cur && width() > maxW + 1) { lines.push(cur); cur = word } else cur = trial
+  }
+  const wrapped = [...lines, cur].join('\n')
+  K.text('#cmd', wrapped)
+  if (width() <= maxW + 1) return wrapped
+  Object.assign(line.style, { whiteSpace: 'pre-wrap', wordBreak: 'break-all' })
+  K.text('#cmd', cmd)
+  return cmd
 }

@@ -28,6 +28,9 @@
         background: rgba(255,255,255,0.20); color: #FCFAF8; box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.18); }
 .paper #chip { background: #1D1D1D; color: #FCFAF8; }
 #line { font: 500 46px/1.35 var(--mono); white-space: nowrap; }
+/* kit.css balances every element (#root * { text-wrap: balance }), which turns wrapping back on
+   inside the line and lets it break after a hyphen; the command follows the line's own setting */
+#line * { white-space: inherit; }
 #prompt { opacity: 0.6; margin-right: 0.6em; }
 #cur { display: inline-block; width: 0.55em; height: 1.05em; vertical-align: -0.17em; margin-left: 4px; background: #FCFAF8; }
 .paper #cur { background: #1D1D1D; }
