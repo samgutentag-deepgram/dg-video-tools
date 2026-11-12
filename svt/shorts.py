@@ -514,7 +514,7 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
     beat = beats.get(spec['section'])
     if not beat:
       raise SystemExit(f'short "{short["id"]}": no section {spec["section"]}')
-    start, end, heard = resolve_piece(beat, spec, transcripts, fps)
+    start, end, heard = resolve_piece(beat, spec, transcripts, fps, tail=float(spec.get('tail', 0.35)))
     if beat['audio_angle'] not in beat.get('recorded', []):
       raise SystemExit(f'short "{short["id"]}": {beat["id"]} has no real narration. Shorts never use the scratch read.')
     face, screen = roles(data, beat)

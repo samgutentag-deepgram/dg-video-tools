@@ -95,7 +95,16 @@ def import_into(media_pool, target, paths):
 
 
 def clip_frames(clip):
-  return int(clip.GetClipProperty('Frames') or 0)
+  frames = clip.GetClipProperty('Frames')
+  if frames:
+    return int(frames)
+  # an audio-only clip has no frame count, only a duration in timecode at the project rate
+  duration = clip.GetClipProperty('Duration') or ''
+  parts = [int(x) for x in duration.replace(';', ':').split(':') if x.isdigit()]
+  if len(parts) == 4:
+    h, m, s, f = parts
+    return round((h * 3600 + m * 60 + s) * float(TIMELINE_FPS)) + f + 1
+  return 0
 
 
 TIMELINE_FPS = Fraction(30000, 1001)
@@ -285,6 +294,10 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
                            f'{beat["id"]} {label}', cue['text'], 1)
     if not vertical:
       place_graphics(media_pool, beat, base, cursor, fps, len(tracks) + 1, plan.setdefault('gfx_ends', []))
+      for sound in beat.get('sounds', []):
+        if sound.get('clip') is not None:
+          place(media_pool, sound['clip'], 3, base + cursor + to_frames(sound['offset'], fps), 0,
+                clip_frames(sound['clip']), 2)
     cursor += length
     if beat['id'] == opener_after:
       bumper(plan['opener'], 'Opener (title card)')
@@ -311,7 +324,7 @@ def build_timelines(resolve, project, brand, data, plan, version, replace, full_
   ensure_tracks(timeline, 'video', len(letters) + gfx_tracks,
                 [data['angles'][l]['name'] for l in letters] + ['GFX titles']
                 + [f'GFX {n}' for n in range(2, gfx_tracks + 1)])
-  ensure_tracks(timeline, 'audio', 2, ['Dialog', 'Music'])
+  ensure_tracks(timeline, 'audio', 3, ['Dialog', 'Music', 'Voices'])
   length = lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical=False)
   made.append((name, length))
   plan['landscape'] = timeline

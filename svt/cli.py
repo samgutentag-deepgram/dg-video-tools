@@ -122,11 +122,44 @@ def cmd_build(args):
   resolve.GetProjectManager().SaveProject()
 
 
+def _stereo(path, folder):
+  """A stereo 48 kHz WAV of an audio clip, or the clip itself when it is already stereo."""
+  import subprocess
+  from .media import probe
+  path = pathlib.Path(path)
+  if probe(path).get('channels') == 2 and path.suffix.lower() in ('.wav', '.mov'):
+    return str(path)
+  folder.mkdir(parents=True, exist_ok=True)
+  out = folder / f'{path.stem}.wav'
+  if not out.is_file() or out.stat().st_mtime < path.stat().st_mtime:
+    subprocess.run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', str(path), '-vn', '-ac', '2',
+                    '-ar', '48000', '-c:a', 'pcm_s24le', str(out)], check=True)
+  return str(out)
+
+
+def _source_at(rb, fps):
+  def source_at(beat, seconds):
+    """The take file and the second in it that plays `seconds` into the section."""
+    left = round(seconds * fps)
+    for segment in beat['clips'].get(beat.get('audio_angle'), []):
+      clip, src_in, src_out = segment[:3]
+      span = rb.to_timeline(clip, src_out - src_in)
+      if left < span:
+        own = rb.clip_fps(clip)
+        return clip.GetClipProperty('File Path'), float((src_in + rb.to_source(clip, left)) / own)
+      left -= span
+    return None
+  return source_at
+
+
 def _graphics(rb, project, data, plan, fps):
   """Render each cue's template and import it, so the build lays it over the picture."""
   from . import graphics
-  out_dir = pathlib.Path(data['video']['out']).parent / 'graphics'
-  jobs, fresh, skipped = graphics.render_all(plan, data['video'], out_dir, fps)
+  from .tighten import plays_of
+  project_dir = pathlib.Path(data['video']['out']).parent
+  out_dir = project_dir / 'graphics'
+  jobs, fresh, skipped = graphics.render_all(plan, data['video'], out_dir, fps, plays=plays_of(data, project_dir),
+                                             source_at=_source_at(rb, fps))
   print(f'  graphics: {len(jobs)} placed ({fresh} rendered, {len(jobs) - fresh} cached) in {out_dir}')
   for beat_id, text, why in skipped:
     print(f'    {beat_id} skipped "{text}": {why}')
@@ -140,6 +173,16 @@ def _graphics(rb, project, data, plan, fps):
                             sorted({e['file'] for e in jobs}))
   for entry in jobs:
     entry['clip'] = imported.get(entry['file'])
+  sounds = sorted({s['file'] for b in plan['beats'] for s in b.get('sounds', [])})
+  if sounds:
+    # the Voices track is stereo, and Resolve won't put a mono clip (a TTS mp3) on it
+    stereo = {path: _stereo(path, out_dir / 'voices') for path in sounds}
+    heard = rb.import_into(media_pool, rb.folder(media_pool, media_pool.GetRootFolder(), 'Voices'),
+                           sorted(set(stereo.values())))
+    for beat in plan['beats']:
+      for sound in beat.get('sounds', []):
+        sound['clip'] = heard.get(stereo[sound['file']])
+    print(f'  voices: {sum(len(b.get("sounds", [])) for b in plan["beats"])} clips on the Voices track')
   for beat in plan['beats']:
     for entry in [e for e in beat['graphics'] if e['template'] in graphics.BUMPERS]:
       slot = graphics.BUMPERS[entry['template']]
@@ -206,7 +249,61 @@ def cmd_assemble(args):
   for timeline, frames in made:
     print(f'  {timeline}: {float(frames / fps):.1f}s')
   _music_16x9(rb, project, brand, data, plan, fps, args.music)
+  _level(plan['landscape'], DIALOG_LUFS)
   resolve.GetProjectManager().SaveProject()
+
+
+# Dialog lands here, the music bed keeps its distance under it, and played clips match it.
+DIALOG_LUFS = -16.0
+
+
+def _level(timeline, target, dialog_track=1, music_track=2, voices_track=3):
+  """Clip volume so the dialog reads at `target` LUFS. The music bed moves by the same amount,
+  keeping its mix under the voice, and each played clip is set to the dialog's level."""
+  from .music import loudness
+  measured = {}
+
+  def lufs(path):
+    if path not in measured:
+      measured[path] = loudness(path)
+    return measured[path]
+
+  def items(track):
+    return timeline.GetItemListInTrack('audio', track) or [] if timeline.GetTrackCount('audio') >= track else []
+
+  dialog = items(dialog_track)
+  sources = [i.GetMediaPoolItem().GetClipProperty('File Path') for i in dialog if i.GetMediaPoolItem()]
+  if not sources:
+    return
+  heard = [lufs(path) for path in sorted(set(sources))]
+  gain = round(target - sum(heard) / len(heard), 1)
+  for item in dialog + items(music_track):
+    item.SetProperty('AudioVolume', gain)
+  for item in items(voices_track):
+    path = item.GetMediaPoolItem().GetClipProperty('File Path')
+    item.SetProperty('AudioVolume', round(target - 1.0 - lufs(path), 1))
+  print(f'  levels: dialog {sum(heard) / len(heard):.1f} LUFS +{gain} dB to {target:.0f}, music the same, '
+        f'{len(items(voices_track))} played clips matched')
+
+
+def _short_graphics(rb, project, data, plan, short, transcripts, fps, name, project_dir):
+  """The cue graphics, progress bar, follow nudge and played clips on a built short."""
+  from . import short_graphics as sg
+  from .shorts import resolve_piece
+  from .tighten import plays_of
+  timeline = next(project.GetTimelineByIndex(i) for i in range(1, project.GetTimelineCount() + 1)
+                  if project.GetTimelineByIndex(i).GetName() == name)
+  project.SetCurrentTimeline(timeline)
+  spans, length = sg.piece_spans(short, plan, transcripts, fps, resolve_piece)
+  out_dir = project_dir / 'graphics'
+  out_dir.mkdir(parents=True, exist_ok=True)
+  cards, clips, skipped = sg.add_to_short(rb, project, timeline, short, plan, spans, length, data['video'], fps,
+                                          plays_of(data, project_dir), _source_at(rb, fps), out_dir,
+                                          lambda path: _stereo(path, out_dir / 'voices'))
+  print(f'    graphics: {cards} cue graphics, the progress bar, the follow nudge, {clips} played clips')
+  for beat_id, text, why in skipped:
+    print(f'      {beat_id} skipped "{text}": {why}')
+  _level(timeline, DIALOG_LUFS)
 
 
 def cmd_shorts(args):
@@ -236,12 +333,44 @@ def cmd_shorts(args):
     name, seconds, count = sh.build_short(rb, project, brand, data, plan, short, transcripts, fps,
                                           project_dir / 'shorts', args.replace)
     first = first or name
+    if args.graphics:
+      _short_graphics(rb, project, data, plan, short, transcripts, fps, name, project_dir)
     flag = '' if low <= seconds <= high else f'  outside {low:.0f}-{high:.0f}s'
     print(f'  {name}: {seconds:.1f}s from {count} piece(s){flag}')
   for index in range(1, project.GetTimelineCount() + 1):
     if project.GetTimelineByIndex(index).GetName() == first:
       project.SetCurrentTimeline(project.GetTimelineByIndex(index))
   resolve.GetProjectManager().SaveProject()
+
+
+def cmd_tighten(args):
+  from .tighten import tighten
+  data = shotlist.load(args.shotlist)
+  path = pathlib.Path(args.takes_file or pathlib.Path(data['video']['out']).parent / 'ingest' / 'takes.toml')
+  if not path.is_file():
+    raise SystemExit(f'No {path}: run svt ingest first.')
+  for beat, before, after in tighten(data, path, vertical=args.vertical):
+    print(f'  {beat}  {before:6.1f}s -> {after:6.1f}s')
+  print(f'wrote {path} (the original is takes.untightened.toml)')
+
+
+def cmd_voices(args):
+  """Waveform data and a transcript beside each [PLAY] clip, for the waveform graphics."""
+  import subprocess
+  from .tighten import plays_of
+  data = shotlist.load(args.shotlist)
+  tools = pathlib.Path(__file__).resolve().parent.parent / 'motion' / 'waveform' / 'tools'
+  for text, clip in plays_of(data, pathlib.Path(data['video']['out']).parent).items():
+    if not clip.is_file():
+      raise SystemExit(f'[plays] "{text}": no file {clip}')
+    peaks, words = clip.with_suffix('.json'), clip.with_suffix('.transcript.json')
+    if not peaks.is_file():
+      subprocess.run([sys.executable, str(tools / 'waveform.py'), 'peaks', str(clip), '-o', str(peaks)], check=True,
+                     capture_output=True)
+    if not words.is_file():
+      subprocess.run([sys.executable, str(tools / 'transcript.py'), str(clip), '-o', str(words)], check=True,
+                     capture_output=True)
+    print(f'  {clip.name}: {peaks.name}, {words.name}')
 
 
 def cmd_guide(args):
@@ -407,6 +536,8 @@ def main(argv=None):
   p.add_argument('shotlist')
   p.add_argument('--shorts-file', help='default: <project>/shorts.toml')
   p.add_argument('--only', action='append', help='build just this short id (repeatable)')
+  p.add_argument('--no-graphics', dest='graphics', action='store_false',
+                 help='only the picture, headline and captions: no cue graphics, progress bar or nudge')
   p.add_argument('--takes-file')
   p.add_argument('--takes')
   p.add_argument('--project')
@@ -420,6 +551,16 @@ def main(argv=None):
   p.add_argument('--work', help='where clips.json, sheet.png and takes.toml go')
   p.add_argument('--env', action='append')
   p.set_defaults(func=cmd_ingest)
+
+  p = sub.add_parser('tighten', help='shorten the long pauses inside each section of takes.toml')
+  p.add_argument('shotlist')
+  p.add_argument('--takes-file')
+  p.add_argument('--vertical', action='store_true', help='a 9:16-first script: cards over the face get a quiet beat')
+  p.set_defaults(func=cmd_tighten)
+
+  p = sub.add_parser('voices', help='waveform data and transcripts for the [PLAY] clips in the shot list')
+  p.add_argument('shotlist')
+  p.set_defaults(func=cmd_voices)
 
   p = sub.add_parser('guide', help='face cam safe-area overlay PNG for OBS')
   p.add_argument('-o', '--output', default=str(pathlib.Path(__file__).parent.parent / 'brand' / 'obs' / 'face-safe-area.png'))

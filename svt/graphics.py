@@ -18,11 +18,14 @@ from concurrent.futures import ThreadPoolExecutor
 
 from .media import probe
 
-MOTION = pathlib.Path(__file__).resolve().parent.parent / 'motion'
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+MOTION = ROOT / 'motion'
 TEMPLATES = MOTION / 'templates'
 FPS = '30000/1001'
 # Used as is, not rendered: a template name starting with file: is a clip on disk.
 OFFICIAL_INTRO = 'file:' + str(pathlib.Path.home() / 'VideoContent/brand-official/02-speak-intro-bumper/Deepgram_IntroBumper_Clean.mov')
+# a showcase holds the screen this long, its blur in and out included
+SHOWCASE_SECONDS = 5.0
 TRANSITIONS = ('transition/felt-wipe', 'transition/stone-fall')
 
 
@@ -82,7 +85,7 @@ def time_cues(parts, segments, words):
   for before, line, part in cues:
     if before == 0:
       seconds = 0.0
-    elif before == len(script):
+    elif before == len(script) and not holds(part):
       # nothing is said after it: show it while its own line is said, not after the section ends
       known = [i for i in starts if line <= i < before]
       seconds = starts[min(known)] if known else length * line / max(len(script), 1)
@@ -91,6 +94,42 @@ def time_cues(parts, segments, words):
       seconds = at[max(known)] if known else length * before / max(len(script), 1)
     out.append({'offset': round(min(seconds, length), 3), 'type': part['type'], 'text': part['text']})
   return out
+
+
+def holds(part):
+  """A cue that wants the picture to itself after the words: a played clip, a full-screen insert.
+  At the end of a section it lands after the last word, not at the start of its line."""
+  low = part['text'].lower()
+  return (part['type'] == 'play' or low.startswith(('showcase', 'thumbnail'))
+          or (low.startswith('intro') and 'official' in low))
+
+
+def hold_seconds(part, plays, vertical=False):
+  """How long the take must stay quiet after a cue, so the graphic or clip has the moment alone.
+  0 for overlays Sam talks over."""
+  low = part['text'].lower()
+  if part['type'] == 'play':
+    clip = plays.get(part['text'])
+    return probe(clip)['duration'] + 0.6 if clip else 2.0
+  if part['type'] != 'cue':
+    return 0.0
+  if low.startswith('intro') and 'official' in low:
+    return probe(OFFICIAL_INTRO[5:])['duration'] + 0.3
+  if low.startswith('showcase'):
+    return SHOWCASE_SECONDS - 0.5
+  if low.startswith('thumbnail'):
+    return 3.5
+  if low.startswith('before and after'):
+    return 3.0
+  if vertical and low.startswith(('pop-over', 'popover', 'code card')):
+    # 9:16 cards sit over the face, so they get a beat of their own
+    return 2.8
+  return 0.0
+
+
+def _media_path(value):
+  path = pathlib.Path(value).expanduser()
+  return path if path.is_absolute() else ROOT / path
 
 
 def spec(cue, video, sequence):
@@ -153,15 +192,14 @@ def spec(cue, video, sequence):
       return 'popover/docs-callout', {'url': url, 'heading': heading, 'excerpt': excerpt,
                                       'highlight': highlight, 'breadcrumb': _breadcrumb(url)}
     if what == 'terminal one-liner':
-      return 'popover/terminal-oneliner', {'command': value, 'output': '', 'window_title': 'zsh', 'prompt': '$'}
+      return 'popover/terminal-oneliner', {'command': value, 'output': '', 'window_title': 'zsh', 'prompt': '$',
+                                           'chip': ''}
     if what == 'voice card':
       # pop-over: voice card, kai, "optional descriptor"
       fields = _plain_list(rest)
       if not fields:
         return None, 'voice card needs a voice name'
-      variables = {'voice': fields[0].lower()}
-      if value:
-        variables['descriptor'] = value
+      variables = {'voice': fields[0].lower(), 'descriptor': value or 'Flux text-to-speech'}
       return 'popover/voice-card', variables
     if what == 'stat':
       fields = _plain_list(rest)
@@ -182,7 +220,29 @@ def spec(cue, video, sequence):
       variables['label'] = quoted[0]
     return 'extra/voice-pill', variables
   if low.startswith('waveform'):
-    return None, 'waveform graphics need the played clip rendered with dg-waveform first: not wired yet'
+    # the clip it shows is the [PLAY] after it: render_all fills in its data and length
+    return ('extra/waveform-captions' if 'caption' in low else 'extra/waveform'), {}
+  if low.startswith('showcase'):
+    what = kind.split(':', 1)[1].strip() if ':' in kind else ''
+    if what == 'quote':
+      quote, attribution = (quoted + ['', ''])[:2]
+      return 'extra/showcase', {'mode': 'quote', 'quote': quote, 'attribution': attribution, 'label': '',
+                                'caption': '', 'seconds': SHOWCASE_SECONDS}
+    if what in ('screenshot', 'image', 'video', 'clip'):
+      if not quoted:
+        return None, f'showcase {what} needs a file path'
+      media, label, caption = (quoted + ['', '', ''])[:3]
+      path = _media_path(media)
+      if not path.is_file():
+        return None, f'showcase file not found: {path}'
+      return 'extra/showcase', {'mode': 'image' if what in ('screenshot', 'image') else 'video',
+                                'media': str(path), 'label': label, 'caption': caption,
+                                'seconds': SHOWCASE_SECONDS}
+    return None, f'no showcase style for "{what}"'
+  if low.startswith('thumbnail'):
+    hero = re.search(r'hero\s+"([^"]*)"', text)
+    return 'extra/thumbnail', {'headline': quoted[0] if quoted else video['title'],
+                               'hero': hero.group(1) if hero else '', 'tag': '', 'seconds': 3.5}
   if low.startswith('big number'):
     fields = _plain_list(rest)
     value = fields[0] if fields else ''
@@ -195,9 +255,12 @@ def spec(cue, video, sequence):
     pair = quoted if len(quoted) >= 2 else _plain_list(text.split(':', 1)[1] if ':' in text else '')
     if len(pair) < 2:
       return None, 'before and after needs two values'
-    return 'extra/before-after', {'before_label': 'Before', 'after_label': 'After',
-                                  'before_value': pair[0], 'after_value': pair[1],
-                                  'before_note': '', 'after_note': ''}
+    variables = {'before_label': 'Before', 'after_label': 'After', 'before_value': pair[0],
+                 'after_value': pair[1], 'before_note': '', 'after_note': ''}
+    if 'centered' in low:
+      # x and y -1: the template centers it, and schedule leaves it there
+      variables.update(x=-1, y=-1)
+    return 'extra/before-after', variables
   return None, 'no template for this cue'
 
 
@@ -216,7 +279,8 @@ PRESENTER_OUTRO = {'headline': 'Thanks for watching', 'name': 'Sam Gutentag',
 # Templates that take prop_seed: auto props, picked per graphic.
 PROPPED = ('popover/', 'lower-third/speak-band', 'outro/brand-card', 'transition/stone-fall')
 # Graphics that fill the frame: nothing that needs Sam's face sits over them.
-FULL_FRAME = ('extra/chapter-card', 'extra/kinetic-number', 'transition/')
+FULL_FRAME = ('extra/chapter-card', 'extra/kinetic-number', 'transition/', 'extra/showcase', 'extra/thumbnail',
+              OFFICIAL_INTRO)
 # One felt texture for every full-frame graphic in a video, so a transition into a chapter
 # card doesn't snap between two colors. [video] texture in the shot list picks it; the default
 # changes from video to video.
@@ -237,8 +301,34 @@ BUMPERS = {'intro/title-card': 'opener', OFFICIAL_INTRO: 'opener', 'outro/brand-
 NEEDS_TEXT = {'popover/link-card', 'popover/docs-callout'}
 
 
+def _composition(template):
+  """'popover/tip-warning/vertical.html' -> (its folder, 'vertical.html'); a plain name -> (folder, None)."""
+  if template.endswith('.html'):
+    path = TEMPLATES / template
+    return path.parent, path.name
+  return TEMPLATES / template, None
+
+
+def _link_media(variables, folder):
+  """A file outside the template (a screenshot, a clip, a voice's waveform data) is linked into
+  <template>/media/ and passed as media/<name>: the render only serves the template's own folder.
+  The same rule as motion/templates/tools/render.py, whose media/ folders are gitignored."""
+  out = {}
+  for key, value in variables.items():
+    if isinstance(value, str) and value.startswith(('/', '~')) and pathlib.Path(value).expanduser().is_file():
+      source = pathlib.Path(value).expanduser().resolve()
+      media = folder / 'media'
+      media.mkdir(exist_ok=True)
+      link = media / f'{hashlib.sha1(str(source).encode()).hexdigest()[:10]}{source.suffix.lower()}'
+      if not link.exists():
+        link.symlink_to(source)
+      value = f'media/{link.name}'
+    out[key] = value
+  return out
+
+
 def _template_digest(template):
-  folder = TEMPLATES / template
+  folder, _ = _composition(template)
   parts = [template]
   # the template's own files, plus the kit every template shares
   shared = [TEMPLATES / 'assets' / 'kit.js', TEMPLATES / 'assets' / 'kit.css']
@@ -254,13 +344,17 @@ def render_one(template, variables, out_dir):
     if not path.is_file():
       raise RuntimeError(f'missing clip {path}')
     return path, False
+  folder, composition = _composition(template)
   digest = hashlib.sha1(json.dumps([_template_digest(template), variables], sort_keys=True).encode()).hexdigest()[:10]
-  out = out_dir / f'{template.replace("/", "-")}-{digest}.mov'
+  out = out_dir / f'{template.replace("/", "-").replace(".html", "")}-{digest}.mov'
   if out.is_file():
     return out, False
+  variables = _link_media(variables, folder)
   tmp = out.with_suffix('.part.mov')
-  cmd = ['npx', 'hyperframes', 'render', str(TEMPLATES / template), '--format', 'mov', '--fps', FPS,
+  cmd = ['npx', 'hyperframes', 'render', str(folder), '--format', 'mov', '--fps', FPS,
          '--quiet', '-o', str(tmp)]
+  if composition:
+    cmd += ['-c', composition]
   if variables:
     cmd += ['--variables', json.dumps(variables)]
   result = subprocess.run(cmd, cwd=MOTION, capture_output=True, text=True)
@@ -276,7 +370,8 @@ def planned_seconds(template, variables):
     return float(variables['seconds'])
   if template.startswith('file:'):
     return probe(template[5:])['duration']
-  html = (TEMPLATES / template / 'index.html').read_text()
+  folder, composition = _composition(template)
+  html = (folder / (composition or 'index.html')).read_text()
   match = re.search(r"data-composition-variables='(.*?)'>", html, re.S)
   defaults = {v['id']: v.get('default') for v in json.loads(match.group(1))} if match else {}
   return float(defaults.get('seconds') or 5)
@@ -292,7 +387,7 @@ def schedule(beat, length):
   lower_free, sides_free = 0.0, [0.0, 0.0]
   for entry in sorted(beat['graphics'], key=lambda e: e['offset']):
     kind = entry['template']
-    if not kind.startswith(('lower-third/',) + SIDE_OVERLAYS):
+    if not kind.startswith(('lower-third/',) + SIDE_OVERLAYS) or entry['vars'].get('x') == -1:
       continue
     begin = entry['offset']
     for start, end in full:
@@ -323,23 +418,65 @@ def schedule(beat, length):
       sides_free[side] = end
 
 
-def render_all(plan, video, out_dir, fps):
+# 16:9 waveforms sit in the right-hand band, clear of the face, like a pop-over
+WAVEFORM_BAND = {'width': 440, 'cx': 1920 - 96 - 220}
+
+
+def _voice_files(clip):
+  """The waveform data and transcript svt writes next to a played clip (see play_files)."""
+  clip = pathlib.Path(clip)
+  return clip.with_suffix('.json'), clip.with_suffix('.transcript.json')
+
+
+def render_all(plan, video, out_dir, fps, plays=None, source_at=None):
   """Fill beat['graphics'] for every cue a template can render, timed and placed, and
-  render them. Returns (jobs, fresh renders, skipped cues)."""
+  render them. Fill beat['sounds'] with each [PLAY] clip and the audio of an inserted bumper.
+  plays: {[PLAY] text: clip path}. source_at(beat, seconds): (take file, seconds into it), for
+  a showcase that blurs the real picture behind it. Returns (jobs, fresh renders, skipped cues)."""
+  plays = plays or {}
   out_dir.mkdir(parents=True, exist_ok=True)
   jobs, skipped, transitions = [], [], 0
   for beat in plan['beats']:
-    beat['graphics'] = []
-    for cue in beat.get('cues', []):
+    beat['graphics'], beat['sounds'] = [], []
+    cues = beat.get('cues', [])
+    for index, cue in enumerate(cues):
+      if cue['type'] == 'play':
+        if cue['text'] in plays:
+          beat['sounds'].append({'file': str(plays[cue['text']]), 'offset': cue['offset'] + 0.3})
+        else:
+          skipped.append((beat['id'], cue['text'], 'no clip for this [PLAY] in the shot list [plays]'))
+        continue
       if cue['type'] != 'cue':
         continue
       template, variables = spec(cue, video, transitions)
       if template is None:
         skipped.append((beat['id'], cue['text'], variables))
         continue
+      if template.startswith('extra/waveform'):
+        clip = next((plays.get(c['text']) for c in cues[index + 1:] if c['type'] == 'play'), None)
+        if not clip:
+          skipped.append((beat['id'], cue['text'], 'a waveform needs a [PLAY] with a clip after it'))
+          continue
+        data, words = _voice_files(clip)
+        if not data.is_file() or (template.endswith('captions') and not words.is_file()):
+          skipped.append((beat['id'], cue['text'], f'no waveform data next to {clip} (svt voices writes it)'))
+          continue
+        play_at = next(c['offset'] for c in cues[index + 1:] if c['type'] == 'play') + 0.3
+        variables = dict(variables, data=str(data), audio='', seconds=round(probe(clip)['duration'] + 0.8, 2),
+                         **WAVEFORM_BAND)
+        if template.endswith('captions'):
+          variables.update(words=str(words), height=200, cy=430, caption_y=640, size=40, max_chars=16)
+        cue = dict(cue, offset=max(0.0, play_at - 0.4))
+      if template == 'extra/showcase' and source_at:
+        backdrop = source_at(beat, cue['offset'])
+        if backdrop:
+          variables = dict(variables, backdrop=backdrop[0], backdrop_start=round(backdrop[1], 3))
+      if template == OFFICIAL_INTRO:
+        beat['sounds'].append({'file': template[5:], 'offset': cue['offset']})
       if template.startswith('transition/'):
         transitions += 1
-      if (template.startswith(FULL_FRAME) or template in BUMPERS) and not template.startswith('file:'):
+      if ((template.startswith(FULL_FRAME) or template in BUMPERS) and not template.startswith('file:')
+          and template != 'extra/showcase'):
         variables = dict(variables, texture=video_texture(video))
       if template.startswith(PROPPED):
         # a different prop per graphic, the same ones on every rerun of this video
