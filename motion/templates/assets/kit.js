@@ -65,6 +65,8 @@
     text(sel, str) {
       const el = typeof sel === 'string' ? K.$(sel) : sel
       if (el) el.textContent = String(str == null ? '' : str).replace(/\\n/g, '\n')
+      // a real line break shows as one, and the rest still wraps (and K.fit measures it that way)
+      if (el && el.textContent.includes('\n')) el.style.whiteSpace = 'pre-line'
       return el
     },
 

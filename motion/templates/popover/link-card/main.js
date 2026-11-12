@@ -11,14 +11,19 @@ function material(card, v, def) {
 // Break an element's text into its laid-out lines, one .ln > span per line, so whole lines
 // can rise through a mask. Call after the element has its final width and font size.
 function lines(el) {
-  const words = String(el.textContent).split(/\s+/).filter(Boolean)
+  // a line break in the text (\n) starts a new row; the rest wraps as before
+  const paras = String(el.textContent).split('\n')
   el.textContent = ''
-  const spans = words.map((w, i) => {
-    const s = document.createElement('span')
-    s.textContent = w
-    el.appendChild(s)
-    if (i < words.length - 1) el.appendChild(document.createTextNode(' '))
-    return s
+  const spans = []
+  paras.forEach((p, n) => {
+    if (n) el.appendChild(document.createElement('br'))
+    p.split(/\s+/).filter(Boolean).forEach((w, i) => {
+      if (i) el.appendChild(document.createTextNode(' '))
+      const s = document.createElement('span')
+      s.textContent = w
+      el.appendChild(s)
+      spans.push(s)
+    })
   })
   const rows = []
   spans.forEach(s => {

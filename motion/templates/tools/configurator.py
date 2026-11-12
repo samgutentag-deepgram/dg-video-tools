@@ -121,6 +121,35 @@ def control(v, slots, props):
     return {'kind': 'textarea' if i in LONG else 'text'}
 
 
+# the builder's sections, by field name; text slots go first and anything unlisted goes last
+POSITION = {'x', 'y', 'cx', 'cy', 'center_y', 'caption_y', 'width', 'height', 'media_width', 'scale', 'right', 'bottom',
+            'align', 'layout'}
+LOOK = {'texture', 'look', 'accent', 'color', 'fill', 'kind', 'kind_color', 'ok_color', 'active', 'style', 'material',
+        'prop', 'slab', 'globe', 'shape', 'shapes', 'rock', 'prop_seed', 'tint', 'mode', 'fit', 'aspect', 'panel',
+        'unplayed', 'brick', 'direction', 'voice', 'avatar', 'endscreen', 'es_props', 'size', 'decimals', 'prompt',
+        'window_title', 'chip', 'label', 'number'}
+
+
+def group(i, slots):
+    if i in slots:
+        return 'Text'
+    if i in POSITION:
+        return 'Position and size'
+    if i in LOOK:
+        return 'Look'
+    if i == 'seconds' or i.endswith('_seconds') or i in ('entrance', 'count', 'progress'):
+        return 'Timing'
+    return 'More'
+
+
+def only(label):
+    """'16:9' or '9:16' when the label says the field only works in that shape."""
+    for shape in ('16:9', '9:16'):
+        if f'{shape} only' in label[:40]:
+            return shape
+    return ''
+
+
 def defs():
     """{'category/type': {category, type, variables, slots, sided, compositions, fills}} for every template."""
     out = {}
@@ -143,7 +172,8 @@ def defs():
             out[name] = {
                 'category': category, 'type': folder.name,
                 'variables': [{'id': v['id'], 'type': v.get('type', 'string'), 'default': v.get('default', ''),
-                               'label': v.get('label', ''), 'control': control(v, slots, props)} for v in variables],
+                               'label': v.get('label', ''), 'control': control(v, slots, props),
+                               'group': group(v['id'], slots), 'only': only(v.get('label', ''))} for v in variables],
                 'slots': slots,
                 'sided': name.startswith(cueblock.SIDED),
                 'compositions': comps,
@@ -177,25 +207,27 @@ BUILDER = '''
     <span class="b-note" id="b-about"></span>
   </div>
   <div class="b-cols">
-    <div class="b-preview">
+    <div class="b-left">
       <div class="b-stage" id="b-stage"><iframe id="b-frame" title="Live preview" tabindex="-1"></iframe></div>
       <div class="b-transport">
         <button type="button" id="b-play">Pause</button>
         <input type="range" id="b-scrub" min="0" max="1000" value="0" aria-label="Scrub">
         <span id="b-time">0.0 s</span>
       </div>
-      <p class="b-note">Live: the template itself, running in the page with these values. Final renders come from svt.</p>
-    </div>
-    <div class="b-form" id="b-form"></div>
-    <div class="b-out">
+      <p class="b-note" id="b-drag"></p>
       <div class="b-actions">
         <button type="button" id="b-copy" class="primary">Copy block</button>
-        <button type="button" id="b-reset">Reset</button>
+        <button type="button" id="b-reset">Reset all</button>
         <label><input type="checkbox" id="b-every"> Every field</label>
       </div>
       <pre id="b-block"></pre>
       <p class="b-note">Paste it into script.md on its own lines, right after the line it goes with. Fields left at
       the template default stay out of the block.</p>
+    </div>
+    <div class="b-right">
+      <div class="b-tools"><label><input type="checkbox" id="b-help"> Show descriptions</label>
+        <span class="b-note">Hover a field name for what it does.</span></div>
+      <div class="b-form" id="b-form"></div>
     </div>
   </div>
 </div>'''
@@ -208,37 +240,50 @@ CSS = '''
              font-family: -apple-system, system-ui, sans-serif; }
   .b-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
   .b-head h3 { margin: 0; font-size: 18px; }
-  .b-head select, .b-form input, .b-form select, .b-form textarea, .b-actions button, .b-transport button, #b-comps button {
-    font: 14px system-ui; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+  .builder select, .builder input[type=text], .builder input[type=number], .builder textarea, .builder button:not(.cfg-btn) {
+    font: 14px system-ui; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+  .builder button:not(.cfg-btn) { cursor: pointer; }
   #b-comps button.on { background: #E042FF; border-color: #E042FF; color: #1D1D1D; }
   .b-note { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
-  .b-head .b-note { margin: 0; }
-  .b-cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, .9fr); gap: 20px; align-items: start; }
+  .b-head .b-note, .b-tools .b-note { margin: 0; }
+  .b-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .b-left { position: sticky; top: 64px; }
   .b-stage { position: relative; width: 100%; overflow: hidden; border-radius: 8px;
              background: linear-gradient(90deg, #2b2e35 0 50%, #e8e5df 50% 100%); }
+  .b-stage.drag { cursor: move; }
   .b-stage iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
   .b-transport { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; }
   .b-transport input { flex: 1; accent-color: #E042FF; }
   #b-time { min-width: 4.5em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .b-form { display: grid; gap: 10px; max-height: 72vh; overflow-y: auto; padding-right: 6px; }
-  .b-form h4 { margin: 6px 0 0; font: 600 12px system-ui; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-  .b-form .field { display: grid; gap: 3px; }
-  .b-form .field > span { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
-  .b-form .field.changed > span code { color: #E042FF; }
-  .b-form .field small { color: var(--muted); font-size: 12px; line-height: 1.35; }
-  .b-form input[type=text], .b-form select, .b-form textarea { width: 100%; box-sizing: border-box; }
-  .b-form textarea { min-height: 3.2em; resize: vertical; }
-  .b-form .range { display: flex; gap: 8px; align-items: center; }
-  .b-form .range input[type=range] { flex: 1; accent-color: #E042FF; }
-  .b-form .range input[type=number] { width: 6.5em; }
-  .b-form .toggle { display: flex; gap: 8px; align-items: center; font-size: 14px; }
-  .b-form .toggle input { accent-color: #E042FF; width: 18px; height: 18px; }
-  .b-out { position: sticky; top: 64px; }
-  .b-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; }
-  .b-actions button.primary { background: #E042FF; border-color: #E042FF; color: #1D1D1D; font-weight: 600; cursor: pointer; }
-  #b-block { font-size: 13px; min-height: 8em; margin-top: 10px; word-break: normal; overflow-wrap: anywhere; }
-  @media (max-width: 1100px) { .b-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .b-out { grid-column: 1 / -1; position: static; } }
-  @media (max-width: 700px) { .b-cols { grid-template-columns: 1fr; } .b-form { max-height: none; } }
+  .b-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; margin-top: 12px; }
+  .b-actions button.primary { background: #E042FF; border-color: #E042FF; color: #1D1D1D; font-weight: 600; }
+  #b-block { font-size: 13px; margin-top: 8px; max-height: 32vh; overflow: auto; word-break: normal; overflow-wrap: anywhere; }
+  .b-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 14px; margin-bottom: 8px; }
+  .b-form details { border-top: 1px solid var(--line); padding: 8px 0; }
+  .b-form summary { cursor: pointer; font: 600 12px system-ui; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+                    padding: 4px 0; list-style-position: inside; }
+  .b-form summary .n { font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 6px; color: #E042FF; }
+  .b-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin-top: 8px; }
+  .b-grid .field { display: grid; gap: 3px; align-content: start; min-width: 0; }
+  .b-grid .field.wide { grid-column: 1 / -1; }
+  .b-grid .field[hidden] { display: none; }
+  .b-grid .field > span { display: flex; align-items: center; gap: 6px; font-size: 13px; min-height: 20px; }
+  .b-grid .field > span code { font-weight: 600; cursor: help; }
+  .b-grid .field.changed > span code { color: #E042FF; }
+  .b-grid .field .undo { display: none; border: 0 !important; background: none !important; padding: 0 2px !important; color: var(--muted) !important;
+                         font-size: 13px !important; }
+  .b-grid .field.changed .undo { display: inline; }
+  .b-grid .field .desc { display: none; color: var(--muted); font-size: 12px; line-height: 1.35; }
+  .b-form.help .field .desc { display: block; }
+  .b-grid select, .b-grid input[type=text], .b-grid textarea { width: 100%; box-sizing: border-box; }
+  .b-grid textarea { min-height: 3.6em; resize: vertical; }
+  .b-grid .range { display: flex; gap: 6px; align-items: center; }
+  .b-grid .range input[type=range] { flex: 1; min-width: 0; accent-color: #E042FF; }
+  .b-grid .range input[type=number] { width: 5.5em; }
+  .b-grid .toggle { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+  .b-grid .toggle input { accent-color: #E042FF; width: 18px; height: 18px; flex: none; }
+  @media (max-width: 1000px) { .b-cols { grid-template-columns: 1fr; } .b-left { position: static; } }
+  @media (max-width: 560px) { .b-grid { grid-template-columns: 1fr; } }
   @media print { .builder { display: none; } }
 '''
 
@@ -247,7 +292,9 @@ UI = r'''
   const builder = $('builder'), formEl = $('b-form'), blockEl = $('b-block'), everyEl = $('b-every')
   const frame = $('b-frame'), stage = $('b-stage'), scrub = $('b-scrub'), playBtn = $('b-play')
   const htmlCache = {}
-  let cur = null, tl = null, playing = true, timer = null, token = 0
+  const GROUPS = ['Text', 'Position and size', 'Look', 'Timing', 'More']
+  const openGroups = new Set(['Text', 'Position and size', 'Look'])
+  let cur = null, tl = null, playing = true, timer = null, token = 0, scale = 1
   const el = (tag, attrs = {}, kids = []) => {
     const n = document.createElement(tag)
     for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== null && v !== false) n.setAttribute(k, v)
@@ -255,41 +302,60 @@ UI = r'''
     return n
   }
   const sentence = s => (s || '').replace(/([^.!?])$/, '$1.')
+  const shape = () => (cur.comp.h > cur.comp.w ? '9:16' : '16:9')
+  try { if (localStorage.getItem('cue-help') === '1') { $('b-help').checked = true; formEl.classList.add('help') } } catch (e) {}
+  $('b-help').addEventListener('change', e => {
+    formEl.classList.toggle('help', e.target.checked)
+    try { localStorage.setItem('cue-help', e.target.checked ? '1' : '0') } catch (err) {}
+  })
 
-  function field (v, start) {
+  function setValue (name, value) {
+    const n = formEl.querySelector(`[name="${name}"]`)
+    if (!n) return
+    if (n.dataset.toggle) n.checked = Number(value) === 1
+    else n.value = value
+    const r = formEl.querySelector(`[data-pair="${name}"]`)
+    if (r) r.value = value
+  }
+
+  function input (v, value) {
     const c = v.control
-    const value = v.id in start ? start[v.id] : v.default
-    let input
     if (c.kind === 'select') {
       const opts = [...c.options]
       if (!opts.includes(String(value ?? ''))) opts.unshift(String(value ?? ''))
-      input = el('select', { name: v.id }, opts.map(o => el('option', { value: o }, o === '' ? '(none)' : o)))
-      input.value = String(value ?? '')
-    } else if (c.kind === 'toggle') {
-      input = el('label', { class: 'toggle' }, [el('input', { type: 'checkbox', name: v.id, 'data-toggle': '1' }), c.on])
-      input.querySelector('input').checked = Number(value) === 1
-    } else if (c.kind === 'range') {
+      const s = el('select', { name: v.id }, opts.map(o => el('option', { value: o }, o === '' ? '(none)' : o)))
+      s.value = String(value ?? '')
+      return s
+    }
+    if (c.kind === 'toggle') {
+      const box = el('input', { type: 'checkbox', name: v.id, 'data-toggle': '1' })
+      box.checked = Number(value) === 1
+      return el('label', { class: 'toggle' }, [box, c.on])
+    }
+    if (c.kind === 'range') {
       const num = Number(value)
-      const lo = Math.min(c.min, num), hi = Math.max(c.max, num)
-      const r = el('input', { type: 'range', min: lo, max: hi, step: c.step, 'data-pair': v.id })
+      const r = el('input', { type: 'range', min: Math.min(c.min, num), max: Math.max(c.max, num), step: c.step, 'data-pair': v.id })
       const n = el('input', { type: 'number', name: v.id, step: 'any' })
       r.value = n.value = num
-      input = el('div', { class: 'range' }, [r, n])
-    } else {
-      input = el(c.kind === 'textarea' ? 'textarea' : 'input', { name: v.id, type: c.kind === 'text' ? 'text' : undefined, rows: 2 })
-      input.value = value ?? ''
+      return el('div', { class: 'range' }, [r, n])
     }
-    const text = cur.def.slots.includes(v.id) ? 'text on screen' : ''
+    const t = el(c.kind === 'textarea' ? 'textarea' : 'input', { name: v.id, type: c.kind === 'text' ? 'text' : undefined, rows: 3 })
+    t.value = value ?? ''
+    return t
+  }
+
+  function field (v, value, wide) {
     const dflt = v.default === '' ? 'empty' : v.default
-    return el('label', { class: 'field', 'data-id': v.id }, [
-      el('span', {}, [el('code', {}, v.id), el('small', {}, text)]), input,
-      el('small', {}, sentence(v.label) + ` Default: ${dflt}.`)])
+    const tip = sentence(v.label) + ` Default: ${dflt}.`
+    const undo = el('button', { type: 'button', class: 'undo', title: `Back to ${dflt}`, 'data-undo': v.id }, '↺')
+    return el('label', { class: 'field' + (wide ? ' wide' : ''), 'data-id': v.id, hidden: v.only && v.only !== shape() ? '' : false }, [
+      el('span', {}, [el('code', { title: tip }, v.id), undo]), input(v, value), el('small', { class: 'desc' }, tip)])
   }
 
   function readForm () {
     const form = {}
     for (const n of formEl.querySelectorAll('[name]')) {
-      if (n.name.startsWith('_')) continue
+      if (n.name.startsWith('_') || n.closest('[hidden]')) continue
       form[n.name] = n.dataset.toggle ? (n.checked ? '1' : '0') : n.value
     }
     return form
@@ -311,6 +377,10 @@ UI = r'''
     blockEl.textContent = blockText(cur.def, changedValues(cur.def, form, everyEl.checked), place)
     const changed = changedValues(cur.def, form, false)
     for (const f of formEl.querySelectorAll('.field[data-id]')) f.classList.toggle('changed', f.dataset.id in changed)
+    for (const d of formEl.querySelectorAll('details')) {
+      const n = d.querySelectorAll('.field.changed').length
+      d.querySelector('.n').textContent = n ? `${n} changed` : ''
+    }
     if (rebuild) { clearTimeout(timer); timer = setTimeout(() => preview(liveVars(form)), 250) }
   }
 
@@ -318,8 +388,8 @@ UI = r'''
     const comp = cur.comp
     const width = stage.clientWidth
     const tall = comp.h > comp.w
-    const height = tall ? Math.min(width * comp.h / comp.w, window.innerHeight * 0.7) : width * comp.h / comp.w
-    const scale = height / comp.h
+    const height = tall ? Math.min(width * comp.h / comp.w, window.innerHeight * 0.62) : width * comp.h / comp.w
+    scale = height / comp.h
     stage.style.height = height + 'px'
     frame.style.width = comp.w + 'px'
     frame.style.height = comp.h + 'px'
@@ -371,6 +441,48 @@ UI = r'''
     if (tl) { if (playing) tl.play(tl.progress() >= 1 ? 0 : undefined); else tl.pause() }
   })
 
+  // drag the graphic in the preview to place it: x and y (or cx and cy) in 16:9, center_y in 9:16
+  function dragKeys () {
+    const ids = new Set(cur.def.variables.filter(v => !v.only || v.only === shape()).map(v => v.id))
+    if (shape() === '9:16') return ids.has('center_y') ? [null, 'center_y'] : null
+    if (ids.has('x') && ids.has('y')) return ['x', 'y']
+    if (ids.has('cx') && ids.has('cy')) return ['cx', 'cy']
+    return null
+  }
+  let drag = null
+  stage.addEventListener('pointerdown', e => {
+    const keys = cur && dragKeys()
+    if (!keys) return
+    const form = readForm()
+    const start = keys.map(k => (k ? Number(form[k]) : null))
+    if (start.some(n => n === -1)) return   // -1 means centered by the template: set a number first
+    // the element the template placed: its inline left or top is the value being dragged
+    const doc = frame.contentDocument
+    const target = doc && [...doc.querySelectorAll('[style]')].find(n =>
+      keys[0] ? n.style.left === start[0] + 'px' : n.style.top !== '')
+    drag = { keys, start, x: e.clientX, y: e.clientY, target, left: target && parseFloat(target.style.left), top: target && parseFloat(target.style.top) }
+    stage.setPointerCapture(e.pointerId)
+    if (tl) tl.pause()
+  })
+  stage.addEventListener('pointermove', e => {
+    if (!drag) return
+    const dx = Math.round((e.clientX - drag.x) / scale), dy = Math.round((e.clientY - drag.y) / scale)
+    const [kx, ky] = drag.keys
+    if (kx) setValue(kx, drag.start[0] + dx)
+    setValue(ky, drag.start[1] + dy)
+    if (drag.target) {
+      if (kx) drag.target.style.left = (drag.left + dx) + 'px'
+      drag.target.style.top = (drag.top + dy) + 'px'
+    }
+    update(false)
+  })
+  stage.addEventListener('pointerup', () => {
+    if (!drag) return
+    drag = null
+    update()
+    if (tl && playing) tl.play()
+  })
+
   function load (key, start = {}, compFile) {
     const def = DEFS[key]
     if (!def) return
@@ -380,37 +492,62 @@ UI = r'''
     $('b-about').textContent = def.fills
     $('b-comps').replaceChildren(...(def.compositions.length > 1 ? def.compositions.map(c => {
       const b = el('button', { type: 'button', class: c === cur.comp ? 'on' : '' }, c.h > c.w ? '9:16' : '16:9')
-      b.addEventListener('click', () => load(key, readForm(), c.file))
+      b.addEventListener('click', () => load(key, readFormAll(), c.file))
       return b
     }) : []))
-    formEl.replaceChildren()
-    formEl.append(el('h4', {}, 'Placement'))
+    const keys = dragKeys()
+    stage.classList.toggle('drag', !!keys)
+    $('b-drag').textContent = keys ? `Drag the graphic in the preview to move it (sets ${keys.filter(Boolean).join(' and ')}).` : ''
+    const groups = Object.fromEntries(GROUPS.map(g => [g, []]))
+    for (const v of def.variables) {
+      const value = v.id in start ? start[v.id] : v.default
+      groups[v.group].push(field(v, value, v.group === 'Text' || v.control.kind === 'textarea'))
+    }
     if (def.sided) {
       const sel = el('select', { name: '_side' }, SIDE_WORDS.map(w => el('option', { value: w }, w || 'svt picks (right first)')))
-      formEl.append(el('label', { class: 'field' }, [el('span', {}, [el('code', {}, 'side')]), sel,
-        el('small', {}, 'Screen right or left is as the viewer sees it. My right is your right hand, which shows on screen left. Shorts center every card.')]))
+      sel.value = start._side || ''
+      const tip = 'Screen right or left is as the viewer sees it. My right is your right hand, which shows on screen left. Shorts center every card.'
+      groups['Position and size'].unshift(el('label', { class: 'field', hidden: shape() === '9:16' ? '' : false },
+        [el('span', {}, [el('code', { title: tip }, 'side')]), sel, el('small', { class: 'desc' }, tip)]))
     }
-    const at = el('div', { class: 'range' }, [el('input', { type: 'range', min: 0, max: 5, step: 0.1, value: 0, 'data-pair': '_at' }),
-      el('input', { type: 'number', name: '_at', step: '0.1', value: 0 })])
-    formEl.append(el('label', { class: 'field' }, [el('span', {}, [el('code', {}, 'at')]), at,
-      el('small', {}, 'Seconds after the line before the block. 0 lands it right there.')]))
-    const slots = def.variables.filter(x => def.slots.includes(x.id))
-    const rest = def.variables.filter(x => !def.slots.includes(x.id))
-    if (slots.length) formEl.append(el('h4', {}, 'Text'))
-    slots.forEach(x => formEl.append(field(x, start)))
-    if (rest.length) formEl.append(el('h4', {}, 'Settings'))
-    rest.forEach(x => formEl.append(field(x, start)))
+    const atTip = 'Seconds after the line before the block. 0 lands it right there.'
+    const at = el('div', { class: 'range' }, [el('input', { type: 'range', min: 0, max: 5, step: 0.1, value: start._at || 0, 'data-pair': '_at' }),
+      el('input', { type: 'number', name: '_at', step: '0.1', value: start._at || 0 })])
+    groups.Timing.unshift(el('label', { class: 'field' }, [el('span', {}, [el('code', { title: atTip }, 'at')]), at,
+      el('small', { class: 'desc' }, atTip)]))
+    formEl.replaceChildren(...GROUPS.filter(g => groups[g].some(f => !f.hidden)).map(g => {
+      const d = el('details', { open: openGroups.has(g) ? '' : false, 'data-group': g },
+        [el('summary', {}, [g, el('span', { class: 'n' })]), el('div', { class: 'b-grid' }, groups[g])])
+      d.addEventListener('toggle', () => { if (d.open) openGroups.add(g); else openGroups.delete(g) })
+      return d
+    }))
     fit()
     update()
+  }
+
+  // every value on the form, including the other shape's fields and placement, to carry across a switch
+  function readFormAll () {
+    const form = {}
+    for (const n of formEl.querySelectorAll('[name]')) form[n.name] = n.dataset.toggle ? (n.checked ? '1' : '0') : n.value
+    return form
   }
 
   formEl.addEventListener('input', e => {
     const t = e.target
     if (t.dataset.pair) formEl.querySelector(`[name="${t.dataset.pair}"]`).value = t.value
     else if (t.type === 'number') { const r = formEl.querySelector(`[data-pair="${t.name}"]`); if (r) r.value = t.value }
-    update(!t.name || !t.name.startsWith('_') ? true : false)
+    const name = t.name || t.dataset.pair || ''
+    update(!name.startsWith('_'))
   })
-  formEl.addEventListener('change', e => { if (e.target.tagName === 'SELECT' || e.target.type === 'checkbox') update() })
+  formEl.addEventListener('change', e => { if (e.target.tagName === 'SELECT' || e.target.type === 'checkbox') update(!(e.target.name || '').startsWith('_')) })
+  formEl.addEventListener('click', e => {
+    const b = e.target.closest('[data-undo]')
+    if (!b) return
+    e.preventDefault()
+    const v = cur.def.variables.find(x => x.id === b.dataset.undo)
+    setValue(v.id, v.default)
+    update()
+  })
   everyEl.addEventListener('change', () => update(false))
   $('b-reset').addEventListener('click', () => load(cur.key, cur.start, cur.comp.file))
   $('b-template').addEventListener('change', e => load(e.target.value))
