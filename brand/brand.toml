@@ -98,7 +98,8 @@ punch_tight = 1.18            # how far the punch-in pushes past the wide framin
 [shorts.layouts]
 # target rectangles on the 1080x1920 frame: [x, y, width, height]
 # headline_y: center of the headline. Face-on-top puts it just under the seam, off the face.
-# caption: "stroke" over a face, "box" over a screen. face_tight: how close a short face
+# caption: "stroke" over a face, "box" over a screen; a section's [CUE · captions: outline | glass |
+# pill], or captions = "pill" on a piece in shorts.toml, overrides it. face_tight: how close a short face
 # band crops in on the head (1 = the whole camera frame squeezed into the band).
 # caption_y: a face layout keeps its captions low, on the chest, under the chin
 # shrink_top: where a face shot with `shrink` set in takes.toml (too close, from before

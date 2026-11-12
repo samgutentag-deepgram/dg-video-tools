@@ -200,9 +200,32 @@ def _font(name, size):
   return ImageFont.truetype(str(BRAND_DIR / 'fonts' / name), size)
 
 
+# caption treatments, by the names the script and the caption-styles template use
+CAPTION_STYLES = {'outline': 'stroke', 'stroke': 'stroke', 'glass': 'box', 'box': 'box',
+                  'pill': 'pill', 'pop': 'pill', 'paper': 'pill'}
+# the official name-pill glass (kit.css .pill-glass) flattened to one color, and its hairline
+PILL_FILL, PILL_EDGE = (113, 113, 113, 137), (255, 255, 255, 46)
+
+
+def caption_style(spec, parts):
+  """The caption treatment a piece asks for: `captions = "pill"` on the piece in shorts.toml,
+  else a `[CUE · captions: pill]` in its section of the script, else None (the layout picks)."""
+  wanted = spec.get('captions')
+  if not wanted:
+    cue = next((p['text'] for p in parts if p['type'] == 'cue' and p['text'].lower().startswith('captions:')), None)
+    wanted = cue.split(':', 1)[1] if cue else None
+  if not wanted:
+    return None
+  key = wanted.strip().lower().split()[0]
+  if key not in CAPTION_STYLES:
+    raise SystemExit(f'captions: "{wanted.strip()}" is not a caption style. Use outline, glass or pill.')
+  return CAPTION_STYLES[key]
+
+
 def _caption(draw, brand, rules, words, active, treatment, width):
   font = _font(rules['font'], rules['size'])
-  space = draw.textlength(' ', font=font)
+  # pill: a little more room between words, so the pill behind the said word clears its neighbors
+  space = draw.textlength(' ', font=font) + (0.14 * rules['size'] if treatment == 'pill' else 0)
   lines, line, line_w = [], [], 0
   for index, word in enumerate(words):
     w = draw.textlength(word['w'], font=font)
@@ -227,6 +250,14 @@ def _caption(draw, brand, rules, words, active, treatment, width):
     for index, text, w in words_in_line:
       fill = active_rgb if index == active else base
       kwargs = {'stroke_width': rules['stroke'], 'stroke_fill': (*stroke, 255)} if treatment == 'stroke' else {}
+      if treatment == 'pill':
+        # every word off-white with a dark outline; the said word sits on the glass pill, no outline
+        fill = base
+        if index == active:
+          draw.rounded_rectangle([x - 20, y - 4, x + w + 20, y + height - 8], radius=(height - 4) / 2,
+                                 fill=PILL_FILL, outline=PILL_EDGE, width=1)
+        else:
+          kwargs = {'stroke_width': rules['stroke'], 'stroke_fill': (*stroke, 230)}
       draw.text((x, y + height / 2 - 6), text, font=font, fill=(*fill, 255), anchor='lm', **kwargs)
       x += w + space
     y += height
@@ -316,7 +347,7 @@ def render_overlay(brand, out_dir, short_id, headline, chunks, layouts_at, durat
     if part == 'headline':
       key = layout['headline_y']
     else:
-      key = (id(chunk) if chunk else None, active, layout['name'])
+      key = (id(chunk) if chunk else None, active, layout['name'], layout['caption'])
     if key not in cache:
       image = Image.new('RGBA', size, (0, 0, 0, 0))
       draw = ImageDraw.Draw(image)
@@ -522,6 +553,7 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
     if face is None and (opening or spec.get('layout', '').startswith('stacked')):
       face = composite_face(beat, screen)
     name = pick_layout(spec, face, screen, beat['id'])
+    captions = caption_style(spec, next((b.get('part', []) for b in data['beat'] if b['id'] == beat['id']), []))
     if opening and 'face' not in layouts[name]:
       # RULES 1d: every video opens on the talking head
       if face is None:
@@ -552,17 +584,18 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
     first['audio_frames'] = length
     shift = float(cursor / fps)
     words += [dict(w, start=w['start'] + shift, end=w['end'] + shift) for w in heard]
-    spans.append((shift, shift + float(length / fps), name))
+    spans.append((shift, shift + float(length / fps), name, captions))
     cursor += length
   duration = float(cursor / fps)
 
   def layouts_at(t):
-    name = next((n for a, b, n in spans if a <= t < b), spans[-1][2])
+    name, captions = next(((n, c) for a, b, n, c in spans if a <= t < b), spans[-1][2:])
+    layout = dict(layouts[name], caption=captions or layouts[name]['caption'])
     for index, pop in enumerate(popovers):
       if pop['start'] / fps <= t < pop['end'] / fps:
-        return dict(layouts[name], name=f'{name}+popover{index}', headline_y=cfg['popover']['headline_y'],
+        return dict(layout, name=f'{name}+popover{index}', headline_y=cfg['popover']['headline_y'],
                     caption_top=pop['geo']['caption_top'])
-    return dict(layouts[name], name=name)
+    return dict(layout, name=name)
 
   out_dir = pathlib.Path(out_dir)
   out_dir.mkdir(parents=True, exist_ok=True)
