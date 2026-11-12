@@ -127,6 +127,20 @@ def hold_seconds(part, plays, vertical=False):
   return 0.0
 
 
+def thumbnail_photo(video):
+  """The cutout of the presenter for the thumbnail: `photo` under [video] in the shot list
+  (relative to the project), else <project>/photo.png, which `svt cutout` writes. '' for none."""
+  project = pathlib.Path(video['out']).parent
+  if video.get('photo'):
+    path = pathlib.Path(video['photo']).expanduser()
+    path = path if path.is_absolute() else project / path
+    if not path.is_file():
+      raise SystemExit(f'[video] photo: no file at {path}')
+    return str(path)
+  default = project / 'photo.png'
+  return str(default) if default.is_file() else ''
+
+
 def _media_path(value):
   path = pathlib.Path(value).expanduser()
   return path if path.is_absolute() else ROOT / path
@@ -242,7 +256,8 @@ def spec(cue, video, sequence):
   if low.startswith('thumbnail'):
     hero = re.search(r'hero\s+"([^"]*)"', text)
     return 'extra/thumbnail', {'headline': quoted[0] if quoted else video['title'],
-                               'hero': hero.group(1) if hero else '', 'tag': '', 'seconds': 3.5}
+                               'hero': hero.group(1) if hero else '', 'tag': '', 'seconds': 3.5,
+                               'photo': thumbnail_photo(video)}
   if low.startswith('big number'):
     fields = _plain_list(rest)
     value = fields[0] if fields else ''

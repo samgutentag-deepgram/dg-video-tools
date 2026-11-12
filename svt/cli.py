@@ -14,6 +14,8 @@
   svt transcript SHOTLIST [--shorts]          the cut as text, to read for flow
   svt status   SHOTLIST   [--takes-file T] [--takes DIR]
                                                  which sections have real takes yet
+  svt cutout   SHOTLIST --from FILE [--at S]   cutout photo of you for the thumbnail -> <project>/photo.png
+  svt master   RENDER.mp4 [-o OUT]               upload master: the whole mix at -14 LUFS, peaks under -1 dBTP
   svt doctor                                     is everything this needs reachable
 """
 import argparse
@@ -253,7 +255,9 @@ def cmd_assemble(args):
   resolve.GetProjectManager().SaveProject()
 
 
-# Dialog lands here, the music bed keeps its distance under it, and played clips match it.
+# Dialog alone lands here, the music bed keeps its distance under it, and played clips match it.
+# Not the delivery level: -16 leaves room for the music and clips, and `svt master` brings the
+# finished mix to YouTube's -14 LUFS with a true-peak ceiling.
 DIALOG_LUFS = -16.0
 
 
@@ -441,6 +445,40 @@ def cmd_ingest(args):
   ingest(args.clips, data, work, env_files=args.env or [])
 
 
+def cmd_cutout(args):
+  import subprocess
+  import tempfile
+  from .media import run, VIDEO_EXTS
+  data = shotlist.load(args.shotlist)
+  out = pathlib.Path(data['video']['out']).parent / 'photo.png'
+  source = pathlib.Path(args.source).expanduser()
+  if not source.is_file():
+    raise SystemExit(f'no file at {source}')
+  with tempfile.TemporaryDirectory() as tmp:
+    still = source
+    if source.suffix.lower() in VIDEO_EXTS:
+      still = pathlib.Path(tmp) / 'frame.png'
+      run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-ss', str(args.at), '-i', str(source),
+           '-frames:v', '1', str(still)])
+    helper = pathlib.Path(__file__).parent / 'tools' / 'cutout.swift'
+    result = subprocess.run(['swift', str(helper), str(still), str(out)], capture_output=True, text=True)
+    if result.returncode != 0:
+      raise SystemExit(f'cutout failed: {result.stderr.strip() or "swift exited " + str(result.returncode)}')
+  print(f'{out}\n  the thumbnail cue uses it on the next assemble')
+
+
+def cmd_master(args):
+  from .master import master, TARGET_LUFS, TRUE_PEAK
+  for render in args.renders:
+    out, before, after = master(render, args.out if len(args.renders) == 1 else None)
+    print(f'{out}')
+    print(f'  before: {before["input_i"]:.1f} LUFS, true peak {before["input_tp"]:+.1f} dBTP')
+    print(f'  after:  {after["input_i"]:.1f} LUFS, true peak {after["input_tp"]:+.1f} dBTP '
+          f'(target {TARGET_LUFS:.0f} LUFS, peaks at or under {TRUE_PEAK:.0f} dBTP)')
+    if abs(after['input_i'] - TARGET_LUFS) > 1.0 or after['input_tp'] > TRUE_PEAK + 0.5:
+      print('  WARNING: the master missed the target. Check the mix in Resolve for a clipped clip.')
+
+
 def cmd_doctor(args):
   from .config import deepgram_key
   ok = True
@@ -593,6 +631,17 @@ def main(argv=None):
   p.add_argument('--takes-file')
   p.add_argument('--takes')
   p.set_defaults(func=cmd_status)
+
+  p = sub.add_parser('cutout', help='cut you out of a still or a take frame for the thumbnail (macOS Vision)')
+  p.add_argument('shotlist')
+  p.add_argument('--from', dest='source', required=True, help='a photo, or a take to grab a frame from')
+  p.add_argument('--at', type=float, default=5.0, help='seconds into a take for the frame (default 5)')
+  p.set_defaults(func=cmd_cutout)
+
+  p = sub.add_parser('master', help='upload master of a render: the whole mix at -14 LUFS, peaks under -1 dBTP')
+  p.add_argument('renders', nargs='+')
+  p.add_argument('-o', '--out', help='output file (one render only); default <name>-master.mp4 beside it')
+  p.set_defaults(func=cmd_master)
 
   p = sub.add_parser('doctor', help='check ffmpeg, Pillow, the Deepgram key and Resolve')
   p.add_argument('--env', action='append')
