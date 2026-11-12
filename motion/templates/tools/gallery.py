@@ -195,6 +195,7 @@ def main():
 <section id="{key}">
   <h2>{esc(title)} <span class="count">{len(styles)} styles, {len(items)} renders</span></h2>
   <p class="blurb">{esc(blurb)}</p>
+  {configurator.slot(key)}
   {note}
   {body}
 </section>''')
@@ -210,7 +211,7 @@ def main():
         sections.append(f'<section id="{key}"><h2>{esc(title)}</h2><p class="blurb">{esc(blurb)}</p>{body}</section>')
     tabs = CATEGORIES + ([STILLS] if stills else []) + [(k, t, b) for k, t, b, _ in refs]
     nav = ''.join(f'<a href="#{k}">{esc(t)}</a>' for k, t, _ in tabs)
-    cfg_lists, cfg_script = configurator.script()
+    cfg_builder, cfg_script = configurator.script()
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Motion templates</title>
@@ -260,11 +261,10 @@ def main():
 <p class="blurb">{total} renders. Templates with transparency show over a dark and a light test background, side by side;
 templates that fill the frame show once, at full size.
 Edit words, colors, logo, music and timing with <code>--variables</code>; see <code>motion/templates/README.md</code>.
-<strong>Cue block</strong> on any template opens a form that writes the block to paste into a script.</p>
+Each tab starts with a cue block builder: a live preview, the settings, and the block to paste into a script. <strong>Cue block</strong> on any render loads it there.</p>
 <nav>{nav}</nav>
 {''.join(sections)}
-{configurator.PANEL}
-{cfg_lists}
+{cfg_builder}
 {cfg_script}
 <script>
   // one tab at a time: the hash picks the section, and only its videos play

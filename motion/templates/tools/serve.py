@@ -17,6 +17,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent / 'renders' / 'templates'
+# the templates themselves, for the cue block builder's live preview
+LIVE = HERE.parent
 
 
 def lan_ip():
@@ -30,7 +32,20 @@ def lan_ip():
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
-    """Adds byte ranges: Safari on iPhone will not play a video from a server without them."""
+    """Adds byte ranges: Safari on iPhone will not play a video from a server without them.
+    /live/... is the templates folder, so the gallery's builder can run a template live."""
+
+    live = LIVE
+
+    def translate_path(self, path):
+        clean = path.split('?', 1)[0].split('#', 1)[0]
+        if clean.startswith('/live/'):
+            saved, self.directory = self.directory, str(self.live)
+            try:
+                return super().translate_path(path[len('/live'):])
+            finally:
+                self.directory = saved
+        return super().translate_path(path)
 
     def send_head(self):
         rng = self.headers.get('Range', '')
@@ -82,8 +97,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--port', type=int, default=8765)
+    ap.add_argument('--live', default=str(LIVE), help='templates folder served at /live/ (default: this checkout)')
     args = ap.parse_args()
     subprocess.run([sys.executable, str(HERE / 'gallery.py')], check=True)
+    Handler.live = Path(args.live).resolve()
     handler = functools.partial(Handler, directory=str(ROOT))
     # threaded, so a phone streaming one video does not block the next request
     with http.server.ThreadingHTTPServer(('0.0.0.0', args.port), handler) as server:
