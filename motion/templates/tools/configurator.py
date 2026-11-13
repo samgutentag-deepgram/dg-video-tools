@@ -106,7 +106,7 @@ def control(v, slots, props):
     if v.get('type') == 'number':
         return number_control(v)
     if i in slots:
-        return {'kind': 'textarea' if i in LONG else 'text'}
+        return {'kind': 'textarea', 'rows': 3 if i in LONG else 1}
     empty = [''] if ('empty' in label.lower() or default == '') else []
     if i == 'texture':
         return {'kind': 'select', 'options': empty + TEXTURES}
@@ -203,6 +203,7 @@ BUILDER = '''
   <div class="b-head">
     <h3>Build a cue block</h3>
     <select id="b-template" aria-label="Template"></select>
+    <label class="b-style">Style <select id="b-preset" aria-label="Style"></select></label>
     <span id="b-comps"></span>
     <span class="b-note" id="b-about"></span>
   </div>
@@ -240,6 +241,7 @@ CSS = '''
              font-family: -apple-system, system-ui, sans-serif; }
   .b-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
   .b-head h3 { margin: 0; font-size: 18px; }
+  .b-style { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
   .builder select, .builder input[type=text], .builder input[type=number], .builder textarea, .builder button:not(.cfg-btn) {
     font: 14px system-ui; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
   .builder button:not(.cfg-btn) { cursor: pointer; }
@@ -276,7 +278,7 @@ CSS = '''
   .b-grid .field .desc { display: none; color: var(--muted); font-size: 12px; line-height: 1.35; }
   .b-form.help .field .desc { display: block; }
   .b-grid select, .b-grid input[type=text], .b-grid textarea { width: 100%; box-sizing: border-box; }
-  .b-grid textarea { min-height: 3.6em; resize: vertical; }
+  .b-grid textarea { resize: vertical; overflow: hidden; line-height: 1.35; }
   .b-grid .range { display: flex; gap: 6px; align-items: center; }
   .b-grid .range input[type=range] { flex: 1; min-width: 0; accent-color: #E042FF; }
   .b-grid .range input[type=number] { width: 5.5em; }
@@ -339,9 +341,15 @@ UI = r'''
       r.value = n.value = num
       return el('div', { class: 'range' }, [r, n])
     }
-    const t = el(c.kind === 'textarea' ? 'textarea' : 'input', { name: v.id, type: c.kind === 'text' ? 'text' : undefined, rows: 3 })
+    const t = el(c.kind === 'textarea' ? 'textarea' : 'input', { name: v.id, type: c.kind === 'text' ? 'text' : undefined, rows: c.rows || 3 })
     t.value = value ?? ''
+    if (c.kind === 'textarea') grow(t)
     return t
+  }
+
+  // a text box as tall as its lines, so a line break you type shows
+  function grow (t) {
+    requestAnimationFrame(() => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px' })
   }
 
   function field (v, value, wide) {
@@ -489,6 +497,10 @@ UI = r'''
     cur = { key, def, start, comp: def.compositions.find(c => c.file === compFile) || def.compositions[0] }
     tl = null
     $('b-template').value = key
+    const presets = PRESETS[key] || []
+    $('b-preset').replaceChildren(el('option', { value: '' }, 'template defaults'),
+      ...presets.map((p, i) => el('option', { value: String(i) }, p.label)))
+    $('b-preset').value = presetIndex(key, start, compFile)
     $('b-about').textContent = def.fills
     $('b-comps').replaceChildren(...(def.compositions.length > 1 ? def.compositions.map(c => {
       const b = el('button', { type: 'button', class: c === cur.comp ? 'on' : '' }, c.h > c.w ? '9:16' : '16:9')
@@ -536,6 +548,7 @@ UI = r'''
     const t = e.target
     if (t.dataset.pair) formEl.querySelector(`[name="${t.dataset.pair}"]`).value = t.value
     else if (t.type === 'number') { const r = formEl.querySelector(`[data-pair="${t.name}"]`); if (r) r.value = t.value }
+    if (t.tagName === 'TEXTAREA') grow(t)
     const name = t.name || t.dataset.pair || ''
     update(!name.startsWith('_'))
   })
@@ -549,6 +562,15 @@ UI = r'''
     update()
   })
   everyEl.addEventListener('change', () => update(false))
+  function presetIndex (key, start, compFile) {
+    const i = (PRESETS[key] || []).findIndex(p => JSON.stringify(p.values) === JSON.stringify(start) && (!compFile || p.comp === compFile))
+    return i < 0 ? '' : String(i)
+  }
+  $('b-preset').addEventListener('change', e => {
+    const p = (PRESETS[cur.key] || [])[Number(e.target.value)]
+    if (e.target.value === '' || !p) load(cur.key, {}, cur.comp.file)
+    else load(cur.key, p.values, p.comp)
+  })
   $('b-reset').addEventListener('click', () => load(cur.key, cur.start, cur.comp.file))
   $('b-template').addEventListener('change', e => load(e.target.value))
   $('b-copy').addEventListener('click', async e => {
@@ -570,10 +592,16 @@ UI = r'''
     target.append(builder)
     const keys = Object.keys(DEFS).filter(k => DEFS[k].category === id)
     $('b-template').replaceChildren(...keys.map(k => el('option', { value: k }, DEFS[k].type)))
-    if (!cur || DEFS[cur.key].category !== id) load(remembered[id] || keys[0])
+    if (!cur || DEFS[cur.key].category !== id) {
+      const r = remembered[id]
+      if (r) { load(r.key, r.values, r.comp); $('b-preset').value = r.preset } else load(keys[0])
+    }
     else $('b-template').value = cur.key
   }
-  addEventListener('hashchange', () => { if (cur) remembered[DEFS[cur.key].category] = cur.key; place() })
+  addEventListener('hashchange', () => {
+    if (cur) remembered[DEFS[cur.key].category] = { key: cur.key, values: readFormAll(), comp: cur.comp.file, preset: $('b-preset').value }
+    place()
+  })
   document.addEventListener('click', e => {
     const b = e.target.closest('.cfg-btn')
     if (!b) return
@@ -586,13 +614,30 @@ UI = r'''
 '''
 
 
-def script():
-    """The builder markup and script: the shared block writer, the data, and the form."""
+def presets(recs):
+    """{'category/type': [{label, values, comp}]}: every gallery render of a template, to start from.
+    The bare render (named after the template) is the template's own look, so it is left out."""
+    out = {}
+    for rec in sorted(recs or [], key=lambda r: r['name']):
+        key = f"{rec['category']}/{rec['style']}"
+        label = rec['name'][len(rec['style']) + 1:] if rec['name'].startswith(rec['style'] + '-') else rec['name']
+        if rec['name'] == rec['style'] or label == 'slots':
+            continue
+        out.setdefault(key, []).append({'label': label, 'values': render_values(rec),
+                                        'comp': rec.get('composition') or 'index.html'})
+    return out
+
+
+def script(recs=None):
+    """The builder markup and script: the shared block writer, the data, the gallery's renders as
+    styles to start from, and the form."""
     data = json.dumps(defs(), ensure_ascii=False).replace('</', '<\\/')
+    styles = json.dumps(presets(recs), ensure_ascii=False).replace('</', '<\\/')
     return BUILDER, f'''<script>
 (() => {{
 {(HERE / 'cueblock.js').read_text()}
 const DEFS = {data}
+const PRESETS = {styles}
 {UI}
 }})()
 </script>'''
