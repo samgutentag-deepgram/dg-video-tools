@@ -12,8 +12,9 @@ text: Every graphic, one video
 ```
 ````
 
-The quickest way to write one is the builder: run `svt cues`, pick a template, set it with the
-dropdowns and sliders while it plays live, and copy the block. Every block the builder writes is
+The quickest way to write one is the builder: run `svt cues` (after `svt setup` once per
+machine), pick a template and a style, set it with the dropdowns and sliders while it plays live,
+drag it into place, and copy the block. Every block the builder writes is
 one svt reads back exactly. The rest of this page is for writing blocks by hand.
 
 ## Where a block goes

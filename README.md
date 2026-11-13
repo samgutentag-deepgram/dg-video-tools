@@ -58,6 +58,23 @@ No script in the tts-video-series format? Write the shot list by hand from
 `examples/01-what-is-flux-tts.shotlist.toml`, leave out the `[[beat.part]]` blocks, set
 `est` per beat, and render with `--no-tts`.
 
+## The cue block builder
+
+Every motion template, playing live in the browser: pick a style, change it with dropdowns and
+sliders, drag it into place, and copy the cue block to paste into a script
+([docs/cue-blocks.md](docs/cue-blocks.md) has the format).
+
+```sh
+python3 -m svt setup   # once per machine: the motion packages (npm) and the brand pack
+python3 -m svt cues    # opens the builder in Chrome at http://localhost:8770
+```
+
+The brand pack is design's official textures and props (about 510 MB). They are too big for git,
+so `setup` downloads them from this repo's `brand-pack` release with the GitHub CLI (`gh`), which
+needs read access to the repo. No `gh`? Download `svt-brand-pack.zip` from the release page and
+run `python3 -m svt setup --file svt-brand-pack.zip`. `python3 -m svt brand status` says what is
+missing. Maintainers update the pack with `python3 -m svt brand publish`.
+
 ## Script format `plan` reads
 
 `## [P] Title · 0:00-0:12` for a piece read verbatim (its **Prompter** blockquote), and
