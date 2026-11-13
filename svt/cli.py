@@ -16,6 +16,7 @@
                                                  which sections have real takes yet
   svt cutout   SHOTLIST --from FILE [--at S]   cutout photo of you for the thumbnail -> <project>/photo.png
   svt master   RENDER.mp4 [-o OUT]               upload master: the whole mix at -14 LUFS, peaks under -1 dBTP
+svt render-out SHOTLIST [--timeline T]       render from Resolve to <project>/export, then the upload master
   svt setup                                      first run on a machine: motion packages and the brand pack
   svt cues     [--port 8770]                     the cue block builder: every motion template live in the browser
   svt brand    status|fetch|publish              the brand pack (official textures and props)
@@ -486,6 +487,68 @@ def cmd_master(args):
       print('  WARNING: the master missed the target. Check the mix in Resolve for a clipped clip.')
 
 
+def _render_targets(project, wanted):
+  """The timelines to render: names containing `wanted`, else the newest 16x9 cut and every short."""
+  timelines = [project.GetTimelineByIndex(i) for i in range(1, project.GetTimelineCount() + 1)]
+  if wanted:
+    return [t for t in timelines if wanted in t.GetName()]
+  def version(t):
+    tail = t.GetName().rsplit(' v', 1)
+    return int(tail[1]) if len(tail) == 2 and tail[1].isdigit() else 0
+  landscape = [t for t in timelines if ' 16x9 ' in t.GetName() + ' ' and version(t) > 1]
+  shorts = [t for t in timelines if ' short ' in t.GetName()]
+  return ([max(landscape, key=version)] if landscape else []) + shorts
+
+
+def cmd_render_out(args):
+  """Render timelines to <project>/export as H.264 MP4, then make each one's upload master."""
+  import time
+  from . import resolve_build as rb
+  from .master import master
+  data = shotlist.load(args.shotlist)
+  slug = data['video']['slug']
+  export = pathlib.Path(data['video']['out']).parent / 'export'
+  export.mkdir(parents=True, exist_ok=True)
+  name = _project_name(data, args.project)
+  project = rb.connect().GetProjectManager().LoadProject(name)
+  if not project:
+    raise SystemExit(f'No Resolve project "{name}": run svt assemble or svt shorts first.')
+  targets = _render_targets(project, args.timeline)
+  if not targets:
+    raise SystemExit(f'No timeline to render in "{name}"' + (f' matching "{args.timeline}"' if args.timeline else ''))
+  shorts = [t for t in targets if ' short ' in t.GetName()]
+  for timeline in targets:
+    title = timeline.GetName()
+    if ' short ' in title:
+      short_id = title.rsplit(' short ', 1)[1]
+      out_name = f'{slug}-9x16' if len(shorts) == 1 else f'{slug}-{short_id}-9x16'
+    else:
+      out_name = f'{slug}-16x9'
+    project.SetCurrentTimeline(timeline)
+    project.DeleteAllRenderJobs()
+    project.SetCurrentRenderFormatAndCodec('mp4', 'H264')
+    width, height = (int(timeline.GetSetting(k)) for k in ('timelineResolutionWidth', 'timelineResolutionHeight'))
+    if not project.SetRenderSettings({'SelectAllFrames': True, 'TargetDir': str(export), 'CustomName': out_name,
+                                      'FormatWidth': width, 'FormatHeight': height,
+                                      'ExportVideo': True, 'ExportAudio': True}):
+      raise SystemExit(f'Resolve refused the render settings for {title}')
+    job = project.AddRenderJob()
+    if not job or not project.StartRendering(job):
+      raise SystemExit(f'Resolve would not start rendering {title}')
+    print(f'rendering {title} -> {export / out_name}.mp4')
+    started = time.time()
+    while project.IsRenderingInProgress():
+      time.sleep(5)
+    status = project.GetRenderJobStatus(job)
+    if status.get('JobStatus') != 'Complete':
+      raise SystemExit(f'  render of {title} ended {status.get("JobStatus")}: {status.get("Error", "")}')
+    print(f'  done in {time.time() - started:.0f}s')
+    if not args.no_master:
+      out, before, after = master(export / f'{out_name}.mp4')
+      print(f'  master {out.name}: {before["input_i"]:.1f} -> {after["input_i"]:.1f} LUFS, '
+            f'peak {before["input_tp"]:+.1f} -> {after["input_tp"]:+.1f} dBTP')
+
+
 def cmd_brand(args):
   from . import brand_pack
   if args.action == 'status':
@@ -725,6 +788,13 @@ def main(argv=None):
   p.add_argument('renders', nargs='+')
   p.add_argument('-o', '--out', help='output file (one render only); default <name>-master.mp4 beside it')
   p.set_defaults(func=cmd_master)
+
+  p = sub.add_parser('render-out', help='render the cut and the shorts from Resolve to <project>/export, then master them')
+  p.add_argument('shotlist')
+  p.add_argument('--timeline', help='render timelines whose name contains this; default: the newest 16x9 cut and every short')
+  p.add_argument('--project', help='Resolve project name, default svt <id> <slug>')
+  p.add_argument('--no-master', action='store_true', help='skip the -14 LUFS upload master')
+  p.set_defaults(func=cmd_render_out)
 
   p = sub.add_parser('setup', help='first run on a new machine: motion packages and the brand pack')
   p.add_argument('--repo', help='GitHub owner/name that holds the brand-pack release (default: origin)')
