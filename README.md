@@ -15,7 +15,144 @@ The look and the naming rules are in [docs/RULES.md](docs/RULES.md).
 New to it? Start with the user guide, [docs/user-guide.html](docs/user-guide.html): every
 step, worked through on two practice videos.
 
-## Needs
+## Start here
+
+- **See every motion graphic:** the hosted gallery at
+  [dg-devrel-motion-templates.fly.dev](https://dg-devrel-motion-templates.fly.dev/) plays a preview
+  of every template and style. Nothing to install.
+- **Make one for your video:** the [cue block builder](#the-cue-block-builder) runs on your machine.
+  Pick a template, change it while it plays, and copy the block into your script.
+- **Build a whole video:** a script in, a DaVinci Resolve edit out. See [Use](#use) and the
+  [user guide](docs/user-guide.html).
+
+## The cue block builder
+
+Every motion template (intros, outros, lower thirds, pop-overs, transitions, extras) playing live
+in your browser. You pick a template and a style, change the words, colors, props, position and
+timing with dropdowns and sliders, and copy the cue block that asks for exactly that graphic in a
+script.
+
+### Set it up (once per machine, about 5 minutes)
+
+You need:
+
+- **Access to this repo.** It is private; ask Sam for an invite.
+- **Python 3.11 or newer** and **Pillow** (`python3 -m pip install pillow`).
+- **Node.js** (`brew install node`) for the motion packages.
+- **The GitHub CLI**, signed in with an account that can read this repo (`brew install gh`, then
+  `gh auth login`). It downloads the brand pack.
+
+Then:
+
+```sh
+gh repo clone samgutentag-deepgram/sam-video-tools
+cd sam-video-tools
+python3 -m svt setup   # motion packages (npm) and the brand pack (about 535 MB, one time)
+python3 -m svt cues    # opens the builder in Chrome at http://localhost:8770
+```
+
+`setup` checks each piece and only does what is missing, so it is safe to run again. The brand
+pack is design's official Voice Textures and props. They are too big for git, so they live as a
+download on this repo's [brand-pack release](https://github.com/samgutentag-deepgram/sam-video-tools/releases/tag/brand-pack).
+
+### Use it
+
+1. **Pick a tab and a template.** Each tab (Intro bumpers, Outro bumpers, Lower thirds,
+   Pop-overs, Transitions, Extras) opens with the builder at the top. The **Style** menu starts
+   you from any look in the gallery, like the outro's end screen or the amber lower third.
+   "slots" shows each text field's name where its words go.
+2. **Change it on the right.** Settings are grouped: Text, Position and size, Look, Timing,
+   More. A changed field turns pink; ↺ puts it back. Hover a field name, or tick **Show
+   descriptions**, to see what it does and its default.
+3. **Watch it on the left.** The preview is the template itself, running with your settings.
+   Pause and scrub with the bar under it. **16:9** and **9:16** switch shapes where a template
+   has both.
+4. **Drag to place it.** Drag the graphic in the preview to move it. That sets `x` and `y` in
+   16:9 and `center_y` in 9:16. If dragging does nothing, the template is centering it: type a
+   number into `x` first.
+5. **Line breaks:** press Enter in any text field. The break shows on screen, and the rest still
+   wraps.
+6. **Copy the block** and paste it into your `script.md` on its own lines, right after the line
+   it goes with:
+
+````markdown
+> part two is advice. when the docs say it better than I can, I put the page up.
+```cue popover
+type: tip-warning
+side: my right
+kind: tip
+message: Name your takes before you shoot them.
+```
+````
+
+The block plays when that line ends in the take. `side` puts a pop-over beside you (`my right`
+is screen left, since the camera isn't mirrored), and `at: +0.5` starts it half a second after the line ends.
+Fields you leave alone use the template default and stay out of the block; tick **Every field**
+to write them all. The full format, with every template and field, is
+[docs/cue-blocks.md](docs/cue-blocks.md).
+
+### If something is off
+
+| You see | Do this |
+|---|---|
+| "The live preview needs the brand pack" in the builder | `python3 -m svt setup`, then refresh the page |
+| `svt cues` says the port is in use | `python3 -m svt cues --port 8780` |
+| No `gh`, or `gh` can't see the repo | Download `svt-brand-pack.zip` from the release page, then `python3 -m svt setup --file ~/Downloads/svt-brand-pack.zip` |
+| Design sent new textures or props | `python3 -m svt setup --refresh` once Sam publishes the new pack |
+| Not sure what is missing | `python3 -m svt brand status` |
+
+## Tools
+
+Everything runs as `python3 -m svt <command>`; `--help` on any command shows its options.
+
+**Set up and motion graphics**
+
+| Command | What it does |
+|---|---|
+| `setup` | First run on a machine: motion packages and the brand pack |
+| `cues` | The cue block builder, live in the browser |
+| `brand status`, `brand fetch`, `brand publish` | What brand files are here, download them, or (maintainers) upload a new pack |
+| `doctor` | Checks ffmpeg, Pillow, the Deepgram key and Resolve |
+| `python3 -m svt.convert_cues SCRIPT.md` | Rewrites a script's one-line `[CUE · ...]` lines as cue blocks |
+
+**Before the shoot**
+
+| Command | What it does |
+|---|---|
+| `new ID` | Starts a project folder with `project.toml` and its own git repo |
+| `plan SCRIPT.md` | Drafts a shot list from a script |
+| `render SHOTLIST` | Placeholder cards and a scratch read (Flux TTS), one clip per section per angle |
+| `build SHOTLIST` | The Resolve project, bins, and 16:9 and 9:16 placeholder timelines |
+| `sheet SHOTLIST` | A print-ready shoot sheet, pass by pass |
+| `guide` | The face cam safe-area overlay for OBS |
+
+**After the shoot**
+
+| Command | What it does |
+|---|---|
+| `ingest SHOTLIST --clips DIR` | Transcribes the recordings, a contact sheet, and a draft `takes.toml` |
+| `tighten SHOTLIST` | Shortens long pauses inside each section |
+| `voices SHOTLIST` | Waveform data and transcripts for the `[PLAY]` clips |
+| `assemble SHOTLIST` (or `conform`) | Real takes in: new 16:9 and 9:16 timelines with the graphics |
+| `shorts SHOTLIST` | The 9:16 shorts from `shorts.toml`: pieces, captions, headline |
+| `collage SHOTLIST` | Word-board B-roll for sections with no footage |
+| `status SHOTLIST` | Which sections have real takes yet |
+| `transcript SHOTLIST` | The cut as text, to read for flow |
+| `cutout SHOTLIST --from FILE` | A cutout photo of you for the thumbnail |
+| `master RENDER.mp4` | The upload master: the whole mix at -14 LUFS |
+| `site` | Saves deepgram.com's headline font and paper shapes into `brand/site` |
+
+**Template tools** (in `motion/templates/tools/`, for people changing the templates)
+
+| Script | What it does |
+|---|---|
+| `render.py TEMPLATE` | Renders one template to an alpha MOV, an MP4 preview and stills |
+| `render_all.py` | Renders every style in `previews.json` (also the builder's Style menu), then the gallery |
+| `serve.py` | The gallery and builder on your network, for a phone or tablet |
+| `gallery.py --public` | The hosted gallery page; `deploy/deploy.sh` ships it to Fly |
+| `cue_reference.py` | Regenerates the field reference in `docs/cue-blocks.md` |
+
+## Needs (for whole videos)
 
 - DaVinci Resolve Studio 21.1+, running, with **Preferences > System > General >
   External scripting using: Local**
@@ -57,23 +194,6 @@ python3 -m svt shorts   examples/01-what-is-flux-tts.shotlist.toml
 No script in the tts-video-series format? Write the shot list by hand from
 `examples/01-what-is-flux-tts.shotlist.toml`, leave out the `[[beat.part]]` blocks, set
 `est` per beat, and render with `--no-tts`.
-
-## The cue block builder
-
-Every motion template, playing live in the browser: pick a style, change it with dropdowns and
-sliders, drag it into place, and copy the cue block to paste into a script
-([docs/cue-blocks.md](docs/cue-blocks.md) has the format).
-
-```sh
-python3 -m svt setup   # once per machine: the motion packages (npm) and the brand pack
-python3 -m svt cues    # opens the builder in Chrome at http://localhost:8770
-```
-
-The brand pack is design's official textures and props (about 510 MB). They are too big for git,
-so `setup` downloads them from this repo's `brand-pack` release with the GitHub CLI (`gh`), which
-needs read access to the repo. No `gh`? Download `svt-brand-pack.zip` from the release page and
-run `python3 -m svt setup --file svt-brand-pack.zip`. `python3 -m svt brand status` says what is
-missing. Maintainers update the pack with `python3 -m svt brand publish`.
 
 ## Script format `plan` reads
 
@@ -117,6 +237,10 @@ before it goes into `svt/resolve_build.py`.
 | `svt/music.py` | music bed: library, loudness under the voice, license record |
 | `svt/layout.py` | calibrated placement of a source rectangle into a vertical frame |
 | `svt/sheet.py` | print-ready shoot sheet, pass by pass |
+| `svt/cueblock.py` | fenced cue blocks: parse, check against the template, write |
+| `svt/convert_cues.py` | one-line cues to cue blocks |
+| `svt/brand_pack.py` | the brand pack: status, fetch, publish |
+| `motion/templates/` | the motion templates; `tools/configurator.py` is the cue block builder |
 | `svt/cli.py` | the commands |
 | `skill/video-builder/` | the Claude skill that drives all of it |
 | `brand/` | `brand.toml` (the rules as data), fonts (OFL), logos from the 2026 kit |

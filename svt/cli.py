@@ -16,6 +16,9 @@
                                                  which sections have real takes yet
   svt cutout   SHOTLIST --from FILE [--at S]   cutout photo of you for the thumbnail -> <project>/photo.png
   svt master   RENDER.mp4 [-o OUT]               upload master: the whole mix at -14 LUFS, peaks under -1 dBTP
+  svt setup                                      first run on a machine: motion packages and the brand pack
+  svt cues     [--port 8770]                     the cue block builder: every motion template live in the browser
+  svt brand    status|fetch|publish              the brand pack (official textures and props)
   svt doctor                                     is everything this needs reachable
 """
 import argparse
