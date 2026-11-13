@@ -106,8 +106,11 @@ punch_tight = 1.18            # how far the punch-in pushes past the wide framin
 # the face guide) puts its top edge; a blurred copy fills the frame behind it
 face_full = { face = [0, 0, 1080, 1920], headline_y = 240, caption = "stroke", caption_y = 1150, shrink_top = 100 }
 screen_full = { screen = [0, 0, 1080, 1920], headline_y = 330, caption = "box" }
-stacked_face_top = { face = [0, 0, 1080, 640], screen = [0, 640, 1080, 1280], headline_y = 740, caption = "box", face_tight = 1.4 }
-stacked_screen_top = { screen = [0, 0, 1080, 1350], face = [0, 1350, 1080, 570], headline_y = 330, caption = "box", face_tight = 1.8 }
+# face_focus_y: where a face band's crop is centered, as a fraction of the camera frame's height,
+# when the take sets no focus_y. The head sits in the top third of a seated shot, so 0.3 keeps it whole.
+stacked_face_top = { face = [0, 0, 1080, 640], screen = [0, 640, 1080, 1280], headline_y = 740, caption = "box", face_tight = 1.4, face_focus_y = 0.3 }
+# the face band below the screen shows the camera's full height, sides trimmed, so the head is never cut
+stacked_screen_top = { screen = [0, 0, 1080, 1200], face = [0, 1200, 1080, 720], headline_y = 330, caption = "box", face_tight = 1.0, face_focus_y = 0.3 }
 
 [shorts.captions]
 font = "WorkSans-ExtraBold.ttf"

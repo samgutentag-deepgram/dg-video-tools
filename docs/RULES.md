@@ -59,7 +59,7 @@ The vertical deliverables are **shorts cut from the video**, not the whole video
 | `face_full` | face fills the frame, punch-ins every 3.5 s | a section with only the face recorded |
 | `screen_full` | screen region fills the frame | only the screen recorded, or a dense demo |
 | `stacked_face_top` | face 1080x640 on top, screen 1080x1280 below | face and screen both recorded (the default) |
-| `stacked_screen_top` | screen 1080x1350 on top, face 1080x570 below | code that needs the height; Instagram's UI covers part of the face |
+| `stacked_screen_top` | screen 1080x1200 on top, face 1080x720 below at the camera's full height | code that needs the height; Instagram's UI covers part of the face |
 
 `svt shorts` picks the layout from what was recorded; a piece can set its own.
 
