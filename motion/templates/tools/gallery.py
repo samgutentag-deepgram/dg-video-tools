@@ -134,6 +134,11 @@ def thumb(src, dst, width):
 def reference():
     """Two reference tabs: the 20 official Voice Textures (the texture variable) and every official prop
     (prop, shape, shapes, slab, globe), each with the exact name to type."""
+    try:
+        import PIL  # noqa: F401  the thumbnails need it
+    except ImportError:
+        print('gallery: no Pillow, so no Colors and Props tabs (python3 -m pip install pillow)')
+        return []
     tex_dir = TEMPLATES.parent.parent / 'brand' / 'textures'
     shapes_dir = TEMPLATES.parent.parent / 'brand' / 'official' / 'shapes'
     out = []

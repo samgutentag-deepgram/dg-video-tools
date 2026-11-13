@@ -503,6 +503,13 @@ def cmd_setup(args):
   import subprocess
   from . import brand_pack
   motion = brand_pack.ROOT / 'motion'
+  if sys.version_info < (3, 11):
+    sys.exit(f'svt needs Python 3.11 or newer; this is {sys.version.split()[0]}')
+  try:
+    import PIL
+    print(f'  ok   Pillow {PIL.__version__}')
+  except ImportError:
+    sys.exit('svt needs Pillow: python3 -m pip install pillow, then run svt setup again')
   if brand_pack.motion_ready():
     print('  ok   motion packages')
   else:
