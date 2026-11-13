@@ -432,6 +432,16 @@ def render_one(template, variables, out_dir):
   return out, True
 
 
+def _declared(template):
+  """The variable ids a template's composition declares."""
+  if template.startswith('file:'):
+    return set()
+  folder, composition = _composition(template)
+  html = (folder / (composition or 'index.html')).read_text()
+  match = re.search(r"data-composition-variables='(.*?)'>", html, re.S)
+  return {v['id'] for v in json.loads(match.group(1))} if match else set()
+
+
 def planned_seconds(template, variables):
   """How long a template runs: its `seconds` variable, as given or as the template's default."""
   if 'seconds' in variables:
@@ -559,6 +569,14 @@ def render_all(plan, video, out_dir, fps, plays=None, source_at=None):
       if template.startswith('transition/'):
         # centered on the cut, so half of it can sit in the section before
         entry['offset'] -= entry['planned'] / 2
+      elif template.startswith(FULL_FRAME) and template != 'extra/showcase':
+        # a full-frame card that starts while a transition covers the frame dissolves in over
+        # it, finishing before the transition ends: a hard cut between the two felts jumps
+        wipe = next((g for g in beat['graphics'] if g['template'].startswith('transition/')
+                     and g['offset'] <= entry['offset'] < g['offset'] + g['planned']), None)
+        if wipe and 'fade_in' in _declared(template):
+          left = wipe['offset'] + wipe['planned'] - entry['offset']
+          entry['vars'] = dict(entry['vars'], fade_in=round(max(0.15, min(0.4, left - 0.1)), 2))
       beat['graphics'].append(entry)
       jobs.append(entry)
     schedule(beat, float(beat['frames'] / fps))

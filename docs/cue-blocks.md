@@ -385,6 +385,7 @@ what the builder offers; any value the template accepts works in a block.
 | `seconds` | 3 | number, 0 to 30 in the builder | On screen, seconds |
 | `texture` | b-teal | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture: a to d with pink, teal, amber, green or rose (b-teal), or an old felt name; empty for transparent |
 | `wobble` | 0.35 | number, 0 to 1 in the builder | How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong |
+| `fade_in` | 0 | number, 0 to 10 in the builder | Seconds the whole card fades in over what is under it, 0 for a cut. svt sets it when the card follows a transition |
 | `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (0 = off) |
 
 **`type: follow-nudge`** (16:9).
