@@ -563,13 +563,16 @@ UI = r'''
   })
   everyEl.addEventListener('change', () => update(false))
   function presetIndex (key, start, compFile) {
+    if (!Object.keys(start || {}).length) return ''
     const i = (PRESETS[key] || []).findIndex(p => JSON.stringify(p.values) === JSON.stringify(start) && (!compFile || p.comp === compFile))
     return i < 0 ? '' : String(i)
   }
   $('b-preset').addEventListener('change', e => {
-    const p = (PRESETS[cur.key] || [])[Number(e.target.value)]
-    if (e.target.value === '' || !p) load(cur.key, {}, cur.comp.file)
-    else load(cur.key, p.values, p.comp)
+    const picked = e.target.value
+    const p = (PRESETS[cur.key] || [])[Number(picked)]
+    if (picked === '' || !p) load(cur.key, {}, cur.comp.file)
+    // load() picks the menu entry from the values; two styles can share values, so keep the one chosen
+    else { load(cur.key, p.values, p.comp); $('b-preset').value = picked }
   })
   $('b-reset').addEventListener('click', () => load(cur.key, cur.start, cur.comp.file))
   $('b-template').addEventListener('change', e => load(e.target.value))
@@ -616,13 +619,16 @@ UI = r'''
 
 def presets(recs):
     """{'category/type': [{label, values, comp}]}: every gallery render of a template, to start from.
-    The bare render (named after the template) is the template's own look, so it is left out."""
+    The bare render (named after the template) is the template's own look, so it is left out. The
+    slots render shows each text field's name where its words go."""
     out = {}
     for rec in sorted(recs or [], key=lambda r: r['name']):
         key = f"{rec['category']}/{rec['style']}"
         label = rec['name'][len(rec['style']) + 1:] if rec['name'].startswith(rec['style'] + '-') else rec['name']
-        if rec['name'] == rec['style'] or label == 'slots':
+        if rec['name'] == rec['style']:
             continue
+        if label == 'slots':
+            label = 'slots (each text field shows its name)'
         out.setdefault(key, []).append({'label': label, 'values': render_values(rec),
                                         'comp': rec.get('composition') or 'index.html'})
     return out
