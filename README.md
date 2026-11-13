@@ -1,5 +1,7 @@
 # sam-video-tools
 
+![sam-video-tools: script in, edit out](docs/images/readme-card.jpg)
+
 Hand it a script and a shot list. It builds a branded placeholder edit in DaVinci
 Resolve, with every camera angle on its own track, a scratch read from Flux TTS, and a
 16:9 and a 9:16 timeline. Record the real takes with the names the cards tell you, run
@@ -26,6 +28,8 @@ step, worked through on two practice videos.
   [user guide](docs/user-guide.html).
 
 ## The cue block builder
+
+![The cue block builder: a live preview and the block to copy on the left, the settings on the right](docs/images/cue-block-builder.jpg)
 
 Every motion template (intros, outros, lower thirds, pop-overs, transitions, extras) playing live
 in your browser. You pick a template and a style, change the words, colors, props, position and
