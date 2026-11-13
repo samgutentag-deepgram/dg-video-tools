@@ -8,13 +8,16 @@ never lands on a word:
   a [PLAY] clip          the clip's length plus a little air
   a full-screen insert   its own hold (graphics.hold_seconds)
 
-A pause shorter than its hold is kept whole and padded with a repeat of its own quiet frames,
-so the clip or insert never runs over the next line. Each section becomes several [[take]]
-blocks, the jump cuts svt already plays in order.
+A pause shorter than its hold is kept whole and padded with a freeze of the frame where it is
+padded, so the clip or insert never runs over the next line. A freeze, not a replay of the quiet
+frames: a replay jumps the head back to where it was a second ago, which shows around a card's
+fades. The freezes are short clips in ingest/holds/, each its own clip in takes.toml. Each section
+becomes several [[take]] blocks, the jump cuts svt already plays in order.
 """
 import json
 import pathlib
 import re
+import subprocess
 import tomllib
 
 from .graphics import hold_seconds, time_cues
@@ -35,8 +38,9 @@ def plays_of(data, project_dir):
 
 
 def segments(words, start, end, cues_at, after_last, before_first, plain=PLAIN):
-  """(in, out) pieces for one section. cues_at: [(seconds in the clip, hold)]. after_last and
-  before_first: where the next and previous spoken words are, the silence a section may use."""
+  """(in, out) pieces for one section, and ('hold', at, seconds) for a freeze of the frame at
+  `at`. cues_at: [(seconds in the clip, hold)]. after_last and before_first: where the next and
+  previous spoken words are, the silence a section may use."""
   inside = [w for w in words if start <= w['start'] and w['end'] <= end + 0.05]
   if not inside:
     return [(start, end)]
@@ -53,9 +57,9 @@ def segments(words, start, end, cues_at, after_last, before_first, plain=PLAIN):
     raw = b - a
     if raw <= want + 0.3:
       if need and raw < want - 0.1:
-        middle, quiet = (a + b) / 2, (a + 0.15, b - 0.15)
+        middle = (a + b) / 2
         out.append((cursor, middle))
-        out += _filler(quiet, want - raw)
+        out.append(('hold', middle, want - raw))
         cursor = middle
       continue
     out.append((cursor, a + want - AIR))
@@ -68,20 +72,41 @@ def segments(words, start, end, cues_at, after_last, before_first, plain=PLAIN):
   else:
     stop = last['end'] + max(room, 0.1)
     out.append((cursor, stop))
-    out += _filler((last['end'] + 0.1, stop), want - room)
-  return [(round(a, 3), round(b, 3)) for a, b in out if b - a > 0.05]
+    out.append(('hold', stop, want - room))
+  pieces = []
+  for piece in out:
+    if piece[0] == 'hold':
+      if piece[2] > 0.05:
+        pieces.append(('hold', round(piece[1], 3), round(piece[2], 3)))
+    elif piece[1] - piece[0] > 0.05:
+      pieces.append((round(piece[0], 3), round(piece[1], 3)))
+  return pieces
 
 
-def _filler(quiet, seconds):
-  """Repeats of a quiet stretch, enough to cover `seconds`."""
-  a, b = quiet
-  if b - a < 0.3:
-    return []
-  out, left = [], seconds
-  while left > 0.05:
-    piece = min(b - a, left)
-    out.append((a, a + piece))
-    left -= piece
+def freeze(source, at, seconds, out_dir):
+  """A clip of `source`'s frame at `at` seconds, held for `seconds`, with a silent mono track.
+  The source's size, rate and color tags, so it cuts in without a shift; H.264, since a still
+  frame compresses to almost nothing and ProRes would spend 100 MB a second on it."""
+  out_dir.mkdir(parents=True, exist_ok=True)
+  out = out_dir / f'{pathlib.Path(source).stem}-{at:.3f}-{seconds:.3f}.mov'
+  if out.is_file():
+    return out
+  info = json.loads(subprocess.run(
+    ['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+     'stream=r_frame_rate,color_space,color_primaries,color_transfer,color_range', '-of', 'json', str(source)],
+    capture_output=True, text=True, check=True).stdout)['streams'][0]
+  tags = []
+  for flag, key in (('-colorspace', 'color_space'), ('-color_primaries', 'color_primaries'),
+                    ('-color_trc', 'color_transfer'), ('-color_range', 'color_range')):
+    if info.get(key) and info[key] != 'unknown':
+      tags += [flag, info[key]]
+  partial = out.with_suffix('.partial.mov')
+  subprocess.run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-ss', f'{at:.3f}', '-i', str(source),
+                  '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono', '-map', '0:v:0', '-map', '1:a',
+                  '-vf', f'trim=end_frame=1,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={seconds + 1:.3f}',
+                  '-r', info['r_frame_rate'], '-t', f'{seconds:.3f}', '-c:v', 'libx264', '-crf', '12',
+                  '-tune', 'stillimage', '-pix_fmt', 'yuv420p', *tags, '-c:a', 'pcm_s16le', str(partial)], check=True)
+  partial.rename(out)
   return out
 
 
@@ -107,9 +132,19 @@ def tighten(data, takes_path, vertical=False):
     before = max([w['end'] for w in words if w['end'] < inside[0]['start'] - 0.01] + [0.0])
     cues = time_cues(parts[take['beat']], [(start, end)], words)
     cues_at = [(start + c['offset'], hold_seconds(c, plays, vertical)) for c in cues]
-    pieces = segments(words, start, end, [c for c in cues_at if c[1] > 0], after, before)
+    pieces = []
+    for piece in segments(words, start, end, [c for c in cues_at if c[1] > 0], after, before):
+      if piece[0] == 'hold':
+        path = str(freeze(clip['file'], piece[1], piece[2], takes_path.parent / 'holds'))
+        name = next((k for k, c in clips.items() if c['file'] == path), None)
+        if name is None:
+          name = f'{take["clip"]}h{sum(1 for k in clips if k.startswith(take["clip"] + "h")) + 1}'
+          clips[name] = {'angle': take.get('angle') or clip.get('angle'), 'file': path}
+        pieces.append((0.0, piece[2], name))
+      else:
+        pieces.append(piece)
     blocks.append((take, pieces))
-    report.append((take['beat'], end - start, sum(b - a for a, b in pieces)))
+    report.append((take['beat'], end - start, sum(p[1] - p[0] for p in pieces)))
   takes_path.with_suffix('.untightened.toml').write_text(takes_path.read_text())
   takes_path.write_text(_write(raw, blocks))
   return report
@@ -123,12 +158,14 @@ def _write(raw, blocks):
     fields = ', '.join(f'{k} = {json.dumps(v)}' for k, v in clip.items())
     lines.append(f'{name} = {{ {fields} }}')
   for take, pieces in blocks:
-    for n, (a, b) in enumerate(pieces):
-      lines += ['', '[[take]]', f'beat = "{take["beat"]}"', f'clip = "{take["clip"]}"', f'in = {a:.3f}', f'out = {b:.3f}']
+    for n, piece in enumerate(pieces):
+      a, b = piece[:2]
+      name = piece[2] if len(piece) > 2 else take['clip']
+      lines += ['', '[[take]]', f'beat = "{take["beat"]}"', f'clip = "{name}"', f'in = {a:.3f}', f'out = {b:.3f}']
       for key in ('focus_x', 'focus_y', 'zoom', 'shrink'):
         if key in take:
           lines.append(f'{key} = {take[key]}')
-      note = take.get('note', '') if n == 0 else f'pause cut {n}'
+      note = take.get('note', '') if n == 0 else 'freeze' if len(piece) > 2 else f'pause cut {n}'
       if note:
         lines.append(f'note = {json.dumps(re.sub(r"\s+", " ", note))}')
   return '\n'.join(lines) + '\n'

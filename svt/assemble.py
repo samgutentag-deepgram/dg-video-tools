@@ -91,7 +91,6 @@ def load_takes_file(path, data):
       # on a desktop, the box that holds the picture. A clip-level value is the default.
       'framing': {
         'focus_x': float(take.get('focus_x', clip.get('focus_x', 0.5))),
-        'focus_y': float(take.get('focus_y', clip.get('focus_y', 0.5))),
         'zoom': float(take.get('zoom', clip.get('zoom', 1.0))),
         'content': tuple(take.get('content', clip.get('content', (0.0, 0.0, 1.0, 1.0)))),
         # a face shot too close for vertical: shrink the picture in a full-frame short so
@@ -99,6 +98,8 @@ def load_takes_file(path, data):
         'shrink': float(take.get('shrink', clip.get('shrink', 1.0))),
         # where the camera sits inside a composite recording, for a face band in shorts
         'face_box': tuple(clip['face_box']) if clip.get('face_box') else None,
+        # left out when not given, so a short's face band can aim at the head instead of the middle
+        **({'focus_y': float(take.get('focus_y', clip.get('focus_y')))} if 'focus_y' in take or 'focus_y' in clip else {}),
       },
       'note': take.get('note', '')})
   return takes
@@ -256,7 +257,7 @@ def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
     parts = next((b.get('part', []) for b in data['beat'] if b['id'] == beat['id']), [])
     if heard:
       from .graphics import time_cues
-      beat['cues'] = time_cues(parts, [(s['in'], s['out']) for s in voice], heard)
+      beat['cues'] = time_cues(parts, [(s['in'], s['out'], s['file'] == voice[0]['file']) for s in voice], heard)
     beat['missing'] = [planned_primary] if planned_primary not in recorded else []
     if audio_angles and not any(l in recorded for l in audio_angles):
       beat['missing'].append(f'{audio_angles[0]}-voice')

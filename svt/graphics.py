@@ -57,13 +57,15 @@ def time_cues(parts, segments, words):
   """Cue offsets in seconds from the start of the section, in a real take.
 
   parts: the section's [[beat.part]] list (say, cue, play) from the shot list.
-  segments: [(in, out)] seconds of the audio take, back to back on the timeline.
+  segments: [(in, out)] seconds of the audio take, back to back on the timeline. A third
+  value of False marks a piece from another file (a freeze) that holds no words.
   words: the clip's transcript words, [{w, start, end}].
   A cue lands where the last script word before it was heard. Cues before any words land at 0.
   """
   heard, offset = [], 0.0
-  for src_in, src_out in segments:
-    for word in words:
+  for segment in segments:
+    src_in, src_out = segment[:2]
+    for word in (words if len(segment) < 3 or segment[2] else []):
       if src_in <= word['start'] and word['end'] <= src_out + 0.05:
         for token in _tokens(word['w']):
           heard.append((token, offset + word['end'] - src_in, offset + word['start'] - src_in))

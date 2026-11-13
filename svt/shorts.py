@@ -95,7 +95,7 @@ def beat_words(beat, transcripts, fps):
     path = clip.GetClipProperty('File Path')
     own = clip_fps(clip)
     start, end = float(src_in / own), float(src_out / own)
-    if '/placeholders/' not in path:
+    if '/placeholders/' not in path and '/holds/' not in path:
       for word in transcripts.words(path):
         if start <= word['start'] and word['end'] <= end + 0.05:
           out.append({'w': word['w'], 'start': offset + word['start'] - start,
@@ -457,6 +457,9 @@ def _frame(item, role, framing, shot, layout, fmt):
                    focus_y=y0 + framing.get('face_focus_y', 0.45) * (y1 - y0), zoom=shot['tight'])
   else:
     framing['zoom'] = framing.get('zoom', 1.0) * shot['tight'] * layout.get(f'{role}_tight', 1.0)
+    if role == 'face' and 'focus_y' not in framing and 'face_focus_y' in layout:
+      # a face band is wider than the camera frame, so a centered crop takes the top of the head
+      framing['focus_y'] = layout['face_focus_y']
     if _shrunk(role, framing, layout):
       # punch in from the bottom edge: the face grows upward and the chin stays clear of the captions
       framing['focus_y'] = 1.0
