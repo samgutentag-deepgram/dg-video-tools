@@ -209,6 +209,7 @@ BUILDER = '''
   </div>
   <div class="b-cols">
     <div class="b-left">
+      <p class="b-missing" id="b-missing" hidden></p>
       <div class="b-stage" id="b-stage"><iframe id="b-frame" title="Live preview" tabindex="-1"></iframe></div>
       <div class="b-transport">
         <button type="button" id="b-play">Pause</button>
@@ -253,6 +254,8 @@ CSS = '''
   .b-stage { position: relative; width: 100%; overflow: hidden; border-radius: 8px;
              background: linear-gradient(90deg, #2b2e35 0 50%, #e8e5df 50% 100%); }
   .b-stage.drag { cursor: move; }
+  .b-missing { margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid #E042FF; font-size: 14px; }
+  .b-missing code { font-size: 13px; }
   .b-stage iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
   .b-transport { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; }
   .b-transport input { flex: 1; accent-color: #E042FF; }
@@ -612,26 +615,41 @@ UI = r'''
     load(b.dataset.template, b.dataset.values ? JSON.parse(b.dataset.values) : {}, comp)
     builder.scrollIntoView({ behavior: 'smooth', block: 'start' })
   })
+  // a fresh clone has no brand pack or motion packages until `svt setup`: say so instead of a blank preview
+  Promise.all(['live/assets/gsap.min.js', 'live/assets/textures/d-pink-wide.png', 'live/assets/official/shapes/globe-copper.png']
+    .map(u => fetch(u, { method: 'HEAD' }).then(r => r.ok, () => false))).then(([gsap, tex, props]) => {
+    const gone = [!gsap && 'the motion packages', !(tex && props) && 'the brand pack'].filter(Boolean)
+    if (!gone.length) return
+    const m = $('b-missing')
+    m.hidden = false
+    m.innerHTML = `The live preview needs ${gone.join(' and ')}. Run <code>python3 -m svt setup</code>, then refresh. ` +
+      'The settings and the block work without them.'
+  })
   place()
   tick()
 '''
 
 
-def presets(recs):
-    """{'category/type': [{label, values, comp}]}: every gallery render of a template, to start from.
-    The bare render (named after the template) is the template's own look, so it is left out. The
-    slots render shows each text field's name where its words go."""
+def presets(recs=None):
+    """{'category/type': [{label, values, comp}]}: every gallery style of a template, to start from.
+    Read from previews.json (the list render_all.py renders), so a fresh clone with no renders has
+    the same styles. The bare style (named after the template) is the template's own look, so it is
+    left out. The slots style shows each text field's name where its words go."""
     out = {}
-    for rec in sorted(recs or [], key=lambda r: r['name']):
-        key = f"{rec['category']}/{rec['style']}"
-        label = rec['name'][len(rec['style']) + 1:] if rec['name'].startswith(rec['style'] + '-') else rec['name']
-        if rec['name'] == rec['style']:
+    jobs = json.loads((TEMPLATES / 'previews.json').read_text())
+    for job in sorted(jobs, key=lambda j: j.get('name') or ''):
+        parts = job['template'].split('/')
+        key, comp = '/'.join(parts[:2]), (parts[2] if len(parts) > 2 else 'index.html')
+        style = parts[1]
+        # render.py names an unnamed 9:16 job <template>-vertical
+        name = job.get('name') or (f'{style}-vertical' if comp == 'vertical.html' else style)
+        if name == style:
             continue
+        label = name[len(style) + 1:] if name.startswith(style + '-') else name
         if label == 'slots':
             label = 'slots (each text field shows its name)'
-        out.setdefault(key, []).append({'label': label, 'values': render_values(rec),
-                                        'comp': rec.get('composition') or 'index.html'})
-    return out
+        out.setdefault(key, []).append({'label': label, 'values': job.get('vars') or {}, 'comp': comp})
+    return {k: sorted(v, key=lambda x: x['label']) for k, v in out.items()}
 
 
 def script(recs=None):

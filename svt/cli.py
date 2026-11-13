@@ -479,10 +479,55 @@ def cmd_master(args):
       print('  WARNING: the master missed the target. Check the mix in Resolve for a clipped clip.')
 
 
+def cmd_brand(args):
+  from . import brand_pack
+  if args.action == 'status':
+    have, manifest = brand_pack.status()
+    for folder, ok in have.items():
+      print(f'  {"ok  " if ok else "MISS"} brand/{folder}')
+    print(f'  {"ok  " if brand_pack.motion_ready() else "MISS"} motion packages (gsap, hyperframes)')
+    if manifest:
+      print(f'  pack {manifest["version"]}: {manifest["files"]} files, {manifest["bytes"] / 1e6:.0f} MB')
+    if not all(have.values()) or not brand_pack.motion_ready():
+      print('run: python3 -m svt setup')
+  elif args.action == 'fetch':
+    manifest = brand_pack.fetch(args.repo, args.file)
+    print(f'brand pack {manifest["version"]} unpacked into brand/ ({manifest["files"]} files)')
+  elif args.action == 'publish':
+    manifest = brand_pack.publish(args.repo)
+    print(f'published brand pack {manifest["version"]} as the {brand_pack.TAG} release')
+
+
+def cmd_setup(args):
+  """What a fresh clone needs for the motion templates: the npm packages and the brand pack."""
+  import subprocess
+  from . import brand_pack
+  motion = brand_pack.ROOT / 'motion'
+  if brand_pack.motion_ready():
+    print('  ok   motion packages')
+  else:
+    if not shutil.which('npm'):
+      sys.exit('needs Node.js for the motion templates: brew install node, then run svt setup again')
+    print('installing the motion packages (npm ci in motion/)...', flush=True)
+    subprocess.run(['npm', 'ci'], cwd=motion, check=True)
+  have, manifest = brand_pack.status()
+  if all(have.values()) and not args.refresh:
+    print(f'  ok   brand pack {manifest.get("version", "(installed by hand)")}')
+  else:
+    manifest = brand_pack.fetch(args.repo, args.file)
+    print(f'  ok   brand pack {manifest["version"]}')
+  print('ready: python3 -m svt cues')
+
+
 def cmd_cues(args):
   """The motion template gallery with the cue block builder and its live preview, on this machine."""
   import subprocess
   import time
+  from . import brand_pack
+  have, _ = brand_pack.status()
+  missing = [f'brand/{f}' for f, ok in have.items() if not ok] + ([] if brand_pack.motion_ready() else ['motion packages'])
+  if missing:
+    print(f'the live preview needs {", ".join(missing)}: run python3 -m svt setup. The forms and blocks work without them.')
   tools = pathlib.Path(__file__).resolve().parent.parent / 'motion' / 'templates' / 'tools'
   if not (tools.parent.parent / 'renders' / 'templates').is_dir():
     print('no renders yet: the builder works, the gallery tabs fill in after motion/templates/tools/render_all.py')
@@ -667,8 +712,20 @@ def main(argv=None):
   p.add_argument('-o', '--out', help='output file (one render only); default <name>-master.mp4 beside it')
   p.set_defaults(func=cmd_master)
 
+  p = sub.add_parser('setup', help='first run on a new machine: motion packages and the brand pack')
+  p.add_argument('--repo', help='GitHub owner/name that holds the brand-pack release (default: origin)')
+  p.add_argument('--file', help='a brand pack zip you downloaded yourself, instead of fetching it')
+  p.add_argument('--refresh', action='store_true', help='fetch the brand pack again even if one is here')
+  p.set_defaults(func=cmd_setup)
+
+  p = sub.add_parser('brand', help='the brand pack (official textures and props): status, fetch, publish')
+  p.add_argument('action', choices=('status', 'fetch', 'publish'))
+  p.add_argument('--repo', help='GitHub owner/name (default: origin)')
+  p.add_argument('--file', help='fetch: unpack this zip instead of downloading')
+  p.set_defaults(func=cmd_brand)
+
   p = sub.add_parser('cues', help='open the cue block builder: every motion template live, its settings, the block to paste')
-  p.add_argument('--port', type=int, default=8765)
+  p.add_argument('--port', type=int, default=8770)
   p.add_argument('--tab', default='lower-third', help='tab to open: intro, outro, lower-third, popover, transition, extra')
   p.add_argument('--no-open', action='store_true', help='serve only, do not open Chrome')
   p.set_defaults(func=cmd_cues)
