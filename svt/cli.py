@@ -282,7 +282,11 @@ def _level(timeline, target, dialog_track=1, music_track=2, voices_track=3):
   sources = [i.GetMediaPoolItem().GetClipProperty('File Path') for i in dialog if i.GetMediaPoolItem()]
   if not sources:
     return
-  heard = [lufs(path) for path in sorted(set(sources))]
+  # a freeze from tighten (ingest/holds/) is silent: left in, it would drag the average to -60
+  # and push the real dialog up 45 dB
+  heard = [v for v in (lufs(path) for path in sorted(set(sources))) if v is not None and v > -45]
+  if not heard:
+    return
   gain = round(target - sum(heard) / len(heard), 1)
   for item in dialog + items(music_track):
     item.SetProperty('AudioVolume', gain)
