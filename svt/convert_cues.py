@@ -44,6 +44,7 @@ def block_for(text, sequence=0):
       side = 'centered'
       values.pop('x', None)
       values.pop('y', None)
+      values.pop('bottom', None)
     keep = {}
     for key, value in values.items():
       if key in ('media', 'backdrop') and value:

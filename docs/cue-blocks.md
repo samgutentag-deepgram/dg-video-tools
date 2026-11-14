@@ -357,6 +357,7 @@ what the builder offers; any value the template accepts works in a block.
 | `width` | 0 | number, 0 to 1920 in the builder | Width of the whole piece, px; 0 = the default pair across the middle. Under 900 the cards stack, before above after, so the piece fits a side band beside a face (svt uses 440) |
 | `x` | -1 | number, -1 to 1920 in the builder | Left edge, px; -1 = centered (the side bands start at 96 and 1384) |
 | `y` | -1 | number, -1 to 1080 in the builder | Top edge, px; -1 = centered vertically |
+| `bottom` | 0 | number, 0 to 1080 in the builder | With y -1: bottom edge, px, so the piece sits above the player controls (svt uses 960); 0 = centered |
 | `texture` | (empty) | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture backdrop: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty to sit over footage |
 | `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (0 = off; only with a texture backdrop) |
 

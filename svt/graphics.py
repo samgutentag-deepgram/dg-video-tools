@@ -279,8 +279,8 @@ def spec(cue, video, sequence):
     variables = {'before_label': 'Before', 'after_label': 'After', 'before_value': pair[0],
                  'after_value': pair[1], 'before_note': '', 'after_note': ''}
     if 'centered' in low:
-      # x and y -1: the template centers it, and schedule leaves it there
-      variables.update(x=-1, y=-1)
+      # x and y -1: the template centers it across, and schedule leaves it there
+      variables.update(x=-1, y=-1, bottom=PLAYER_CONTROLS_TOP)
     return 'extra/before-after', variables
   return None, 'no template for this cue'
 
@@ -314,7 +314,7 @@ def block_spec(fields, video, sequence):
       variables[key] = str(_media_path(variables[key]))
   if place['side'] == 'centered' and template.startswith(cueblock.SIDED):
     if template == 'extra/before-after':
-      variables.update(x=-1, y=-1)
+      variables.update(x=-1, y=-1, bottom=PLAYER_CONTROLS_TOP)
     else:
       width = variables.get('width') or POPOVER_WIDTH
       variables.update(x=round((1920 - width) / 2), width=width)
@@ -335,6 +335,8 @@ def placement(cue):
 # The face guide's box (brand/obs/face-safe-area.png) spans x 655 to 1335 of 1920, and the 5%
 # action-safe edge is 96 px. Pop-overs go in the clear band on either side, alternating.
 POPOVER_WIDTH = 440
+# the top of YouTube's player controls on a 1080 px frame: a centered before-and-after sits on it
+PLAYER_CONTROLS_TOP = 960
 POPOVER_SIDES = ({'x': 1920 - 96 - POPOVER_WIDTH, 'width': POPOVER_WIDTH},
                  {'x': 96, 'width': POPOVER_WIDTH})
 # Overlays that take a side band: pop-overs, and before-after in its stacked side layout.

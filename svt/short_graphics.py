@@ -21,6 +21,9 @@ WAVEFORM = {'cx': 540, 'cy': 1360, 'width': 900}
 NUDGE = {'right': 96, 'bottom': 330}
 # cues build_short draws itself, or that only steer it
 DRAWN_BY_SHORTS = ('headline', 'progress bar', 'captions', 'layout', 'code card', 'follow nudge')
+# a card's top edge: below the captions, low on the chest, so it never covers the face. It
+# runs into the area Instagram covers (below y 1250); a card over the face is worse
+CARD_TOP = 1250
 # a card left up this long at most, so the face comes back between them
 CARD_SECONDS = 3.2
 
@@ -87,6 +90,8 @@ def plan_graphics(short, plan, spans, length, video, fps, plays, source_at):
       variables = {k: v for k, v in variables.items() if k not in ('x', 'y', 'width', 'scale')}
       if template == 'extra/chapter-card':
         variables['texture'] = graphics.video_texture(video)
+      if template.startswith('popover/'):
+        variables['top_y'] = CARD_TOP
       if template == 'extra/voice-pill':
         variables['center_y'] = VOICE_PILL_Y
       if template.startswith('extra/waveform'):

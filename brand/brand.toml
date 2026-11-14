@@ -97,20 +97,20 @@ punch_tight = 1.18            # how far the punch-in pushes past the wide framin
 
 [shorts.layouts]
 # target rectangles on the 1080x1920 frame: [x, y, width, height]
-# headline_y: center of the headline. Face-on-top puts it just under the seam, off the face.
+# headline_y: center of the headline, y 330 in every layout, well clear of the progress bar.
 # caption: "stroke" over a face, "box" over a screen; a section's [CUE · captions: outline | glass |
 # pill], or captions = "pill" on a piece in shorts.toml, overrides it. face_tight: how close a short face
 # band crops in on the head (1 = the whole camera frame squeezed into the band).
 # caption_y: a face layout keeps its captions low, on the chest, under the chin
 # shrink_top: where a face shot with `shrink` set in takes.toml (too close, from before
 # the face guide) puts its top edge; a blurred copy fills the frame behind it
-face_full = { face = [0, 0, 1080, 1920], headline_y = 240, caption = "stroke", caption_y = 1150, shrink_top = 100 }
+face_full = { face = [0, 0, 1080, 1920], headline_y = 330, caption = "stroke", caption_y = 1150, shrink_top = 100 }
 # a screen starts below a 420 px top band that holds the progress bar and the headline, so the
 # headline never sits on the code or the window's title bar
 screen_full = { screen = [0, 420, 1080, 1500], headline_y = 330, caption = "box" }
 # face_focus_y: where a face band's crop is centered, as a fraction of the camera frame's height,
 # when the take sets no focus_y. The head sits in the top third of a seated shot, so 0.3 keeps it whole.
-stacked_face_top = { face = [0, 0, 1080, 640], screen = [0, 640, 1080, 1280], headline_y = 740, caption = "box", face_tight = 1.4, face_focus_y = 0.3 }
+stacked_face_top = { face = [0, 0, 1080, 640], screen = [0, 640, 1080, 1280], headline_y = 330, caption = "box", face_tight = 1.4, face_focus_y = 0.3 }
 # the face band below the screen shows the camera's full height, sides trimmed, so the head is never cut
 stacked_screen_top = { screen = [0, 420, 1080, 780], face = [0, 1200, 1080, 720], headline_y = 330, caption = "box", face_tight = 1.0, face_focus_y = 0.3 }
 

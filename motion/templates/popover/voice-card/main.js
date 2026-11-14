@@ -55,7 +55,7 @@ function build(v) {
   if (K.vertical) {
     const s = K.SAFE
     card.style.left = (s.left + (s.right - s.left - w) / 2) + 'px'
-    card.style.top = (Number(v.center_y) - h / 2) + 'px'
+    card.style.top = (Number(v.top_y) > 0 ? Number(v.top_y) : Number(v.center_y) - h / 2) + 'px'
   } else {
     card.style.left = v.x + 'px'
     card.style.top = (v.y === '' || v.y == null ? (1080 - h) / 2 : Number(v.y)) + 'px'

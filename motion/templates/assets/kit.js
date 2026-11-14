@@ -189,13 +189,13 @@
     // Shorts safe rectangle on 1080x1920 (brand.toml [shorts] safe): anything read sits inside it
     SAFE: { left: 65, right: 960, top: 270, bottom: 1248 },
 
-    // place a card after layout. 9:16: centered in the safe rectangle, its center at v.center_y.
-    // 16:9: top-left corner at v.x, v.y.
+    // place a card after layout. 9:16: centered in the safe rectangle, its top at v.top_y when
+    // set (the chest zone svt uses), else its center at v.center_y. 16:9: top-left corner at v.x, v.y.
     place(el, v) {
       if (K.vertical) {
         const s = K.SAFE
         el.style.left = (s.left + (s.right - s.left - el.offsetWidth) / 2) + 'px'
-        el.style.top = (Number(v.center_y) - el.offsetHeight / 2) + 'px'
+        el.style.top = (Number(v.top_y) > 0 ? Number(v.top_y) : Number(v.center_y) - el.offsetHeight / 2) + 'px'
       } else {
         el.style.left = v.x + 'px'
         el.style.top = v.y + 'px'
