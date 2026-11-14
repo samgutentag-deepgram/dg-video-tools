@@ -49,7 +49,8 @@ The vertical deliverables are **shorts cut from the video**, not the whole video
   Centered at y 330 in every layout, clear of the progress bar above it. Fuchsia is kept for
   the active caption word.
 - **Cards sit low on the chest**: a pop-over's top edge is at y 1250, under the captions,
-  so it never covers the face. That is inside the area Instagram covers with its own text,
+  so it never covers the face. A card too tall to fit starts higher, so it ends 40 px above
+  the bottom of the frame. That is inside the area Instagram covers with its own text,
   a trade made on purpose.
 - **Set the Related video** on every YouTube Short. It is the only official link from a
   short to the full video.
