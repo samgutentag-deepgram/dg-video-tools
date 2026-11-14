@@ -182,6 +182,7 @@
     <li><a href="#setup">Set up once</a></li>
     <li><a href="#words">Words you need first</a></li>
     <li><a href="#flow">How a video moves through svt</a></li>
+    <li><a href="#cues">Graphics: cue blocks and the builder</a></li>
     <li><a href="#practice">The two practice videos</a></li>
     <li><a href="#kit">Walkthrough: the kit sampler</a></li>
     <li><a href="#curl">Add a screen: the curl timing video</a></li>
@@ -193,24 +194,42 @@
 </nav>
 
 <h2 id="what">1. What this is</h2>
-<p>svt is a command line tool in <code>~/VideoContent/sam-video-tools</code>. You hand it a script. It builds a placeholder edit of the whole video in DaVinci Resolve: a card for every section and camera angle, a scratch voice reading the script, music underneath. You can watch the video before you shoot a frame of it.</p>
-<p>After the shoot, it transcribes your recordings, works out which stretch of which recording covers which section of the script, and drops the real footage into a new timeline next to the placeholders, trimmed to your speech. Then it cuts vertical shorts from that footage, with captions burned in.</p>
-<p>What it does not do: upload anything, write the script for you, or make the final creative calls. You still trim, level the music and check the vertical crop by hand in Resolve, and you approve every cut.</p>
-<p>The commands, in the order you use them: <code>new</code>, <code>plan</code>, <code>render</code>, <code>build</code>, <code>sheet</code>, then after the shoot <code>ingest</code>, <code>assemble</code>, <code>transcript</code>, <code>shorts</code>. <code>status</code> and <code>doctor</code> answer questions along the way.</p>
+<p>svt is a command line tool in the sam-video-tools repo (<code>~/VideoContent/sam-video-tools</code> on Sam's machine). You hand it a script. It builds a placeholder edit of the whole video in DaVinci Resolve: a card for every section and camera angle, a scratch voice reading the script, music underneath. You can watch the video before you shoot a frame of it.</p>
+<p>After the shoot, it transcribes your recordings, works out which stretch of which recording covers which section of the script, and drops the real footage into a new timeline next to the placeholders, trimmed to your speech. The graphics your script asks for (lower thirds, pop-overs, chapter cards and the rest) are rendered from the motion templates and laid over the picture, timed to the words you actually said. Then it cuts vertical shorts from that footage, with captions burned in, and renders upload-ready files at YouTube's loudness.</p>
+<p>What it does not do: upload anything, write the script for you, or make the final creative calls. You still do the final trims and check the vertical crop by hand in Resolve, and you approve every cut.</p>
+<p>The commands, in the order you use them: <code>setup</code> once per machine, then <code>new</code>, <code>plan</code>, <code>render</code>, <code>build</code>, <code>sheet</code>, then after the shoot <code>ingest</code>, <code>tighten</code>, <code>assemble</code>, <code>transcript</code>, <code>shorts</code> and <code>render-out</code>. <code>cues</code> opens the cue block builder whenever you are writing a script. <code>status</code> and <code>doctor</code> answer questions along the way.</p>
 
 <h2 id="setup">2. Set up once</h2>
-<p>Every command runs from the repo folder as <code>python3 -m svt ...</code>. Before the first run:</p>
+<p>Every command runs from the repo folder as <code>python3 -m svt ...</code>. Allow about 5 minutes for the first part, which is all you need to write scripts with the cue block builder, and about 15 more for the rest, which you need to build whole videos.</p>
+
+<h3>Get the repo and run setup</h3>
+<p>The repo is <a href="https://github.com/samgutentag-deepgram/sam-video-tools">github.com/samgutentag-deepgram/sam-video-tools</a>. It is private, so ask Sam for an invite first. You need:</p>
 <ol>
-  <li><strong>Python 3.11 or newer</strong> and Pillow: <code>pip install pillow --break-system-packages</code>.</li>
+  <li><strong>Python 3.11 or newer</strong> and Pillow: <code>python3 -m pip install pillow</code>.</li>
+  <li><strong>Node.js</strong>: <code>brew install node</code>. It runs the motion templates.</li>
+  <li><strong>The GitHub command line tool</strong>, signed in with an account that can read the repo: <code>brew install gh</code>, then <code>gh auth login</code>. Setup uses it to download the brand pack.</li>
+</ol>
+<pre><code>gh repo clone samgutentag-deepgram/sam-video-tools
+cd sam-video-tools
+python3 -m svt setup</code></pre>
+<p><code>setup</code> checks Python and Pillow, installs the motion packages (<code>npm ci</code> inside <code>motion/</code>), and downloads the brand pack. It only does what is missing, so it is safe to run again. When it finishes it prints <code>ready: python3 -m svt cues</code>.</p>
+<p>The <strong>brand pack</strong> is the design team's official Voice Textures and props, which the motion templates draw on. It is about half a gigabyte, too big for git, so it lives as a zip on the repo's <code>brand-pack</code> release and unpacks into <code>brand/</code>. Three commands look after it:</p>
+<ul>
+  <li><code>svt brand status</code> lists each brand folder and the motion packages as <code>ok</code> or <code>MISS</code>, and which pack version you have.</li>
+  <li><code>svt brand fetch</code> downloads the pack again. <code>--file &lt;zip&gt;</code> unpacks one you downloaded from the release page yourself, for when <code>gh</code> can't reach the repo. <code>svt setup --file &lt;zip&gt;</code> does the same as part of setup.</li>
+  <li><code>svt brand publish</code> zips this machine's brand files and uploads them as the release. Only the maintainer runs this, when the design team sends new textures or props. Everyone else then runs <code>svt setup --refresh</code>.</li>
+</ul>
+<p><code>--repo owner/name</code> on any of these picks the repo; the default is the clone's <code>origin</code>.</p>
+
+<h3>For building whole videos</h3>
+<ol>
   <li><strong>ffmpeg and ffprobe</strong>: <code>brew install ffmpeg</code>.</li>
   <li><strong>DaVinci Resolve Studio 21.1 or newer</strong>, open, with Preferences, System, General, "External scripting using" set to <em>Local</em>. svt drives Resolve while it is running; it cannot start it.</li>
   <li><strong>A Deepgram key</strong> in <code>DEEPGRAM_API_KEY</code>, or in a <code>.env</code> file in the repo folder, or in any file you pass with <code>--env</code>. It pays for the scratch voice and the transcripts.</li>
-  <li><strong>For word-board B-roll only</strong>: HyperFrames, with <code>npm install</code> inside <code>motion/</code>. The brand textures are already in <code>brand/textures/</code>, cut from the official design files; if they go missing, <code>python3 motion/templates/tools/official_textures.py</code> puts them back.</li>
   <li><strong>The face guide in your recording app.</strong> <code>brand/obs/face-safe-area.png</code> goes over the camera in OBS Studio as a locked image source that shows in the preview but not the recording. Full steps in <code>docs/obs-setup.md</code>, about 10 minutes.</li>
 </ol>
-<pre><code>cd ~/VideoContent/sam-video-tools
-python3 -m svt doctor</code></pre>
-<p><code>doctor</code> checks ffmpeg, ffprobe, Pillow, the Deepgram key and the connection to Resolve, one line each. Every line should say <code>ok</code>. A <code>MISS</code> line says what to fix.</p>
+<pre><code>python3 -m svt doctor</code></pre>
+<p><code>doctor</code> checks ffmpeg, ffprobe, Pillow, the Deepgram key and the connection to Resolve, one line each. Every line should say <code>ok</code>. A <code>MISS</code> line says what to fix. It does not check the brand pack; <code>svt brand status</code> does that.</p>
 
 <h2 id="words">3. Words you need first</h2>
 <dl class="defn">
@@ -224,8 +243,10 @@ python3 -m svt doctor</code></pre>
   <dd>A section you speak from the draft in your own words. Its text sits under <code>**Spoken:**</code>. The scratch voice reads that draft so the placeholder runs about as long as you will.</dd>
   <dt>Angle</dt>
   <dd>One camera or screen recording, named with a word: <code>face</code>, <code>screen</code>, <code>terminal</code>, <code>editor</code>, <code>browser</code>, <code>wide</code>, <code>broll</code>. Each angle gets its own track in Resolve and its own color on the cards.</dd>
-  <dt>Cue</dt>
+  <dt>Cue line</dt>
   <dd>The <code>**Cue:**</code> line under each section heading. Its first angle word picks the section's <em>primary angle</em>, the one that fills the frame. "to camera" means <code>face</code>.</dd>
+  <dt>Graphic cue</dt>
+  <dd>A request for one motion graphic, written inside a section's text right after the line it goes with. Either a fenced cue block or a one-line <code>[CUE · ...]</code>. See <a href="#cues">section 5</a>.</dd>
   <dt>Pass</dt>
   <dd>Recording one angle from start to finish. You do the face pass first, reading the whole script to camera, then one pass per screen, then B-roll. The face pass carries the voice for every section, even ones where the screen fills the frame.</dd>
   <dt>Placeholder</dt>
@@ -299,19 +320,58 @@ python3 -m svt doctor</code></pre>
   <figcaption>The files in the middle are the ones you edit. The commands only ever write them as drafts; your edits are what the next command reads.</figcaption>
 </figure>
 
-<h2 id="practice">5. The two practice videos</h2>
+<h2 id="cues">5. Graphics: cue blocks and the builder</h2>
+<p>A script asks for its graphics in its own text. The words you say decide when a graphic plays; the cue decides what plays and how it looks. At <code>assemble</code> and <code>shorts</code>, svt renders each one from the motion templates in <code>motion/templates/</code> and lays it over the picture, landing on the word you actually said in the take.</p>
+
+<h3>Cue blocks</h3>
+<p>A cue block is a fenced block that names a template and spells out its settings, one <code>field: value</code> per line. Put it on its own lines right after the line it goes with, inside the blockquote or outside it:</p>
+<pre><code>&gt; part two is advice. when the docs say it better than I can, I put the page up.
+```cue popover
+type: tip-warning
+side: my right
+kind: tip
+message: Name your takes before you shoot them.
+```</code></pre>
+<ul>
+  <li>The first line is <code>```cue</code> and a category: <code>intro</code>, <code>outro</code>, <code>lower-third</code>, <code>popover</code>, <code>transition</code> or <code>extra</code>. <code>type</code> picks the template in that category.</li>
+  <li>Every other field is the template's own. Leave one out and it uses the template default, or a value svt fills from the video, like the title on an intro or your name on a lower third.</li>
+  <li><code>side</code> places a pop-over beside your face: <code>right</code> and <code>left</code> as the viewer sees it, <code>my right</code> and <code>my left</code> by your own hands (your right hand is screen left, because the camera is not mirrored), or <code>centered</code>. Leave it out and svt picks a free side.</li>
+  <li><code>at</code> moves the graphic later by that many seconds after the line ends, like <code>at: +0.5</code>, or earlier with a minus sign.</li>
+  <li>A misspelled field, or a word where a number belongs, stops <code>svt plan</code> with the script's line number, so a typo never renders the wrong graphic quietly.</li>
+</ul>
+<p>The full format, with every template and every field it takes, is in <a href="cue-blocks.md"><code>docs/cue-blocks.md</code></a>. Its field reference is generated from the templates, so it is always the current list.</p>
+
+<h3>One-line cues still work</h3>
+<p><code>&gt; [CUE · lower third: name]</code> and the other one-line cues build exactly as they did before. They are the shorthand for when the template's defaults are what you want. Both practice scripts use them. A few cues only exist as one-liners, such as <code>[CUE · captions: pill]</code> for shorts (see <a href="#kit">step 11</a>). To turn a whole script into blocks:</p>
+<pre><code>python3 -m svt.convert_cues script.md &gt; script-blocks.md</code></pre>
+<p>It checks that each block renders the same graphic as the cue it replaces, and leaves the one-line-only cues as they are.</p>
+
+<h3>The cue block builder</h3>
+<p>The quickest way to write a block is the builder. It runs on your machine:</p>
+<pre><code>python3 -m svt cues</code></pre>
+<p>It starts a small server and opens Chrome at <code>http://localhost:8770</code>. Every template plays live, built from the brand pack, so run <code>svt setup</code> first; without it the forms still work but the preview stays empty, and the builder says what is missing. Then:</p>
+<ol>
+  <li>Pick a tab (intros, outros, lower thirds, pop-overs, transitions, extras) and a template. The <strong>Style</strong> menu starts you from any look in the gallery.</li>
+  <li>Change the settings on the right: text, position and size, look, timing. A changed field turns pink, and its reset arrow puts it back. Press Enter in a text field for a line break.</li>
+  <li>Watch the preview on the left, and drag the graphic in it to place it. Switch between 16:9 and 9:16 where a template has both.</li>
+  <li>Copy the block and paste it into <code>script.md</code> after its line. Fields you left alone stay out of the block unless you tick <strong>Every field</strong>.</li>
+</ol>
+<p>Flags: <code>--port</code> when 8770 is taken, <code>--tab</code> to open on a tab such as <code>popover</code>, <code>--no-open</code> to serve without opening Chrome. Control-C stops it.</p>
+<div class="note">The hosted gallery at <a href="https://dg-devrel-motion-templates.fly.dev/">dg-devrel-motion-templates.fly.dev</a> plays a preview of every template and style, with nothing to install. It has no builder: the live preview needs the official brand files, which stay off the web. To write a block, use <code>svt cues</code> on your machine.</div>
+
+<h2 id="practice">6. The two practice videos</h2>
 <p>Two short test scripts sit in <code>examples/test-scripts/</code>. Neither is about a product, so you can shoot them any day, and nothing in them can go wrong on camera. Run the kit sampler first: it is face cam only, so it tests the whole loop with the fewest moving parts. The curl timing video adds a screen pass.</p>
 <table>
   <thead><tr><th>Video</th><th>File</th><th>Length</th><th>What you record</th><th>What it tests</th></tr></thead>
   <tbody>
-    <tr><td><strong>The kit sampler</strong><br>"The whole kit in one take"</td><td><code>kit-sampler.md</code></td><td>about 2 minutes</td><td>Face cam, one sitting</td><td>The full loop, one word-board B-roll section, a 30 second short, and cue markers for nearly every graphic</td></tr>
+    <tr><td><strong>The kit sampler</strong><br>"The whole kit in one take"</td><td><code>kit-sampler.md</code></td><td>about 2 minutes</td><td>Face cam, one sitting</td><td>The full loop, one word-board B-roll section, a 30 second short, and nearly every graphic, as one-line cues</td></tr>
     <tr><td><strong>The curl timing video</strong><br>timing a web request with one curl flag</td><td><code>curl-timing.md</code></td><td>about 1 minute 40</td><td>Terminal, then a little face cam</td><td>A screen pass, real commands you run on camera, waits for a demo to play, and the open-on-your-face warning</td></tr>
   </tbody>
 </table>
 <div class="note">Both scripts still use the short headings (<code>## [P]</code> for a prompter piece, <code>## [B]</code> for a beat). That is the format svt reads today. Spelled-out headings are coming (see <a href="#notyet">Not built yet</a>), and the short ones will keep working.</div>
 
-<h2 id="kit">6. Walkthrough: the kit sampler</h2>
-<p>Allow about 15 minutes before the shoot, 20 to 30 minutes of recording, and 30 minutes after. Every command below runs from <code>~/VideoContent/sam-video-tools</code>.</p>
+<h2 id="kit">7. Walkthrough: the kit sampler</h2>
+<p>Allow about 15 minutes before the shoot, 20 to 30 minutes of recording, and 30 to 45 minutes after, plus render time at the end. Every command below runs from the repo folder (<code>~/VideoContent/sam-video-tools</code> on Sam's machine, wherever you cloned it on yours).</p>
 
 <h3>Step 1. Start the project <span class="tag">svt new</span></h3>
 <pre><code>python3 -m svt new kit-sampler --think --title "The whole kit in one take"
@@ -366,16 +426,28 @@ hero = 2          # the second word sits on a paper strip</code></pre>
 </ul>
 <p><strong>Review <code>takes.toml</code> before going on.</strong> This is where your judgment goes: is the matched stretch the keeper, or was the better read the one before it? Fix the <code>in</code> and <code>out</code> seconds, set any clip whose angle shows as <code>"?"</code>, and set <code>focus_x</code> (0 is the left edge, 1 the right) to place the vertical crop. Running ingest again never overwrites your reviewed file; it writes <code>takes.draft.toml</code> beside it.</p>
 
-<h3>Step 8. Assemble the real cut <span class="tag">svt assemble</span></h3>
+<h3>Step 8. Shorten the pauses <span class="tag">svt tighten</span></h3>
+<pre><code>python3 -m svt tighten ~/VideoContent/projects/kit-sampler/shotlist.toml</code></pre>
+<p>Reading a script with graphics in mind leaves long pauses: you wait where a card or a played clip will go. <code>tighten</code> cuts each pause inside a section down to what that moment needs, always in the silence, so a cut never lands on a word. A plain pause becomes 0.8 seconds. A pause before a played clip keeps the clip's length plus a little air. A pause before a full-screen insert keeps that insert's hold.</p>
+<p>When a pause is shorter than the hold it needs, svt pads it with a freeze of your face at that frame, so the graphic never runs over your next line. It freezes the frame rather than replaying the quiet second before it, which made your head jump back around a card's fades. The freezes are short clips in <code>ingest/holds/</code>, and they carry no sound, so the dialog level skips them.</p>
+<p>It rewrites <code>ingest/takes.toml</code> in place, turning each section into several takes played in order, and keeps the version before as <code>takes.untightened.toml</code>. It prints each section's length before and after. Run it once, after you review <code>takes.toml</code> and before you assemble. For a script made 9:16 first, pass <code>--vertical</code>: a card over the face gets a quiet beat of its own.</p>
+
+<h3>Step 9. Assemble the real cut <span class="tag">svt assemble</span></h3>
 <pre><code>python3 -m svt assemble ~/VideoContent/projects/kit-sampler/shotlist.toml \
   --takes ~/VideoContent/projects/kit-sampler/broll</code></pre>
-<p>Reads <code>ingest/takes.toml</code> on its own; <code>--takes</code> adds the word-board render on the B-roll angle. It makes <code>kit the-whole-kit-in-one-take 16x9 v2</code> beside the placeholder timeline. Per section: the picture is the primary angle's real take if there is one; the voice is your real take if there is one, else the scratch read; and the section runs as long as your voice, so narration is never cut. It prints one line per section saying what it used. Sections you have not recorded keep their placeholder, with a red marker.</p>
+<p>Reads <code>ingest/takes.toml</code> on its own; <code>--takes</code> adds the word-board render on the B-roll angle. It makes <code>kit the-whole-kit-in-one-take 16x9 v2</code> beside the placeholder timeline. Per section: the picture is the primary angle's real take if there is one; the voice is your real take if there is one, else the scratch read; and the section runs as long as your voice, so narration is never cut. It prints one line per section saying what it used. Sections you have not recorded keep their placeholder, with a red marker. <code>--real-only</code> leaves them out instead, for a cut of only what you recorded.</p>
+<p>It also does the graphics and the sound:</p>
+<ul>
+  <li><strong>Graphics.</strong> Every graphic cue in the script is rendered from its template into <code>graphics/</code> and placed on the graphics tracks, timed to the word before it in your take. Renders are cached, so a second assemble only renders what changed. It prints how many it placed, and any cue it skipped, with the reason. This needs the motion packages and the brand pack from <code>svt setup</code>. <code>--no-graphics</code> skips it.</li>
+  <li><strong>Played clips.</strong> When the shot list maps a <code>[PLAY]</code> line to an audio clip, that clip goes on its own Voices track. See <a href="#faq">Good to know</a>.</li>
+  <li><strong>Levels.</strong> Your dialog is set to -16 LUFS (loudness units relative to full scale). The music bed moves by the same amount so it stays under your voice, and each played clip is matched to the dialog. -16 is not the upload level; it leaves room for the music and clips, and <a href="#kit">step 12</a> brings the finished mix up to YouTube's level.</li>
+</ul>
 
-<h3>Step 9. Read the cut back <span class="tag">svt transcript</span></h3>
+<h3>Step 10. Read the cut back <span class="tag">svt transcript</span></h3>
 <pre><code>python3 -m svt transcript ~/VideoContent/projects/kit-sampler/shotlist.toml</code></pre>
-<p>Prints what the cut actually says, section by section, with <code>/</code> where a jump cut joins two stretches. It works without Resolve, so you can check the flow anywhere. Read it out loud once. Then do your hand pass in Resolve: final trims, music levels, the crop check.</p>
+<p>Prints what the cut actually says, section by section, with <code>/</code> where a jump cut joins two stretches. It works without Resolve, so you can check the flow anywhere. Read it out loud once. Then do your hand pass in Resolve: final trims, a listen to the music under your voice, the crop check.</p>
 
-<h3>Step 10. Cut the short <span class="tag">svt shorts</span></h3>
+<h3>Step 11. Cut the short <span class="tag">svt shorts</span></h3>
 <p>The kit sampler's short is the "Three numbers" section. Write <code>shorts.toml</code> in the project folder:</p>
 <pre><code>[[short]]
 id = "three-numbers"
@@ -387,8 +459,18 @@ from = "part three, numbers"      # first words, as spoken
 to = "something got better."      # last words, as spoken</code></pre>
 <pre><code>python3 -m svt shorts ~/VideoContent/projects/kit-sampler/shotlist.toml</code></pre>
 <p>Each short is a list of pieces, played in the order you list them, so the hook can come first. svt finds the <code>from</code> and <code>to</code> words in the transcript, picks a layout from what was recorded (face only here, so the face fills the frame with a punch-in every few seconds), and burns in captions with the spoken word highlighted. It prints each short's length and flags anything outside 20 to 45 seconds. A short never carries a call to action and never opens on the scratch voice.</p>
+<p>Each short also gets the section's graphic cues (every card centered in 9:16), a progress bar, the follow nudge and any played clips, each on its own track, with the dialog leveled the same way as the long cut. <code>--no-graphics</code> builds only the picture, headline and captions. Each short's captions are also saved as a caption file, <code>shorts/&lt;id&gt;.srt</code> in the project folder.</p>
+<p><strong>Caption styles.</strong> There are three: <code>outline</code>, outlined words over the picture; <code>glass</code>, words on a glass box; and <code>pill</code>, the spoken word on the official name-pill glass. Left alone, the layout picks: outline over a face, glass over a screen. To pick one for a whole section, put a one-line cue in that section of the script:</p>
+<pre><code>&gt; [CUE · captions: pill]</code></pre>
+<p>To pick one for a single piece of a short, add <code>captions = "pill"</code> to that <code>[[short.piece]]</code> in <code>shorts.toml</code>. The piece's setting wins over the script's.</p>
 
-<h2 id="curl">7. Add a screen: the curl timing video</h2>
+<h3>Step 12. Render and master <span class="tag">svt render-out</span></h3>
+<pre><code>python3 -m svt render-out ~/VideoContent/projects/kit-sampler/shotlist.toml</code></pre>
+<p>When the hand pass is done, this has Resolve render the newest 16:9 cut and every short as H.264 MP4 files into <code>export/</code> in the project folder, waits for each render, then writes an upload master beside each one. The 16:9 cut is named <code>&lt;slug&gt;-16x9.mp4</code>, a single short <code>&lt;slug&gt;-9x16.mp4</code>, and with several shorts each one carries its id. The masters end in <code>-master.mp4</code>, and those are the files you upload.</p>
+<p>The <strong>upload master</strong> measures the whole finished mix and brings it to -14 LUFS integrated with true peaks at or under -1 dBTP (decibels true peak): the level YouTube plays at, with headroom for its re-encode. The picture is copied untouched. Inside Resolve your dialog stays at -16; only the master moves.</p>
+<p><code>--timeline &lt;text&gt;</code> renders only timelines whose name contains that text. <code>--no-master</code> skips the masters. To master a file you rendered yourself, run <code>python3 -m svt master &lt;render.mp4&gt;</code>. It prints the loudness before and after, and warns when the master misses the target, which usually means a clipped clip in the mix.</p>
+
+<h2 id="curl">8. Add a screen: the curl timing video</h2>
 <p>Same steps, three differences.</p>
 <pre><code>python3 -m svt new curl-timing --think --title "Curl timing"
 cp examples/test-scripts/curl-timing.md ~/VideoContent/projects/curl-timing/script.md
@@ -404,7 +486,7 @@ python3 -m svt plan ~/VideoContent/projects/curl-timing/script.md --id curl \
 words = ["DNS", "connect", "first byte", "total"]
 hero = 3</code></pre>
 
-<h2 id="names">8. File names are the swap</h2>
+<h2 id="names">9. File names are the swap</h2>
 <p>A placeholder and the real take that replaces it share one file name stem. That is how svt knows which footage belongs where. <code>ingest</code> works the names out for you from the transcript, so you rarely type them. If you prefer to name takes yourself, name them like this, put them in one folder, and pass <code>--takes &lt;folder&gt;</code> to assemble.</p>
 <figure>
   <div class="diagram">
@@ -428,53 +510,85 @@ hero = 3</code></pre>
 </figure>
 <p><code>svt status &lt;shotlist&gt;</code> lists every section with each angle marked <code>REAL</code> or <code>----</code>, and ends with how many sections have their primary angle. Before the shoot it shows every name it wants.</p>
 
-<h2 id="commands">9. Every command</h2>
-<p>Every command that takes a shot list wants its full path. <code>--help</code> on any of them lists the flags.</p>
+<h2 id="commands">10. Every command</h2>
+<p>Every command runs as <code>python3 -m svt &lt;command&gt;</code>, and every command that takes a shot list wants its full path. <code>--help</code> on any of them lists the flags.</p>
+
+<h3>Set up and graphics</h3>
+<table>
+  <thead><tr><th>Command</th><th>What it does</th><th>Flags worth knowing</th></tr></thead>
+  <tbody>
+    <tr><td><code>setup</code></td><td>First run on a machine: checks Python and Pillow, installs the motion packages, fetches the brand pack</td><td><code>--file</code> for a pack zip you downloaded, <code>--refresh</code> to fetch the pack again, <code>--repo</code></td></tr>
+    <tr><td><code>brand status</code></td><td>What brand files and motion packages are here, and what is missing</td><td></td></tr>
+    <tr><td><code>brand fetch</code></td><td>Downloads the brand pack and unpacks it into <code>brand/</code></td><td><code>--file</code>, <code>--repo</code></td></tr>
+    <tr><td><code>brand publish</code></td><td>Maintainer only: zips this machine's brand files and uploads them as the <code>brand-pack</code> release</td><td><code>--repo</code></td></tr>
+    <tr><td><code>cues</code></td><td>The cue block builder, live in Chrome</td><td><code>--port</code> (default 8770), <code>--tab</code>, <code>--no-open</code></td></tr>
+    <tr><td><code>doctor</code></td><td>Checks ffmpeg, ffprobe, Pillow, the Deepgram key and Resolve</td><td><code>--env</code></td></tr>
+    <tr><td><code>site</code></td><td>Saves deepgram.com's headline font and paper shapes into <code>brand/site</code>, for the word boards</td><td></td></tr>
+  </tbody>
+</table>
+<p>Not a subcommand, but in the same place: <code>python3 -m svt.convert_cues script.md</code> rewrites a script's one-line cues as cue blocks. <code>--note</code> adds a note to each block naming the cue it replaced.</p>
+
+<h3>Before the shoot</h3>
 <table>
   <thead><tr><th>Command</th><th>What it does</th><th>Flags worth knowing</th></tr></thead>
   <tbody>
     <tr><td><code>new &lt;name&gt;</code></td><td>Project folder, git repository, <code>project.toml</code></td><td><code>--repo</code> or <code>--think</code>, <code>--title</code>, <code>--north-star</code>, <code>--long</code>, <code>--shorts</code>, <code>--asana</code>, <code>--root</code></td></tr>
-    <tr><td><code>plan &lt;script&gt;</code></td><td>Drafts <code>shotlist.toml</code></td><td><code>--id</code>, <code>--angles</code>, <code>-o</code>, <code>--out</code> (placeholder folder), <code>--opener</code>, <code>--closer</code>, <code>--force</code> to overwrite</td></tr>
+    <tr><td><code>plan &lt;script&gt;</code></td><td>Drafts <code>shotlist.toml</code>, and checks every cue block</td><td><code>--id</code>, <code>--angles</code>, <code>-o</code>, <code>--out</code> (placeholder folder), <code>--opener</code>, <code>--closer</code>, <code>--force</code> to overwrite</td></tr>
     <tr><td><code>render</code></td><td>Cards and scratch read into <code>placeholders/</code></td><td><code>--no-tts</code> for silent cards, <code>--env</code></td></tr>
     <tr><td><code>collage</code></td><td>Word-board B-roll for sections with no footage</td><td><code>--sections</code></td></tr>
-    <tr><td><code>build</code></td><td>Resolve project and the placeholder timeline</td><td><code>--fresh</code> rebuilds the project, <code>--replace</code>, <code>--music</code>, <code>--full-vertical</code></td></tr>
+    <tr><td><code>build</code></td><td>Resolve project and the placeholder timeline</td><td><code>--fresh</code> rebuilds the project, <code>--replace</code>, <code>--version</code>, <code>--music</code>, <code>--full-vertical</code>, <code>--project</code></td></tr>
     <tr><td><code>sheet</code></td><td>Print-ready shoot sheet</td><td><code>-o</code>, <code>--notes</code></td></tr>
-    <tr><td><code>ingest</code></td><td>Transcripts, contact sheet, draft <code>takes.toml</code></td><td><code>--clips</code> (required), <code>--work</code></td></tr>
-    <tr><td><code>assemble</code></td><td>Real takes in, a new timeline beside the placeholder</td><td><code>--takes</code>, <code>--takes-file</code>, <code>--real-only</code> leaves out unrecorded sections, <code>--sections</code>, <code>--version</code>, <code>--replace</code></td></tr>
-    <tr><td><code>transcript</code></td><td>The cut as text</td><td><code>--shorts</code> for the shorts instead</td></tr>
-    <tr><td><code>shorts</code></td><td>Vertical shorts from <code>shorts.toml</code></td><td><code>--only &lt;id&gt;</code>, <code>--replace</code></td></tr>
-    <tr><td><code>status</code></td><td>Which sections have real takes</td><td><code>--takes</code>, <code>--takes-file</code></td></tr>
-    <tr><td><code>doctor</code></td><td>Checks everything svt needs</td><td><code>--env</code></td></tr>
     <tr><td><code>guide</code></td><td>Redraws the face guide image for the recording app</td><td><code>-o</code></td></tr>
   </tbody>
 </table>
-<p>Music: every cut and short gets a bed from <code>~/VideoContent/music/music.toml</code>, picked by its use tag (<code>default</code>, <code>intro</code>, <code>broll</code> and others), set under the voice. <code>--music none</code> leaves it off.</p>
 
-<h2 id="notyet">10. Not built yet</h2>
+<h3>After the shoot</h3>
+<table>
+  <thead><tr><th>Command</th><th>What it does</th><th>Flags worth knowing</th></tr></thead>
+  <tbody>
+    <tr><td><code>ingest</code></td><td>Transcripts, contact sheet, draft <code>takes.toml</code></td><td><code>--clips</code> (required), <code>--work</code>, <code>--env</code></td></tr>
+    <tr><td><code>tighten</code></td><td>Shortens the long pauses inside each section of <code>takes.toml</code>, padding short ones with a frozen frame</td><td><code>--takes-file</code>, <code>--vertical</code></td></tr>
+    <tr><td><code>voices</code></td><td>Waveform data and a transcript beside each played clip listed under <code>[plays]</code>, for the waveform graphics</td><td></td></tr>
+    <tr><td><code>assemble</code> (or <code>conform</code>)</td><td>Real takes in, graphics rendered and placed, dialog leveled, a new timeline beside the placeholder</td><td><code>--takes</code>, <code>--takes-file</code>, <code>--real-only</code> leaves out unrecorded sections, <code>--sections</code>, <code>--no-graphics</code>, <code>--no-trim</code> keeps named takes whole, <code>--version</code>, <code>--replace</code>, <code>--music</code>, <code>--full-vertical</code></td></tr>
+    <tr><td><code>transcript</code></td><td>The cut as text</td><td><code>--shorts</code> for the shorts instead</td></tr>
+    <tr><td><code>shorts</code></td><td>Vertical shorts from <code>shorts.toml</code>, with captions, graphics, progress bar and follow nudge</td><td><code>--only &lt;id&gt;</code>, <code>--no-graphics</code>, <code>--replace</code>, <code>--shorts-file</code></td></tr>
+    <tr><td><code>status</code></td><td>Which sections have real takes</td><td><code>--takes</code>, <code>--takes-file</code></td></tr>
+    <tr><td><code>cutout</code></td><td>Cuts you out of a photo or a frame of a take, with macOS Vision, into <code>photo.png</code> in the project folder. The thumbnail graphic uses it on the next assemble</td><td><code>--from</code> (required), <code>--at</code> seconds into a take (default 5)</td></tr>
+    <tr><td><code>render-out</code></td><td>Renders the newest 16:9 cut and every short from Resolve into <code>export/</code>, then masters each one</td><td><code>--timeline</code>, <code>--no-master</code>, <code>--project</code></td></tr>
+    <tr><td><code>master &lt;render.mp4&gt;</code></td><td>Upload master: the whole mix at -14 LUFS integrated, peaks at or under -1 dBTP, picture untouched</td><td><code>-o</code> (one file only); takes several files at once</td></tr>
+  </tbody>
+</table>
+<p>Music: every cut and short gets a bed from <code>~/VideoContent/music/music.toml</code>, picked by its use tag (<code>default</code>, <code>intro</code>, <code>broll</code> and others), set under the voice. <code>--music none</code> on <code>build</code> or <code>assemble</code> leaves it off; for a short, set <code>music = "none"</code> on it in <code>shorts.toml</code>.</p>
+
+<h2 id="notyet">11. Not built yet</h2>
 <ul>
-  <li><strong>Spelled-out headings.</strong> <code>## [Prompter piece]</code> and <code>## [Beat]</code> in place of the short ones, a warning when a cue does not start with an angle word, and a script template. Next on the list.</li>
-  <li><strong><code>svt prompter</code>.</strong> Turns <code>script.md</code> into the text to paste into the Elgato prompter. Until then, ask Claude to convert it.</li>
-  <li><strong><code>svt export</code>.</strong> Final masters at YouTube loudness, caption files, the thumbnail and blog assets. Until then, export from Resolve by hand.</li>
+  <li><strong>Spelled-out headings.</strong> <code>## [Prompter piece]</code> and <code>## [Beat]</code> in place of the short ones, a warning when a cue line does not start with an angle word, and a script template. Next on the list.</li>
+  <li><strong><code>svt prompter</code>.</strong> Turns <code>script.md</code> into the text to paste into the Elgato prompter. Until then, ask Claude to convert it. The practice scripts already have theirs in <code>examples/test-scripts/prompter/</code>.</li>
+  <li><strong>The rest of the export.</strong> Rendering and the upload masters now exist (<code>render-out</code> and <code>master</code>), and each short writes its own caption file. Still missing: a caption file for the long cut, a thumbnail image to upload (the thumbnail graphic plays inside the video; <code>cutout</code> only makes the photo for it), and blog assets.</li>
 </ul>
 
-<h2 id="faq">11. Good to know</h2>
+<h2 id="faq">12. Good to know</h2>
 <dl class="defn">
   <dt>Is it safe to run a command again?</dt>
-  <dd>Yes. <code>render</code> only rewrites placeholders that changed. <code>build</code> and <code>assemble</code> never overwrite a timeline with the same name unless you pass <code>--replace</code>. <code>ingest</code> never overwrites your reviewed <code>takes.toml</code>. <code>plan</code> refuses to overwrite a shot list without <code>--force</code>, because by then it holds your edits.</dd>
+  <dd>Yes, with one exception. <code>render</code> only rewrites placeholders that changed. <code>build</code> and <code>assemble</code> never overwrite a timeline with the same name unless you pass <code>--replace</code>. <code>ingest</code> never overwrites your reviewed <code>takes.toml</code>. <code>plan</code> refuses to overwrite a shot list without <code>--force</code>, because by then it holds your edits. <code>setup</code> only does what is missing. The exception is <code>tighten</code>: it rewrites <code>takes.toml</code> in place each time, so run it once. To start over, copy <code>takes.untightened.toml</code> back to <code>takes.toml</code>.</dd>
   <dt>What lands on disk, and where?</dt>
-  <dd>Everything in the project folder: <code>placeholders/</code>, <code>ingest/</code>, <code>broll/</code>, <code>shorts/</code>, <code>music-used.json</code> (which track went where, with its license page), <code>shoot-sheet.html</code>. Your recordings stay where you put them; svt only reads them. Nothing goes into the svt repo.</dd>
+  <dd>Everything for a video goes in its project folder: <code>placeholders/</code>, <code>ingest/</code> (with the freezes in <code>ingest/holds/</code>), <code>broll/</code>, <code>graphics/</code>, <code>shorts/</code>, <code>export/</code>, <code>photo.png</code>, <code>music-used.json</code> (which track went where, with its license page), <code>shoot-sheet.html</code>. Your recordings stay where you put them; svt only reads them. In the svt repo, only <code>setup</code>, <code>brand fetch</code> and <code>site</code> write anything, all of it into <code>brand/</code>.</dd>
   <dt>Where do the graphics come from?</dt>
-  <dd>The cues in the scripts (lower thirds, pop-overs, chapter cards) become markers on the timeline. The graphics themselves come from the template library in <code>motion/templates/</code> and the official assets from the design team, laid in by hand on the titles track. That side has its own guide.</dd>
+  <dd>The graphic cues in the script, blocks or one-liners. <code>assemble</code> and <code>shorts</code> render each one from the template library in <code>motion/templates/</code>, using the design team's official textures and props from the brand pack, and place it on the graphics tracks. Preview any template on the hosted gallery, or set one up with <code>svt cues</code> (<a href="#cues">section 5</a>).</dd>
+  <dt>How do I put a played audio clip in a video?</dt>
+  <dd>Mark the moment in the script with a <code>[PLAY · ...]</code> line, then map that line's text to the clip under <code>[plays]</code> in the shot list, with a path relative to the project folder. Run <code>svt voices</code> once to write the waveform data and transcript next to each clip, for the waveform graphics. <code>tighten</code> keeps the pause long enough for the clip, and <code>assemble</code> puts the clip on the Voices track, leveled to match your voice.</dd>
   <dt>I edited the script after planning. Now what?</dt>
   <dd>Run <code>plan</code> to a new file and copy the changed lines into your shot list, or plan again with <code>--force</code> if you have no edits to keep. Then <code>render</code> and <code>build --replace</code>. Never renumber a section once takes exist.</dd>
   <dt>Resolve shows "Media Offline" on a placeholder.</dt>
   <dd>A file it had imported changed underneath it. <code>build --fresh</code> deletes and rebuilds the project.</dd>
+  <dt>The builder's preview is empty.</dt>
+  <dd>The brand pack or the motion packages are missing. Run <code>svt brand status</code> to see which, then <code>svt setup</code>, and refresh the page. If <code>gh</code> can't see the repo, download <code>svt-brand-pack.zip</code> from the repo's <code>brand-pack</code> release page and run <code>svt setup --file</code> with its path.</dd>
   <dt>Can Claude run all of this?</dt>
   <dd>Yes. The video-builder skill runs these commands and does the judgment between them: which clip is which angle, which take is the keeper, where the vertical crop sits. Ask it in plain words: "build the template for this script" or "make the video from these clips".</dd>
 </dl>
 
 <hr>
-<p class="meta">Written 2026-11-10 against the code in <code>svt/</code>. If svt behaves differently from this guide, the code is right and the guide needs fixing. Look and naming rules: <code>docs/RULES.md</code>.</p>
+<p class="meta">Written 2026-11-10, updated 2026-11-14, against the code in <code>svt/</code>. If svt behaves differently from this guide, the code is right and the guide needs fixing. Look and naming rules: <code>docs/RULES.md</code>.</p>
 
 <!-- ===== CONTENT END ===== -->
 
