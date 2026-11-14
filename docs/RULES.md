@@ -48,7 +48,7 @@ The vertical deliverables are **shorts cut from the video**, not the whole video
 - **Headline, optional, at most 7 words**, sentence case, off-black on an off-white box.
   Centered at y 330 in every layout, clear of the progress bar above it. Fuchsia is kept for
   the active caption word.
-- **Cards sit low on the chest**: a pop-over's top edge is at y 1250, under the captions,
+- **Cards sit low on the chest**: a pop-over's top edge is at y 1010, just under the chin,
   so it never covers the face. A card too tall to fit starts higher, so it ends 40 px above
   the bottom of the frame. That is inside the area Instagram covers with its own text,
   a trade made on purpose.

@@ -21,9 +21,9 @@ WAVEFORM = {'cx': 540, 'cy': 1360, 'width': 900}
 NUDGE = {'right': 96, 'bottom': 330}
 # cues build_short draws itself, or that only steer it
 DRAWN_BY_SHORTS = ('headline', 'progress bar', 'captions', 'layout', 'code card', 'follow nudge')
-# a card's top edge: below the captions, low on the chest, so it never covers the face. It
-# runs into the area Instagram covers (below y 1250); a card over the face is worse
-CARD_TOP = 1250
+# a card's top edge: just under the chin, on the chest, so it never covers the face. Below
+# y 1250 it runs into the area Instagram covers; a card over the face is worse
+CARD_TOP = 1010
 # a card left up this long at most, so the face comes back between them
 CARD_SECONDS = 3.2
 
