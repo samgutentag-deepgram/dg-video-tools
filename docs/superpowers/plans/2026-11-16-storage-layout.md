@@ -26,7 +26,7 @@ Sam records dozens of videos a month. Any project must be easy to find by hand i
 | Paths in files | Relative to the project folder. `svt migrate` rewrites the old full paths |
 | Takes file | `source/04-takes.toml`, because Sam edits it. Transcripts and holds stay in `build/ingest/` |
 | Resolve names | The Resolve project is named after the folder. `svt migrate --rename-resolve` renames the old ones, with Resolve open |
-| Shorts of everything | `everything-vertical` folds into `2026-11-everything` as its shorts |
+| Vertical videos | A video with its own 9:16 script is its own project, `<name>-vertical`. `parent` in project.toml names the video whose footage it reuses (`../<parent>/source/takes/...`, never copied). Parent and children are archived together and the index shows them as a pair. `everything-vertical` is one: it has its own script and recording |
 | Archived list | `projects/archived.toml` lists every archived project and where it is, so the index works with the drive unplugged |
 | Archive drive | Formatted APFS (encrypted), named `VideoArchive`. Archive root `/Volumes/VideoArchive/svt-archive/`, set by `$SVT_ARCHIVE`. Flat date-prefixed folders, same as `projects/` |
 | File numbers | Files Sam edits by hand get a two-digit, zero-indexed prefix in workflow order: `00-brain-dump.md`, `01-script.md`, `02-shotlist.toml`, `03-shorts.toml`. Files svt writes stay unnumbered. A demo has no brain dump and simply starts at `01` |
@@ -120,7 +120,7 @@ Links open the folder or file in Finder. Archived rows read from `projects/archi
 |---|---|
 | `svt new <name>` | Creates `<yyyy-mm>-<name>/` in the new layout, adds `-2` if taken |
 | `svt index` | Rebuilds `projects/index.html`. Also runs after new, publish and archive |
-| `svt clean <id>` | Shows the size of `build/`, asks, deletes it |
+| `svt clean <id>` / `--every` | Shows the size, asks, deletes the renders svt makes again on its own: `build/graphics`, `build/shorts`, `build/music`, the shoot sheet. Keeps `build/ingest` (transcripts, and the holds the takes file names) and `build/placeholders` (scratch reads), because making those again costs Deepgram calls. `--all` deletes them too |
 | `svt publish <id> <url>` | Sets status, adds the URL, saves the `.drp` |
 | `svt archive <id>` | The flow above |
 | `svt migrate` | Moves the old projects. Dry run unless `--apply` |
@@ -137,7 +137,7 @@ Each project's `.gitignore` changes to ignore `build/`, `export/` and `logs/` al
 |---|---|---|
 | kit-sampler (43 GB) | 2026-11-kit-sampler | `graphics/` (41 GB) goes to `build/` |
 | everything (25 GB) | 2026-11-everything | |
-| everything-vertical (12 GB) | inside 2026-11-everything as its shorts | its extra takes go to `source/takes/shorts/` |
+| everything-vertical (12 GB) | 2026-11-everything-vertical | `parent = "2026-11-everything"` |
 | jev, jev2, tts01, tts02 | dated from the folder's creation time | no `project.toml` yet; one is written |
 | `*.log` at the top | each project's `logs/` | |
 | `script.md` and friends | `01-script.md` and so on | renamed in `source/` |
@@ -154,9 +154,9 @@ flowchart TD
 
 Nothing moves until Sam approves the dry run.
 
-## Open questions
+## Status, 2026-11-16
 
-None. Waiting on Sam's approval of the plan.
+Approved and built: `svt/paths.py`, `svt new`, `svt migrate` (run: all seven projects moved), `svt clean`, `svt index`, `svt publish`, `svt archive`. Waiting on Sam: the Resolve renames, and the first `svt clean --every`.
 
 ## Order of work, after approval
 

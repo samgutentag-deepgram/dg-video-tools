@@ -14,3 +14,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["svt"]
+
+[tool.setuptools.package-data]
+svt = ["templates/*.html"]

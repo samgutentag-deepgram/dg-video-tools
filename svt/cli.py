@@ -17,6 +17,11 @@
   svt cutout   SHOTLIST --from FILE [--at S]   cutout photo of you for the thumbnail -> <project>/photo.png
   svt master   RENDER.mp4 [-o OUT]               upload master: the whole mix at -14 LUFS, peaks under -1 dBTP
 svt render-out SHOTLIST [--timeline T]       render from Resolve to <project>/export, then the upload master
+  svt migrate  [--apply] [--rename-resolve]      move older projects into source/ build/ export/ logs/
+  svt clean    ID... | --every [--all]           delete renders svt makes again; asks first
+  svt index                                      rebuild projects/index.html, every project on one page
+  svt publish  ID [URL]                          mark it published, add the URL, save the .drp
+  svt archive  ID                                copy to the archive drive, check every file, ask to delete
   svt setup                                      first run on a machine: motion packages and the brand pack
   svt cues     [--port 8770]                     the cue block builder: every motion template live in the browser
   svt brand    status|fetch|publish              the brand pack (official textures and props)
@@ -71,6 +76,7 @@ def cmd_new(args):
   create(args.id, repo=args.repo, think=args.think, title=args.title, north_star=args.north_star,
          archetype_long=args.long, archetype_shorts=args.shorts, asana_task=args.asana or '',
          root=args.root, ask=ask)
+  _reindex(args.root)
 
 
 def cmd_plan(args):
@@ -468,6 +474,45 @@ def cmd_ingest(args):
   ingest(args.clips, data, work, env_files=args.env or [])
 
 
+def _reindex(root=None):
+  from . import projects
+  try:
+    print(f'index: {projects.build_index(root)}')
+  except OSError as error:
+    print(f'index not rebuilt: {error}', file=sys.stderr)
+
+
+def cmd_clean(args):
+  from . import projects
+  root = projects.root_dir(args.root)
+  if args.every:
+    chosen = [paths.Project(p) for p in sorted(root.iterdir()) if (p / 'source').is_dir()]
+  elif args.ids:
+    chosen = [projects.find(i, root) for i in args.ids]
+  else:
+    raise SystemExit('Name a project (svt clean 2026-11-kit-sampler) or pass --every.')
+  freed = sum(projects.clean(p, everything=args.all, ask=None if args.yes else input) for p in chosen)
+  if len(chosen) > 1:
+    print(f'freed {projects.gb(freed)} in all')
+  _reindex(root)
+
+
+def cmd_index(args):
+  _reindex(args.root)
+
+
+def cmd_publish(args):
+  from . import projects
+  projects.publish(projects.find(args.id, args.root), args.url)
+  _reindex(args.root)
+
+
+def cmd_archive(args):
+  from . import projects
+  projects.archive(projects.find(args.id, args.root), args.root, args.to)
+  _reindex(args.root)
+
+
 def cmd_migrate(args):
   from . import migrate
   from .new import DEFAULT_ROOT
@@ -766,6 +811,31 @@ def main(argv=None):
   p.add_argument('--replace', action='store_true')
   p.add_argument('--env', action='append')
   p.set_defaults(func=cmd_shorts)
+
+  root_help = 'projects folder, default ~/VideoContent/projects (or $SVT_PROJECTS)'
+  p = sub.add_parser('clean', help='delete renders svt makes again (graphics, shorts, music beds)')
+  p.add_argument('ids', nargs='*', help='project folder names; the date can be left off when unique')
+  p.add_argument('--every', action='store_true', help='every project in the new layout')
+  p.add_argument('--all', action='store_true', help='also transcripts, holds and scratch reads (costs Deepgram calls to make again)')
+  p.add_argument('--yes', action='store_true', help='do not ask before deleting')
+  p.add_argument('--root', help=root_help)
+  p.set_defaults(func=cmd_clean)
+
+  p = sub.add_parser('index', help='rebuild projects/index.html, the page that lists every project')
+  p.add_argument('--root', help=root_help)
+  p.set_defaults(func=cmd_index)
+
+  p = sub.add_parser('publish', help='mark a project published, add its URL, save the .drp')
+  p.add_argument('id')
+  p.add_argument('url', nargs='?', default='')
+  p.add_argument('--root', help=root_help)
+  p.set_defaults(func=cmd_publish)
+
+  p = sub.add_parser('archive', help='copy a project to the archive drive, check it, then ask to delete the Mac copy')
+  p.add_argument('id')
+  p.add_argument('--to', help='archive folder, default /Volumes/VideoArchive/svt-archive (or $SVT_ARCHIVE)')
+  p.add_argument('--root', help=root_help)
+  p.set_defaults(func=cmd_archive)
 
   p = sub.add_parser('migrate', help='move older projects into the source/build/export layout (dry run first)')
   p.add_argument('--root', help='projects folder, default ~/VideoContent/projects (or $SVT_PROJECTS)')
