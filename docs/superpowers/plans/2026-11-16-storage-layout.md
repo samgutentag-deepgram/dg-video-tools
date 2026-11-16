@@ -22,6 +22,10 @@ Sam records dozens of videos a month. Any project must be easy to find by hand i
 | Index page | `svt index` writes `projects/index.html`. Sam reviews it and bookmarks it in Chrome |
 | Resolve | Resolve project name equals the folder name. A `.drp` export is saved into the folder on publish and on archive |
 | Logs | Inside each project, in `logs/` |
+| Recordings | `svt ingest` replaces each link in `source/takes/` with the recording it points at, moved in from the Elgato folder, so a project holds its own footage |
+| Paths in files | Relative to the project folder. `svt migrate` rewrites the old full paths |
+| Takes file | `source/04-takes.toml`, because Sam edits it. Transcripts and holds stay in `build/ingest/` |
+| Resolve names | The Resolve project is named after the folder. `svt migrate --rename-resolve` renames the old ones, with Resolve open |
 | Shorts of everything | `everything-vertical` folds into `2026-11-everything` as its shorts |
 | Archived list | `projects/archived.toml` lists every archived project and where it is, so the index works with the drive unplugged |
 | Archive drive | Formatted APFS (encrypted), named `VideoArchive`. Archive root `/Volumes/VideoArchive/svt-archive/`, set by `$SVT_ARCHIVE`. Flat date-prefixed folders, same as `projects/` |
