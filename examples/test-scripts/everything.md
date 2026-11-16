@@ -130,7 +130,7 @@ take: one short per caption style.
 > a screenshot gets the whole screen, with a label and a caption.
 > [CUE · showcase: screenshot, "motion/templates/extra/showcase/samples/waveform-lab.jpg", "Waveform lab", "Every waveform style on one page"]
 > so does a clip from somewhere else.
-> [CUE · showcase: video, "~/VideoContent/projects/kit-sampler/broll/kit_B06_broll-5f0166c1.mp4", "Word board", "B-roll the kit made from four words"]
+> [CUE · showcase: video, "~/VideoContent/projects/2026-11-kit-sampler/source/broll/kit_B06_broll-5f0166c1.mp4", "Word board", "B-roll the kit made from four words"]
 > a waveform on its own just shows the sound.
 > [CUE · waveform]
 > [PLAY · a short clip, no captions]

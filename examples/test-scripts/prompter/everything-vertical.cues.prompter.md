@@ -38,7 +38,7 @@ or the screen goes up top and I drop to the bottom. a line worth copying gets it
 a screenshot gets the whole screen.
 <-- showcase: screenshot, "motion/templates/extra/showcase/samples/waveform-lab.jpg", "Waveform lab", "Every waveform style on one page" -->
 and so does a clip.
-<-- showcase: video, "~/VideoContent/projects/kit-sampler/broll/kit_B06_broll-5f0166c1.mp4", "Word board", "B-roll the kit made from four words" -->
+<-- showcase: video, "~/VideoContent/projects/2026-11-kit-sampler/source/broll/kit_B06_broll-5f0166c1.mp4", "Word board", "B-roll the kit made from four words" -->
 
 <-- chapter card, vertical: 03 Voices -->
 <-- captions: pill -->

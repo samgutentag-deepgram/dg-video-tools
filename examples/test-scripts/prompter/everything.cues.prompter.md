@@ -55,7 +55,7 @@ part five is the odds and ends. a link I want you to type goes low on the screen
 a screenshot gets the whole screen, with a label and a caption.
 <-- showcase: screenshot, "motion/templates/extra/showcase/samples/waveform-lab.jpg", "Waveform lab", "Every waveform style on one page" -->
 so does a clip from somewhere else.
-<-- showcase: video, "~/VideoContent/projects/kit-sampler/broll/kit_B06_broll-5f0166c1.mp4", "Word board", "B-roll the kit made from four words" -->
+<-- showcase: video, "~/VideoContent/projects/2026-11-kit-sampler/source/broll/kit_B06_broll-5f0166c1.mp4", "Word board", "B-roll the kit made from four words" -->
 a waveform on its own just shows the sound.
 <-- waveform -->
 <-- play: a short clip, no captions -->

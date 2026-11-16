@@ -283,10 +283,10 @@ seconds: 5
 ```
 > so does a clip from somewhere else.
 ```cue extra
-# was: [CUE · showcase: video, "~/VideoContent/projects/kit-sampler/broll/kit_B06_broll-5f0166c1.mp4", "Word board", "B-roll the kit made from four words"]
+# was: [CUE · showcase: video, "~/VideoContent/projects/2026-11-kit-sampler/source/broll/kit_B06_broll-5f0166c1.mp4", "Word board", "B-roll the kit made from four words"]
 type: showcase
 mode: video
-media: ~/VideoContent/projects/kit-sampler/broll/kit_B06_broll-5f0166c1.mp4
+media: ~/VideoContent/projects/2026-11-kit-sampler/source/broll/kit_B06_broll-5f0166c1.mp4
 label: Word board
 caption: B-roll the kit made from four words
 seconds: 5

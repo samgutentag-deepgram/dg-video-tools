@@ -191,7 +191,7 @@ def _project_toml(plan):
     return
   text = re.sub(r'^id = ".*"', f'id = "{plan["name"]}"', path.read_text(), count=1, flags=re.M)
   if plan.get('parent') and not re.search(r'^parent = ', text, flags=re.M):
-    text = re.sub(r'^(\[project\]\n(?:[^\[].*\n)*)', lambda m: m.group(1) + f'parent = "{plan["parent"]}"\n', text, count=1, flags=re.M)
+    text = re.sub(r'^(id = ".*"\n)', lambda m: m.group(1) + f'parent = "{plan["parent"]}"\n', text, count=1, flags=re.M)
   if '[status]' not in text:
     text = text.rstrip('\n') + '\n' + status
   path.write_text(text)
