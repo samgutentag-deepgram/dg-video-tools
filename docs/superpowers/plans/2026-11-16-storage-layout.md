@@ -66,31 +66,32 @@ Why `voices/` sits in `source/`, though svt made it: TTS output differs from one
 
 ## Project life
 
-```
-svt new ──▶ active ──▶ published ──▶ archived
-             │           │             │
-          projects/   projects/     1 TB drive
-          full        full + .drp   source/ export/
-                                    project.toml .drp
-                                    (no build/, no logs/)
+```mermaid
+flowchart LR
+  new["svt new"] --> active["Active<br/>projects/, full"]
+  active -->|svt publish| published["Published<br/>projects/, full + .drp"]
+  published -->|svt archive| archived["Archived<br/>VideoArchive drive<br/>source/ export/ project.toml .drp<br/>no build/, no logs/"]
 ```
 
 `project.toml` gains a `[status]` table: `state`, `published` (date), `urls` (list), `archived_to` (path on the drive).
 
 ## Archiving
 
-```
-svt archive 2026-11-kit-sampler
- 1 save the .drp from Resolve
- 2 copy source/ export/ project.toml .drp
-     Mac ─────────▶ /Volumes/VideoArchive/svt-archive/
- 3 check every copied file (size + checksum)
- 4 warn: "the drive is the only copy"
- 5 ask: delete the Mac copy? y/n
- 6 record archived_to, rebuild index.html
+```mermaid
+flowchart TD
+  start["svt archive 2026-11-kit-sampler"] --> drp["Save the .drp from Resolve"]
+  drp --> copy["Copy source/ export/ project.toml .drp<br/>to /Volumes/VideoArchive/svt-archive/"]
+  copy --> check{"Every copied file matches?<br/>size + checksum"}
+  check -->|no| stop["Stop. Nothing is deleted"]
+  check -->|yes| warn["Warn: the drive is the only copy"]
+  warn --> ask{"Delete the Mac copy?"}
+  ask -->|no| keep["Keep both copies"]
+  ask -->|yes| del["Delete from the Mac"]
+  keep --> rec["Record archived_to, rebuild index.html"]
+  del --> rec
 ```
 
-Nothing is deleted without Sam's yes at step 5. If the check at step 3 fails, it stops and deletes nothing.
+Nothing is deleted without Sam's yes. If the check fails, it stops and deletes nothing.
 
 ## The index page
 
@@ -137,7 +138,17 @@ Each project's `.gitignore` changes to ignore `build/`, `export/` and `logs/` al
 | `*.log` at the top | each project's `logs/` | |
 | `script.md` and friends | `01-script.md` and so on | renamed in `source/` |
 
-The migration prints every move first. Nothing moves until Sam approves the dry run. After it, `svt clean` on all three big projects frees about 70 GB.
+```mermaid
+flowchart TD
+  run["svt migrate"] --> dry["Dry run: print every move and rename"]
+  dry --> ok{"Sam approves?"}
+  ok -->|no| fix["Change the plan, run the dry run again"]
+  fix --> dry
+  ok -->|yes| apply["svt migrate --apply"]
+  apply --> clean["svt clean on the three big projects<br/>about 70 GB back"]
+```
+
+Nothing moves until Sam approves the dry run.
 
 ## Open questions
 
