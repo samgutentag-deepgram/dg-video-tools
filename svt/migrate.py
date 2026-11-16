@@ -111,6 +111,11 @@ def plan_all(root):
       owner['logs_in'].append(log)
     else:
       unmatched.append(log)
+  names = {p['folder'].name: p['name'] for p in plans}
+  for plan in plans:
+    stem = plan['folder'].name.removesuffix('-vertical')
+    if stem != plan['folder'].name and stem in names:
+      plan['parent'] = names[stem]
   taken = [p for p in plans if p['target'].exists()]
   return plans, unmatched, taken
 
@@ -148,6 +153,8 @@ def report(plans, unmatched, taken):
       lines.append('    new .gitignore, then one commit in the project repo')
     if plan['resolve_old']:
       lines.append(f'    Resolve project "{plan["resolve_old"]}" -> "{plan["name"]}" (svt migrate --rename-resolve)')
+    if plan.get('parent'):
+      lines.append(f'    parent = "{plan["parent"]}" (a vertical video that can reuse its footage)')
     for name in plan['left']:
       lines.append(f'    LEFT AT THE TOP, not a known file: {name}')
     lines.append(f'    build/ will hold {_gb(build)}, which svt clean can free')
@@ -183,6 +190,8 @@ def _project_toml(plan):
                     f'created = {plan["created"]}\nasana_task = ""\n' + status)
     return
   text = re.sub(r'^id = ".*"', f'id = "{plan["name"]}"', path.read_text(), count=1, flags=re.M)
+  if plan.get('parent') and not re.search(r'^parent = ', text, flags=re.M):
+    text = re.sub(r'^(\[project\]\n(?:[^\[].*\n)*)', lambda m: m.group(1) + f'parent = "{plan["parent"]}"\n', text, count=1, flags=re.M)
   if '[status]' not in text:
     text = text.rstrip('\n') + '\n' + status
   path.write_text(text)

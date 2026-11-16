@@ -102,6 +102,7 @@ type = {_toml_str(kind)}  # demo (from a repo) or think (think piece)
 {source_line}
 created = {today.isoformat()}
 asana_task = {_toml_str(asana_task)}  # the advocacy parent task URL
+parent = ""  # for a <name>-vertical project that reuses footage: the parent folder name
 
 [audience]
 # North Stars:
