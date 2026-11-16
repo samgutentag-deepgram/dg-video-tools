@@ -239,23 +239,64 @@ def apply(plan):
   return target
 
 
+def new_place(path, old_root, new_root):
+  """Where a file from an old project folder is now, by the same moves the migration made."""
+  path = str(path)
+  if not path.startswith(old_root + '/'):
+    return None
+  rest = path[len(old_root) + 1:]
+  for old in sorted(MOVES, key=len, reverse=True):
+    if rest == old or rest.startswith(old + '/'):
+      return f'{new_root}/{MOVES[old]}{rest[len(old):]}'
+  return f'{new_root}/{rest}'
+
+
+def _clips(folder):
+  for clip in folder.GetClipList() or []:
+    yield clip
+  for sub in folder.GetSubFolderList() or []:
+    yield from _clips(sub)
+
+
+def relink(project, old_root, new_root):
+  """Point each media pool clip that lived in the old folder at its new place. Returns
+  (relinked, missing)."""
+  relinked, missing = 0, []
+  for clip in _clips(project.GetMediaPool().GetRootFolder()):
+    target = new_place(clip.GetClipProperty('File Path'), old_root, new_root)
+    if not target:
+      continue
+    if pathlib.Path(target).is_file() and clip.ReplaceClip(target):
+      relinked += 1
+    else:
+      missing.append(target)
+  return relinked, missing
+
+
 def rename_resolve(root):
   """Rename each migrated project's Resolve project from the old `svt <id> <slug>` name to its
-  folder name. Resolve must be open. Returns [(old, new, what happened)]."""
+  folder name, and relink its media to the new folders. Resolve must be open.
+  Returns [(old, new, what happened)]."""
   from . import resolve_build as rb
   manager = rb.connect().GetProjectManager()
+  root = pathlib.Path(root).expanduser().resolve()
   done = []
-  for folder in sorted(pathlib.Path(root).expanduser().iterdir()):
+  for folder in sorted(root.iterdir()):
     shotlist = folder / 'source' / '02-shotlist.toml'
     if not shotlist.is_file():
       continue
     video = tomllib.loads(shotlist.read_text()).get('video', {})
     old, new = f'svt {video.get("id")} {video.get("slug")}', folder.name
-    project = manager.LoadProject(old)
+    project = manager.LoadProject(old) or manager.LoadProject(new)
     if not project:
       done.append((old, new, 'not in Resolve, skipped'))
       continue
-    ok = project.SetName(new)
+    old_root = str(root / re.sub(r'^\d{4}-\d{2}-', '', folder.name))
+    relinked, missing = relink(project, old_root, str(folder))
+    renamed = project.GetName() == new or project.SetName(new)
     manager.SaveProject()
-    done.append((old, new, 'renamed' if ok else 'Resolve refused the rename'))
+    what = ('renamed' if renamed else 'Resolve refused the rename') + f', {relinked} clips relinked'
+    if missing:
+      what += f', {len(missing)} not found (first: {missing[0]})'
+    done.append((old, new, what))
   return done
