@@ -22,6 +22,9 @@ Sam records dozens of videos a month. Any project must be easy to find by hand i
 | Index page | `svt index` writes `projects/index.html`. Sam reviews it and bookmarks it in Chrome |
 | Resolve | Resolve project name equals the folder name. A `.drp` export is saved into the folder on publish and on archive |
 | Logs | Inside each project, in `logs/` |
+| Shorts of everything | `everything-vertical` folds into `2026-11-everything` as its shorts |
+| Archived list | `projects/archived.toml` lists every archived project and where it is, so the index works with the drive unplugged |
+| Archive drive | Formatted APFS (encrypted), named `VideoArchive`. Archive root `/Volumes/VideoArchive/svt-archive/`, set by `$SVT_ARCHIVE`. Flat date-prefixed folders, same as `projects/` |
 | File numbers | Files Sam edits by hand get a two-digit, zero-indexed prefix in workflow order: `00-brain-dump.md`, `01-script.md`, `02-shotlist.toml`, `03-shorts.toml`. Files svt writes stay unnumbered. A demo has no brain dump and simply starts at `01` |
 
 ## The folder layout
@@ -80,7 +83,7 @@ svt new ──▶ active ──▶ published ──▶ archived
 svt archive 2026-11-kit-sampler
  1 save the .drp from Resolve
  2 copy source/ export/ project.toml .drp
-     Mac ─────────▶ /Volumes/<drive>/svt-archive/
+     Mac ─────────▶ /Volumes/VideoArchive/svt-archive/
  3 check every copied file (size + checksum)
  4 warn: "the drive is the only copy"
  5 ask: delete the Mac copy? y/n
@@ -104,7 +107,7 @@ Nothing is deleted without Sam's yes at step 5. If the check at step 3 fails, it
 └──────────────────────────────────┘
 ```
 
-Links open the folder or file in Finder. Archived rows read from a small list kept on the Mac (see open question SL11), so they still appear when the drive is unplugged.
+Links open the folder or file in Finder. Archived rows read from `projects/archived.toml`, so they still appear when the drive is unplugged.
 
 ## Commands
 
@@ -129,7 +132,7 @@ Each project's `.gitignore` changes to ignore `build/`, `export/` and `logs/` al
 |---|---|---|
 | kit-sampler (43 GB) | 2026-11-kit-sampler | `graphics/` (41 GB) goes to `build/` |
 | everything (25 GB) | 2026-11-everything | |
-| everything-vertical (12 GB) | inside 2026-11-everything as its shorts? | SL10 |
+| everything-vertical (12 GB) | inside 2026-11-everything as its shorts | its extra takes go to `source/takes/shorts/` |
 | jev, jev2, tts01, tts02 | dated from the folder's creation time | no `project.toml` yet; one is written |
 | `*.log` at the top | each project's `logs/` | |
 | `script.md` and friends | `01-script.md` and so on | renamed in `source/` |
@@ -138,9 +141,7 @@ The migration prints every move first. Nothing moves until Sam approves the dry 
 
 ## Open questions
 
-- **SL10** Merge `everything-vertical` into `2026-11-everything` as its shorts, or keep it as its own project?
-- **SL11** Where the list of archived projects lives so the index works with the drive unplugged: a file `projects/archived.toml`, or a small placeholder folder per archived project?
-- **SL12** The archive drive's name and folder, for example `/Volumes/<drive>/svt-archive/`. The drive isn't plugged in now.
+None. Waiting on Sam's approval of the plan.
 
 ## Order of work, after approval
 
@@ -148,4 +149,4 @@ The migration prints every move first. Nothing moves until Sam approves the dry 
 2. `svt new` in the new layout.
 3. `svt migrate`: dry run, Sam reviews, then apply.
 4. `svt index`, then `svt clean`.
-5. `svt publish` and `svt archive` (needs the drive).
+5. `svt publish`, then `svt archive`. `svt archive` is built and tested against a folder on the Mac; it runs for real once the drive arrives.
