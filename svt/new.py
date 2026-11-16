@@ -1,10 +1,16 @@
-"""svt new: start a video project folder (pipeline step 3, decisions D8, D16, D38)."""
+"""svt new: start a video project folder (pipeline step 3, decisions D8, D16, D38).
+
+A new project is <yyyy-mm>-<id>/ with source/, build/, export/ and logs/ (storage layout plan,
+docs/superpowers/plans/2026-11-16-storage-layout.md). The month is the one it was created in,
+and the name never changes after that."""
 import datetime
 import os
 import pathlib
 import re
 import subprocess
 import sys
+
+from . import paths
 
 DEFAULT_ROOT = pathlib.Path(os.environ.get('SVT_PROJECTS', '~/VideoContent/projects')).expanduser()
 
@@ -23,7 +29,11 @@ SUGGESTED = {
 }
 
 GITIGNORE = """\
-# Media stays out of git (D16). The script, shot list, shorts.toml and notes are tracked.
+# Media stays out of git (D16). The script, shot list, shorts and takes files and notes are
+# tracked. build/ is made again by svt, export/ holds the finals, logs/ is chatter.
+build/
+export/
+logs/
 *.mov
 *.mp4
 *.m4v
@@ -40,12 +50,6 @@ GITIGNORE = """\
 *.webp
 *.srt
 *.drp
-placeholders/
-ingest/
-music/
-shorts/
-broll/
-export/
 .DS_Store
 """
 
@@ -68,6 +72,8 @@ Everything about the idea, in any order. Claude drafts the script from this file
 """
 
 ID_PATTERN = re.compile(r'^[a-z0-9][a-z0-9-]*$')
+DATED = re.compile(r'^\d{4}-\d{2}-')
+LAYOUT_DIRS = ('source/takes', 'build', 'export', 'logs')
 
 
 def _check_choice(value, allowed, what):
@@ -104,6 +110,12 @@ north_star = {_toml_str(north_star)}
 # Archetypes: {', '.join(ARCHETYPES)}
 archetype_long = {_toml_str(archetype_long)}
 archetype_shorts = {_toml_str(archetype_shorts)}
+
+[status]
+state = "active"  # active, published or archived (svt publish and svt archive change it)
+published = ""  # the date it went out
+urls = []  # where it was published
+archived_to = ""  # the folder on the archive drive
 """
 
 
@@ -117,11 +129,26 @@ def _git(folder, *args):
   return subprocess.run(['git', '-C', str(folder), *args], capture_output=True, text=True)
 
 
+def folder_for(project_id, root, today):
+  """Where a new project goes: <root>/<yyyy-mm>-<id>, with -2, -3 ... when that is taken.
+  An older undated folder named <id> without a project.toml is adopted where it is."""
+  undated = root / project_id
+  if undated.is_dir() and not (undated / 'project.toml').exists():
+    return undated
+  name = project_id if DATED.match(project_id) else f'{today:%Y-%m}-{project_id}'
+  folder, n = root / name, 1
+  while folder.exists():
+    n += 1
+    folder = root / f'{name}-{n}'
+  return folder
+
+
 def create(project_id, *, repo=None, think=False, title=None, north_star=None, archetype_long=None,
            archetype_shorts=None, asana_task='', root=None, today=None, ask=None):
-  """Make <root>/<id>/ with project.toml, .gitignore, brain-dump.md for a think piece, and a git
-  repo with one commit. An existing folder without project.toml is adopted: nothing in it is
-  touched or committed except the files this writes. Returns the folder."""
+  """Make <root>/<yyyy-mm>-<id>/ in the new layout with project.toml, .gitignore,
+  source/00-brain-dump.md for a think piece, and a git repo with one commit. An older undated
+  folder <id>/ without project.toml is adopted: nothing in it is touched or committed except
+  the files this writes. Returns the folder."""
   if not ID_PATTERN.match(project_id):
     raise SystemExit(f'Project id "{project_id}" must be lowercase letters, digits and dashes, like tts03.')
   if repo and think:
@@ -151,11 +178,13 @@ def create(project_id, *, repo=None, think=False, title=None, north_star=None, a
   title = title or project_id
   today = today or datetime.date.today()
 
-  folder = pathlib.Path(root or DEFAULT_ROOT).expanduser() / project_id
-  if (folder / 'project.toml').exists():
-    raise SystemExit(f'{folder / "project.toml"} exists. Edit it instead.')
+  folder = folder_for(project_id, pathlib.Path(root or DEFAULT_ROOT).expanduser(), today)
   adopting = folder.exists()
-  folder.mkdir(parents=True, exist_ok=True)
+  if not adopting:
+    for name in LAYOUT_DIRS:
+      (folder / name).mkdir(parents=True, exist_ok=True)
+  project_id = folder.name
+  project = paths.Project(folder)
 
   written = ['project.toml']
   (folder / 'project.toml').write_text(project_toml(
@@ -163,9 +192,9 @@ def create(project_id, *, repo=None, think=False, title=None, north_star=None, a
   if not (folder / '.gitignore').exists():
     (folder / '.gitignore').write_text(GITIGNORE)
     written.append('.gitignore')
-  if think and not (folder / 'brain-dump.md').exists():
-    (folder / 'brain-dump.md').write_text(BRAIN_DUMP.format(title=title))
-    written.append('brain-dump.md')
+  if think and not project.brain_dump.exists():
+    project.brain_dump.write_text(BRAIN_DUMP.format(title=title))
+    written.append(project.rel(project.brain_dump))
 
   if not (folder / '.git').exists():
     result = _git(folder, 'init', '-q', '-b', 'main')

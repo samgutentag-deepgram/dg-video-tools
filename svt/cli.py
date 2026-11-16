@@ -1,6 +1,6 @@
 """svt: script in, placeholder template in Resolve out, real takes swapped in later.
 
-  svt new      ID [--repo PATH | --think]        start ~/VideoContent/projects/ID: project.toml, git, .gitignore
+  svt new      ID [--repo PATH | --think]        start projects/<yyyy-mm>-ID: source/ build/ export/, git
   svt plan     SCRIPT.md  [-o shotlist.toml]     draft a shot list from a script
   svt render   SHOTLIST   [--no-tts]             cards + scratch read -> one .mov per section per angle
   svt build    SHOTLIST   [--fresh]              Resolve project, bins, 16x9 and 9x16 placeholder timelines
