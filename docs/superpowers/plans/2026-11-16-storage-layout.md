@@ -1,0 +1,147 @@
+# Storage layout for many projects
+
+Plan, 2026-11-16. Status: **draft, for review with Sam.** Nothing below is built yet.
+
+## Goal
+
+Sam records dozens of videos a month. Any project must be easy to find by hand in Finder, open in Resolve, and re-render, without asking Claude where the files are. One index page lists every project, including the archived ones.
+
+## Decisions already made (2026-11-15)
+
+| Topic | Decision |
+|---|---|
+| Split | Each project splits into `source/` (keep), `build/` (svt can rebuild it) and `export/` (finals, kept) |
+| Folder name | Flat, date prefix from the **creation** month: `2026-11-kit-sampler`. Never renamed |
+| Title changes | The folder keeps its name; the index page shows the current title |
+| Same name twice | The second one gets `-2`: `2026-11-demo-2` |
+| Allowed characters | Whatever Resolve accepts in a project name; svt uses lowercase letters, digits and hyphens |
+| Shorts | Live inside the parent video's folder. Shorts are mostly cut from the long video, plus some extra takes |
+| Status | active, published, archived |
+| Archive | Copy to the 1 TB drive, check every file, ask Sam, only then delete from the Mac |
+| Backup warning | `svt archive` warns that the drive holds the only copy, until a backup exists |
+| Index page | `svt index` writes `projects/index.html`. Sam reviews it and bookmarks it in Chrome |
+| Resolve | Resolve project name equals the folder name. A `.drp` export is saved into the folder on publish and on archive |
+| Logs | Inside each project, in `logs/` |
+
+## The folder layout
+
+```
+projects/                       $SVT_PROJECTS (one setting)
+├─ index.html                   svt index
+├─ 2026-11-kit-sampler/
+│  ├─ project.toml              id, title, status, dates, URLs
+│  ├─ 2026-11-kit-sampler.drp   saved on publish / archive
+│  ├─ source/                   KEEP. Back this up.
+│  │  ├─ script.md
+│  │  ├─ brain-dump.md
+│  │  ├─ shotlist.toml
+│  │  ├─ shorts.toml
+│  │  ├─ music-used.json
+│  │  ├─ takes/
+│  │  │  └─ shorts/             extra takes for shorts only
+│  │  ├─ screen/                screen recordings
+│  │  ├─ broll/                 chosen B-roll
+│  │  ├─ music/                 chosen music
+│  │  └─ voices/                chosen TTS takes
+│  ├─ build/                    svt clean deletes this
+│  │  ├─ graphics/
+│  │  ├─ ingest/
+│  │  ├─ placeholders/
+│  │  └─ shorts/                rendered short overlays
+│  ├─ export/                   finals, kept
+│  │  ├─ 2026-11-kit-sampler.mp4
+│  │  └─ shorts/
+│  │     └─ 01-hook.mp4
+│  └─ logs/
+└─ 2026-11-everything/
+```
+
+Why `voices/` sits in `source/`, though svt made it: TTS output differs from one call to the next, so the take Sam approved is a choice, not something svt can rebuild identically.
+
+## Project life
+
+```
+svt new ──▶ active ──▶ published ──▶ archived
+             │           │             │
+          projects/   projects/     1 TB drive
+          full        full + .drp   source/ export/
+                                    project.toml .drp
+                                    (no build/, no logs/)
+```
+
+`project.toml` gains a `[status]` table: `state`, `published` (date), `urls` (list), `archived_to` (path on the drive).
+
+## Archiving
+
+```
+svt archive 2026-11-kit-sampler
+ 1 save the .drp from Resolve
+ 2 copy source/ export/ project.toml .drp
+     Mac ─────────▶ /Volumes/<drive>/svt-archive/
+ 3 check every copied file (size + checksum)
+ 4 warn: "the drive is the only copy"
+ 5 ask: delete the Mac copy? y/n
+ 6 record archived_to, rebuild index.html
+```
+
+Nothing is deleted without Sam's yes at step 5. If the check at step 3 fails, it stops and deletes nothing.
+
+## The index page
+
+```
+┌ projects/index.html ─────────────┐
+│ Active                           │
+│ 2026-11-tts03  Voice demo   2 GB │
+│   script · Resolve: name · logs  │
+│ Published                        │
+│ 2026-11-kit-sampler  Kit  1.4 GB │
+│   export · youtube.com/…         │
+│ Archived (drive offline)         │
+│ 2026-10-jev   …                  │
+└──────────────────────────────────┘
+```
+
+Links open the folder or file in Finder. Archived rows read from a small list kept on the Mac (see open question SL11), so they still appear when the drive is unplugged.
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `svt new <name>` | Creates `<yyyy-mm>-<name>/` in the new layout, adds `-2` if taken |
+| `svt index` | Rebuilds `projects/index.html`. Also runs after new, publish and archive |
+| `svt clean <id>` | Shows the size of `build/`, asks, deletes it |
+| `svt publish <id> <url>` | Sets status, adds the URL, saves the `.drp` |
+| `svt archive <id>` | The flow above |
+| `svt migrate` | Moves the old projects. Dry run unless `--apply` |
+
+## Code changes
+
+Folder names are spelled out across about 15 modules today (`'graphics'`, `'ingest'`, `'shorts'` and so on). One new module, `svt/paths.py`, owns every path in a project, and every module asks it instead. Then the layout lives in one place.
+
+Each project's `.gitignore` changes to ignore `build/`, `export/` and `logs/` along with media, as it does now.
+
+## Migration of the existing projects
+
+| Today | Becomes | Note |
+|---|---|---|
+| kit-sampler (43 GB) | 2026-11-kit-sampler | `graphics/` (41 GB) goes to `build/` |
+| everything (25 GB) | 2026-11-everything | |
+| everything-vertical (12 GB) | inside 2026-11-everything as its shorts? | SL10 |
+| jev, jev2, tts01, tts02 | dated from the folder's creation time | no `project.toml` yet; one is written |
+| `*.log` at the top | each project's `logs/` | |
+
+The migration prints every move first. Nothing moves until Sam approves the dry run. After it, `svt clean` on all three big projects frees about 70 GB.
+
+## Open questions
+
+- **SL10** Merge `everything-vertical` into `2026-11-everything` as its shorts, or keep it as its own project?
+- **SL11** Where the list of archived projects lives so the index works with the drive unplugged: a file `projects/archived.toml`, or a small placeholder folder per archived project?
+- **SL12** The archive drive's name and folder, for example `/Volumes/<drive>/svt-archive/`. The drive isn't plugged in now.
+
+## Order of work, after approval
+
+1. `svt/paths.py`, with every module moved over to it. Tests run after this multi-file change.
+2. `svt new` in the new layout.
+3. `svt migrate`: dry run, Sam reviews, then apply.
+4. `svt index`, then `svt clean`.
+5. `svt publish` and `svt archive` (needs the drive).

@@ -10,3 +10,6 @@ brand/official/
 
 # per-template links to outside media (render.py link_media)
 motion/templates/*/*/media/
+
+# spec/plan review copies are rendered from the .md
+docs/superpowers/**/*.html
