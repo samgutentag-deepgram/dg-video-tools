@@ -38,7 +38,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from .config import BRAND_DIR, color
 from .layout import frame_item
-from . import look, popover
+from . import look, paths, popover
 from .media import run
 
 TARGET = (20.0, 45.0)   # overridden by brand.toml [shorts]
@@ -652,5 +652,5 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
   from . import music
   stretches = music.stretches_from([s['audio'] for s in shots if s.get('audio')], fps)
   music.add_bed(rb, project, timeline, 0, pos, fps, short.get('music', 'default'), stretches,
-                out_dir.parent, brand)
+                paths.find_root(out_dir) or out_dir.parent, brand)
   return name, duration, len(short['piece'])

@@ -32,7 +32,7 @@ import pathlib
 
 from PIL import Image
 
-from . import look, shotlist
+from . import look, paths, shotlist
 from .popover import MOTION_DIR, hyperframes
 
 IMAGE_TYPES = {'.png', '.jpg', '.jpeg', '.webp'}
@@ -51,7 +51,7 @@ def words_for(data, beat):
 
 
 def images_for(project_dir, beat):
-  folder = pathlib.Path(project_dir) / 'broll' / 'images' / beat['id']
+  folder = paths.Project(project_dir).broll / 'images' / beat['id']
   if not folder.is_dir():
     return []
   paths = sorted(p for p in folder.iterdir() if p.suffix.lower() in IMAGE_TYPES)[:3]
@@ -81,7 +81,7 @@ def render(data, beat, brand, index, project_dir):
                'seed': int(spec.get('seed', sum(map(ord, beat['id']))))}
   source = (MOTION_DIR / 'collage' / 'index.html').read_text()
   key = hashlib.sha1(json.dumps([variables, source], sort_keys=True).encode()).hexdigest()[:8]
-  out_dir = pathlib.Path(project_dir) / 'broll'
+  out_dir = paths.Project(project_dir).broll
   out_dir.mkdir(parents=True, exist_ok=True)
   out = out_dir / f'{shotlist.stem(data, beat, "broll")}-{key}.mp4'
   if out.is_file():

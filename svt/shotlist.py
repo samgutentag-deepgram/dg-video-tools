@@ -9,7 +9,7 @@ import pathlib
 import re
 import tomllib
 
-from . import script
+from . import paths, script
 
 # Angles are named with words. The name is in every file name, track, bin and card.
 KNOWN_ANGLES = {
@@ -48,7 +48,15 @@ def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, ang
   folder = script_path.parent.name
   video_id = video_id or (folder.split('-', 1)[0] if folder[:2].isdigit() else '00')
   slug = _slug(title)
-  out_dir = out_dir or str(script_path.parent / 'placeholders')
+  root = paths.find_root(script_path.parent)
+  project = paths.Project(root) if root else None
+  if project:
+    # inside a project, paths are written relative to the project folder
+    out_dir = project.rel(out_dir or project.placeholders)
+    script_ref = project.rel(script_path)
+  else:
+    out_dir = out_dir or str(script_path.parent / 'placeholders')
+    script_ref = str(script_path)
   letters = angles or list(DEFAULT_ANGLES)
   unknown = [a for a in letters if a not in KNOWN_ANGLES]
   if unknown:
@@ -62,7 +70,7 @@ def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, ang
     f'id = {_q(video_id)}',
     f'slug = {_q(slug)}',
     f'title = {_q(title)}',
-    f'script = {_q(str(script_path))}',
+    f'script = {_q(script_ref)}',
     f'out = {_q(out_dir)}',
     '# words the transcriber should spell exactly: product and people names',
     'keyterms = ["Deepgram"]',
@@ -122,11 +130,16 @@ def load(path):
   with open(path, 'rb') as f:
     data = tomllib.load(f)
   data['_path'] = path
+  # relative paths in the shot list are inside the project folder; a shot list outside any
+  # project (no project.toml above it) keeps them relative to itself, as before
+  root = paths.find_root(path.parent)
+  base = root or path.parent
   video = data['video']
-  video['out'] = str((path.parent / video['out']).resolve())
+  video['out'] = str((base / video['out']).resolve())
   for key in ('opener', 'closer'):
     value = data.get('bumpers', {}).get(key) or ''
-    data.setdefault('bumpers', {})[key] = str((path.parent / value).resolve()) if value else ''
+    data.setdefault('bumpers', {})[key] = str((base / value).resolve()) if value else ''
+  data['_project'] = paths.Project(root or pathlib.Path(video['out']).parent)
   for name, angle in data['angles'].items():
     angle.setdefault('role', ROLES.get(name, 'screen') or 'none')
   for beat in data.get('beat', []):

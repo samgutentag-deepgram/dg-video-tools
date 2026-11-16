@@ -28,12 +28,16 @@ import pathlib
 import shutil
 import sys
 
-from . import shotlist
+from . import paths, shotlist
 from .config import load_brand
 
 
 def _project_name(data, override):
-  return override or f'svt {data["video"]["id"]} {data["video"]["slug"]}'
+  """The Resolve project: named after the folder in the new layout, the old pattern before it."""
+  project = paths.of(data)
+  if override:
+    return override
+  return project.name if project.new else f'svt {data["video"]["id"]} {data["video"]["slug"]}'
 
 
 def _manifest(data):
@@ -44,7 +48,7 @@ def _manifest(data):
 
 
 def _default_takes_file(data):
-  path = pathlib.Path(data['video']['out']).parent / 'ingest' / 'takes.toml'
+  path = paths.of(data).takes_file
   return path if path.is_file() else None
 
 
@@ -73,7 +77,10 @@ def cmd_plan(args):
   text = shotlist.plan(args.script, video_id=args.id, out_dir=args.out,
                        opener=args.opener, closer=args.closer,
                        angles=args.angles.split(',') if args.angles else None)
-  target = pathlib.Path(args.output or pathlib.Path(args.script).with_name('shotlist.toml'))
+  script_path = pathlib.Path(args.script).resolve()
+  root = paths.find_root(script_path.parent)
+  default = paths.Project(root).shotlist if root else script_path.with_name('shotlist.toml')
+  target = pathlib.Path(args.output or default)
   if target.exists() and not args.force:
     raise SystemExit(f'{target} exists. Edit it, or pass --force to overwrite.')
   target.write_text(text)
@@ -106,7 +113,7 @@ def _music_16x9(rb, project, brand, data, plan, fps, wanted):
   start, end = plan['span']
   stretches = music.stretches_from([b['clips'].get(b['audio_angle'], []) for b in plan['beats']], fps)
   used = music.add_bed(rb, project, plan['landscape'], start, end - start, fps, wanted, stretches,
-                       pathlib.Path(data['video']['out']).parent, brand)
+                       paths.of(data).root, brand)
   if used:
     print(f'  music: {used["file"]} at {used["music_lufs"]} LUFS under a {used["voice_lufs"]} LUFS voice'
           + ('' if used['url'] else '  (no Pixabay URL in music.toml yet)'))
@@ -162,8 +169,8 @@ def _graphics(rb, project, data, plan, fps):
   """Render each cue's template and import it, so the build lays it over the picture."""
   from . import graphics
   from .tighten import plays_of
-  project_dir = pathlib.Path(data['video']['out']).parent
-  out_dir = project_dir / 'graphics'
+  project_dir = paths.of(data).root
+  out_dir = paths.of(data).graphics
   jobs, fresh, skipped = graphics.render_all(plan, data['video'], out_dir, fps, plays=plays_of(data, project_dir),
                                              source_at=_source_at(rb, fps))
   print(f'  graphics: {len(jobs)} placed ({fresh} rendered, {len(jobs) - fresh} cached) in {out_dir}')
@@ -307,7 +314,7 @@ def _short_graphics(rb, project, data, plan, short, transcripts, fps, name, proj
                   if project.GetTimelineByIndex(i).GetName() == name)
   project.SetCurrentTimeline(timeline)
   spans, length = sg.piece_spans(short, plan, transcripts, fps, resolve_piece)
-  out_dir = project_dir / 'graphics'
+  out_dir = paths.Project(project_dir).graphics
   out_dir.mkdir(parents=True, exist_ok=True)
   cards, clips, skipped = sg.add_to_short(rb, project, timeline, short, plan, spans, length, data['video'], fps,
                                           plays_of(data, project_dir), _source_at(rb, fps), out_dir,
@@ -323,8 +330,9 @@ def cmd_shorts(args):
   from .assemble import build_plan
   brand = load_brand()
   data = shotlist.load(args.shotlist)
-  project_dir = pathlib.Path(data['video']['out']).parent
-  shorts_file = pathlib.Path(args.shorts_file or project_dir / 'shorts.toml')
+  project = paths.of(data)
+  project_dir = project.root
+  shorts_file = pathlib.Path(args.shorts_file or project.shorts_file)
   if not shorts_file.is_file():
     raise SystemExit(f'No {shorts_file}. Write one (see svt/shorts.py for the format).')
   wanted = sh.load(shorts_file)
@@ -337,13 +345,13 @@ def cmd_shorts(args):
   fps = rb.fps_fraction(brand['formats']['vertical']['fps'])
   plan, _ = build_plan(rb, project, data, _manifest(data), takes, fps, trim=True,
                        handle=brand['audio']['handle_seconds'])
-  transcripts = sh.Transcripts(project_dir / 'ingest', env_files=args.env or [],
+  transcripts = sh.Transcripts(project.ingest, env_files=args.env or [],
                                keyterms=data['video'].get('keyterms', []))
   low, high = 20.0, float(brand['shorts']['hard_max_seconds'])
   first = None
   for short in wanted:
     name, seconds, count = sh.build_short(rb, project, brand, data, plan, short, transcripts, fps,
-                                          project_dir / 'shorts', args.replace)
+                                          project.shorts_build, args.replace)
     first = first or name
     if args.graphics:
       _short_graphics(rb, project, data, plan, short, transcripts, fps, name, project_dir)
@@ -358,7 +366,7 @@ def cmd_shorts(args):
 def cmd_tighten(args):
   from .tighten import tighten
   data = shotlist.load(args.shotlist)
-  path = pathlib.Path(args.takes_file or pathlib.Path(data['video']['out']).parent / 'ingest' / 'takes.toml')
+  path = pathlib.Path(args.takes_file or paths.of(data).takes_file)
   if not path.is_file():
     raise SystemExit(f'No {path}: run svt ingest first.')
   for beat, before, after in tighten(data, path, vertical=args.vertical):
@@ -372,7 +380,7 @@ def cmd_voices(args):
   from .tighten import plays_of
   data = shotlist.load(args.shotlist)
   tools = pathlib.Path(__file__).resolve().parent.parent / 'motion' / 'waveform' / 'tools'
-  for text, clip in plays_of(data, pathlib.Path(data['video']['out']).parent).items():
+  for text, clip in plays_of(data, paths.of(data).root).items():
     if not clip.is_file():
       raise SystemExit(f'[plays] "{text}": no file {clip}')
     peaks, words = clip.with_suffix('.json'), clip.with_suffix('.transcript.json')
@@ -394,7 +402,7 @@ def cmd_collage(args):
   from . import collage
   brand = load_brand()
   data = shotlist.load(args.shotlist)
-  project_dir = pathlib.Path(data['video']['out']).parent
+  project_dir = paths.of(data).root
   wanted = args.sections.split(',') if args.sections else None
   beats = [b for b in data['beat'] if (b['id'] in wanted if wanted else 'broll' in b['angles'])]
   if not beats:
@@ -403,7 +411,7 @@ def cmd_collage(args):
     out, variables, fresh = collage.render(data, beat, brand, index, project_dir)
     words = ' / '.join(variables['words'].split('\n'))
     print(f'  {beat["id"]}: {"wrote" if fresh else "have"} {out.name}  [{words}]')
-  print(f'Put them on the broll angle: svt assemble {args.shotlist} --takes {project_dir / "broll"}')
+  print(f'Put them on the broll angle: svt assemble {args.shotlist} --takes {paths.of(data).broll}')
 
 
 def cmd_site(args):
@@ -415,9 +423,9 @@ def cmd_site(args):
 def cmd_sheet(args):
   from . import sheet
   data = shotlist.load(args.shotlist)
-  project_dir = pathlib.Path(data['video']['out']).parent
-  out = pathlib.Path(args.output or project_dir / 'shoot-sheet.html')
-  notes = pathlib.Path(args.notes or project_dir / 'sheet-notes.md')
+  project = paths.of(data)
+  out = pathlib.Path(args.output or project.sheet)
+  notes = pathlib.Path(args.notes or project.sheet_notes)
   sheet.write(data, out, notes if notes.is_file() else None)
   print(f'wrote {out}' + ('' if notes.is_file() else f'  (no {notes.name}: add one for this video\'s own notes)'))
 
@@ -428,8 +436,7 @@ def cmd_transcript(args):
   takes, _ = _gather_takes(data, args)
   if args.shorts:
     from . import shorts as sh
-    project_dir = pathlib.Path(data['video']['out']).parent
-    print(transcript.shorts_text(data, takes, sh.load(args.shorts_file or project_dir / 'shorts.toml')))
+    print(transcript.shorts_text(data, takes, sh.load(args.shorts_file or paths.of(data).shorts_file)))
   else:
     print(transcript.long_form(data, takes))
 
@@ -446,9 +453,17 @@ def cmd_status(args):
 
 
 def cmd_ingest(args):
-  from .ingest import ingest
+  from .ingest import bring_in_recordings, ingest
   data = shotlist.load(args.shotlist)
-  work = pathlib.Path(args.work or pathlib.Path(data['video']['out']).parent / 'ingest')
+  project = paths.of(data)
+  work = pathlib.Path(args.work or project.ingest)
+  clips = pathlib.Path(args.clips).expanduser().resolve()
+  if clips == project.takes.resolve():
+    for source, dest in bring_in_recordings(clips):
+      print(f'  moved {source} into the project as {project.rel(dest)}')
+  elif project.root not in clips.parents:
+    print(f'  note: {clips} is outside the project. Link the recordings into {project.rel(project.takes)}/ '
+          'and ingest that folder, so the project holds its own footage.')
   print(f'ingesting {args.clips}')
   ingest(args.clips, data, work, env_files=args.env or [])
 
@@ -458,7 +473,7 @@ def cmd_cutout(args):
   import tempfile
   from .media import run, VIDEO_EXTS
   data = shotlist.load(args.shotlist)
-  out = pathlib.Path(data['video']['out']).parent / 'photo.png'
+  out = paths.of(data).photo
   source = pathlib.Path(args.source).expanduser()
   if not source.is_file():
     raise SystemExit(f'no file at {source}')
@@ -507,7 +522,7 @@ def cmd_render_out(args):
   from .master import master
   data = shotlist.load(args.shotlist)
   slug = data['video']['slug']
-  export = pathlib.Path(data['video']['out']).parent / 'export'
+  export = paths.of(data).export
   export.mkdir(parents=True, exist_ok=True)
   name = _project_name(data, args.project)
   project = rb.connect().GetProjectManager().LoadProject(name)

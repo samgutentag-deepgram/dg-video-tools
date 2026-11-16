@@ -6,11 +6,12 @@ checked for flow before Resolve is touched. ` / ` marks a jump cut inside a sect
 import json
 import pathlib
 
+from . import paths
 from . import shorts as sh
 
 
 def _words_by_path(data):
-  path = pathlib.Path(data['video']['out']).parent / 'ingest' / 'clips.json'
+  path = paths.of(data).ingest / 'clips.json'
   if not path.is_file():
     return {}
   return {c['path']: c['words'] for c in json.loads(path.read_text())}

@@ -20,6 +20,7 @@ import re
 import subprocess
 import tomllib
 
+from . import paths
 from .graphics import hold_seconds, time_cues
 
 PLAIN = 0.8      # a pause with nothing in it
@@ -113,10 +114,14 @@ def freeze(source, at, seconds, out_dir):
 def tighten(data, takes_path, vertical=False):
   """Rewrite takes.toml with each section's pauses cut down. Returns [(beat, before s, after s)]."""
   takes_path = pathlib.Path(takes_path)
-  project_dir = pathlib.Path(data['video']['out']).parent
+  project = paths.of(data)
+  project_dir = project.root
   raw = tomllib.loads(takes_path.read_text())
   clips = raw.get('clips', {})
-  heard = {c['path']: c['words'] for c in json.loads((takes_path.parent / 'clips.json').read_text())}
+  for clip in clips.values():
+    if 'file' in clip:
+      clip['file'] = str(project.resolve(clip['file']))
+  heard = {c['path']: c['words'] for c in json.loads((project.ingest / 'clips.json').read_text())}
   plays = plays_of(data, project_dir)
   parts = {b['id']: b.get('part', []) for b in data['beat']}
   report, blocks = [], []
@@ -135,7 +140,7 @@ def tighten(data, takes_path, vertical=False):
     pieces = []
     for piece in segments(words, start, end, [c for c in cues_at if c[1] > 0], after, before):
       if piece[0] == 'hold':
-        path = str(freeze(clip['file'], piece[1], piece[2], takes_path.parent / 'holds'))
+        path = str(freeze(clip['file'], piece[1], piece[2], project.ingest / 'holds'))
         name = next((k for k, c in clips.items() if c['file'] == path), None)
         if name is None:
           name = f'{take["clip"]}h{sum(1 for k in clips if k.startswith(take["clip"] + "h")) + 1}'
@@ -146,6 +151,9 @@ def tighten(data, takes_path, vertical=False):
     blocks.append((take, pieces))
     report.append((take['beat'], end - start, sum(p[1] - p[0] for p in pieces)))
   takes_path.with_suffix('.untightened.toml').write_text(takes_path.read_text())
+  for clip in clips.values():
+    if 'file' in clip:
+      clip['file'] = project.rel(clip['file'])
   takes_path.write_text(_write(raw, blocks))
   return report
 

@@ -1,0 +1,104 @@
+import pathlib
+import tempfile
+import unittest
+
+from svt import paths, shotlist
+from svt.assemble import load_takes_file
+
+SCRIPT = """\
+# A tiny video
+
+## [P] Hello
+Say hello.
+
+## [B] The point
+Make the point.
+"""
+
+
+def project(root, new):
+  root = pathlib.Path(root)
+  (root / 'project.toml').write_text('[project]\nid = "tiny"\n')
+  if new:
+    (root / 'source').mkdir()
+  p = paths.Project(root)
+  p.script.write_text(SCRIPT)
+  return p
+
+
+class LayoutTest(unittest.TestCase):
+  def test_new_layout_puts_files_in_source_and_build(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      p = project(tmp, new=True)
+      self.assertTrue(p.new)
+      self.assertEqual(p.script, p.root / 'source' / '01-script.md')
+      self.assertEqual(p.takes_file, p.root / 'source' / '04-takes.toml')
+      self.assertEqual(p.graphics, p.root / 'build' / 'graphics')
+      self.assertEqual(p.ingest, p.root / 'build' / 'ingest')
+      self.assertEqual(p.export, p.root / 'export')
+
+  def test_old_layout_keeps_files_at_the_top(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      p = project(tmp, new=False)
+      self.assertFalse(p.new)
+      self.assertEqual(p.script, p.root / 'script.md')
+      self.assertEqual(p.takes_file, p.root / 'ingest' / 'takes.toml')
+      self.assertEqual(p.graphics, p.root / 'graphics')
+
+  def test_paths_inside_the_project_are_written_relative(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      p = project(tmp, new=True)
+      self.assertEqual(p.rel(p.takes / 'take 1.mov'), 'source/takes/take 1.mov')
+      self.assertEqual(p.resolve('source/takes/take 1.mov'), p.root / 'source' / 'takes' / 'take 1.mov')
+      self.assertEqual(p.rel('/elsewhere/x.mov'), '/elsewhere/x.mov')
+
+  def test_unknown_name_is_an_error(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      with self.assertRaises(AttributeError):
+        project(tmp, new=True).nonsense
+
+
+class ShotListTest(unittest.TestCase):
+  def test_plan_and_load_in_the_new_layout(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      p = project(tmp, new=True)
+      text = shotlist.plan(p.script)
+      self.assertIn('script = "source/01-script.md"', text)
+      self.assertIn('out = "build/placeholders"', text)
+      p.shotlist.write_text(text)
+      data = shotlist.load(p.shotlist)
+      self.assertEqual(paths.of(data).root, p.root)
+      self.assertEqual(data['video']['out'], str(p.placeholders))
+
+  def test_relative_take_files_resolve_inside_the_project(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      p = project(tmp, new=True)
+      p.shotlist.write_text(shotlist.plan(p.script))
+      data = shotlist.load(p.shotlist)
+      beat = data['beat'][0]['id']
+      angle = data['beat'][0]['primary']
+      p.takes_file.write_text(f'[clips]\nc01 = {{ angle = "{angle}", file = "source/takes/take 1.mov" }}\n\n'
+                              f'[[take]]\nbeat = "{beat}"\nclip = "c01"\nin = 1.0\nout = 2.0\n')
+      takes = load_takes_file(p.takes_file, data)
+      self.assertEqual(takes[(beat, angle)][0]['file'], str(p.root / 'source' / 'takes' / 'take 1.mov'))
+
+
+class BringInTest(unittest.TestCase):
+  def test_a_linked_recording_moves_into_the_project(self):
+    from svt.ingest import bring_in_recordings
+    with tempfile.TemporaryDirectory() as tmp:
+      elgato = pathlib.Path(tmp) / 'Elgato Studio'
+      elgato.mkdir()
+      (elgato / 'rec.mov').write_bytes(b'video')
+      takes = pathlib.Path(tmp) / 'project' / 'source' / 'takes'
+      takes.mkdir(parents=True)
+      (takes / 'take 1.mov').symlink_to(elgato / 'rec.mov')
+      moved = bring_in_recordings(takes)
+      self.assertEqual(len(moved), 1)
+      self.assertFalse((takes / 'take 1.mov').is_symlink())
+      self.assertEqual((takes / 'take 1.mov').read_bytes(), b'video')
+      self.assertFalse((elgato / 'rec.mov').exists())
+
+
+if __name__ == '__main__':
+  unittest.main()

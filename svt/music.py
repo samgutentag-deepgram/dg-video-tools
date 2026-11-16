@@ -16,6 +16,7 @@ import re
 import subprocess
 import tomllib
 
+from . import paths
 from .media import run
 
 LIBRARY = pathlib.Path.home() / 'VideoContent' / 'music' / 'music.toml'
@@ -78,12 +79,13 @@ def render_bed(track, seconds, target_lufs, out_dir, fade_in=1.0, fade_out=2.5):
 
 def record_use(project_dir, timeline, track, bed, voice_lufs, target_lufs):
   """music-used.json in the project: which track went where, with its license record."""
-  path = pathlib.Path(project_dir) / 'music-used.json'
+  project = paths.Project(project_dir)
+  path = project.music_used
   used = json.loads(path.read_text()) if path.is_file() else {}
   used[timeline] = {
     'file': track['file'], 'title': track.get('title', ''), 'artist': track.get('artist', ''),
     'source': 'Pixabay', 'license': 'Pixabay Content License, no attribution required',
-    'url': track.get('url', ''), 'bed': str(bed),
+    'url': track.get('url', ''), 'bed': project.rel(bed),
     'voice_lufs': round(voice_lufs, 1), 'music_lufs': round(target_lufs, 1),
   }
   path.write_text(json.dumps(used, indent=2))
@@ -110,7 +112,7 @@ def add_bed(rb, project, timeline, start, frames, fps, wanted, stretches, projec
   track = pick(load_library(), wanted)
   voice = voice_level(stretches)
   target = voice - float(brand['audio'].get('music_offset_db', 18))
-  bed = render_bed(track, float(frames / fps), target, pathlib.Path(project_dir) / 'music')
+  bed = render_bed(track, float(frames / fps), target, paths.Project(project_dir).music)
   media_pool = project.GetMediaPool()
   clip = rb.import_into(media_pool, rb.folder(media_pool, media_pool.GetRootFolder(), 'Music'), [str(bed)])[str(bed)]
   rb.ensure_tracks(timeline, 'audio', 2, [timeline.GetTrackName('audio', 1) or 'Dialog', 'Music'])

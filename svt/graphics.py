@@ -16,7 +16,7 @@ import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
-from . import cueblock
+from . import cueblock, paths
 from .media import probe
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -133,14 +133,15 @@ def hold_seconds(part, plays, vertical=False):
 def thumbnail_photo(video):
   """The cutout of the presenter for the thumbnail: `photo` under [video] in the shot list
   (relative to the project), else <project>/photo.png, which `svt cutout` writes. '' for none."""
-  project = pathlib.Path(video['out']).parent
+  project_dir = paths.find_root(video['out']) or pathlib.Path(video['out']).parent
+  project = paths.Project(project_dir)
   if video.get('photo'):
     path = pathlib.Path(video['photo']).expanduser()
-    path = path if path.is_absolute() else project / path
+    path = project.resolve(path)
     if not path.is_file():
       raise SystemExit(f'[video] photo: no file at {path}')
     return str(path)
-  default = project / 'photo.png'
+  default = project.photo
   return str(default) if default.is_file() else ''
 
 

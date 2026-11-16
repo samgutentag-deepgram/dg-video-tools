@@ -14,7 +14,7 @@ import pathlib
 import re
 import tomllib
 
-from . import shotlist
+from . import paths, shotlist
 from .media import VIDEO_EXTS, probe, speech_bounds
 
 
@@ -69,8 +69,10 @@ def load_takes_file(path, data):
   section and angle are played in order: jump cuts that leave the flubs out."""
   with open(path, 'rb') as f:
     raw = tomllib.load(f)
-  clips = raw.get('clips', {})
-  words = _clip_words(pathlib.Path(path).parent)
+  project = paths.of(data)
+  clips = {name: {**clip, 'file': str(project.resolve(clip['file']))} if 'file' in clip else clip
+           for name, clip in raw.get('clips', {}).items()}
+  words = _clip_words(project.ingest)
   takes = {}
   beat_ids = {b['id'] for b in data['beat']}
   for take in raw.get('take', []):
@@ -149,7 +151,7 @@ def find_named_takes(data, folder):
 def _mic_tracks(data):
   """The mic track ingest found for each clip, by path."""
   import json
-  path = pathlib.Path(data['video']['out']).parent / 'ingest' / 'clips.json'
+  path = paths.of(data).ingest / 'clips.json'
   if not path.is_file():
     return {}
   return {c['path']: c['mic_track'] for c in json.loads(path.read_text()) if c.get('mic_track') is not None}
@@ -158,7 +160,7 @@ def _mic_tracks(data):
 def _transcripts(data):
   """Each ingested clip's transcript words, by path."""
   import json
-  path = pathlib.Path(data['video']['out']).parent / 'ingest' / 'clips.json'
+  path = paths.of(data).ingest / 'clips.json'
   if not path.is_file():
     return {}
   return {c['path']: c['words'] for c in json.loads(path.read_text()) if c.get('words')}

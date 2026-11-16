@@ -19,7 +19,7 @@ import urllib.request
 
 from PIL import Image, ImageDraw, ImageFont
 
-from . import shotlist
+from . import paths, shotlist
 from .config import BRAND_DIR, deepgram_key
 from .media import VIDEO_EXTS, probe, run
 
@@ -199,6 +199,32 @@ def pause_bounds(words, first, last):
   return round(max(0.0, cut_in), 3), round(cut_out, 3)
 
 
+def bring_in_recordings(folder):
+  """Replace each link in `folder` with the recording it points at, moved into the folder,
+  so the project holds its own footage (storage layout plan). Returns [(from, to)]."""
+  moved = []
+  for link in sorted(pathlib.Path(folder).iterdir()):
+    if not link.is_symlink() or link.suffix.lower() not in VIDEO_EXTS:
+      continue
+    target = link.resolve()
+    if not target.is_file():
+      raise SystemExit(f'{link} points at {target}, which is missing. Fix the link, then ingest again.')
+    link.unlink()
+    try:
+      target.rename(link)
+    except OSError:
+      # another disk: copy, check the size, then remove the original
+      import shutil
+      shutil.copy2(target, link)
+      if link.stat().st_size != target.stat().st_size:
+        link.unlink()
+        link.symlink_to(target)
+        raise SystemExit(f'Copying {target} into the project came out the wrong size. The link is back; nothing was removed.')
+      target.unlink()
+    moved.append((target, link))
+  return moved
+
+
 def ingest(folder, data, work, env_files=()):
   folder = pathlib.Path(folder).expanduser().resolve()
   work = pathlib.Path(work)
@@ -232,11 +258,13 @@ def ingest(folder, data, work, env_files=()):
   (work / 'clips.json').write_text(json.dumps(clips, indent=1))
   contact_sheet(clips, work / 'sheet.png')
   _write_clips_md(clips, data, work / 'clips.md')
-  takes = work / 'takes.toml'
+  project = paths.of(data)
+  takes = project.takes_file if work.resolve() == project.ingest.resolve() else work / 'takes.toml'
+  takes.parent.mkdir(parents=True, exist_ok=True)
   if takes.exists():
-    draft = work / 'takes.draft.toml'
+    draft = takes.with_suffix('.draft.toml')
     draft.write_text(_draft_takes(clips, data))
-    print(f'  takes.toml exists and was kept; new draft at {draft}')
+    print(f'  {takes.name} exists and was kept; new draft at {draft}')
   else:
     takes.write_text(_draft_takes(clips, data))
   print(f'  {len(clips)} clips -> {work}')
@@ -276,7 +304,7 @@ def _draft_takes(clips, data):
     reads_camera = any(b in camera_beats and c >= 0.5 for b, (c, _, _) in clip['matches'].items())
     guesses[clip['id']] = face if reads_camera else '?'
     box = f', content = {_q(clip["content"])}' if clip.get('content') else ''
-    lines.append(f'{clip["id"]} = {{ angle = {_q(guesses[clip["id"]])}{box}, file = {_q(clip["path"])} }}')
+    lines.append(f'{clip["id"]} = {{ angle = {_q(guesses[clip["id"]])}{box}, file = {_q(paths.of(data).rel(clip["path"]))} }}')
   lines.append('')
   for beat in data['beat']:
     candidates = [(clip['matches'][beat['id']], clip) for clip in clips if beat['id'] in clip['matches']]
