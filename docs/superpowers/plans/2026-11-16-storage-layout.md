@@ -22,6 +22,7 @@ Sam records dozens of videos a month. Any project must be easy to find by hand i
 | Index page | `svt index` writes `projects/index.html`. Sam reviews it and bookmarks it in Chrome |
 | Resolve | Resolve project name equals the folder name. A `.drp` export is saved into the folder on publish and on archive |
 | Logs | Inside each project, in `logs/` |
+| File numbers | Files Sam edits by hand get a two-digit, zero-indexed prefix in workflow order: `00-brain-dump.md`, `01-script.md`, `02-shotlist.toml`, `03-shorts.toml`. Files svt writes stay unnumbered. A demo has no brain dump and simply starts at `01` |
 
 ## The folder layout
 
@@ -32,11 +33,11 @@ projects/                       $SVT_PROJECTS (one setting)
 │  ├─ project.toml              id, title, status, dates, URLs
 │  ├─ 2026-11-kit-sampler.drp   saved on publish / archive
 │  ├─ source/                   KEEP. Back this up.
-│  │  ├─ script.md
-│  │  ├─ brain-dump.md
-│  │  ├─ shotlist.toml
-│  │  ├─ shorts.toml
-│  │  ├─ music-used.json
+│  │  ├─ 00-brain-dump.md
+│  │  ├─ 01-script.md
+│  │  ├─ 02-shotlist.toml
+│  │  ├─ 03-shorts.toml
+│  │  ├─ music-used.json         written by svt, no number
 │  │  ├─ takes/
 │  │  │  └─ shorts/             extra takes for shorts only
 │  │  ├─ screen/                screen recordings
@@ -55,6 +56,8 @@ projects/                       $SVT_PROJECTS (one setting)
 │  └─ logs/
 └─ 2026-11-everything/
 ```
+
+`svt/paths.py` looks for the numbered name first and the old name second, so commands keep working on projects that are not migrated yet.
 
 Why `voices/` sits in `source/`, though svt made it: TTS output differs from one call to the next, so the take Sam approved is a choice, not something svt can rebuild identically.
 
@@ -129,6 +132,7 @@ Each project's `.gitignore` changes to ignore `build/`, `export/` and `logs/` al
 | everything-vertical (12 GB) | inside 2026-11-everything as its shorts? | SL10 |
 | jev, jev2, tts01, tts02 | dated from the folder's creation time | no `project.toml` yet; one is written |
 | `*.log` at the top | each project's `logs/` | |
+| `script.md` and friends | `01-script.md` and so on | renamed in `source/` |
 
 The migration prints every move first. Nothing moves until Sam approves the dry run. After it, `svt clean` on all three big projects frees about 70 GB.
 
