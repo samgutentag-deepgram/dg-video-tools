@@ -468,6 +468,29 @@ def cmd_ingest(args):
   ingest(args.clips, data, work, env_files=args.env or [])
 
 
+def cmd_migrate(args):
+  from . import migrate
+  from .new import DEFAULT_ROOT
+  root = pathlib.Path(args.root or DEFAULT_ROOT).expanduser()
+  if args.rename_resolve:
+    for old, new, what in migrate.rename_resolve(root):
+      print(f'  "{old}" -> "{new}": {what}')
+    return
+  plans, unmatched, taken = migrate.plan_all(root)
+  if not plans:
+    print(f'Nothing to migrate in {root}: every project is in the new layout.')
+    return
+  print(migrate.report(plans, unmatched, taken))
+  if not args.apply:
+    print('Dry run: nothing moved. Run again with --apply to do it.')
+    return
+  if taken:
+    raise SystemExit('Not applied: a target folder already exists (BLOCKED above).')
+  for plan in plans:
+    print(f'moved {migrate.apply(plan)}')
+  print('Next: open Resolve and run svt migrate --rename-resolve.')
+
+
 def cmd_cutout(args):
   import subprocess
   import tempfile
@@ -743,6 +766,12 @@ def main(argv=None):
   p.add_argument('--replace', action='store_true')
   p.add_argument('--env', action='append')
   p.set_defaults(func=cmd_shorts)
+
+  p = sub.add_parser('migrate', help='move older projects into the source/build/export layout (dry run first)')
+  p.add_argument('--root', help='projects folder, default ~/VideoContent/projects (or $SVT_PROJECTS)')
+  p.add_argument('--apply', action='store_true', help='do the moves; without it, only print them')
+  p.add_argument('--rename-resolve', action='store_true', help='rename Resolve projects to their folder names')
+  p.set_defaults(func=cmd_migrate)
 
   p = sub.add_parser('ingest', help='transcribe a folder of clips and draft takes.toml')
   p.add_argument('shotlist')
