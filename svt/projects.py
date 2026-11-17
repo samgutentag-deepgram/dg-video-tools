@@ -1,8 +1,8 @@
 """Housekeeping across projects: svt clean, svt index, svt publish and svt archive
 (storage layout plan, docs/superpowers/plans/2026-11-16-storage-layout.md).
 
-The projects folder is $SVT_PROJECTS (default ~/VideoContent/projects) and the archive is
-$SVT_ARCHIVE (default /Volumes/VideoArchive/svt-archive). Archived projects are listed in
+The projects folder and the archive come from svt init's settings ($SVT_PROJECTS and
+$SVT_ARCHIVE win over them). Archived projects are listed in
 <projects>/archived.toml, so the index still shows them when the drive is unplugged.
 """
 import datetime
@@ -16,9 +16,8 @@ import shutil
 import tomllib
 
 from . import paths
-from .new import DEFAULT_ROOT
+from . import settings
 
-ARCHIVE_ROOT = pathlib.Path(os.environ.get('SVT_ARCHIVE', '/Volumes/VideoArchive/svt-archive')).expanduser()
 TEMPLATE = pathlib.Path(__file__).parent / 'templates' / 'page.html'
 
 # what svt clean deletes: renders the next assemble, shorts or render makes again on its own.
@@ -38,7 +37,7 @@ def _yes(ask, question):
 
 
 def root_dir(root=None):
-  return pathlib.Path(root or DEFAULT_ROOT).expanduser().resolve()
+  return pathlib.Path(root or settings.projects_root()).expanduser().resolve()
 
 
 def size_of(path):
@@ -382,7 +381,7 @@ def copy_and_check(project, dest):
 
 
 def archive(project, root=None, archive_root=None, ask=input, today=None):
-  root, archive_root = root_dir(root), pathlib.Path(archive_root or ARCHIVE_ROOT)
+  root, archive_root = root_dir(root), pathlib.Path(archive_root or settings.archive_root())
   if not archive_root.parent.is_dir():
     raise SystemExit(f'The archive drive is not plugged in ({archive_root.parent} is missing).')
   members = family(project, root)

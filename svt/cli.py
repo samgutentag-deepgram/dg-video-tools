@@ -575,8 +575,8 @@ def cmd_archive(args):
 
 def cmd_migrate(args):
   from . import migrate
-  from .new import DEFAULT_ROOT
-  root = pathlib.Path(args.root or DEFAULT_ROOT).expanduser()
+  from . import settings
+  root = pathlib.Path(args.root or settings.projects_root()).expanduser()
   if args.rename_resolve:
     for old, new, what in migrate.rename_resolve(root):
       print(f'  "{old}" -> "{new}": {what}')
@@ -770,34 +770,20 @@ def cmd_cues(args):
 
 
 def cmd_doctor(args):
-  from .config import deepgram_key
-  ok = True
-  for tool in ('ffmpeg', 'ffprobe'):
-    found = shutil.which(tool)
-    print(f'  {"ok  " if found else "MISS"} {tool} {found or ""}')
-    ok &= bool(found)
-  try:
-    import PIL
-    print(f'  ok   Pillow {PIL.__version__}')
-  except ImportError:
-    print('  MISS Pillow (pip install pillow)')
-    ok = False
-  try:
-    deepgram_key(args.env or [])
-    print('  ok   DEEPGRAM_API_KEY')
-  except SystemExit as error:
-    print(f'  MISS {error}')
-    ok = False
-  import subprocess
-  probe = subprocess.run([sys.executable, '-c', 'from svt import resolve_build as rb; r = rb.connect(); '
-                          'print(r.GetProductName(), r.GetVersionString())'],
-                         capture_output=True, text=True, timeout=20, cwd=pathlib.Path(__file__).parent.parent)
-  if probe.returncode == 0:
-    print(f'  ok   {probe.stdout.strip()}')
-  else:
-    print('  MISS Resolve: open it, and set Preferences > System > General > External scripting using: Local')
-    ok = False
-  sys.exit(0 if ok else 1)
+  from . import doctor
+  checks = doctor.run(args.env or [], resolve=not args.no_resolve)
+  print(doctor.report(checks))
+  sys.exit(0 if all(c['ok'] or c['optional'] for c in checks) else 1)
+
+
+def cmd_init(args):
+  from . import doctor
+  given = {'presenter': {k: getattr(args, k) for k in ('name', 'title', 'company', 'handle', 'links')},
+           'folders': {k: getattr(args, k) for k in ('projects', 'archive', 'music')}}
+  ask = not args.yes and sys.stdin.isatty()
+  path = doctor.init(given, ask=ask, force=args.force)
+  print(f'wrote {path}')
+  print('next: python3 -m svt doctor')
 
 
 def main(argv=None):
@@ -814,7 +800,7 @@ def main(argv=None):
   p.add_argument('--long', help='archetype for the long video, default Builder (demo) or Explorer (think)')
   p.add_argument('--shorts', help='archetype for the shorts, default Curious dev')
   p.add_argument('--asana', help='advocacy parent task URL, can be pasted into project.toml later')
-  p.add_argument('--root', help='projects folder, default ~/VideoContent/projects (or $SVT_PROJECTS)')
+  p.add_argument('--root', help='projects folder, default: the projects folder from svt init (or $SVT_PROJECTS)')
   p.set_defaults(func=cmd_new)
 
   p = sub.add_parser('plan', help='draft a shot list from a script.md')
@@ -873,7 +859,7 @@ def main(argv=None):
   p.add_argument('--env', action='append')
   p.set_defaults(func=cmd_shorts)
 
-  root_help = 'projects folder, default ~/VideoContent/projects (or $SVT_PROJECTS)'
+  root_help = 'projects folder, default: the projects folder from svt init (or $SVT_PROJECTS)'
   p = sub.add_parser('clean', help='delete renders svt makes again (graphics, shorts, music beds)')
   p.add_argument('ids', nargs='*', help='project folder names; the date can be left off when unique')
   p.add_argument('--every', action='store_true', help='every project in the new layout')
@@ -894,12 +880,12 @@ def main(argv=None):
 
   p = sub.add_parser('archive', help='copy a project to the archive drive, check it, then ask to delete the Mac copy')
   p.add_argument('id')
-  p.add_argument('--to', help='archive folder, default /Volumes/VideoArchive/svt-archive (or $SVT_ARCHIVE)')
+  p.add_argument('--to', help='archive folder, default: the archive folder from svt init (or $SVT_ARCHIVE)')
   p.add_argument('--root', help=root_help)
   p.set_defaults(func=cmd_archive)
 
   p = sub.add_parser('migrate', help='move older projects into the source/build/export layout (dry run first)')
-  p.add_argument('--root', help='projects folder, default ~/VideoContent/projects (or $SVT_PROJECTS)')
+  p.add_argument('--root', help='projects folder, default: the projects folder from svt init (or $SVT_PROJECTS)')
   p.add_argument('--apply', action='store_true', help='do the moves; without it, only print them')
   p.add_argument('--rename-resolve', action='store_true', help='rename Resolve projects to their folder names')
   p.set_defaults(func=cmd_migrate)
@@ -982,6 +968,17 @@ def main(argv=None):
   p.add_argument('--no-master', action='store_true', help='skip the -14 LUFS upload master')
   p.set_defaults(func=cmd_render_out)
 
+  p = sub.add_parser('init', help='your settings: name and title for the graphics, and where the folders are')
+  for key, words in (('name', 'your name, as it goes on the lower third'), ('title', 'your title'),
+                     ('company', 'company, default Deepgram'), ('handle', 'social handle for the outro, like @you'),
+                     ('links', 'link on the outro, default developers.deepgram.com'),
+                     ('projects', 'projects folder'), ('archive', 'archive folder'),
+                     ('music', 'music folder with music.toml, default the brand pack\'s')):
+    p.add_argument(f'--{key}', help=words)
+  p.add_argument('--yes', action='store_true', help='do not ask: keep current values for anything not passed')
+  p.add_argument('--force', action='store_true', help='rewrite the file even when nothing changes')
+  p.set_defaults(func=cmd_init)
+
   p = sub.add_parser('setup', help='first run on a new machine: motion packages and the brand pack')
   p.add_argument('--repo', help='GitHub owner/name that holds the brand-pack release (default: origin)')
   p.add_argument('--file', help='a brand pack zip you downloaded yourself, instead of fetching it')
@@ -1000,8 +997,9 @@ def main(argv=None):
   p.add_argument('--no-open', action='store_true', help='serve only, do not open Chrome')
   p.set_defaults(func=cmd_cues)
 
-  p = sub.add_parser('doctor', help='check ffmpeg, Pillow, the Deepgram key and Resolve')
-  p.add_argument('--env', action='append')
+  p = sub.add_parser('doctor', help='is this machine ready: every tool, setting and file svt needs, with the fix for each')
+  p.add_argument('--env', action='append', help='another .env file to look in for DEEPGRAM_API_KEY')
+  p.add_argument('--no-resolve', action='store_true', help='skip the Resolve check (it needs Resolve open)')
   p.set_defaults(func=cmd_doctor)
 
   args = parser.parse_args(argv)

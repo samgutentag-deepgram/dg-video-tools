@@ -42,4 +42,4 @@ def deepgram_key(extra_env_files=()):
       name, _, value = line.partition('=')
       if name.strip() == 'DEEPGRAM_API_KEY' and value.strip():
         return value.strip().strip('"\'')
-  raise SystemExit('No DEEPGRAM_API_KEY: set it in the environment or in sam-video-tools/.env')
+  raise SystemExit(f'No DEEPGRAM_API_KEY: set it in the environment or in {ROOT / ".env"}')

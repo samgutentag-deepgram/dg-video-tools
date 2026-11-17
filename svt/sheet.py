@@ -156,7 +156,7 @@ def build(data, notes_path=None):
     parts.append('</table></div>')
 
   parts += ['<h2>After the shoot</h2>',
-            '<p>Put the recordings in one folder and run, from <code>~/VideoContent/sam-video-tools</code>:</p>',
+            f'<p>Put the recordings in one folder and run, from <code>{_inline(str(ROOT).replace(str(pathlib.Path.home()), "~"))}</code>:</p>',
             f'<pre><code>python3 -m svt ingest {_inline(str(data["_path"]).replace(str(pathlib.Path.home()), "~"))} \\\n'
             '  --clips &lt;folder&gt;</code></pre>',
             '<p>Then ask Claude to review the takes, assemble, and cut the shorts.</p>']

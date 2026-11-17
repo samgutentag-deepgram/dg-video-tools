@@ -4,15 +4,13 @@ A new project is <yyyy-mm>-<id>/ with source/, build/, export/ and logs/ (storag
 docs/superpowers/plans/2026-11-16-storage-layout.md). The month is the one it was created in,
 and the name never changes after that."""
 import datetime
-import os
 import pathlib
 import re
 import subprocess
 import sys
 
-from . import paths
+from . import paths, settings
 
-DEFAULT_ROOT = pathlib.Path(os.environ.get('SVT_PROJECTS', '~/VideoContent/projects')).expanduser()
 
 NORTH_STARS = {
   'NS1': 'developers trust Deepgram because we earn standing in their communities',
@@ -179,7 +177,7 @@ def create(project_id, *, repo=None, think=False, title=None, north_star=None, a
   title = title or project_id
   today = today or datetime.date.today()
 
-  folder = folder_for(project_id, pathlib.Path(root or DEFAULT_ROOT).expanduser(), today)
+  folder = folder_for(project_id, pathlib.Path(root or settings.projects_root()).expanduser(), today)
   adopting = folder.exists()
   if not adopting:
     for name in LAYOUT_DIRS:

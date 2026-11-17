@@ -16,7 +16,7 @@ import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
-from . import cueblock, paths
+from . import cueblock, paths, settings
 from .media import probe
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -24,7 +24,8 @@ MOTION = ROOT / 'motion'
 TEMPLATES = MOTION / 'templates'
 FPS = '30000/1001'
 # Used as is, not rendered: a template name starting with file: is a clip on disk.
-OFFICIAL_INTRO = 'file:' + str(pathlib.Path.home() / 'VideoContent/brand-official/02-speak-intro-bumper/Deepgram_IntroBumper_Clean.mov')
+# Mac's launch-event bumper, from the brand pack (brand/intro)
+OFFICIAL_INTRO = 'file:' + str(pathlib.Path(__file__).resolve().parent.parent / 'brand' / 'intro' / 'Deepgram_IntroBumper_Clean.mov')
 # a showcase holds the screen this long, its blur in and out included
 SHOWCASE_SECONDS = 5.0
 TRANSITIONS = ('transition/felt-wipe', 'transition/stone-fall')
@@ -130,6 +131,13 @@ def hold_seconds(part, plays, vertical=False):
   return 0.0
 
 
+def _who(video):
+  """The presenter for this video: svt init's settings, with the project's [presenter] on top.
+  Every template's empty slot shows its placeholder name, so svt fills the presenter's own."""
+  out = video.get('out')
+  return settings.presenter(paths.find_root(out) if out else None)
+
+
 def thumbnail_photo(video):
   """The cutout of the presenter for the thumbnail: `photo` under [video] in the shot list
   (relative to the project), else <project>/photo.png, which `svt cutout` writes. '' for none."""
@@ -171,7 +179,7 @@ def spec(cue, video, sequence):
     return 'intro/title-card', {'title': quoted[0] if quoted else video['title'], 'kicker': '', 'music': '',
                                 'logo_sting': 0}
   if low.startswith('outro'):
-    return 'outro/brand-card', {**PRESENTER_OUTRO, 'endscreen': 1 if 'end-screen' in low or 'end screen' in low else 0,
+    return 'outro/brand-card', {**settings.outro(_who(video)), 'endscreen': 1 if 'end-screen' in low or 'end screen' in low else 0,
                                 'music': '', 'seconds': 12 if 'short' not in low else 6}
   if low.startswith('transition'):
     return TRANSITIONS[sequence % len(TRANSITIONS)], {}
@@ -183,7 +191,7 @@ def spec(cue, video, sequence):
     what = kind.split(':', 1)[1].strip() if ':' in kind else ''
     value = quoted[0] if quoted else ''
     if what == 'name':
-      return 'lower-third/speak-band', dict(PRESENTER_BAND)
+      return 'lower-third/speak-band', settings.band(_who(video))
     if what == 'topic':
       return 'lower-third/speak-band', {'name': value or video['title'], 'title': 'This video', 'company': ''}
     if what == 'link':
@@ -291,11 +299,11 @@ def _block_fills(template, video):
   if template == 'intro/title-card':
     return {'title': video['title'], 'kicker': '', 'music': '', 'logo_sting': 0}
   if template == 'outro/brand-card':
-    return {**PRESENTER_OUTRO, 'music': ''}
+    return {**settings.outro(_who(video)), 'music': ''}
   if template == 'extra/thumbnail':
     return {'headline': video['title'], 'photo': thumbnail_photo(video)}
   if template == 'lower-third/speak-band':
-    return dict(PRESENTER_BAND)
+    return settings.band(_who(video))
   return {}
 
 
@@ -342,11 +350,6 @@ POPOVER_SIDES = ({'x': 1920 - 96 - POPOVER_WIDTH, 'width': POPOVER_WIDTH},
                  {'x': 96, 'width': POPOVER_WIDTH})
 # Overlays that take a side band: pop-overs, and before-after in its stacked side layout.
 SIDE_OVERLAYS = ('popover/', 'extra/before-after')
-# Every template's empty slot shows its placeholder name, so svt fills the presenter's own.
-PRESENTER_BAND = {'name': 'Sam Gutentag', 'title': 'Developer Advocate', 'company': 'Deepgram'}
-PRESENTER_OUTRO = {'headline': 'Thanks for watching', 'name': 'Sam Gutentag',
-                   'role': 'Developer Advocate, Deepgram', 'links': 'developers.deepgram.com\n@samgutentag',
-                   'next_label': 'Watch next'}
 # Templates that take prop_seed: auto props, picked per graphic.
 PROPPED = ('popover/', 'lower-third/speak-band', 'outro/brand-card', 'transition/stone-fall')
 # Graphics that fill the frame: nothing that needs Sam's face sits over them.

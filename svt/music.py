@@ -17,15 +17,13 @@ import subprocess
 import tomllib
 
 from . import paths
+from . import settings
 from .media import run
 
-LIBRARY = pathlib.Path.home() / 'VideoContent' / 'music' / 'music.toml'
-
-
-def load_library(path=LIBRARY):
-  path = pathlib.Path(path)
+def load_library(path=None):
+  path = pathlib.Path(path or settings.music_library())
   if not path.is_file():
-    raise SystemExit(f'No music library at {path}')
+    raise SystemExit(f'No music library at {path}: run svt brand fetch, or set [folders] music with svt init')
   with open(path, 'rb') as f:
     tracks = tomllib.load(f).get('track', [])
   for track in tracks:
