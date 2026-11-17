@@ -107,7 +107,9 @@ def build(data, notes_path=None):
   order = screens + ([voice] if voice else []) + (['wide'] if 'wide' in angles else [])
   total = sum(b['est'] for b in data['beat'])
   short = sum(b['est'] for b in data['beat'] if b.get('short_only'))
-  short_note = f' ({_seconds(short)} of it short-only)' if short else ''
+  # the file-name example: the first pass that has a section (a face-only script has no screen pass)
+  example = next((shotlist.stem(data, b, a) for a in order for b in data['beat'] if a in b['angles']), 'video_B01_face')
+  short_note =f' ({_seconds(short)} of it short-only)' if short else ''
   parts = [
     f'<h1>Shoot sheet: {_inline(video["title"])}</h1>',
     f'<p class="meta" style="margin-top:0">Video <code>{video["id"]}</code> · {len(data["beat"])} sections · '
@@ -121,7 +123,7 @@ def build(data, notes_path=None):
     '<li><strong>Mic on in every pass.</strong> Only the face cam audio is used in the cut. The other passes '
     'use their audio to line up with the narration, so read along or describe what you are doing.</li>',
     '<li><strong>File names:</strong> <code>&lt;video&gt;_&lt;section&gt;_&lt;angle&gt;</code>, for example '
-    f'<code>{shotlist.stem(data, next(b for b in data["beat"] if order[0] in b["angles"]), order[0])}.mov</code>. Anything after that is ignored, so '
+    f'<code>{example}.mov</code>. Anything after that is ignored, so '
     '<code>take 3</code> is fine. Or record each pass as one long file and let <code>svt ingest</code> find the '
     'sections by matching the transcript to the script.</li>',
     '<li><strong>Retakes are free.</strong> Restart the sentence, not the section. Flubs get cut out.</li>',

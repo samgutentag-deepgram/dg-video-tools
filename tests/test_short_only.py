@@ -3,7 +3,7 @@ import tempfile
 import tomllib
 import unittest
 
-from svt import prompter, script, shotlist
+from svt import prompter, script, sheet, shotlist
 
 SCRIPT = '''# Script: short-only test
 
@@ -85,6 +85,18 @@ class ShotListTest(unittest.TestCase):
     _, data = self.plan()
     self.assertEqual(shotlist.short_only(data), {'B02', 'B03'})
     self.assertEqual([b['id'] for b in shotlist.long_video(data, data['beat'])], ['B01'])
+
+
+class SheetTest(unittest.TestCase):
+  def test_short_only_rows_are_labeled_and_a_face_only_script_builds(self):
+    with tempfile.TemporaryDirectory() as folder:
+      path = pathlib.Path(folder) / 'script.md'
+      path.write_text(SCRIPT)
+      (pathlib.Path(folder) / 'shotlist.toml').write_text(shotlist.plan(path))
+      page = sheet.build(shotlist.load(pathlib.Path(folder) / 'shotlist.toml'))
+    self.assertIn('0:20 of it short-only', page)
+    self.assertIn('Short only', page)
+    self.assertIn('00_B01_face.mov', page)
 
 
 class PrompterTest(unittest.TestCase):
