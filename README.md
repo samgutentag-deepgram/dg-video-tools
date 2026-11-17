@@ -10,6 +10,39 @@ already have) into a DaVinci Resolve edit with Deepgram's motion graphics, then 
 This page is what you need to start. The full reference is the
 [user guide](docs/user-guide.html); the look and the cut rules are in [docs/RULES.md](docs/RULES.md).
 
+## Start here: paste this into Claude Code
+
+Open Claude Code in any folder and paste this whole block. Claude installs svt, walks you through
+setup one step at a time, then shows you how to make your first video. Plan on about 30 minutes,
+and ask Sam for invites to both private repos first.
+
+```text
+Set me up with svt (sam-video-tools), Deepgram's script-to-video tool, then teach me to use it.
+
+1. Check that I have Homebrew, the GitHub CLI (gh) and DaVinci Resolve Studio 21.1 or newer.
+   Install whatever is missing (ask before installing). For Resolve, give me the download link.
+2. If gh isn't signed in, tell me to type `! gh auth login` here myself. Wait until I have.
+3. Clone the repo with its brand kit:
+   gh repo clone samgutentag-deepgram/sam-video-tools ~/VideoContent/sam-video-tools -- --recurse-submodules
+   If that fails with "not found", stop and tell me to ask Sam for invites to
+   samgutentag-deepgram/sam-video-tools and samgutentag-deepgram/devrel-brand-kit.
+4. Install the svt skill:
+   mkdir -p ~/.claude/skills && ln -s ~/VideoContent/sam-video-tools/skill/svt ~/.claude/skills/svt
+5. Read ~/VideoContent/sam-video-tools/skill/svt/SKILL.md and do "set up svt": run svt doctor,
+   fix the first miss, and repeat until it says "ready." Do one fix at a time and tell me
+   what each one is for. When it's my turn (my name and title, signing in, Resolve's
+   scripting setting), tell me exactly what to click or type. Never ask me to paste my
+   Deepgram API key into this chat. Tell me which file to put it in instead.
+6. When doctor says ready, read the top of ~/VideoContent/sam-video-tools/README.md (down to
+   "# Reference") and walk me through it in plain words: the three folders, the five ways in,
+   and the main path. Then ask what I want to make first (a script, a code repo, an idea, a
+   ramble, or recordings I already have) and start it with me.
+
+Keep each reply short: one step at a time, and wait for me before moving on.
+```
+
+Prefer to do it by hand? The steps are below.
+
 ## Get set up (once, about 30 minutes)
 
 You need a Mac with Claude Code, DaVinci Resolve Studio 21.1+, a Deepgram API key, and a GitHub
