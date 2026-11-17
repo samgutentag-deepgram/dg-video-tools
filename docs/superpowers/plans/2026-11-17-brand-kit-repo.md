@@ -1,6 +1,6 @@
 # One brand kit repo
 
-Plan, 2026-11-17. Status: **Phase 1 built 2026-11-17** (repo pushed; media release and `v1.0.0` tag wait for Sam's yes). Phases 2 and 3 each wait for Sam's yes.
+Plan, 2026-11-17. Status: **Phase 1 done 2026-11-17** (kit `v1.0.0`, media release `media-v1`). **Phase 2 built** on changelog-posts branch `brand-kit`, not pushed, for review with Sam (comparison page: `changelog-posts/renders/brand-kit-compare/index.html`). Phase 3 waits for the cold test and Sam's yes.
 
 ## Goal
 
