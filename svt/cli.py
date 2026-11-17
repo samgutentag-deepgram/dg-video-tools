@@ -349,8 +349,7 @@ def _short_graphics(rb, project, data, plan, short, transcripts, fps, name, proj
   from . import short_graphics as sg
   from .shorts import resolve_piece
   from .tighten import plays_of
-  timeline = next(project.GetTimelineByIndex(i) for i in range(1, project.GetTimelineCount() + 1)
-                  if project.GetTimelineByIndex(i).GetName() == name)
+  timeline = _timeline_named(project, name)
   project.SetCurrentTimeline(timeline)
   spans, length = sg.piece_spans(short, plan, transcripts, fps, resolve_piece)
   out_dir = paths.Project(project_dir).graphics
@@ -361,7 +360,11 @@ def _short_graphics(rb, project, data, plan, short, transcripts, fps, name, proj
   print(f'    graphics: {cards} cue graphics, the progress bar, the follow nudge, {clips} played clips')
   for beat_id, text, why in skipped:
     print(f'      {beat_id} skipped "{text}": {why}')
-  _level(timeline, DIALOG_LUFS)
+
+
+def _timeline_named(project, name):
+  return next(project.GetTimelineByIndex(i) for i in range(1, project.GetTimelineCount() + 1)
+              if project.GetTimelineByIndex(i).GetName() == name)
 
 
 def cmd_shorts(args):
@@ -395,6 +398,7 @@ def cmd_shorts(args):
     first = first or name
     if args.graphics:
       _short_graphics(rb, project, data, plan, short, transcripts, fps, name, project_dir)
+    _level(_timeline_named(project, name), DIALOG_LUFS)   # with or without --no-graphics
     flag = '' if low <= seconds <= high else f'  outside {low:.0f}-{high:.0f}s'
     shape = short['shape'] or 'no shape yet (add shape = "problem/fix" or another)'
     print(f'  {name}: {seconds:.1f}s from {count} piece(s), {shape}{flag}')
