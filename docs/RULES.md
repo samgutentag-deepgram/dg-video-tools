@@ -187,6 +187,8 @@ its display name is on every track, bin and card.
 ```
 
 - The placeholder and the real take share the stem. `svt conform` matches on it.
+- The video id is the project folder name (`2026-11-kit-sampler`) unless `svt plan --id`
+  sets a shorter one. A script outside a project falls back to its folder's `NN` prefix.
 - Anything after the stem is ignored, so `01_B03_screen take 4.mov` works. The newest file wins.
 - One long recording per pass is fine too: `svt ingest` finds each section in it by
   matching the transcript to the script, and `takes.toml` records the in and out points.

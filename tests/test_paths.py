@@ -70,6 +70,36 @@ class ShotListTest(unittest.TestCase):
       self.assertEqual(paths.of(data).root, p.root)
       self.assertEqual(data['video']['out'], str(p.placeholders))
 
+  def test_plan_id_defaults_to_the_project_folder_name(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      folder = pathlib.Path(tmp) / '2026-11-kit-sampler'
+      folder.mkdir()
+      p = project(folder, new=True)
+      text = shotlist.plan(p.script)
+      self.assertIn('id = "2026-11-kit-sampler"', text)
+      p.shotlist.write_text(text)
+      data = shotlist.load(p.shotlist)
+      beat = data['beat'][0]
+      self.assertEqual(shotlist.stem(data, beat, 'face'), f'2026-11-kit-sampler_{beat["id"]}_face')
+
+  def test_an_explicit_plan_id_wins(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      folder = pathlib.Path(tmp) / '2026-11-kit-sampler'
+      folder.mkdir()
+      p = project(folder, new=True)
+      self.assertIn('id = "kit"', shotlist.plan(p.script, video_id='kit'))
+
+  def test_plan_outside_a_project_keeps_the_nn_prefix(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      folder = pathlib.Path(tmp) / '07-loose-script'
+      folder.mkdir()
+      (folder / 'script.md').write_text(SCRIPT)
+      self.assertIn('id = "07"', shotlist.plan(folder / 'script.md'))
+      other = pathlib.Path(tmp) / 'loose'
+      other.mkdir()
+      (other / 'script.md').write_text(SCRIPT)
+      self.assertIn('id = "00"', shotlist.plan(other / 'script.md'))
+
   def test_relative_take_files_resolve_inside_the_project(self):
     with tempfile.TemporaryDirectory() as tmp:
       p = project(tmp, new=True)

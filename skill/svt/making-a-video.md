@@ -91,8 +91,10 @@ exists on this machine.
 
 ## 1. Shot list
 
-`python3 -m svt plan source/01-script.md --id <id> --angles <names>` writes `source/02-shotlist.toml`.
+`python3 -m svt plan source/01-script.md --angles <names>` writes `source/02-shotlist.toml`.
 
+- The video id defaults to the project folder name, for example `2026-11-kit-sampler`. It
+  starts every file name and timeline. Pass `--id <id>` only to use a shorter one.
 - Angles are words: `face`, `screen`, `wide` by default; also `terminal`, `editor`, `browser`,
   `broll`. Pass only the ones this video uses.
 - Check each section's `primary` against the script's intent and fix it by hand. The person

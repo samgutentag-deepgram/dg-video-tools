@@ -45,11 +45,12 @@ def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, ang
   beats = script.parse(text)
   if not beats:
     raise SystemExit(f'No ## [P] or ## [B] sections found in {script_path}')
-  folder = script_path.parent.name
-  video_id = video_id or (folder.split('-', 1)[0] if folder[:2].isdigit() else '00')
   slug = _slug(title)
   root = paths.find_root(script_path.parent)
   project = paths.Project(root) if root else None
+  folder = script_path.parent.name
+  video_id = video_id or (project.name if project else
+                          folder.split('-', 1)[0] if folder[:2].isdigit() else '00')
   if project:
     # inside a project, paths are written relative to the project folder
     out_dir = project.rel(out_dir or project.placeholders)

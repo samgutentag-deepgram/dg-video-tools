@@ -829,7 +829,7 @@ def main(argv=None):
   p = sub.add_parser('plan', help='draft a shot list from a script.md')
   p.add_argument('script')
   p.add_argument('-o', '--output')
-  p.add_argument('--id', help='video id, default: the NN prefix of the script folder')
+  p.add_argument('--id', help='video id, default: the project folder name (else the NN prefix of the script folder)')
   p.add_argument('--out', help='where placeholders go, default: build/placeholders/ in a project, else placeholders/ next to the script')
   p.add_argument('--opener')
   p.add_argument('--closer')
