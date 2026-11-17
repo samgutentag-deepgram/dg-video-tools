@@ -291,7 +291,7 @@ Editing rules for every cut, landscape and shorts alike.
   it, but use it only where no B-roll or transition fits, such as a face-only short, and
   never twice in a row. The emphasis punch-ins in section 1b are separate: they make a
   point, they do not cover cuts. `svt assemble` warns about every jump cut with no
-  transition or full-frame card over it and marks it yellow on the 16:9 timeline; B-roll
+  transition or full-frame card over it and marks it UNCOVERED JUMP CUT (dark brown) on the 16:9 timeline; B-roll
   laid by hand covers it too, svt just can't see that.
 - **Voice cuts land in silence.** Cut on a breath or a pause, never inside a word. Every
   audio cut gets a 2 to 4 frame crossfade so it doesn't click. `svt tighten` cuts a

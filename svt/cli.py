@@ -288,7 +288,7 @@ def _check_jump_cuts(plan, graphics_placed):
   if not bare:
     return
   print(f'  WARNING (RULES 12): {sum(len(b["uncovered"]) for b in plan["beats"])} jump cuts with no cover, '
-        'marked yellow on the 16:9 timeline. Cover each with B-roll or a transition cue.')
+        'marked UNCOVERED JUMP CUT (dark brown) on the 16:9 timeline. Cover each with B-roll or a transition cue.')
   for line in bare:
     print(f'    {line}')
   if not graphics_placed:

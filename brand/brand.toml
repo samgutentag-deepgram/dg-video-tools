@@ -49,6 +49,7 @@ R = "Sand"       # B-ROLL section
 demo = "Mint"    # a [PLAY] cue: something runs or plays on screen
 cue = "Lemon"    # a [CUE] direction change inside a beat
 bumper = "Cream"
+jump = "Cocoa"    # a jump cut with no cover (RULES 12); dark, so it never reads as the pale Lemon cue
 
 [formats.landscape]
 label = "16x9"
