@@ -49,12 +49,12 @@ projects/                       $SVT_PROJECTS (one setting)
 │  │  │  └─ shorts/             extra takes for shorts only
 │  │  ├─ screen/                screen recordings
 │  │  ├─ broll/                 chosen B-roll
-│  │  ├─ music/                 chosen music
 │  │  └─ voices/                chosen TTS takes
 │  ├─ build/                    svt clean deletes this
 │  │  ├─ graphics/
 │  │  ├─ ingest/
 │  │  ├─ placeholders/
+│  │  ├─ music/                 music beds rendered to length
 │  │  └─ shorts/                rendered short overlays
 │  ├─ export/                   finals, kept
 │  │  ├─ 2026-11-kit-sampler.mp4
