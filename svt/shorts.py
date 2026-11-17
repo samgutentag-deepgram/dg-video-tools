@@ -594,7 +594,7 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
       popovers.append({'spec': spec['popover'], 'start': cursor + a, 'end': cursor + b, 'lines': lines,
                        'geo': popover.geometry(lines, cfg['popover'], cfg['captions'])})
       quiet = (float(a / fps), float(b / fps))
-    punches = (punch_windows(heard, float(length / fps), spec.get('punch', []), quiet)
+    punches = (punch_windows(heard, float(length / fps), spec.get('punch', []), quiet, float(cfg['punch_min_seconds']))
                if name == 'face_full' else [])
     if spec.get('punch') and name != 'face_full':
       print(f'  short "{short["id"]}": {beat["id"]} is {name}, so its punch phrases are ignored (face_full only)')

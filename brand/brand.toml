@@ -85,15 +85,27 @@ scratch_voice = "flux-haley-en"
 demo_gap_seconds = 6.0     # silence left in the scratch read for each [PLAY] cue
 handle_seconds = 0.25      # kept before and after speech when conform trims a real take
 music_offset_db = 18       # music bed sits this far under the measured narration loudness
+music_fade_in_seconds = 1.0
+music_fade_out_seconds = 2.5
+master_lufs = -14.0        # svt master: the whole mix, integrated loudness YouTube plays at
+master_true_peak = -1.0    # svt master: true peaks at or under this, dBTP
+
+# Cut rules, docs/RULES.md section 12. A video overrides pause with `pause` under [video]
+# in its shot list.
+[cuts]
+pause = 0.7                # svt tighten cuts a pause with nothing in it to this, seconds
+cover_margin_seconds = 0.5 # a jump cut's cover reaches this far past each side
 
 # Vertical shorts. Numbers from docs/research/2026-11-06-shorts.md: the safe rectangle is
 # the intersection of Meta's Reels zone (14% top, 35% bottom, 6% sides) and the YouTube
 # Shorts zone (10% top, 25% bottom, 10% right), so one master works on both.
 [shorts]
+min_seconds = 20
 target_seconds = [25, 35]
 hard_max_seconds = 45
 safe = { left = 65, right = 960, top = 270, bottom = 1248 }
 punch_tight = 1.18            # how far a punch-in pushes past the wide framing; where: [[short.piece]] punch
+punch_min_seconds = 1.0       # shortest shot on either side of a punch-in
 
 [shorts.layouts]
 # target rectangles on the 1080x1920 frame: [x, y, width, height]

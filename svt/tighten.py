@@ -21,9 +21,10 @@ import subprocess
 import tomllib
 
 from . import paths
+from .config import load_brand
 from .graphics import hold_seconds, time_cues
 
-PLAIN = 0.7      # a pause with nothing in it, unless the shot list's [video] pause says otherwise
+PLAIN = float(load_brand()['cuts']['pause'])   # brand.toml [cuts] pause, unless the shot list's [video] pause says otherwise
 AIR = 0.35       # silence kept on each side of a cut
 LEAD = 0.5       # before a section's first word
 TAIL = 0.5       # after its last word, when nothing is held there

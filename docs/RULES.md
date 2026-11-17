@@ -1,8 +1,10 @@
 # Look, format and editing rules
 
-Every video this tool builds follows these rules. The numbers live in
-`brand/brand.toml`, which the renderer and the Resolve builder read. This file explains
-them. When a rule changes, change `brand.toml` first, then this file.
+Every video this tool builds follows these rules. This file says what each rule is and
+why. The numbers svt uses live once, in `brand/brand.toml`: where a rule here names a
+setting like `[cuts] pause`, open `brand.toml` to see or change the value. One video can
+override some of them in its shot list's `[video]` table. Layout and type specs in
+sections 1 to 9 still quote pixels and sizes from the brand kit.
 
 Source: the Deepgram brand starter kit 2026 (palette p13, type p12, logo p9, voice
 p18-19), with the Deepgram decks skill as the model for how strictly to hold the line.
@@ -25,7 +27,8 @@ p18-19), with the Deepgram decks skill as the model for how strictly to hold the
 
 The vertical deliverables are **shorts cut from the video**, not the whole video at 9:16.
 
-- **20 to 45 seconds, aim for about 30.** `svt shorts` flags anything outside that.
+- **Short enough to finish.** `svt shorts` flags anything outside `min_seconds` to
+  `hard_max_seconds`; aim inside `target_seconds` (all in `[shorts]`).
 - **Stands alone.** Someone who never sees the long video gets one complete idea.
 - **Ends with a reason to keep watching**, an open question or the next step left
   hanging, so viewers go to the full video or the channel. No spoken or on-screen call
@@ -38,7 +41,7 @@ The vertical deliverables are **shorts cut from the video**, not the whole video
 - **Punch in to make a point.** A full-frame face punches in only on a line that lands
   something, never on a timer. Name the line in the piece's `punch` list in `shorts.toml`;
   svt punches in on its first word and back out on the word after it, each shot at least
-  1 s. Overuse it and it stops meaning anything.
+  `punch_min_seconds`, zoomed to `punch_tight` (both in `[shorts]`). Overuse it and it stops meaning anything.
 - **One safe rectangle for both platforms:** x 65-960, y 270-1248 on 1080x1920. It is
   where Instagram's Reels zone (14% top, 35% bottom, 6% sides) and YouTube's Shorts zone
   (10% top, 25% bottom, 10% right) overlap. Anything that must be read sits inside it.
@@ -256,9 +259,9 @@ From the kit's voice rules (p18-19) and the decks skill:
 ## 10. Scratch audio
 
 - Flux TTS, voice `flux-haley-en` unless the shot list sets `voice`.
-- Each `[PLAY]` leaves `demo_gap_seconds` of silence (default 6), or the beat's
+- Each `[PLAY]` leaves `[audio] demo_gap_seconds` of silence, or the beat's
   `demo_seconds` if set, so the placeholder runs at roughly the real pace.
-- Conform trims each real take to its speech plus `handle_seconds` (0.25 s) at each end,
+- Conform trims each real take to its speech plus `[audio] handle_seconds` at each end,
   measured on the audio angle and applied to every angle of that beat.
 
 ## 11. Music
@@ -268,12 +271,13 @@ From the kit's voice rules (p18-19) and the decks skill:
   `montage`, `fast`, `broll` (lofi, heavier bass), `intro` (establishing setup shots,
   like walking over to the desk, at the top of a video). Its Pixabay page URL is the license record.
 - Every 16:9 cut and every short gets a bed on A2 `Music`: the track looped to length,
-  faded in over 1 s and out over 2.5 s, leveled 18 dB under the measured loudness of the
-  narration (`music_offset_db`). The research range is 15 to 20 dB.
+  faded in and out (`music_fade_in_seconds`, `music_fade_out_seconds`), leveled
+  `music_offset_db` under the measured loudness of the narration (all in `[audio]`).
+  The research range for that offset is 15 to 20 dB.
 - Pick per video with `music = "<tag>"` in the shot list's `[video]`, per short with
   `music = "<tag>"` in `shorts.toml`, or `--music none`.
 - `<project>/music-used.json` records which track went into which timeline, with its URL.
-- Final master on export: -14 LUFS integrated, -1 dBTP true peak.
+- Final master on export: `[audio] master_lufs` integrated, `master_true_peak` true peak.
 - Takes recorded by OBS carry several audio tracks. svt maps each take to its mic track
   only, so nothing but the voice lands on A1.
 
@@ -284,7 +288,7 @@ Editing rules for every cut, landscape and shorts alike.
 
 - **Every jump cut is covered.** A cut between two takes of the same angle sits under
   B-roll or a transition (`transition/felt-wipe`, `transition/stone-fall`). The cover
-  starts at least 0.5 s before the cut and ends at least 0.5 s after it, so the cut never
+  starts at least `[cuts] cover_margin_seconds` before the cut and ends that far after it, so the cut never
   lands at the edge of the cover. That leaves voice edits free to drop flubs without
   worrying about the face jumping.
 - **A punch-in is the last resort.** A scale change of 15% or more at the cut also hides
@@ -295,8 +299,8 @@ Editing rules for every cut, landscape and shorts alike.
   laid by hand covers it too, svt just can't see that.
 - **Voice cuts land in silence.** Cut on a breath or a pause, never inside a word. Every
   audio cut gets a 2 to 4 frame crossfade so it doesn't click. `svt tighten` cuts a
-  pause between sentences to 0.7 s. Tune it per video in a review pass with `pause` under
-  `[video]` in the shot list (0.5 s reads fast, as tested 2026-11-16).
+  pause between sentences to `[cuts] pause`. Tune it per video in a review pass with `pause` under
+  `[video]` in the shot list (half a second read fast, as tested 2026-11-16).
 - **Split the audio at section changes.** Use a J-cut or an L-cut: the next section's
   audio starts about 0.5 s before its picture, or the last section's audio runs about
   0.5 s over the new picture. A section change should never be a hard stop on both

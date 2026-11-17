@@ -258,7 +258,7 @@ def cmd_assemble(args):
     plan['beats'] = [b for b in plan['beats'] if b['id'] in args.sections.split(',')]
   if args.graphics:
     _graphics(rb, project, data, plan, fps)
-  _check_jump_cuts(plan, args.graphics)
+  _check_jump_cuts(plan, args.graphics, float(brand['cuts']['cover_margin_seconds']))
   from .assemble import opening_issue
   plan['opening_issue'] = opening_issue(data, plan['beats'])
   if plan['opening_issue']:
@@ -272,7 +272,7 @@ def cmd_assemble(args):
   resolve.GetProjectManager().SaveProject()
 
 
-def _check_jump_cuts(plan, graphics_placed):
+def _check_jump_cuts(plan, graphics_placed, margin):
   """RULES 12: every jump cut sits under B-roll or a full-frame graphic. Warns and marks each
   uncovered one on the 16:9 timeline. B-roll is laid by hand, so svt only knows the graphics."""
   from .assemble import uncovered
@@ -281,7 +281,7 @@ def _check_jump_cuts(plan, graphics_placed):
   for beat in plan['beats']:
     covers = [(g['offset'], g['offset'] + g['seconds']) for g in beat.get('graphics', [])
               if g['template'].startswith(FULL_FRAME)]
-    beat['uncovered'] = uncovered(beat.get('jump_cuts', []), covers)
+    beat['uncovered'] = uncovered(beat.get('jump_cuts', []), covers, margin)
     if beat['uncovered']:
       bare.append(f'{beat["id"]} at {", ".join(f"{t:.1f}s" for t in beat["uncovered"])}')
   if not bare:
@@ -375,7 +375,7 @@ def cmd_shorts(args):
                        handle=brand['audio']['handle_seconds'])
   transcripts = sh.Transcripts(project.ingest, env_files=args.env or [],
                                keyterms=data['video'].get('keyterms', []))
-  low, high = 20.0, float(brand['shorts']['hard_max_seconds'])
+  low, high = float(brand['shorts']['min_seconds']), float(brand['shorts']['hard_max_seconds'])
   first = None
   for short in wanted:
     name, seconds, count = sh.build_short(rb, project, brand, data, plan, short, transcripts, fps,

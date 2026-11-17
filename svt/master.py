@@ -10,10 +10,11 @@ import json
 import pathlib
 import re
 
+from .config import load_brand
 from .media import run
 
-TARGET_LUFS = -14.0
-TRUE_PEAK = -1.0
+TARGET_LUFS = float(load_brand()['audio']['master_lufs'])
+TRUE_PEAK = float(load_brand()['audio']['master_true_peak'])
 # loudness range loudnorm keeps before it starts compressing; wide, so speech with pauses
 # and a played clip or two stays a straight gain change wherever the peaks allow it
 RANGE = 20.0

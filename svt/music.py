@@ -110,7 +110,8 @@ def add_bed(rb, project, timeline, start, frames, fps, wanted, stretches, projec
   track = pick(load_library(), wanted)
   voice = voice_level(stretches)
   target = voice - float(brand['audio'].get('music_offset_db', 18))
-  bed = render_bed(track, float(frames / fps), target, paths.Project(project_dir).music)
+  bed = render_bed(track, float(frames / fps), target, paths.Project(project_dir).music,
+                   float(brand['audio']['music_fade_in_seconds']), float(brand['audio']['music_fade_out_seconds']))
   media_pool = project.GetMediaPool()
   clip = rb.import_into(media_pool, rb.folder(media_pool, media_pool.GetRootFolder(), 'Music'), [str(bed)])[str(bed)]
   rb.ensure_tracks(timeline, 'audio', 2, [timeline.GetTrackName('audio', 1) or 'Dialog', 'Music'])
