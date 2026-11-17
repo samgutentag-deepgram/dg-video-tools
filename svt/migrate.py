@@ -1,6 +1,6 @@
 """svt migrate: move the projects made before the storage layout plan into it.
 
-Each old project becomes <yyyy-mm>-<name>/ with source/, build/, export/ and logs/, its full
+Each old project becomes <yyyy-mm>-<name>/ with source/, build/ and export/ (and logs/ when it has stray logs), its full
 paths become paths relative to the project, its linked recordings move in from wherever they
 were recorded, and the stray logs at the top of the projects folder go into the project they
 belong to. Without --apply it only prints what it would do.
@@ -209,7 +209,8 @@ def apply(plan):
     dest.parent.mkdir(parents=True, exist_ok=True)
     source.rename(dest)
     replacements.append((f'{old_root}/{old}', f'{new_root}/{new}'))
-  (target / 'logs').mkdir(exist_ok=True)
+  if plan['logs_in']:
+    (target / 'logs').mkdir(exist_ok=True)
   for log in plan['logs_in']:
     log.rename(target / 'logs' / log.name)
   # every absolute path that pointed into the old folder now points at the new place, and

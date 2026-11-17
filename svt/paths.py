@@ -8,7 +8,7 @@ A project in the new layout has a source/ folder:
     source/   what Sam made or chose. Keep it, back it up.
     build/    what svt can make again. `svt clean` deletes it.
     export/   finals
-    logs/
+    logs/     only in a migrated project: the logs that sat next to it
 
 Older projects keep everything at the top of the folder. Both work, so commands keep running
 on a project that `svt migrate` has not moved yet.

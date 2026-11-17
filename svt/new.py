@@ -1,6 +1,6 @@
 """svt new: start a video project folder (pipeline step 3, decisions D8, D16, D38).
 
-A new project is <yyyy-mm>-<id>/ with source/, build/, export/ and logs/ (storage layout plan,
+A new project is <yyyy-mm>-<id>/ with source/, build/ and export/ (storage layout plan,
 docs/superpowers/plans/2026-11-16-storage-layout.md). The month is the one it was created in,
 and the name never changes after that."""
 import datetime
@@ -28,7 +28,7 @@ SUGGESTED = {
 
 GITIGNORE = """\
 # Media stays out of git (D16). The script, shot list, shorts and takes files and notes are
-# tracked. build/ is made again by svt, export/ holds the finals, logs/ is chatter.
+# tracked. build/ is made again by svt, export/ holds the finals, logs/ (from svt migrate) is chatter.
 build/
 export/
 logs/
@@ -71,7 +71,7 @@ Everything about the idea, in any order. Claude drafts the script from this file
 
 ID_PATTERN = re.compile(r'^[a-z0-9][a-z0-9-]*$')
 DATED = re.compile(r'^\d{4}-\d{2}-')
-LAYOUT_DIRS = ('source/takes', 'build', 'export', 'logs')
+LAYOUT_DIRS = ('source/takes', 'build', 'export')
 
 
 def _check_choice(value, allowed, what):

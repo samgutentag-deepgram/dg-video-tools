@@ -17,7 +17,7 @@
                                                  which sections have real takes yet
   svt master   RENDER.mp4 [-o OUT]               upload master: the whole mix at -14 LUFS, peaks under -1 dBTP
   svt render-out SHOTLIST [--timeline T]     render from Resolve to <project>/export, then the upload master
-  svt migrate  [--apply] [--rename-resolve]      move older projects into source/ build/ export/ logs/
+  svt migrate  [--apply] [--rename-resolve]      move older projects into source/ build/ export/ (logs/)
   svt clean    ID... | --every [--all]           delete renders svt makes again; asks first
   svt index                                      rebuild projects/index.html, every project on one page
   svt publish  ID [URL]                          mark it published, add the URL, save the .drp

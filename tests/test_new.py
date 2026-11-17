@@ -44,8 +44,9 @@ class NewProjectTest(unittest.TestCase):
     self.assertEqual(folder.name, '2026-11-idea1')
     self.assertEqual(data['project']['id'], '2026-11-idea1')
     self.assertEqual(data['status']['state'], 'active')
-    for name in ('source/takes', 'build', 'export', 'logs'):
+    for name in ('source/takes', 'build', 'export'):
       self.assertTrue((folder / name).is_dir(), name)
+    self.assertFalse((folder / 'logs').exists())
     self.assertTrue((folder / 'source' / '00-brain-dump.md').is_file())
     self.assertEqual(self.commits(folder), ['chore: start video project 2026-11-idea1'])
 
