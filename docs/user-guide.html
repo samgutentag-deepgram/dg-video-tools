@@ -198,7 +198,7 @@
 <p>svt is a command line tool in the sam-video-tools repo (<code>~/VideoContent/sam-video-tools</code> on Sam's machine). You hand it a script. It builds a placeholder edit of the whole video in DaVinci Resolve: a card for every section and camera angle, a scratch voice reading the script, music underneath. You can watch the video before you shoot a frame of it.</p>
 <p>After the shoot, it transcribes your recordings, works out which stretch of which recording covers which section of the script, and drops the real footage into a new timeline next to the placeholders, trimmed to your speech. The graphics your script asks for (lower thirds, pop-overs, chapter cards and the rest) are rendered from the motion templates and laid over the picture, timed to the words you actually said. Then it cuts vertical shorts from that footage, with captions burned in, and renders upload-ready files at YouTube's loudness.</p>
 <p>What it does not do: upload anything, write the script for you, or make the final creative calls. You still do the final trims and check the vertical crop by hand in Resolve, and you approve every cut.</p>
-<p>The commands, in the order you use them: <code>setup</code> once per machine, then <code>new</code>, <code>plan</code>, <code>render</code>, <code>build</code>, <code>sheet</code>, then after the shoot <code>ingest</code>, <code>tighten</code>, <code>assemble</code>, <code>transcript</code>, <code>shorts</code> and <code>render-out</code>. <code>cues</code> opens the cue block builder whenever you are writing a script. <code>status</code> and <code>doctor</code> answer questions along the way. When a video is out, <code>publish</code> records it, <code>clean</code> frees the space its renders take, and <code>archive</code> moves it to the archive drive. <code>index</code> keeps one page that lists every project, and <code>migrate</code> moves projects made before the current folder layout into it.</p>
+<p>The commands, in the order you use them: <code>setup</code> and <code>init</code> once per machine, then <code>new</code>, <code>plan</code>, <code>render</code>, <code>build</code>, <code>sheet</code>, <code>prompter</code>, then after the shoot <code>ingest</code>, <code>tighten</code>, <code>assemble</code>, <code>transcript</code>, <code>shorts</code> and <code>render-out</code>. <code>cues</code> opens the cue block builder whenever you are writing a script. <code>status</code> and <code>doctor</code> answer questions along the way. When a video is out, <code>publish</code> records it, <code>clean</code> frees the space its renders take, and <code>archive</code> moves it to the archive drive. <code>index</code> keeps one page that lists every project, and <code>migrate</code> moves projects made before the current folder layout into it.</p>
 
 <h2 id="setup">2. Set up once</h2>
 <p>Every command runs from the repo folder as <code>python3 -m svt ...</code>. Allow about 5 minutes for the first part, which is all you need to write scripts with the cue block builder, and about 15 more for the rest, which you need to build whole videos.</p>
@@ -214,13 +214,22 @@
 cd sam-video-tools
 python3 -m svt setup</code></pre>
 <p><code>setup</code> checks Python and Pillow, installs the motion packages (<code>npm ci</code> inside <code>motion/</code>), and downloads the brand pack. It only does what is missing, so it is safe to run again. When it finishes it prints <code>ready: python3 -m svt cues</code>.</p>
-<p>The <strong>brand pack</strong> is the design team's official Voice Textures and props, which the motion templates draw on. It is about half a gigabyte, too big for git, so it lives as a zip on the repo's <code>brand-pack</code> release and unpacks into <code>brand/</code>. Three commands look after it:</p>
+<p>The <strong>brand pack</strong> is the design team's official Voice Textures and props, which the motion templates draw on, plus the intro bumper (<code>brand/intro</code>) and the music library (<code>brand/music</code>). It is about 800 MB, too big for git, so it lives as a zip on the repo's <code>brand-pack</code> release and unpacks into <code>brand/</code>. Three commands look after it:</p>
 <ul>
   <li><code>svt brand status</code> lists each brand folder and the motion packages as <code>ok</code> or <code>MISS</code>, and which pack version you have.</li>
   <li><code>svt brand fetch</code> downloads the pack again. <code>--file &lt;zip&gt;</code> unpacks one you downloaded from the release page yourself, for when <code>gh</code> cannot reach the repo. <code>svt setup --file &lt;zip&gt;</code> does the same as part of setup.</li>
   <li><code>svt brand publish</code> zips this machine's brand files and uploads them as the release. Only the maintainer runs this, when the design team sends new textures or props. Everyone else then runs <code>svt setup --refresh</code>.</li>
 </ul>
 <p><code>--repo owner/name</code> on any of these picks the repo; the default is the clone's <code>origin</code>.</p>
+
+<h3>Tell svt who you are <span class="tag">svt init</span></h3>
+<pre><code>python3 -m svt init</code></pre>
+<p><code>init</code> writes your settings file, <code>~/.config/svt/config.toml</code> (or the file <code>$SVT_CONFIG</code> names). It asks each question in turn and shows the current answer, so running it again only changes what you type. Type <code>-</code> to clear an answer.</p>
+<ul>
+  <li><code>[presenter]</code>: <code>name</code>, <code>title</code>, <code>company</code>, <code>handle</code> and <code>links</code>. Your name and title go on the lower third, and the handle and link go on the outro. Company defaults to Deepgram and the link to developers.deepgram.com. A project with a guest presenter can set its own <code>[presenter]</code> table in its <code>project.toml</code>.</li>
+  <li><code>[folders]</code>: <code>projects</code> (default <code>~/VideoContent/projects</code>), <code>archive</code> (default <code>/Volumes/VideoArchive/svt-archive</code>) and <code>music</code> (leave it empty to use the library in the brand pack).</li>
+</ul>
+<p>Every answer also has a flag, like <code>--name "Ada Lovelace"</code> or <code>--projects /Volumes/SSD/projects</code>. <code>--yes</code> skips the questions and keeps the current value of anything you did not pass. The environment variables <code>$SVT_PROJECTS</code> and <code>$SVT_ARCHIVE</code> still win over the folders in this file.</p>
 
 <h3>For building whole videos</h3>
 <ol>
@@ -230,7 +239,7 @@ python3 -m svt setup</code></pre>
   <li><strong>The face guide in your recording app.</strong> <code>brand/obs/face-safe-area.png</code> goes over the camera in OBS Studio as a locked image source that shows in the preview but not the recording. Full steps in <code>docs/obs-setup.md</code>, about 10 minutes.</li>
 </ol>
 <pre><code>python3 -m svt doctor</code></pre>
-<p><code>doctor</code> checks ffmpeg, ffprobe, Pillow, the Deepgram key and the connection to Resolve, one line each. Every line should say <code>ok</code>. A <code>MISS</code> line says what to fix. It does not check the brand pack; <code>svt brand status</code> does that.</p>
+<p><code>doctor</code> runs 12 checks, one line each, in the order a new machine gets set up: Python 3.11 or newer, your settings from <code>svt init</code>, Pillow, ffmpeg, ffprobe, Node.js, the motion packages, the GitHub command line tool signed in, the brand pack, the Deepgram key, the projects folder, and the connection to Resolve. Every line should say <code>ok</code>. Each <code>MISS</code> line is followed by a <code>fix:</code> line that says what to run, so work down the list from the top. When it all passes it prints <code>ready.</code> <code>--no-resolve</code> skips the Resolve check, for a day you only need the prompter or the cue block builder.</p>
 
 <h2 id="words">3. Words you need first</h2>
 <dl class="defn">
@@ -266,7 +275,7 @@ python3 -m svt setup</code></pre>
 <p>The folder name is the project's ID. Commands that take an ID (<code>clean</code>, <code>publish</code> and <code>archive</code>) also accept it without the date when that is unique: <code>svt publish kit-sampler</code> finds <code>2026-11-kit-sampler</code>. When two months both have a <code>kit-sampler</code>, svt lists both and asks for the full name.</p>
 
 <h3>What goes where</h3>
-<pre><code>projects/                         $SVT_PROJECTS, default ~/VideoContent/projects
+<pre><code>projects/                         $SVT_PROJECTS, else config.toml, else ~/VideoContent/projects
 ├─ index.html                     the page that lists every project (svt index)
 ├─ archived.toml                  every archived project and where it is
 └─ 2026-11-kit-sampler/
@@ -291,7 +300,9 @@ python3 -m svt setup</code></pre>
    │  ├─ placeholders/            cards and scratch reads
    │  ├─ music/                   music beds rendered to length
    │  ├─ shorts/                  rendered short overlays and caption files
-   │  └─ shoot-sheet.html
+   │  ├─ shoot-sheet.html
+   │  ├─ prompter.md              the prompter paste (svt prompter)
+   │  └─ prompter.plain.md        the same, words only (svt prompter --plain)
    ├─ export/                     the finals and their upload masters
    └─ logs/                       command output you want to keep</code></pre>
 <p>The numbered files in <code>source/</code> are the ones you edit by hand, numbered in the order you work on them. A demo from a repo has no brain dump and simply starts at <code>01</code>. Files svt writes have no number. <code>voices/</code> sits in <code>source/</code> even though svt made it, because a text-to-speech voice reads a line differently on every call: the take you approved is a choice, not something svt can make again the same way.</p>
@@ -352,7 +363,7 @@ python3 -m svt clean --every</code></pre>
 
 <h3>Archive a project</h3>
 <pre><code>python3 -m svt archive kit-sampler</code></pre>
-<p>The archive drive is an encrypted APFS drive named <code>VideoArchive</code>. <code>svt archive</code> copies to <code>/Volumes/VideoArchive/svt-archive/</code>, or to <code>$SVT_ARCHIVE</code> when that is set, or to <code>--to DIR</code> for one run. In order, it:</p>
+<p>The archive drive is an encrypted APFS drive named <code>VideoArchive</code>. <code>svt archive</code> copies to <code>$SVT_ARCHIVE</code> when that is set, else to the <code>archive</code> folder in your <code>config.toml</code> from <code>svt init</code>, else to <code>/Volumes/VideoArchive/svt-archive/</code>. <code>--to DIR</code> picks another folder for one run. In order, it:</p>
 <ol>
   <li>Stops right away if the drive is not plugged in, or if the project's folder already exists on it.</li>
   <li>Saves the <code>.drp</code> from Resolve, when Resolve is open. When it is closed, the archive has no <code>.drp</code> and says so.</li>
@@ -372,7 +383,8 @@ python3 -m svt migrate --rename-resolve</code></pre>
 <p>Then open Resolve and run <code>svt migrate --rename-resolve</code>. It renames each older Resolve project from its old <code>svt &lt;id&gt; &lt;slug&gt;</code> name to the folder name, and relinks its media to the files' new places. It prints one line per project with how many clips it relinked and any it could not find.</p>
 
 <h3>Move the projects to an SSD</h3>
-<p>Copy the whole <code>projects</code> folder to the SSD, set <code>SVT_PROJECTS</code> to its new place (for example in your shell profile, <code>export SVT_PROJECTS=/Volumes/&lt;SSD&gt;/projects</code>), then run <code>python3 -m svt index</code> so the page points at the new folders. The paths inside each project are relative, so the projects themselves need no changes.</p>
+<p>Copy the whole <code>projects</code> folder to the SSD, then point svt at its new place. Either run <code>python3 -m svt init --projects /Volumes/&lt;SSD&gt;/projects</code>, which saves it in your settings file, or set <code>SVT_PROJECTS</code> (for example in your shell profile, <code>export SVT_PROJECTS=/Volumes/&lt;SSD&gt;/projects</code>), which wins over the settings file. Then run <code>python3 -m svt index</code> so the page points at the new folders. The paths inside each project are relative, so the project files themselves need no changes.</p>
+<p>Resolve is different: it remembers where each clip was. After the move, the media in each Resolve project shows offline until you relink it by hand in Resolve, pointing it at the project's new folder.</p>
 
 <h2 id="flow">5. How a video moves through svt</h2>
 <p>There are two halves, with the shoot in between. The first half turns a script into something you can watch. The second half swaps your footage in. Each command writes a file the next one reads, so you can stop anywhere and pick up later.</p>
@@ -526,9 +538,16 @@ hero = 2          # the second word sits on a paper strip</code></pre>
 <p>Resolve must be open. This makes the Resolve project <code>2026-11-kit-sampler</code>, named after the folder, with a bin per angle and the timeline <code>kit the-whole-kit-in-one-take 16x9 v1</code>: one video track per angle, the primary angle switched on per section, a track for titles, the voice on the first audio track and a music bed on the second. Markers sit at the start of each section and at every cue.</p>
 <p><strong>Check:</strong> play it end to end. It should open on a face card, and every cue in the script should show up as a marker. That is your video before you shoot it. If the pacing feels wrong, fix the script now, not after the shoot.</p>
 
-<h3>Step 5. Print the shoot sheet <span class="tag">svt sheet</span></h3>
+<h3>Step 5. Print the shoot sheet and make the prompter paste <span class="tag">svt sheet</span> <span class="tag">svt prompter</span></h3>
 <pre><code>python3 -m svt sheet $P/source/02-shotlist.toml</code></pre>
 <p>Writes <code>build/shoot-sheet.html</code>: what to record, pass by pass, with a box to tick per section and the recording-for-vertical checklist from <code>docs/RULES.md</code>. Add a <code>source/sheet-notes.md</code> for notes that only apply to this video.</p>
+<pre><code>python3 -m svt prompter $P --copy</code></pre>
+<p>Writes <code>build/prompter.md</code>, the text for the Elgato prompter, and with <code>--copy</code> also puts it on the clipboard. Paste it into Camera Hub in Text Mode, with autoscroll off. It takes the project folder or a script file. Each spoken stretch becomes one chapter, headed by a bracketed line with its time and what is on screen; that line is not read aloud. Only the words you speak reach the prompter: cue lines, review notes and markdown are left out.</p>
+<ul>
+  <li><code>--plain</code> gives the words only, with no time and cue lines and no stops for playbacks, in <code>build/prompter.plain.md</code>.</li>
+  <li><code>--check</code> prints a report of the chapters and writes nothing.</li>
+  <li><code>--wpm</code> sets the reading pace for the chapter times (default 200 words a minute), and <code>--play-seconds</code> the time allowed for each playback (default 4).</li>
+</ul>
 
 <h3>Step 6. Record</h3>
 <p>One rehearsal take you throw away, then the face pass straight through, reading every section to camera. Keep your whole head in the fuchsia box of the face guide, eyes on its line. The kit sampler has no screen pass. Name the files anything. One long recording is fine: svt finds each section inside it from the transcript.</p>
@@ -550,9 +569,9 @@ hero = 2          # the second word sits on a paper strip</code></pre>
 
 <h3>Step 8. Shorten the pauses <span class="tag">svt tighten</span></h3>
 <pre><code>python3 -m svt tighten $P/source/02-shotlist.toml</code></pre>
-<p>Reading a script with graphics in mind leaves long pauses: you wait where a card or a played clip will go. <code>tighten</code> cuts each pause inside a section down to what that moment needs, always in the silence, so a cut never lands on a word. A plain pause becomes 0.8 seconds. A pause before a played clip keeps the clip's length plus a little air. A pause before a full-screen insert keeps that insert's hold.</p>
+<p>Reading a script with graphics in mind leaves long pauses: you wait where a card or a played clip will go. <code>tighten</code> cuts each pause inside a section down to what that moment needs, always in the silence, so a cut never lands on a word. A plain pause becomes 0.5 seconds at most, the limit in section 12 of <code>docs/RULES.md</code>. A pause before a played clip keeps the clip's length plus a little air. A pause before a full-screen insert keeps that insert's hold.</p>
 <p>When a pause is shorter than the hold it needs, svt pads it with a freeze of your face at that frame, so the graphic never runs over your next line. It freezes the frame rather than replaying the quiet second before it, which made your head jump back around a card's fades. The freezes are short clips in <code>build/ingest/holds/</code>, and they carry no sound, so the dialog level skips them.</p>
-<p>It rewrites <code>source/04-takes.toml</code> in place, turning each section into several takes played in order, and keeps the version before as <code>source/04-takes.untightened.toml</code>. It prints each section's length before and after. Run it once, after you review <code>04-takes.toml</code> and before you assemble. For a script made 9:16 first, pass <code>--vertical</code>: a card over the face gets a quiet beat of its own.</p>
+<p>It rewrites <code>source/04-takes.toml</code> in place, turning each section into several takes played in order, and keeps the version before as <code>source/04-takes.untightened.toml</code>. It prints each section's length before and after. Every run writes <code>04-takes.untightened.toml</code> again from the file it is about to change, so that file only holds your reviewed takes until the second run. Run it once, after you review <code>04-takes.toml</code> and before you assemble. For a script made 9:16 first, pass <code>--vertical</code>: a card over the face gets a quiet beat of its own.</p>
 
 <h3>Step 9. Assemble the real cut <span class="tag">svt assemble</span></h3>
 <pre><code>python3 -m svt assemble $P/source/02-shotlist.toml --takes $P/source/broll</code></pre>
@@ -562,6 +581,7 @@ hero = 2          # the second word sits on a paper strip</code></pre>
   <li><strong>Graphics.</strong> Every graphic cue in the script is rendered from its template into <code>build/graphics/</code> and placed on the graphics tracks, timed to the word before it in your take. Renders are cached, so a second assemble only renders what changed. It prints how many it placed, and any cue it skipped, with the reason. This needs the motion packages and the brand pack from <code>svt setup</code>. <code>--no-graphics</code> skips it.</li>
   <li><strong>Played clips.</strong> When the shot list maps a <code>[PLAY]</code> line to an audio clip, that clip goes on its own Voices track. See <a href="#faq">Good to know</a>.</li>
   <li><strong>Levels.</strong> Your dialog is set to -16 LUFS (loudness units relative to full scale). The music bed moves by the same amount so it stays under your voice, and each played clip is matched to the dialog. -16 is not the upload level; it leaves room for the music and clips, and <a href="#kit">step 12</a> brings the finished mix up to YouTube's level.</li>
+  <li><strong>Jump cuts.</strong> Section 12 of <code>docs/RULES.md</code> says every jump cut (a cut between two stretches of the same angle) sits under B-roll or a transition. After placing the graphics, assemble looks for jump cuts with no transition or full-frame card over them. For each one it prints a <code>WARNING (RULES 12)</code> line with the section and the second, and puts a yellow <code>UNCOVERED JUMP CUT</code> marker on the 16:9 timeline. Cover each with B-roll or a transition cue. svt cannot see B-roll you lay by hand, so a cut you covered that way still gets a marker. With <code>--no-graphics</code>, transitions and cards are not counted as cover.</li>
 </ul>
 
 <h3>Step 10. Read the cut back <span class="tag">svt transcript</span></h3>
@@ -577,9 +597,10 @@ why = "stat, big number, before and after, in one breath"
 [[short.piece]]
 section = "B05"                   # the section's id from 02-shotlist.toml
 from = "part three, numbers"      # first words, as spoken
-to = "something got better."      # last words, as spoken</code></pre>
+to = "something got better."      # last words, as spoken
+punch = ["thirty one graphics"]   # optional: phrases, as spoken, where the face punches in</code></pre>
 <pre><code>python3 -m svt shorts $P/source/02-shotlist.toml</code></pre>
-<p>Each short is a list of pieces, played in the order you list them, so the hook can come first. svt finds the <code>from</code> and <code>to</code> words in the transcript, picks a layout from what was recorded (face only here, so the face fills the frame with a punch-in every few seconds), and burns in captions with the spoken word highlighted. It prints each short's length and flags anything outside 20 to 45 seconds. A short never carries a call to action and never opens on the scratch voice.</p>
+<p>Each short is a list of pieces, played in the order you list them, so the hook can come first. svt finds the <code>from</code> and <code>to</code> words in the transcript, picks a layout from what was recorded (face only here, so the face fills the frame), and burns in captions with the spoken word highlighted. A face-only piece punches in only on the phrases listed in its <code>punch</code>, from the first word of the phrase to the word after it, and never on a timer: a punch-in makes a point. Leave <code>punch</code> out and the face never punches in. A phrase svt cannot find in what was said stops the command, and <code>punch</code> on a piece that is not face-only is ignored with a note. It prints each short's length and flags anything outside 20 to 45 seconds. A short never carries a call to action and never opens on the scratch voice.</p>
 <p>Each short also gets the section's graphic cues (every card centered in 9:16), a progress bar, the follow nudge and any played clips, each on its own track, with the dialog leveled the same way as the long cut. <code>--no-graphics</code> builds only the picture, headline and captions. Each short's captions are also saved as a caption file, <code>build/shorts/&lt;id&gt;.srt</code>.</p>
 <p><strong>Caption styles.</strong> There are three: <code>outline</code>, outlined words over the picture; <code>glass</code>, words on a glass box; and <code>pill</code>, the spoken word on the official name-pill glass. Left alone, the layout picks: outline over a face, glass over a screen. To pick one for a whole section, put a one-line cue in that section of the script:</p>
 <pre><code>&gt; [CUE · captions: pill]</code></pre>
@@ -640,11 +661,12 @@ hero = 3</code></pre>
   <thead><tr><th>Command</th><th>What it does</th><th>Flags worth knowing</th></tr></thead>
   <tbody>
     <tr><td><code>setup</code></td><td>First run on a machine: checks Python and Pillow, installs the motion packages, fetches the brand pack</td><td><code>--file</code> for a pack zip you downloaded, <code>--refresh</code> to fetch the pack again, <code>--repo</code></td></tr>
-    <tr><td><code>brand status</code></td><td>What brand files and motion packages are here, and what is missing</td><td></td></tr>
-    <tr><td><code>brand fetch</code></td><td>Downloads the brand pack and unpacks it into <code>brand/</code></td><td><code>--file</code>, <code>--repo</code></td></tr>
+    <tr><td><code>init</code></td><td>Writes your settings, <code>~/.config/svt/config.toml</code>: <code>[presenter]</code> name, title, company, handle and links, and <code>[folders]</code> projects, archive and music</td><td><code>--name</code>, <code>--title</code>, <code>--company</code>, <code>--handle</code>, <code>--links</code>, <code>--projects</code>, <code>--archive</code>, <code>--music</code>, <code>--yes</code> to skip the questions, <code>--force</code></td></tr>
+    <tr><td><code>brand status</code></td><td>What brand files (textures, props, intro bumper, music library) and motion packages are here, and what is missing</td><td></td></tr>
+    <tr><td><code>brand fetch</code></td><td>Downloads the brand pack (about 800 MB) and unpacks it into <code>brand/</code></td><td><code>--file</code>, <code>--repo</code></td></tr>
     <tr><td><code>brand publish</code></td><td>Maintainer only: zips this machine's brand files and uploads them as the <code>brand-pack</code> release</td><td><code>--repo</code></td></tr>
     <tr><td><code>cues</code></td><td>The cue block builder, live in Chrome</td><td><code>--port</code> (default 8770), <code>--tab</code>, <code>--no-open</code></td></tr>
-    <tr><td><code>doctor</code></td><td>Checks ffmpeg, ffprobe, Pillow, the Deepgram key and Resolve</td><td><code>--env</code></td></tr>
+    <tr><td><code>doctor</code></td><td>Runs 12 checks: Python, settings, Pillow, ffmpeg, ffprobe, Node.js, motion packages, GitHub sign-in, brand pack, Deepgram key, projects folder and Resolve. Each miss prints a <code>fix:</code> line</td><td><code>--env</code>, <code>--no-resolve</code> skips the Resolve check</td></tr>
     <tr><td><code>site</code></td><td>Saves deepgram.com's headline font and paper shapes into <code>brand/site</code>, for the word boards</td><td></td></tr>
   </tbody>
 </table>
@@ -658,8 +680,9 @@ hero = 3</code></pre>
     <tr><td><code>plan &lt;script&gt;</code></td><td>Drafts <code>source/02-shotlist.toml</code>, and checks every cue block</td><td><code>--id</code>, <code>--angles</code>, <code>-o</code> for another file, <code>--out</code> (placeholder folder), <code>--opener</code>, <code>--closer</code>, <code>--force</code> to overwrite</td></tr>
     <tr><td><code>render</code></td><td>Cards and scratch read into <code>build/placeholders/</code></td><td><code>--no-tts</code> for silent cards, <code>--env</code></td></tr>
     <tr><td><code>collage</code></td><td>Word-board B-roll into <code>source/broll/</code>, for sections with no footage</td><td><code>--sections</code></td></tr>
-    <tr><td><code>build</code></td><td>Resolve project and the placeholder timeline</td><td><code>--fresh</code> rebuilds the project, <code>--replace</code>, <code>--version</code>, <code>--music</code>, <code>--full-vertical</code>, <code>--project</code></td></tr>
+    <tr><td><code>build</code></td><td>Resolve project and the placeholder timeline</td><td><code>--replace</code>, <code>--version</code>, <code>--music</code>, <code>--full-vertical</code>, <code>--project</code>. Do not use <code>--fresh</code> for now: see <a href="#faq">Good to know</a></td></tr>
     <tr><td><code>sheet</code></td><td>Print-ready shoot sheet, <code>build/shoot-sheet.html</code></td><td><code>-o</code>, <code>--notes</code> (default <code>source/sheet-notes.md</code>)</td></tr>
+    <tr><td><code>prompter</code></td><td>The Elgato prompter paste, <code>build/prompter.md</code>, one chapter per spoken stretch. Takes a script or a project folder</td><td><code>--copy</code> to the clipboard, <code>--plain</code> for words only (<code>build/prompter.plain.md</code>), <code>--check</code> for a report that writes nothing, <code>--wpm</code> (default 200), <code>--play-seconds</code> (default 4), <code>-o</code></td></tr>
     <tr><td><code>guide</code></td><td>Redraws the face guide image for the recording app</td><td><code>-o</code></td></tr>
   </tbody>
 </table>
@@ -680,7 +703,7 @@ hero = 3</code></pre>
     <tr><td><code>master &lt;render.mp4&gt;</code></td><td>Upload master: the whole mix at -14 LUFS integrated, peaks at or under -1 dBTP, picture untouched</td><td><code>-o</code> (one file only); takes several files at once</td></tr>
   </tbody>
 </table>
-<p>Music: every cut and short gets a bed from <code>~/VideoContent/music/music.toml</code>, picked by its use tag (<code>default</code>, <code>intro</code>, <code>broll</code> and others), set under the voice. The beds, rendered to length, go in <code>build/music/</code>, and <code>source/music-used.json</code> records which track went where. <code>--music none</code> on <code>build</code> or <code>assemble</code> leaves it off; for a short, set <code>music = "none"</code> on it in <code>03-shorts.toml</code>.</p>
+<p>Music: every cut and short gets a bed from the music library, picked by its use tag (<code>default</code>, <code>intro</code>, <code>broll</code> and others), set under the voice. The beds, rendered to length, go in <code>build/music/</code>, and <code>source/music-used.json</code> records which track went where. <code>--music none</code> on <code>build</code> or <code>assemble</code> leaves it off; for a short, set <code>music = "none"</code> on it in <code>03-shorts.toml</code>. The library is the <code>music.toml</code> in the <code>music</code> folder from your <code>config.toml</code>, or, when that is empty, <code>brand/music/music.toml</code> from the brand pack.</p>
 
 <h3>Whole projects</h3>
 <table>
@@ -689,23 +712,22 @@ hero = 3</code></pre>
     <tr><td><code>index</code></td><td>Rebuilds <code>projects/index.html</code>: every project as a tile with a frame, a stage badge from Idea to Exported, and links. Every project command also rebuilds it</td><td><code>--root</code></td></tr>
     <tr><td><code>publish &lt;ID&gt; [URL]</code></td><td>Marks the project published with today's date, adds the URL, saves the <code>.drp</code> when Resolve is open</td><td><code>--root</code></td></tr>
     <tr><td><code>clean &lt;ID&gt;...</code></td><td>Lists and, after you say yes, deletes the renders svt makes again on its own: <code>build/graphics/</code>, <code>build/shorts/</code>, <code>build/music/</code>, the shoot sheet</td><td><code>--every</code> for every project, <code>--all</code> also deletes <code>build/ingest/</code> and <code>build/placeholders/</code> (costs Deepgram calls to make again), <code>--yes</code> skips the question, <code>--root</code></td></tr>
-    <tr><td><code>archive &lt;ID&gt;</code></td><td>Copies the project (and its parent or verticals) to the archive drive, checks every file by SHA-256, records it in <code>projects/archived.toml</code>, then asks before deleting the Mac copy</td><td><code>--to DIR</code> (default <code>$SVT_ARCHIVE</code>, else <code>/Volumes/VideoArchive/svt-archive</code>), <code>--root</code></td></tr>
+    <tr><td><code>archive &lt;ID&gt;</code></td><td>Copies the project (and its parent or verticals) to the archive drive, checks every file by SHA-256, records it in <code>projects/archived.toml</code>, then asks before deleting the Mac copy</td><td><code>--to DIR</code> (default <code>$SVT_ARCHIVE</code>, else the <code>archive</code> folder in <code>config.toml</code>, else <code>/Volumes/VideoArchive/svt-archive</code>), <code>--root</code></td></tr>
     <tr><td><code>migrate</code></td><td>Moves projects made before this layout into it. A dry run unless you pass <code>--apply</code></td><td><code>--apply</code> moves the files, <code>--rename-resolve</code> (Resolve open) renames the Resolve projects and relinks their media, <code>--root</code></td></tr>
   </tbody>
 </table>
-<p><code>--root</code> on these and on <code>new</code> picks the projects folder. The default is <code>$SVT_PROJECTS</code>, else <code>~/VideoContent/projects</code>.</p>
+<p><code>--root</code> on these and on <code>new</code> picks the projects folder. The default is <code>$SVT_PROJECTS</code>, else the <code>projects</code> folder in <code>config.toml</code> from <code>svt init</code>, else <code>~/VideoContent/projects</code>.</p>
 
 <h2 id="notyet">12. Not built yet</h2>
 <ul>
   <li><strong>Spelled-out headings.</strong> <code>## [Prompter piece]</code> and <code>## [Beat]</code> in place of the short ones, a warning when a cue line does not start with an angle word, and a script template. Next on the list.</li>
-  <li><strong><code>svt prompter</code>.</strong> Turns <code>source/01-script.md</code> into the text to paste into the Elgato prompter. Until then, ask Claude to convert it. The practice scripts already have theirs in <code>examples/test-scripts/prompter/</code>.</li>
   <li><strong>The rest of the export.</strong> Rendering and the upload masters now exist (<code>render-out</code> and <code>master</code>), and each short writes its own caption file. Still missing: a caption file for the long cut, a thumbnail image to upload (the thumbnail graphic plays inside the video; <code>cutout</code> only makes the photo for it), and blog assets.</li>
 </ul>
 
 <h2 id="faq">13. Good to know</h2>
 <dl class="defn">
   <dt>Is it safe to run a command again?</dt>
-  <dd>Yes, with one exception. <code>render</code> only rewrites placeholders that changed. <code>build</code> and <code>assemble</code> never overwrite a timeline with the same name unless you pass <code>--replace</code>. <code>ingest</code> never overwrites your reviewed <code>04-takes.toml</code>. <code>plan</code> refuses to overwrite a shot list without <code>--force</code>, because by then it holds your edits. <code>setup</code> only does what is missing. <code>migrate</code> moves nothing without <code>--apply</code>, and <code>clean</code> and <code>archive</code> delete nothing until you say yes (<code>clean --yes</code> answers for you). The exception is <code>tighten</code>: it rewrites <code>04-takes.toml</code> in place each time, so run it once. To start over, copy <code>source/04-takes.untightened.toml</code> back to <code>source/04-takes.toml</code>.</dd>
+  <dd>Yes, with one exception. <code>render</code> only rewrites placeholders that changed. <code>build</code> and <code>assemble</code> never overwrite a timeline with the same name unless you pass <code>--replace</code>. <code>ingest</code> never overwrites your reviewed <code>04-takes.toml</code>. <code>plan</code> refuses to overwrite a shot list without <code>--force</code>, because by then it holds your edits. <code>setup</code> only does what is missing. <code>migrate</code> moves nothing without <code>--apply</code>, and <code>clean</code> and <code>archive</code> delete nothing until you say yes (<code>clean --yes</code> answers for you). The exception is <code>tighten</code>: it rewrites <code>04-takes.toml</code> in place each time, so run it once. To start over after the first run, copy <code>source/04-takes.untightened.toml</code> back to <code>source/04-takes.toml</code>. That only works after the first run: each run writes <code>04-takes.untightened.toml</code> again from the file it is about to change, so after a second run it holds the once-tightened takes, not your reviewed ones. Copy it somewhere safe first if you might run tighten again.</dd>
   <dt>What lands on disk, and where?</dt>
   <dd>Everything for a video goes in its project folder. What you made or chose goes in <code>source/</code>: the numbered files, your recordings in <code>takes/</code>, <code>broll/</code>, <code>voices/</code>, <code>photo.png</code> and <code>music-used.json</code> (which track went where, with its license page). What svt can make again goes in <code>build/</code>: <code>placeholders/</code>, <code>ingest/</code> (with the freezes in <code>ingest/holds/</code>), <code>graphics/</code>, <code>music/</code>, <code>shorts/</code> and <code>shoot-sheet.html</code>. The finals go in <code>export/</code>. <a href="#project">Section 4</a> has the full layout. Recordings you link into <code>source/takes/</code> are moved into the project by <code>ingest</code>; recordings in any other folder stay where they are, and svt only reads them. The projects folder itself also holds <code>index.html</code>, <code>archived.toml</code> and the index frames in <code>.index/</code>. In the svt repo, only <code>setup</code>, <code>brand fetch</code> and <code>site</code> write anything, all of it into <code>brand/</code>.</dd>
   <dt>Where do the graphics come from?</dt>
@@ -715,15 +737,15 @@ hero = 3</code></pre>
   <dt>I edited the script after planning. Now what?</dt>
   <dd>Run <code>plan</code> with <code>-o</code> to a new file and copy the changed lines into your shot list, or plan again with <code>--force</code> if you have no edits to keep. Then <code>render</code> and <code>build --replace</code>. Never renumber a section once takes exist.</dd>
   <dt>Resolve shows "Media Offline" on a placeholder.</dt>
-  <dd>A file it had imported changed underneath it. <code>build --fresh</code> deletes and rebuilds the project.</dd>
+  <dd>A file it had imported changed underneath it. Delete the Resolve project by hand in Resolve's Project Manager, then run <code>build</code> again to make it from scratch. <code>build --fresh</code> is meant to do this for you, but it is broken for projects in the current folder layout: it only deletes Resolve projects whose names start with <code>svt </code>, and these are named after the folder, so it stops with "Refusing to delete". Do not use it until that is fixed.</dd>
   <dt>The builder's preview is empty.</dt>
   <dd>The brand pack or the motion packages are missing. Run <code>svt brand status</code> to see which, then <code>svt setup</code>, and refresh the page. If <code>gh</code> cannot see the repo, download <code>svt-brand-pack.zip</code> from the repo's <code>brand-pack</code> release page and run <code>svt setup --file</code> with its path.</dd>
   <dt>Can Claude run all of this?</dt>
-  <dd>Yes. The video-builder skill runs these commands and does the judgment between them: which clip is which angle, which take is the keeper, where the vertical crop sits. Ask it in plain words: "build the template for this script" or "make the video from these clips".</dd>
+  <dd>Yes. The <code>svt</code> skill (<code>skill/svt/SKILL.md</code>, with the video steps in <code>skill/svt/making-a-video.md</code>) walks a new teammate through setup one fix at a time, runs these commands, and does the judgment between them: which clip is which angle, which take is the keeper, where the vertical crop sits. Ask it in plain words: "build the template for this script" or "make the video from these clips".</dd>
 </dl>
 
 <hr>
-<p class="meta">Written 2026-11-10, updated 2026-11-16 for the project folder layout, against the code in <code>svt/</code>. If svt behaves differently from this guide, the code is right and the guide needs fixing. Look and naming rules: <code>docs/RULES.md</code>.</p>
+<p class="meta">Written 2026-11-10, updated 2026-11-16 for the project folder layout, <code>svt init</code>, <code>svt prompter</code>, the doctor's checks and the cut rules, against the code in <code>svt/</code>. If svt behaves differently from this guide, the code is right and the guide needs fixing. Look and naming rules: <code>docs/RULES.md</code>.</p>
 
 <!-- ===== CONTENT END ===== -->
 
