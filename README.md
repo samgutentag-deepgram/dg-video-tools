@@ -2,72 +2,129 @@
 
 ![sam-video-tools: script in, edit out](docs/images/readme-card.jpg)
 
-Hand it a script and a shot list. It builds a branded placeholder edit in DaVinci
-Resolve, with every camera angle on its own track, a scratch read from Flux TTS, and a
-16:9 and a 9:16 timeline. Record the real takes with the names the cards tell you, run
-`assemble`, and the real footage lands in new timelines next to the placeholders, trimmed.
+`svt` turns whatever you start with (a script, a code repo, an idea, a ramble, or recordings you
+already have) into a DaVinci Resolve edit with Deepgram's motion graphics, then into finished
+16:9 and 9:16 videos. You talk to Claude in plain words, like "make a video from this script" or
+"here are my recordings", and Claude runs `svt` for you.
 
-```
-script.md ──plan──▶ shotlist.toml ──render──▶ placeholders/*.mov ──build──▶ Resolve: v1
-                                                                            │
-                           real takes named 01_B03_screen.mov ──assemble──▶ Resolve: v2
-```
+This page is what you need to start. The full reference is the
+[user guide](docs/user-guide.html); the look and the cut rules are in [docs/RULES.md](docs/RULES.md).
 
-The look and the naming rules are in [docs/RULES.md](docs/RULES.md).
-New to it? Start with the user guide, [docs/user-guide.html](docs/user-guide.html): every
-step, worked through on two practice videos.
+## Get set up (once, about 30 minutes)
 
-## Start here
-
-- **See every motion graphic:** the hosted gallery at
-  [dg-devrel-motion-templates.fly.dev](https://dg-devrel-motion-templates.fly.dev/) plays a preview
-  of every template and style. Nothing to install.
-- **Make one for your video:** the [cue block builder](#the-cue-block-builder) runs on your machine.
-  Pick a template, change it while it plays, and copy the block into your script.
-- **Set up with Claude Code:** link the [skill](#the-skill) and say "set up svt". It walks you
-  through every install, one fix at a time.
-- **Build a whole video:** a script in, a DaVinci Resolve edit out. See [Use](#use) and the
-  [user guide](docs/user-guide.html).
-- **Picture guides:** [setup](https://claude.ai/artifact/QdwGnJx9876R3RW429Noh8),
-  [using svt on a typical day](https://claude.ai/artifact/Xgfu919gMQTZQvyQE5adgw) and
-  [how the skill works](https://claude.ai/artifact/G5FhCAmJMFxGTZEAMjoyi1). If a link does not
-  open, ask whoever invited you to the repo to share it.
-
-## The cue block builder
-
-![The cue block builder: a live preview and the block to copy on the left, the settings on the right](docs/images/cue-block-builder.jpg)
-
-Every motion template (intros, outros, lower thirds, pop-overs, transitions, extras) playing live
-in your browser. You pick a template and a style, change the words, colors, props, position and
-timing with dropdowns and sliders, and copy the cue block that asks for exactly that graphic in a
-script.
-
-### Set it up (once per machine, about 5 minutes)
-
-You need:
-
-- **Access to this repo and the brand kit** (`samgutentag-deepgram/devrel-brand-kit`). Both are
-  private; ask Sam for an invite to each.
-- **Python 3.11 or newer** and **Pillow** (`python3 -m pip install pillow`).
-- **Node.js** (`brew install node`) for the motion packages.
-- **The GitHub CLI**, signed in with an account that can read this repo (`brew install gh`, then
-  `gh auth login`). It downloads the brand kit's media.
-
-Then:
+You need a Mac with Claude Code, DaVinci Resolve Studio 21.1+, a Deepgram API key, and a GitHub
+account invited to both private repos: this one and
+[`devrel-brand-kit`](https://github.com/samgutentag-deepgram/devrel-brand-kit). Ask Sam for the invites.
 
 ```sh
-gh repo clone samgutentag-deepgram/sam-video-tools -- --recurse-submodules
-cd sam-video-tools
-python3 -m svt setup   # brand kit, motion packages (npm) and the brand pack (about 800 MB, one time)
-python3 -m svt cues    # opens the builder in Chrome at http://localhost:8770
+brew install gh && gh auth login        # sign in with the invited account first
+gh repo clone samgutentag-deepgram/sam-video-tools ~/VideoContent/sam-video-tools -- --recurse-submodules
+mkdir -p ~/.claude/skills && ln -s ~/VideoContent/sam-video-tools/skill/svt ~/.claude/skills/svt
 ```
 
-`setup` checks each piece and only does what is missing, so it is safe to run again. Colors,
-fonts and logos come from the shared brand kit, checked out in `brand-kit/` (a git submodule;
-`setup` checks it out if the clone skipped it). The brand pack is design's official Voice Textures
-and props, the intro bumper and the music. They are too big for git, so they live as a download on
-the kit's [media-v1 release](https://github.com/samgutentag-deepgram/devrel-brand-kit/releases/tag/media-v1),
-and `setup` links them into `brand/`.
+Then open Claude Code anywhere and say **"set up svt"**. Claude runs `svt doctor`, fixes the first
+miss, and checks again until it says `ready.` Four things only you can do: answer a few questions
+about yourself (name, title, handle), sign in to GitHub, put your Deepgram key in `.env` (never in
+the chat), and set Resolve's **Preferences > System > General > External scripting using** to
+**Local**. The [setup picture guide](https://claude.ai/artifact/QdwGnJx9876R3RW429Noh8) walks it
+step by step.
+
+## Three folders in every project
+
+Each video is a folder, `<projects>/<yyyy-mm>-<name>/`, with its own git repo. The folder name is
+the project's ID.
+
+| Folder | What's in it |
+|---|---|
+| `source/` | **Yours.** Script, shot list, takes list, recordings. Keep it, back it up. |
+| `build/` | Everything svt can make again. Safe to clean up for space. |
+| `export/` | The finished videos, ready to upload. |
+
+## Five ways in, one path out
+
+```mermaid
+flowchart TD
+  S[a script]:::you --> N
+  C[a code repo]:::you --> N
+  I[an idea]:::you --> N
+  R[a ramble on camera]:::you --> T[transcribe: script + shots to record]
+  T --> N
+  F[recordings you already have]:::you --> N
+  N[new project] --> P[plan the shots]
+  P --> RE[placeholders + scratch voice]
+  RE --> B[pretend cut in Resolve]
+  B --> SH[shoot sheet + prompter]
+  SH --> FILM[you film it]:::you
+  FILM --> IN[transcribe the takes]
+  RE -. already filmed .-> IN
+  IN --> PICK[Claude picks the keepers, you say yes]:::you
+  PICK --> TI[trim the pauses]
+  TI --> AS[the real cut in Resolve]
+  AS --> SO[shorts, after you OK the list]
+  SO --> OUT[render and master]
+  OUT --> PUB[upload, then mark published]:::you
+  classDef you fill:#fdebd3,stroke:#d36e00,stroke-width:3px
+```
+
+Orange steps need you. The rest Claude runs with `svt`, and it waits for your yes before the real
+cut and before the shorts.
+
+| Step | Command | What it makes | Resolve open? |
+|---|---|---|---|
+| New project | `svt new <name>` (`--repo PATH`, `--think`) | `project.toml`, `source/ build/ export/` | |
+| Plan the shots | `svt plan` | `source/02-shotlist.toml` | |
+| Placeholders | `svt render` | `build/placeholders/`: cards and a scratch voice | |
+| Pretend cut | `svt build` | timeline `16x9 v1`, `build/music/` | yes |
+| Shoot sheet, prompter | `svt sheet`, `svt prompter --copy` | `build/shoot-sheet.html`, `build/prompter.md` | |
+| You film it | | `source/takes/` | |
+| Transcribe the takes | `svt ingest` | `build/ingest/`, draft `source/04-takes.toml` | |
+| Trim the pauses | `svt tighten`, once | pauses down to 0.7 s | |
+| The real cut | `svt assemble` | timeline `16x9 v2`, `build/graphics/` | yes |
+| Shorts | `svt shorts` | one `short <id>` timeline each, `build/shorts/` | yes |
+| Render and master | `svt render-out` | `export/<slug>-16x9.mp4`, `*-master.mp4` at -14 LUFS | yes |
+| Publish | `svt publish <name> <url>` | marked published, `.drp` saved | |
+
+Already filmed? Follow the dotted line: new, plan, placeholders, then straight to transcribing your
+recordings. Every project also shows up on `index.html` in your projects folder, one tile per
+video, from Idea to Exported.
+
+## Common detours
+
+| When | Do |
+|---|---|
+| A section is missing, or you reshoot | film it again → `svt ingest` → merge `04-takes.draft.toml` → `svt tighten` → `svt assemble --version v3` |
+| You changed the script after building | edit `01-script.md` → `svt plan --force` → `svt render` → `svt build --replace` |
+| Redo one short | edit `03-shorts.toml` → `svt shorts --only <id> --replace` → `svt render-out --timeline short` |
+| No Resolve yet | `plan`, `render`, `sheet` and `prompter` all work without it; film when ready |
+| A vertical version with its own script | `svt new <name>-vertical` with `parent = "<first project>"`: same path, same takes |
+
+## Once in a while
+
+- `svt clean <name>` frees space by deleting what svt can make again. Skip `--all` unless the
+  video is done: it deletes the transcripts and placeholders too.
+- `svt archive <name>` copies a finished project to the archive drive, checks every file, then
+  asks before deleting it from your Mac.
+- Moving projects to an SSD: copy the folder, point `svt init --projects` at it, run `svt index`.
+  Relink media in Resolve by hand.
+- `svt migrate` moves projects made before this folder layout. It changes nothing until `--apply`.
+
+## Graphics: the cue block builder
+
+Every motion graphic (intros, outros, lower thirds, pop-overs, transitions, extras) has a preview
+in the [hosted gallery](https://dg-devrel-motion-templates.fly.dev/). To make one for your video,
+run `python3 -m svt cues`: pick a template, change it while it plays, and paste the cue block it
+gives you into your script, right after the line it goes with. The full format is
+[docs/cue-blocks.md](docs/cue-blocks.md).
+
+---
+
+# Reference
+
+The rest of this page is detail for when you need it.
+
+## The cue block builder, in detail
+
+![The cue block builder: a live preview and the block to copy on the left, the settings on the right](docs/images/cue-block-builder.jpg)
 
 ### Use it
 
@@ -151,13 +208,24 @@ Everything runs as `python3 -m svt <command>`; `--help` on any command shows its
 | `ingest SHOTLIST --clips DIR` | Transcribes the recordings, a contact sheet, and a draft `takes.toml` |
 | `tighten SHOTLIST` | Shortens long pauses inside each section |
 | `voices SHOTLIST` | Waveform data and transcripts for the `[PLAY]` clips |
-| `assemble SHOTLIST` (or `conform`) | Real takes in: new 16:9 and 9:16 timelines with the graphics |
+| `assemble SHOTLIST` | Real takes in: new 16:9 and 9:16 timelines with the graphics |
 | `shorts SHOTLIST` | The 9:16 shorts from `shorts.toml`: pieces, captions, headline |
 | `collage SHOTLIST` | Word-board B-roll for sections with no footage |
 | `status SHOTLIST` | Which sections have real takes yet |
 | `transcript SHOTLIST` | The cut as text, to read for flow |
 | `master RENDER.mp4` | The upload master: the whole mix at -14 LUFS |
 | `site` | Saves deepgram.com's headline font and paper shapes into `brand/site` |
+
+**Finish and keep track**
+
+| Command | What it does |
+|---|---|
+| `render-out SHOTLIST` | Renders from Resolve to `export/`, then the upload master |
+| `publish ID [URL]` | Marks it published, adds the URL, saves the `.drp` |
+| `index` | Rebuilds `index.html` in your projects folder |
+| `clean ID` | Deletes renders svt can make again; asks first |
+| `archive ID` | Copies to the archive drive, checks every file, asks before deleting |
+| `migrate` | Moves older projects into the folder layout (dry run until `--apply`) |
 
 **Template tools** (in `motion/templates/tools/`, for people changing the templates)
 
@@ -169,49 +237,6 @@ Everything runs as `python3 -m svt <command>`; `--help` on any command shows its
 | `gallery.py --public` | The hosted gallery page; `deploy/deploy.sh` ships it to Fly |
 | `cue_reference.py` | Regenerates the field reference in `docs/cue-blocks.md` |
 
-## Needs (for whole videos)
-
-- DaVinci Resolve Studio 21.1+, running, with **Preferences > System > General >
-  External scripting using: Local**
-- `ffmpeg` and `ffprobe` (Homebrew), Python 3.11+, Pillow
-- `DEEPGRAM_API_KEY` in the environment, in `.env` here, or in a file passed with `--env`
-
-## Use
-
-```sh
-# 0. start the project folder: its own git repo, media ignored, project.toml
-python3 -m svt new tts03 --repo ~/LABS/tts-lab      # demo-led
-python3 -m svt new why-latency --think              # think piece, writes brain-dump.md
-
-# 1. draft a shot list from a script, then edit it: primary angles, lengths, bumpers
-python3 -m svt plan ~/LABS/tts-video-series/videos/01-what-is-flux-tts/script.md \
-  -o examples/01-what-is-flux-tts.shotlist.toml \
-  --out ~/LABS/tts-video-series/takes/01-concept/placeholders \
-  --opener ~/LABS/tts-video-series/takes/bumpers/opener-01.mp4 \
-  --closer ~/LABS/tts-video-series/takes/bumpers/closer.mp4
-
-# 2. cards + scratch read -> one .mov per beat per angle (about a minute for 3 min of video)
-python3 -m svt render examples/01-what-is-flux-tts.shotlist.toml --env ~/LABS/tts-video-series/.env
-
-# 3. Resolve project "svt 01 what-is-flux-tts" with bins and the 16x9 timeline
-python3 -m svt build examples/01-what-is-flux-tts.shotlist.toml
-
-# 4. after the shoot: transcribe a folder of clips, draft which clip covers which section
-python3 -m svt ingest  examples/01-what-is-flux-tts.shotlist.toml --clips ~/Movies/takes/01
-#    review <project>/ingest/takes.toml (angles, keepers, jump cuts, 9:16 focus), then
-python3 -m svt assemble examples/01-what-is-flux-tts.shotlist.toml
-#    or, for files already named 01_B03_screen.mov and so on
-python3 -m svt assemble examples/01-what-is-flux-tts.shotlist.toml --takes ~/Movies/takes/01
-python3 -m svt status   examples/01-what-is-flux-tts.shotlist.toml
-
-# 5. vertical shorts, about 30 s each, from <project>/shorts.toml
-python3 -m svt shorts   examples/01-what-is-flux-tts.shotlist.toml
-```
-
-No script in the tts-video-series format? Write the shot list by hand from
-`examples/01-what-is-flux-tts.shotlist.toml`, leave out the `[[beat.part]]` blocks, set
-`est` per beat, and render with `--no-tts`.
-
 ## Script format `plan` reads
 
 `## [P] Title · 0:00-0:12` for a piece read verbatim (its **Prompter** blockquote), and
@@ -220,24 +245,6 @@ picks the primary angle: "to camera" is `face`, "terminal" is `terminal`, "code"
 file name is `editor`, "browser" is `browser`, "screen" is `screen`. Role headings
 (`## CAMERA ·`, `## SCREEN ·`) work too. Inside
 the blockquote, `[PLAY · ...]` leaves room for a demo and `[CUE · ...]` drops a marker.
-
-## The skill
-
-`skill/svt/` is the Claude Code skill. Link it once:
-
-```sh
-mkdir -p ~/.claude/skills
-ln -s "$(pwd)/skill/svt" ~/.claude/skills/svt
-```
-
-Then tell Claude Code "set up svt". It runs `svt doctor`, fixes each miss in order (or tells
-you exactly what to do when it needs your accounts or your hands), and writes your settings
-with `svt init`. After that, "make a video from this script" runs the whole flow:
-`skill/svt/making-a-video.md` covers the script, the shot list, the prompter, the takes, the
-assemble, the shorts and the final render.
-
-Your settings live in `~/.config/svt/config.toml` (your name and title for the graphics, your
-folders). Working files for each video go in the projects folder you picked, not in this repo.
 
 ## Driving it from Claude Code
 
