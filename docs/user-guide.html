@@ -467,6 +467,12 @@ message: Name your takes before you shoot them.
   <li><code>at</code> moves the graphic later by that many seconds after the line ends, like <code>at: +0.5</code>, or earlier with a minus sign.</li>
   <li>A misspelled field, or a word where a number belongs, stops <code>svt plan</code> with the script's line number, so a typo never renders the wrong graphic quietly.</li>
 </ul>
+<h3>Short-only sections</h3>
+<p>A piece you want only as a short, recorded in the same session as the long video, goes at the end of the script with a block under its heading:</p>
+<pre><code>```cue section
+short-only: yes
+```</code></pre>
+<p><code>svt plan</code> marks it <code>short_only = true</code> in the shot list. It keeps its row on the shoot sheet (labeled "Short only") and its prompter entry, so you record it with everything else. <code>build</code> and <code>assemble</code> leave it out of both full-video timelines, 16:9 and the full 9:16, and say so; <code>svt transcript</code> skips it too. A <code>[[short.piece]]</code> uses it like any other section, and <code>svt shorts</code> lists short-only sections no short uses yet, so none gets forgotten.</p>
 <p>The full format, with every template and every field it takes, is in <a href="cue-blocks.md"><code>docs/cue-blocks.md</code></a>. Its field reference is generated from the templates, so it is always the current list.</p>
 
 <h3>One-line cues still work</h3>
@@ -580,6 +586,7 @@ hero = 2          # the second word sits on a paper strip</code></pre>
   <li><strong>Graphics.</strong> Every graphic cue in the script is rendered from its template into <code>build/graphics/</code> and placed on the graphics tracks, timed to the word before it in your take. Renders are cached, so a second assemble only renders what changed. It prints how many it placed, and any cue it skipped, with the reason. This needs the motion packages and the brand pack from <code>svt setup</code>. <code>--no-graphics</code> skips it.</li>
   <li><strong>Played clips.</strong> When the shot list maps a <code>[PLAY]</code> line to an audio clip, that clip goes on its own Voices track. See <a href="#faq">Good to know</a>.</li>
   <li><strong>Levels.</strong> Your dialog is set to -16 LUFS (loudness units relative to full scale). The music bed moves by the same amount so it stays under your voice, and each played clip is matched to the dialog. -16 is not the upload level; it leaves room for the music and clips, and <a href="#kit">step 12</a> brings the finished mix up to YouTube's level.</li>
+  <li><strong>Back-to-back takes.</strong> When two takes come from one long recording and the second starts inside the first, the second starts where the first ends, so no words play twice. A take that starts before the one ahead of it is treated as a deliberate reuse and left alone. <code>tighten</code> applies the same rule before it writes.</li>
   <li><strong>Jump cuts.</strong> Section 12 of <code>docs/RULES.md</code> says every jump cut (a cut between two stretches of the same angle) sits under B-roll or a transition. After placing the graphics, assemble looks for jump cuts with no transition or full-frame card over them. For each one it prints a <code>WARNING (RULES 12)</code> line with the section and the second, and puts a dark Cocoa <code>UNCOVERED JUMP CUT</code> marker (so it stands apart from the Lemon cue markers) on the 16:9 timeline. Cover each with B-roll or a transition cue. svt cannot see B-roll you lay by hand, so a cut you covered that way still gets a marker. With <code>--no-graphics</code>, transitions and cards are not counted as cover.</li>
 </ul>
 
