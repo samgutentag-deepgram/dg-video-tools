@@ -55,22 +55,10 @@ Some videos start as a few minutes of talking to camera with no script, to find 
 video is. Turn that into a script and a list of what to record next.
 
 1. `svt new <id> --think`, then link the ramble into `source/takes/`.
-2. Transcribe it, from `<repo>`. There is no command for one file yet; this uses ingest's own
-   transcriber (mic track picked by loudness, Nova-3, cached):
-
-   ```
-   python3 - <<'EOF'
-   import pathlib
-   from svt import config, ingest
-   f = pathlib.Path('<project>/source/takes/<ramble file>')
-   track = ingest.loudest_track(f, ingest.audio_tracks(f))[0]
-   r = ingest.transcribe(f, track, config.deepgram_key(), pathlib.Path('<project>/build/ingest/cache'))
-   print(len(r['words']), 'words')
-   EOF
-   ```
-
-   Write `source/00-transcript.md` from `r['words']`: a `**m:ss**` time, then one sentence per
-   line, as heard, nothing corrected.
+2. `python3 -m svt transcribe <project>/source/takes/<ramble file>` writes
+   `source/00-transcript.md`: one sentence per line with its `**m:ss**` time, as heard, nothing
+   corrected. Add `--keyterm "Name"` for product or people names it might mishear. The result is
+   cached, so ingest does not pay for the same file again.
 3. Draft `source/00-brain-dump.md` (the one point, who it is for, what was said) and then
    `source/01-script.md` from the transcript, in their words. Show both before going on.
 4. **Coverage pass.** Read the transcript against the script and write `source/sheet-notes.md`.

@@ -12,6 +12,7 @@
   svt collage  SHOTLIST   [--sections B05]       word-board B-roll (glass, paper, site shapes) for sections with no footage
   svt sheet    SHOTLIST                       print-ready shoot sheet, organized by pass
   svt transcript SHOTLIST [--shorts]          the cut as text, to read for flow
+  svt transcribe FILE     [-o OUT]            one recording (a ramble) to source/00-transcript.md
   svt status   SHOTLIST   [--takes-file T] [--takes DIR]
                                                  which sections have real takes yet
   svt master   RENDER.mp4 [-o OUT]               upload master: the whole mix at -14 LUFS, peaks under -1 dBTP
@@ -514,6 +515,12 @@ def cmd_prompter(args):
       print(f'  could not copy to the clipboard ({error}); paste from the file instead')
 
 
+def cmd_transcribe(args):
+  from .transcribe import transcribe
+  out, count = transcribe(args.recording, args.output, keyterms=args.keyterm or [], env_files=args.env or [])
+  print(f'wrote {out} ({count} words)')
+
+
 def cmd_transcript(args):
   from . import transcript
   data = shotlist.load(args.shotlist)
@@ -946,6 +953,13 @@ def main(argv=None):
   p.add_argument('--wpm', type=int, default=200, help='pace for the chapter times, default 200 words a minute')
   p.add_argument('--play-seconds', type=float, default=4.0, help='seconds allowed per playback, default 4')
   p.set_defaults(func=cmd_prompter)
+
+  p = sub.add_parser('transcribe', help='transcribe one recording, like an unscripted ramble, to markdown')
+  p.add_argument('recording')
+  p.add_argument('-o', '--output', help='default: source/00-transcript.md in a project, else <recording>.transcript.md')
+  p.add_argument('--keyterm', action='append', help='a name to spell right, like a product (repeatable)')
+  p.add_argument('--env', action='append', help='extra .env file to look for DEEPGRAM_API_KEY in')
+  p.set_defaults(func=cmd_transcribe)
 
   p = sub.add_parser('transcript', help='read the cut back as text, to check that it flows')
   p.add_argument('shotlist')
