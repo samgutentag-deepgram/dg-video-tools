@@ -1,20 +1,9 @@
 # The look and format rules as data. The renderer and the Resolve builder read this file;
 # docs/RULES.md explains each value. Change a rule here, not in code.
-# Palette and type from the Deepgram brand starter kit 2026, p12-13.
+# Palette and type from the Deepgram brand starter kit 2026, p12-13, via brand-kit/.
 
-[palette]
-fuchsia = "#E042FF"     # hero color
-off_white = "#FCFAF8"
-off_black = "#1D1D1D"
-brass = "#F7F300"
-bakelite = "#FA8100"
-clay = "#EB2A2E"
-led = "#7F39FF"
-glass = "#00B2FF"
-phosphor = "#7CD941"
-pure_black = "#000000"
-light_gray = "#C4C4C4"
-pure_white = "#FFFFFF"
+# [palette] lives in the shared brand kit: brand-kit/tokens/tokens.toml. config.load_brand reads it
+# from there, so a brand color changes in the kit and nowhere else.
 
 [fonts]
 # Perfektta is design-team only, so Work Sans stands in for headlines (kit p12)

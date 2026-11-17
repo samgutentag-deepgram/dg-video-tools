@@ -718,16 +718,17 @@ def cmd_brand(args):
     for folder, ok in have.items():
       print(f'  {"ok  " if ok else "MISS"} brand/{folder}')
     print(f'  {"ok  " if brand_pack.motion_ready() else "MISS"} motion packages (gsap, hyperframes)')
+    print(f'  {"ok  " if brand_pack.kit_ready() else "MISS"} brand kit (brand-kit/ submodule)')
     if manifest:
-      print(f'  pack {manifest["version"]}: {manifest["files"]} files, {manifest["bytes"] / 1e6:.0f} MB')
-    if not all(have.values()) or not brand_pack.motion_ready():
+      print(f'  media {manifest["release"]}: {manifest["files"]} files, {manifest["bytes"] / 1e6:.0f} MB')
+    if not all(have.values()) or not brand_pack.motion_ready() or not brand_pack.kit_ready():
       print('run: python3 -m svt setup')
   elif args.action == 'fetch':
-    manifest = brand_pack.fetch(args.repo, args.file)
-    print(f'brand pack {manifest["version"]} unpacked into brand/ ({manifest["files"]} files)')
+    manifest = brand_pack.fetch(args.file)
+    print(f'brand kit media {manifest.get("release", "")} linked into brand/ ({manifest.get("files", "?")} files)')
   elif args.action == 'publish':
-    manifest = brand_pack.publish(args.repo)
-    print(f'published brand pack {manifest["version"]} as the {brand_pack.TAG} release')
+    manifest = brand_pack.publish()
+    print(f'published brand kit media {manifest["release"]}')
 
 
 def cmd_setup(args):
@@ -749,12 +750,14 @@ def cmd_setup(args):
       sys.exit('needs Node.js for the motion templates: brew install node, then run svt setup again')
     print('installing the motion packages (npm ci in motion/)...', flush=True)
     subprocess.run(['npm', 'ci'], cwd=motion, check=True)
+  brand_pack.init_kit()
+  print('  ok   brand kit')
   have, manifest = brand_pack.status()
   if all(have.values()) and not args.refresh:
-    print(f'  ok   brand pack {manifest.get("version", "(installed by hand)")}')
+    print(f'  ok   brand pack {manifest.get("release", "(installed by hand)")}')
   else:
-    manifest = brand_pack.fetch(args.repo, args.file)
-    print(f'  ok   brand pack {manifest["version"]}')
+    manifest = brand_pack.fetch(args.file)
+    print(f'  ok   brand pack {manifest.get("release", "")}')
   print('ready: python3 -m svt cues')
 
 
@@ -999,15 +1002,13 @@ def main(argv=None):
   p.set_defaults(func=cmd_init)
 
   p = sub.add_parser('setup', help='first run on a new machine: motion packages and the brand pack')
-  p.add_argument('--repo', help='GitHub owner/name that holds the brand-pack release (default: origin)')
-  p.add_argument('--file', help='a brand pack zip you downloaded yourself, instead of fetching it')
+  p.add_argument('--file', help='a brand kit media zip (devrel-brand-media.zip) you downloaded yourself')
   p.add_argument('--refresh', action='store_true', help='fetch the brand pack again even if one is here')
   p.set_defaults(func=cmd_setup)
 
   p = sub.add_parser('brand', help='the brand pack (official textures and props): status, fetch, publish')
   p.add_argument('action', choices=('status', 'fetch', 'publish'))
-  p.add_argument('--repo', help='GitHub owner/name (default: origin)')
-  p.add_argument('--file', help='fetch: unpack this zip instead of downloading')
+  p.add_argument('--file', help='fetch: unpack this zip (devrel-brand-media.zip) instead of downloading')
   p.set_defaults(func=cmd_brand)
 
   p = sub.add_parser('cues', help='open the cue block builder: every motion template live, its settings, the block to paste')

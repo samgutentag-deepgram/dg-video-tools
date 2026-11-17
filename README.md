@@ -46,24 +46,28 @@ script.
 
 You need:
 
-- **Access to this repo.** It is private; ask Sam for an invite.
+- **Access to this repo and the brand kit** (`samgutentag-deepgram/devrel-brand-kit`). Both are
+  private; ask Sam for an invite to each.
 - **Python 3.11 or newer** and **Pillow** (`python3 -m pip install pillow`).
 - **Node.js** (`brew install node`) for the motion packages.
 - **The GitHub CLI**, signed in with an account that can read this repo (`brew install gh`, then
-  `gh auth login`). It downloads the brand pack.
+  `gh auth login`). It downloads the brand kit's media.
 
 Then:
 
 ```sh
-gh repo clone samgutentag-deepgram/sam-video-tools
+gh repo clone samgutentag-deepgram/sam-video-tools -- --recurse-submodules
 cd sam-video-tools
-python3 -m svt setup   # motion packages (npm) and the brand pack (about 800 MB, one time)
+python3 -m svt setup   # brand kit, motion packages (npm) and the brand pack (about 800 MB, one time)
 python3 -m svt cues    # opens the builder in Chrome at http://localhost:8770
 ```
 
-`setup` checks each piece and only does what is missing, so it is safe to run again. The brand
-pack is design's official Voice Textures and props. They are too big for git, so they live as a
-download on this repo's [brand-pack release](https://github.com/samgutentag-deepgram/sam-video-tools/releases/tag/brand-pack).
+`setup` checks each piece and only does what is missing, so it is safe to run again. Colors,
+fonts and logos come from the shared brand kit, checked out in `brand-kit/` (a git submodule;
+`setup` checks it out if the clone skipped it). The brand pack is design's official Voice Textures
+and props, the intro bumper and the music. They are too big for git, so they live as a download on
+the kit's [media-v1 release](https://github.com/samgutentag-deepgram/devrel-brand-kit/releases/tag/media-v1),
+and `setup` links them into `brand/`.
 
 ### Use it
 
@@ -107,8 +111,9 @@ to write them all. The full format, with every template and field, is
 |---|---|
 | "The live preview needs the brand pack" in the builder | `python3 -m svt setup`, then refresh the page |
 | `svt cues` says the port is in use | `python3 -m svt cues --port 8780` |
-| No `gh`, or `gh` can't see the repo | Download `svt-brand-pack.zip` from the release page, then `python3 -m svt setup --file ~/Downloads/svt-brand-pack.zip` |
-| Design sent new textures or props | `python3 -m svt setup --refresh` once Sam publishes the new pack |
+| No `gh`, or `gh` can't see the repo | Download `devrel-brand-media.zip` from the kit's release page, then `python3 -m svt setup --file ~/Downloads/devrel-brand-media.zip` |
+| `setup` can't check out the brand kit | Your GitHub account needs read access to `samgutentag-deepgram/devrel-brand-kit`; ask Sam |
+| Design sent new textures or props | Sam ships them as a new kit release; pull, then `python3 -m svt setup --refresh` |
 | Not sure what is missing | `python3 -m svt brand status` |
 
 ## Tools
@@ -264,7 +269,7 @@ before it goes into `svt/resolve_build.py`.
 | `svt/doctor.py` | `svt init` and `svt doctor` |
 | `svt/cueblock.py` | fenced cue blocks: parse, check against the template, write |
 | `svt/convert_cues.py` | one-line cues to cue blocks |
-| `svt/brand_pack.py` | the brand pack: status, fetch, publish |
+| `svt/brand_pack.py` | the brand pack from the brand kit: status, fetch (links into `brand/`), publish |
 | `motion/templates/` | the motion templates; `tools/configurator.py` is the cue block builder |
 | `svt/cli.py` | the commands |
 | `skill/svt/` | the Claude skill: setup, then the whole video flow |

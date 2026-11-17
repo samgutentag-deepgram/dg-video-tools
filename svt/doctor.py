@@ -62,13 +62,21 @@ def _gh():
                'gh auth login  (pick GitHub.com, then sign in with the account that can see the team repo)')
 
 
+def _kit():
+  if brand_pack.kit_ready():
+    return check('brand kit', True, 'brand-kit/ (samgutentag-deepgram/devrel-brand-kit)')
+  return check('brand kit', False, 'brand-kit/ is empty',
+               'python3 -m svt setup  (or git submodule update --init brand-kit; needs read access to '
+               'samgutentag-deepgram/devrel-brand-kit)')
+
+
 def _brand():
   have, manifest = brand_pack.status()
   missing = [f for f, ok in have.items() if not ok]
   if missing:
     return check('brand pack', False, 'missing brand/' + ', brand/'.join(missing),
                  'python3 -m svt setup  (or python3 -m svt brand fetch; about 800 MB)')
-  return check('brand pack', True, manifest.get('version', 'installed by hand'))
+  return check('brand pack', True, manifest.get('release', 'installed by hand'))
 
 
 def _deepgram(env_files):
@@ -104,7 +112,7 @@ def run(env_files=(), resolve=True):
   checks = [_python(), _settings(), _pillow(),
             _tool('ffmpeg', 'brew install ffmpeg'), _tool('ffprobe', 'brew install ffmpeg'),
             _tool('node', 'brew install node  (the motion templates render with it)'),
-            _motion(), _gh(), _brand(), _deepgram(env_files), _projects()]
+            _motion(), _gh(), _kit(), _brand(), _deepgram(env_files), _projects()]
   if resolve:
     checks.append(_resolve())
   return checks

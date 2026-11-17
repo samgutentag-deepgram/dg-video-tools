@@ -47,7 +47,8 @@ run and why, and get a yes once for the whole setup.
 | node | you, after a yes | `brew install node` |
 | motion packages | you | `python3 -m svt setup` (it runs `npm ci` in `motion/` and fetches the brand pack) |
 | GitHub CLI signed in | they do it | `brew install gh` if missing, then they type `! gh auth login` in this session. It is interactive, so you cannot answer it. They sign in with the GitHub account that was invited to the team repo. |
-| brand pack | you | `python3 -m svt setup`. About 800 MB: the official textures and props, the intro bumper and the music. If the download fails with a 404, their GitHub account cannot see the repo yet: ask whoever invited them. |
+| brand kit | you | `python3 -m svt setup` checks out the `brand-kit/` submodule. If it fails, their GitHub account cannot see `samgutentag-deepgram/devrel-brand-kit` yet: ask Sam for an invite. |
+| brand pack | you | `python3 -m svt setup`. About 800 MB from the brand kit's media release: the official textures and props, the intro bumper and the music. If the download fails with a 404, their GitHub account cannot see the kit repo yet: ask whoever invited them. |
 | Deepgram API key | they do it | They make a key at console.deepgram.com. **Never ask them to paste the key into the chat.** Have them run `! echo 'DEEPGRAM_API_KEY=their-key' >> <repo>/.env` with the real path, or edit `.env` themselves. `.env` is ignored by git. |
 | projects folder | you | `mkdir -p` the folder the doctor names, or rerun `svt init` if they want another place. |
 | DaVinci Resolve | they do it | DaVinci Resolve **Studio** 21.1 or newer (the free version has no scripting). Open it, then Preferences > System > General > External scripting using: **Local**, then restart Resolve. Resolve must be open whenever svt builds a timeline. If they only want the prompter or the graphics builder today, `python3 -m svt doctor --no-resolve` skips this check. |
@@ -62,8 +63,9 @@ want to make:
 
 ### When setup goes sideways
 
-- **The brand pack comes from the wrong repo:** `svt setup` and `svt brand fetch` use the
-  clone's `origin`. Pass `--repo samgutentag-deepgram/sam-video-tools` to point at the team repo.
+- **The brand pack won't download:** it comes from the brand kit's release
+  (`samgutentag-deepgram/devrel-brand-kit`, named in `brand-kit/media.toml`), not from this repo. Their
+  GitHub account needs read access to the kit repo.
 - **Resolve check times out:** Resolve is still starting, or the scripting preference was set
   without a restart.
 - **Something not in this table:** read the error to them in one sentence, check

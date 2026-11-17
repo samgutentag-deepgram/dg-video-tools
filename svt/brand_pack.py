@@ -1,41 +1,60 @@
 """The brand pack: the official Voice Textures and props the motion templates draw on, Mac's
 launch-event intro bumper, and the music library (Pixabay, no attribution required).
 
-They are too big for git (about 800 MB), so they travel as one zip attached to a
-GitHub release on this repo. Only people who can read the repo can download it.
+They come from the shared brand kit (samgutentag-deepgram/devrel-brand-kit), checked out as the
+brand-kit/ submodule. The big files are too large for git (about 800 MB), so they travel as one zip
+on a release of the kit repo; the kit's media.toml names the release that goes with the pinned kit.
+`fetch` unpacks it into brand-kit/media/ and links each folder into brand/, where svt and the
+motion templates read it. Only people who can read the kit repo can download it.
 
   svt brand status     what is here, and what is missing
-  svt brand fetch      download the pack from the repo's release and unpack it into brand/
-  svt brand fetch --file pack.zip   unpack a pack you downloaded yourself
-  svt brand publish    zip this machine's brand files and upload them as the release (maintainers)
+  svt brand fetch      download the kit's media release and unpack it
+  svt brand fetch --file devrel-brand-media.zip   unpack a zip you downloaded yourself
+  svt brand publish    upload the kit's media/ as its release (maintainers; runs the kit's script)
 """
-import datetime
 import json
-import os
 import pathlib
-import re
-import shutil
 import subprocess
-import tempfile
-import zipfile
+import sys
+import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BRAND = ROOT / 'brand'
-# the folders the templates and svt read (motion/templates/assets/textures, official and music link
-# here). On the maintainer's Mac, brand/music and the file in brand/intro may be links to the
-# originals; publish follows them.
-FOLDERS = ('textures', 'official', 'intro', 'music')
-MANIFEST = BRAND / 'pack.json'
-TAG = 'brand-pack'
-NAME = 'svt-brand-pack.zip'
-# a file each folder must have for the pack to count as there
-PROBES = {'textures': 'd-pink-wide.png', 'official': 'shapes', 'intro': 'Deepgram_IntroBumper_Clean.mov',
-          'music': 'music.toml'}
+KIT = ROOT / 'brand-kit'
+MEDIA = KIT / 'media'
+MANIFEST = MEDIA / 'pack.json'
+# The kit v1 layout, used until the submodule is checked out so status can still say what's missing.
+DEFAULT_PROBES = {'textures': 'd-pink-wide.png', 'official': 'shapes',
+                  'intro': 'Deepgram_IntroBumper_Clean.mov', 'music': 'music.toml'}
+
+
+def _media_config():
+  path = KIT / 'media.toml'
+  if not path.is_file():
+    raise SystemExit('no brand kit in brand-kit/: run python3 -m svt setup '
+                     '(or git submodule update --init brand-kit)')
+  try:
+    return tomllib.loads(path.read_text())
+  except tomllib.TOMLDecodeError as e:
+    raise SystemExit(f'brand-kit/media.toml is not valid TOML: {e}')
+
+
+def probes():
+  """{folder: a file it must have}, from the kit's media.toml."""
+  try:
+    return dict(_media_config()['folders'])
+  except SystemExit:
+    return dict(DEFAULT_PROBES)
+
+
+def kit_ready():
+  """The brand-kit submodule is checked out (its tokens are there)."""
+  return (KIT / 'tokens' / 'tokens.toml').is_file()
 
 
 def status():
-  """{folder: True/False} and the installed pack's manifest ({} when none)."""
-  have = {f: (BRAND / f / PROBES[f]).exists() for f in FOLDERS}
+  """{folder: True/False} as svt reads them through brand/, and the installed media's manifest."""
+  have = {f: (BRAND / f / probe).exists() for f, probe in probes().items()}
   manifest = json.loads(MANIFEST.read_text()) if MANIFEST.is_file() else {}
   return have, manifest
 
@@ -45,94 +64,55 @@ def motion_ready():
   return (ROOT / 'motion' / 'node_modules' / 'gsap' / 'dist' / 'gsap.min.js').is_file()
 
 
-def repo_slug():
-  """owner/name of this checkout's GitHub remote."""
-  url = subprocess.run(['git', '-C', str(ROOT), 'remote', 'get-url', 'origin'],
-                       capture_output=True, text=True).stdout.strip()
-  match = re.search(r'github\.com[:/]([^/]+/[^/]+?)(?:\.git)?$', url)
-  if not match:
-    raise SystemExit(f'origin is not a GitHub repo ({url or "no origin"}); pass --repo owner/name')
-  return match.group(1)
+def init_kit():
+  """Check out the brand-kit submodule if it isn't there yet."""
+  if kit_ready():
+    return
+  result = subprocess.run(['git', '-C', str(ROOT), 'submodule', 'update', '--init', 'brand-kit'],
+                          capture_output=True, text=True)
+  if result.returncode != 0 or not kit_ready():
+    raise SystemExit('could not check out the brand kit (git submodule update --init brand-kit): '
+                     f'{(result.stderr or result.stdout).strip()}\n'
+                     'Your GitHub account needs read access to samgutentag-deepgram/devrel-brand-kit.')
 
 
-def _files():
-  for folder in FOLDERS:
-    base = BRAND / folder
-    if not base.is_dir():
-      raise SystemExit(f'no {base} on this machine: publish from the machine that has the brand files')
-    for dirpath, _, names in os.walk(base, followlinks=True):
-      for name in sorted(names):
-        if name == '.DS_Store':
-          continue
-        path = pathlib.Path(dirpath) / name
-        yield path, path.relative_to(BRAND)
+def link_media():
+  """Point brand/<folder> at brand-kit/media/<folder> where brand/ has nothing yet. A folder that is
+  already there (a real folder, or a link to your own originals) is left alone. Returns the new links."""
+  linked = []
+  for folder in probes():
+    target = BRAND / folder
+    if target.exists() or target.is_symlink():
+      continue
+    target.symlink_to(pathlib.Path('..') / 'brand-kit' / 'media' / folder)
+    linked.append(folder)
+  return linked
 
 
-def pack(out):
-  """Zip the brand folders, with a manifest, into out. Returns the manifest."""
-  files = list(_files())
-  manifest = {'version': datetime.date.today().isoformat(), 'files': len(files),
-              'bytes': sum(p.stat().st_size for p, _ in files), 'folders': list(FOLDERS)}
-  with zipfile.ZipFile(out, 'w', zipfile.ZIP_STORED) as z:   # PNGs are compressed already
-    for path, arc in files:
-      z.write(path, f'brand/{arc}')
-    z.writestr('brand/pack.json', json.dumps(manifest, indent=2) + '\n')
-  return manifest
-
-
-def unpack(zip_path):
-  """Unpack a brand pack zip into brand/. Returns its manifest."""
-  with zipfile.ZipFile(zip_path) as z:
-    names = z.namelist()
-    if 'brand/pack.json' not in names:
-      raise SystemExit(f'{zip_path} is not an svt brand pack (no brand/pack.json)')
-    bad = [n for n in names if not n.startswith('brand/') or '..' in pathlib.PurePosixPath(n).parts]
-    if bad:
-      raise SystemExit(f'{zip_path} has files outside brand/: {bad[:3]}')
-    manifest = json.loads(z.read('brand/pack.json'))
-    for folder in manifest.get('folders', FOLDERS):
-      target = BRAND / folder
-      if target.is_symlink():
-        raise SystemExit(f'{target} is a link to another folder; remove the link to unpack here')
-    z.extractall(ROOT)
-  return manifest
-
-
-def _gh(*args):
-  if not shutil.which('gh'):
-    raise SystemExit('needs the GitHub CLI: brew install gh, then gh auth login '
-                     '(or download the pack from the release page and use --file)')
-  result = subprocess.run(['gh', *args], capture_output=True, text=True)
+def _kit_media(*args):
+  script = KIT / 'scripts' / 'media'
+  if not script.is_file():
+    raise SystemExit(f'no {script}: run git submodule update --init brand-kit')
+  result = subprocess.run([sys.executable, str(script), *args])
   if result.returncode != 0:
-    raise SystemExit(f'gh {args[0]} {args[1]}: {(result.stderr or result.stdout).strip()}')
-  return result.stdout
+    raise SystemExit(f'brand-kit/scripts/media {args[0]} failed (exit {result.returncode})')
 
 
-def fetch(repo=None, file=None):
-  """Download the pack from the repo's brand-pack release (or use a local zip) and unpack it."""
-  if file:
-    return unpack(pathlib.Path(file).expanduser())
-  repo = repo or repo_slug()
-  with tempfile.TemporaryDirectory() as tmp:
-    print(f'downloading the brand pack from {repo} (about 800 MB)...', flush=True)
-    _gh('release', 'download', TAG, '--repo', repo, '--pattern', NAME, '--dir', tmp)
-    return unpack(pathlib.Path(tmp) / NAME)
+def fetch(file=None):
+  """Download the kit's media release (or unpack a local zip), then link it into brand/."""
+  init_kit()
+  _kit_media('fetch', *(['--file', str(pathlib.Path(file).expanduser())] if file else []))
+  link_media()
+  missing = [f for f, ok in status()[0].items() if not ok]
+  if missing:
+    raise SystemExit(f'fetched, but brand/{", brand/".join(missing)} still has no files: something else is '
+                     'already there. Move it aside and run python3 -m svt brand fetch again')
+  return status()[1]
 
 
-def publish(repo=None):
-  """Zip this machine's brand files and attach them to the repo's brand-pack release."""
-  repo = repo or repo_slug()
-  with tempfile.TemporaryDirectory() as tmp:
-    out = pathlib.Path(tmp) / NAME
-    manifest = pack(out)
-    size = out.stat().st_size / 1e6
-    print(f'packed {manifest["files"]} files, {size:.0f} MB; uploading to {repo}...', flush=True)
-    notes = (f'The official Voice Textures and props, the intro bumper and the music library, {manifest["version"]}. '
-             f'Install with: python3 -m svt brand fetch')
-    exists = subprocess.run(['gh', 'release', 'view', TAG, '--repo', repo], capture_output=True).returncode == 0
-    if exists:
-      _gh('release', 'upload', TAG, str(out), '--repo', repo, '--clobber')
-      _gh('release', 'edit', TAG, '--repo', repo, '--notes', notes)
-    else:
-      _gh('release', 'create', TAG, str(out), '--repo', repo, '--title', 'Brand pack', '--notes', notes, '--latest=false')
-  return manifest
+def publish():
+  """Upload brand-kit/media/ as the kit's media release. To ship new media, bump `release` in the
+  kit's media.toml first; the kit refuses to overwrite a published release."""
+  init_kit()
+  _kit_media('publish')
+  return status()[1] or {'release': _media_config()['release']}
