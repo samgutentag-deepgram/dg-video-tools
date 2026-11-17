@@ -181,6 +181,22 @@ def _link(path, label):
   return f'<a href="{html.escape(pathlib.Path(path).as_uri())}">{html.escape(label)}</a>'
 
 
+STAGES = ('Idea', 'Script written', 'Shot list ready, not recorded', 'Recorded, not exported', 'Exported')
+
+
+def stage(project):
+  """How far a project has got, from the files in it, so a tile shows where work has not started."""
+  if project.export.is_dir() and any(f.suffix.lower() in VIDEO for f in project.export.iterdir()):
+    return 'Exported'
+  if project.takes_file.is_file():
+    return 'Recorded, not exported'
+  if project.shotlist.is_file():
+    return 'Shot list ready, not recorded'
+  if project.script.is_file():
+    return 'Script written'
+  return 'Idea'
+
+
 def _tall(thumb):
   """A 9:16 frame shows whole on a dark tile instead of cropped to its middle."""
   from PIL import Image
@@ -205,7 +221,11 @@ def _tile(project, data, root, parent_title=None):
   meta = [html.escape(project.name), f'{p.get("created", "")} · {gb(size_of(project.root))}']
   if s.get('published'):
     meta.append(f'published {s["published"]}')
-  badge = f'<span class="badge">9:16 of {html.escape(parent_title)}</span>' if parent_title else ''
+  where = stage(project)
+  early = ' early' if STAGES.index(where) < 3 else ''
+  badge = f'<span class="badge stage{early}">{where}</span>'
+  if parent_title:
+    badge += f' <span class="badge">9:16 of {html.escape(parent_title)}</span>'
   return (f'<li class="tile"><a class="pic" href="{html.escape(project.root.as_uri())}">{picture}</a>'
           f'<strong>{html.escape(p.get("title") or project.name)}</strong>{badge}'
           + ''.join(f'<span class="meta">{m}</span>' for m in meta)
@@ -272,7 +292,8 @@ def build_index(root=None):
                       '    padding: 1rem; text-align: center; color: var(--faint); font-family: system-ui, sans-serif; }\n'
                       '  .tile strong { display: block; font-family: system-ui, sans-serif; line-height: 1.3; }\n'
                       '  .badge { display: inline-block; margin: 0.2rem 0; font-family: system-ui, sans-serif; font-size: 0.75rem;\n'
-                      '    padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--watch-bg); border: 1px solid var(--watch-border); }\n'
+                      '    padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--setup-bg); border: 1px solid var(--rule); }\n'
+                      '  .badge.early { background: var(--watch-bg); border-color: var(--watch-border); }\n'
                       '  .meta, .links { display: block; margin-top: 0.15rem; font-family: system-ui, sans-serif; font-size: 0.82rem; color: var(--muted);\n'
                       '    overflow-wrap: anywhere; }\n'
                       '  .links { margin-top: 0.15rem; }')

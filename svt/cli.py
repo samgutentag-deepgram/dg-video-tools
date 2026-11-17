@@ -474,10 +474,12 @@ def cmd_ingest(args):
   ingest(args.clips, data, work, env_files=args.env or [])
 
 
-def _reindex(root=None):
+def _reindex(root=None, quiet=False):
   from . import projects
   try:
-    print(f'index: {projects.build_index(root)}')
+    out = projects.build_index(root)
+    if not quiet:
+      print(f'index: {out}')
   except OSError as error:
     print(f'index not rebuilt: {error}', file=sys.stderr)
 
@@ -533,6 +535,7 @@ def cmd_migrate(args):
     raise SystemExit('Not applied: a target folder already exists (BLOCKED above).')
   for plan in plans:
     print(f'moved {migrate.apply(plan)}')
+  _reindex(root)
   print('Next: open Resolve and run svt migrate --rename-resolve.')
 
 
@@ -937,3 +940,9 @@ def main(argv=None):
     args.func(args)
   except RuntimeError as error:
     sys.exit(f'error: {error}')
+  # a command that worked on a project refreshes the index page, so it never goes stale
+  touched = getattr(args, 'shotlist', None) or getattr(args, 'script', None)
+  if touched and args.command not in ('status', 'transcript'):
+    root = paths.find_root(pathlib.Path(touched).expanduser().resolve().parent)
+    if root:
+      _reindex(root.parent, quiet=True)
