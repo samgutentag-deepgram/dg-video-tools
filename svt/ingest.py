@@ -230,9 +230,9 @@ def ingest(folder, data, work, env_files=()):
   work = pathlib.Path(work)
   work.mkdir(parents=True, exist_ok=True)
   key = deepgram_key(env_files)
-  paths = sorted(p for p in folder.rglob('*') if p.suffix.lower() in VIDEO_EXTS and not p.name.startswith('.'))
+  recordings = sorted(p for p in folder.rglob('*') if p.suffix.lower() in VIDEO_EXTS and not p.name.startswith('.'))
   clips = []
-  for number, path in enumerate(paths, start=1):
+  for number, path in enumerate(recordings, start=1):
     info = probe(path)
     if info['duration'] < MIN_SECONDS or not info['video']:
       print(f'  skip {path.name}: {info["duration"]:.1f}s')
