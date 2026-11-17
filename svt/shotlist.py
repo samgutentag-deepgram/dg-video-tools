@@ -107,6 +107,8 @@ def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, ang
       f'angles = {_q(_beat_angles(primary, letters))}',
       f'est = {beat["est"]}',
     ]
+    if beat.get('short_only'):
+      lines.append('short_only = true   # recorded with the rest, cut into shorts, never in the long video')
     for part in beat['parts']:
       lines += ['[[beat.part]]', f'type = {_q(part["type"])}', f'text = {_q(part["text"])}']
     lines.append('')
@@ -144,10 +146,22 @@ def load(path):
     angle.setdefault('role', ROLES.get(name, 'screen') or 'none')
   for beat in data.get('beat', []):
     beat.setdefault('part', [])
+    beat.setdefault('short_only', False)
     beat['angles'] = [a for a in beat['angles'] if a in data['angles']]
     if beat['primary'] not in beat['angles']:
       raise SystemExit(f'Beat {beat["id"]}: primary angle {beat["primary"]} is not in its angles')
   return data
+
+
+def short_only(data):
+  """The ids of the sections that only ever go into shorts (D23)."""
+  return {b['id'] for b in data.get('beat', []) if b.get('short_only')}
+
+
+def long_video(data, beats):
+  """`beats` without the short-only sections: what the 16:9 and full 9:16 timelines play."""
+  skip = short_only(data)
+  return [b for b in beats if b['id'] not in skip]
 
 
 def stem(data, beat, angle):

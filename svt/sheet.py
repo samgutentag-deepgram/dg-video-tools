@@ -106,10 +106,12 @@ def build(data, notes_path=None):
   screens = [a for a in angles if a != voice and a != 'wide']
   order = screens + ([voice] if voice else []) + (['wide'] if 'wide' in angles else [])
   total = sum(b['est'] for b in data['beat'])
+  short = sum(b['est'] for b in data['beat'] if b.get('short_only'))
+  short_note = f' ({_seconds(short)} of it short-only)' if short else ''
   parts = [
     f'<h1>Shoot sheet: {_inline(video["title"])}</h1>',
     f'<p class="meta" style="margin-top:0">Video <code>{video["id"]}</code> · {len(data["beat"])} sections · '
-    f'about {_seconds(total)} of narration · generated {datetime.date.today().isoformat()} from '
+    f'about {_seconds(total)} of narration{short_note} · generated {datetime.date.today().isoformat()} from '
     f'<code>{_inline(pathlib.Path(video["script"]).name)}</code></p>',
     '<h2>How this shoot works</h2>',
     '<ol>',
@@ -151,7 +153,8 @@ def build(data, notes_path=None):
         extra = ''.join(f'<br>{_inline(p)}' for p in plays)
         what = f'{_inline(cue)}<div class="lines">Narration it sits under: "{_inline(_words(beat, 10))} ..."{extra}</div>'
         length = f'at least {_seconds(beat["est"] + 10)}'
-      parts.append(f'<tr><td class="box">☐</td><td><strong>{beat["id"]}</strong> {_inline(beat["title"])}</td>'
+      parts.append(f'<tr><td class="box">☐</td><td><strong>{beat["id"]}</strong> {_inline(beat["title"])}'
+                   f'{"<br><em>Short only</em>" if beat.get("short_only") else ""}</td>'
                    f'<td>{what}</td><td class="stem"><code>{stem}</code></td><td class="len">{length}</td></tr>')
     parts.append('</table></div>')
 

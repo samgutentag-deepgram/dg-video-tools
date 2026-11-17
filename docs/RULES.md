@@ -26,6 +26,7 @@ p18-19), with the Deepgram decks skill as the model for how strictly to hold the
 ## 1b. Shorts
 
 The vertical deliverables are **shorts cut from the video**, not the whole video at 9:16.
+Most pieces come from the transcript after the shoot. The rest are short-only sections (below).
 
 - **Short enough to finish.** `svt shorts` flags anything outside `min_seconds` to
   `hard_max_seconds`; aim inside `target_seconds` (all in `[shorts]`).
@@ -33,6 +34,17 @@ The vertical deliverables are **shorts cut from the video**, not the whole video
 - **Ends with a reason to keep watching**, an open question or the next step left
   hanging, so viewers go to the full video or the channel. No spoken or on-screen call
   to action.
+- **One shape per short.** Each `[[short]]` in `shorts.toml` names the one move it makes:
+  `shape = "problem/fix"`, `"claim/proof"`, `"before/after"`, `"myth/reality"` or
+  `"question/answer"`. Other spellings like `Problem / Fix` are read as the same shape, and an unknown
+  shape stops `svt shorts`. A short with no shape still builds, and `svt shorts` names the gap.
+- **Short-only sections.** One script holds everything; there is no separate shorts
+  script. A section only meant for a short goes at the end of the script with a
+  ` ```cue section ` block holding `short-only: yes` (docs/cue-blocks.md). It is recorded in the same
+  session, so it gets a shoot sheet row (marked Short only) and a prompter entry. It never plays
+  in the long video: `svt build` and `svt assemble` leave it out of both full timelines, and the
+  long-form transcript skips it. `svt tighten` holds its pauses for 9:16 cards, and a short uses
+  it like any section. `svt shorts` lists any short-only section no short uses yet.
 - **The hook comes first.** Pieces play in the order listed, so a short can open on its
   strongest line from later in the section.
 - **Hook in 2 seconds, on your face.** The first frame is you on camera saying the
@@ -53,6 +65,10 @@ The vertical deliverables are **shorts cut from the video**, not the whole video
 - **Headline, optional, at most 7 words**, sentence case, off-black on an off-white box.
   Centered at y 330 in every layout, clear of the progress bar above it. Fuchsia is kept for
   the active caption word.
+- **Captions step out while a card is up.** While any card is on screen, the burned-in captions
+  are hidden, and they come back between cards. A gap under 0.5 s between two cards stays
+  empty, so the captions never flash on for a moment. The code pop-over is the exception: it
+  moves the captions under itself instead (see Script pass for vertical).
 - **Cards sit low on the chest**: a pop-over's top edge is at y 1010, just under the chin,
   so it never covers the face. A card too tall to fit starts higher, so it ends 40 px above
   the bottom of the frame. That is inside the area Instagram covers with its own text,

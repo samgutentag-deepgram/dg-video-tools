@@ -52,9 +52,11 @@ def _join(words, fixes=None):
 def long_form(data, takes):
   words_by_path = _words_by_path(data)
   lines, total = [], 0.0
-  ids = [b['id'] for b in data['beat']]
+  from .shotlist import long_video
+  beats = long_video(data, data['beat'])   # short-only sections never play in the long video
+  ids = [b['id'] for b in beats]
   after = data['bumpers'].get('opener_after') if data['bumpers'].get('opener_after') in ids else ids[0]
-  for beat in data['beat']:
+  for beat in beats:
     if lines and lines[-1] == '' and data['bumpers'].get('opener') and lines[-3].startswith(f'## {after} '):
       lines += ['## [title card: opener bumper, AI voice]', '']
     angle, words = section_words(data, beat, takes, words_by_path)

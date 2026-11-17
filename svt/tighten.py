@@ -127,6 +127,8 @@ def tighten(data, takes_path, vertical=False):
   plays = plays_of(data, project_dir)
   parts = {b['id']: b.get('part', []) for b in data['beat']}
   plain = float(data['video'].get('pause', PLAIN))
+  # a short-only section (D23) only ever plays in a short, so its pauses are held for 9:16 cards
+  short = {b['id'] for b in data['beat'] if b.get('short_only')}
   report, blocks = [], []
   for take in raw.get('take', []):
     clip = clips[take['clip']]
@@ -139,7 +141,7 @@ def tighten(data, takes_path, vertical=False):
     after = next((w['start'] for w in words if w['start'] > inside[-1]['end'] + 0.01), inside[-1]['end'] + 30)
     before = max([w['end'] for w in words if w['end'] < inside[0]['start'] - 0.01] + [0.0])
     cues = time_cues(parts[take['beat']], [(start, end)], words)
-    cues_at = [(start + c['offset'], hold_seconds(c, plays, vertical)) for c in cues]
+    cues_at = [(start + c['offset'], hold_seconds(c, plays, vertical or take['beat'] in short)) for c in cues]
     pieces = []
     for piece in segments(words, start, end, [c for c in cues_at if c[1] > 0], after, before, plain):
       if piece[0] == 'hold':

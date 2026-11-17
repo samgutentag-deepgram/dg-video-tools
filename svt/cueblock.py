@@ -56,6 +56,39 @@ class BlockError(ValueError):
   pass
 
 
+# `cue section` is not a graphic: it sets something about the section it sits in.
+#   ```cue section
+#   short-only: yes
+#   ```
+# short-only: the section is recorded with the rest (D28) and can be cut into a short, but never
+# plays in the long video (D23).
+SECTION = 'section'
+SECTION_KEYS = ('short_only',)
+YES, NO = ('yes', 'true', 'on', '1', 'y'), ('no', 'false', 'off', '0', 'n', '')
+
+
+def parse_section(lines):
+  """{'short_only': bool} from a `cue section` block's body. Raises BlockError on a bad line."""
+  out = {}
+  for raw in lines:
+    line = raw.strip()
+    if not line or line.startswith('#'):
+      continue
+    match = KEY.match(line)
+    if not match:
+      raise BlockError(f'cue section: "{line}" is not a "key: value" line')
+    key = match['key'].strip().lower().replace(' ', '_').replace('-', '_')
+    if key not in SECTION_KEYS:
+      raise BlockError(f'cue section has no field "{key}" (fields: {", ".join(k.replace("_", "-") for k in SECTION_KEYS)})')
+    if key in out:
+      raise BlockError(f'cue section: {key.replace("_", "-")} is set twice')
+    value = read_value(match['value']).lower()
+    if value not in YES + NO:
+      raise BlockError(f'cue section: {key.replace("_", "-")} is yes or no, not "{value}"')
+    out[key] = value in YES
+  return out
+
+
 def read_value(raw):
   """`"  spaced  "` keeps its spaces, `""` is an empty value, `\\n` is a line break."""
   value = raw.strip()

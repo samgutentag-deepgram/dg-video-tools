@@ -132,12 +132,21 @@ def cmd_build(args):
   manifest = _manifest(data)
   rb, resolve, project = _open(args, data, brand)
   plan = placeholder_plan(rb, project, data, manifest)
+  _long_video_only(data, plan)
   made, fps = rb.build_timelines(resolve, project, brand, data, plan, args.version, args.replace,
                                  full_vertical=args.full_vertical)
   for timeline, frames in made:
     print(f'  {timeline}: {float(frames / fps):.1f}s')
   _music_16x9(rb, project, brand, data, plan, fps, args.music)
   resolve.GetProjectManager().SaveProject()
+
+
+def _long_video_only(data, plan):
+  """Drop the short-only sections (D23) from a plan the long video is built from."""
+  left_out = [b['id'] for b in plan['beats'] if b['id'] in shotlist.short_only(data)]
+  plan['beats'] = shotlist.long_video(data, plan['beats'])
+  if left_out:
+    print(f'  short-only, left out of the long video: {", ".join(left_out)}')
 
 
 def _stereo(path, folder):
@@ -245,6 +254,7 @@ def cmd_assemble(args):
     print(f'  {beat_id}  {title[:28]:<28}  {summary}')
     if detail:
       print(f'        {detail}')
+  _long_video_only(data, plan)
   if args.real_only:
     # real-only: the section's voice is a real take, not the scratch read
     def real(b):
@@ -387,6 +397,10 @@ def cmd_shorts(args):
     flag = '' if low <= seconds <= high else f'  outside {low:.0f}-{high:.0f}s'
     shape = short['shape'] or 'no shape yet (add shape = "problem/fix" or another)'
     print(f'  {name}: {seconds:.1f}s from {count} piece(s), {shape}{flag}')
+  used = {piece['section'] for short in sh.load(shorts_file) for piece in short['piece']}
+  unused = sorted(shotlist.short_only(data) - used)
+  if unused:
+    print(f'  short-only and in no short yet: {", ".join(unused)}. They never play in the long video.')
   for index in range(1, project.GetTimelineCount() + 1):
     if project.GetTimelineByIndex(index).GetName() == first:
       project.SetCurrentTimeline(project.GetTimelineByIndex(index))

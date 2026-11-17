@@ -2,7 +2,8 @@
 
 A beat is one `## [P]` or `## [B]` section. [P] sections read the Prompter blockquote
 verbatim; [B] sections read the Spoken blockquote. Inside either, `[PLAY · ...]` marks
-something that runs on screen and `[CUE · ...]` marks a change of direction.
+something that runs on screen and `[CUE · ...]` marks a change of direction. A ```cue section
+block with `short-only: yes` marks a section that is recorded but only ever cut into shorts.
 """
 import re
 
@@ -62,7 +63,15 @@ def parse(text):
     line = raw.rstrip()
     inner = line[1:].strip() if line.startswith('>') else line.strip()
     if fence is not None:
-      if inner.startswith('```'):
+      if inner.startswith('```') and fence[0].lower() == cueblock.SECTION:
+        if current is None:
+          raise SystemExit(f'script line {fence[2]}: cue section goes inside a section, under its heading')
+        try:
+          current.update(cueblock.parse_section(fence[1]))
+        except cueblock.BlockError as error:
+          raise SystemExit(f'script line {fence[2]}: {error}')
+        fence = None
+      elif inner.startswith('```'):
         try:
           fields = cueblock.parse_body(fence[0], fence[1])
           cueblock.resolve(fields)
@@ -180,5 +189,6 @@ def parse(text):
       'primary': beat['angle'] or _primary_angle(beat['cue']),
       'est': est,
       'parts': beat['parts'],
+      'short_only': beat.get('short_only', False),
     })
   return out

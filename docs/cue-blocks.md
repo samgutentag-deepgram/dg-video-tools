@@ -81,6 +81,26 @@ leaves them out:
 svt also picks a texture per video for full-frame graphics, and a prop per graphic for templates
 with props. A block that sets `texture` or `prop_seed` keeps its own.
 
+## Short-only sections: `cue section`
+
+One block is not a graphic. ` ```cue section ` sets something about the section it sits in, and
+today it has one field:
+
+````markdown
+## [B] Bonus: the one-flag fix · 0:00-0:20
+
+```cue section
+short-only: yes
+```
+````
+
+`short-only: yes` marks a section that is recorded with the rest and can be cut into a short,
+but never plays in the long video. Put these sections at the end of the script. The block can go
+anywhere in the section, under its heading. It takes `yes` or `no` (also `true`, `false`, `on`, `off`).
+A wrong field or value stops `svt plan` with the script line number. `svt plan` writes
+`short_only = true` on the section in the shot list, and you can also set it there by hand.
+docs/RULES.md (Shorts) says what each command does with the section.
+
 ## One-line cues still work
 
 `> [CUE · lower third: name]` and the other one-line cues build exactly as before. Use them when
