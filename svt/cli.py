@@ -358,9 +358,10 @@ def cmd_shorts(args):
   from .assemble import build_plan
   brand = load_brand()
   data = shotlist.load(args.shotlist)
-  project = paths.of(data)
-  project_dir = project.root
-  shorts_file = pathlib.Path(args.shorts_file or project.shorts_file)
+  # `where` is the project folder; `project` below is the Resolve project, a different thing
+  where = paths.of(data)
+  project_dir = where.root
+  shorts_file = pathlib.Path(args.shorts_file or where.shorts_file)
   if not shorts_file.is_file():
     raise SystemExit(f'No {shorts_file}. Write one (see svt/shorts.py for the format).')
   wanted = sh.load(shorts_file)
@@ -373,13 +374,13 @@ def cmd_shorts(args):
   fps = rb.fps_fraction(brand['formats']['vertical']['fps'])
   plan, _ = build_plan(rb, project, data, _manifest(data), takes, fps, trim=True,
                        handle=brand['audio']['handle_seconds'])
-  transcripts = sh.Transcripts(project.ingest, env_files=args.env or [],
+  transcripts = sh.Transcripts(where.ingest, env_files=args.env or [],
                                keyterms=data['video'].get('keyterms', []))
   low, high = float(brand['shorts']['min_seconds']), float(brand['shorts']['hard_max_seconds'])
   first = None
   for short in wanted:
     name, seconds, count = sh.build_short(rb, project, brand, data, plan, short, transcripts, fps,
-                                          project.shorts_build, args.replace)
+                                          where.shorts_build, args.replace)
     first = first or name
     if args.graphics:
       _short_graphics(rb, project, data, plan, short, transcripts, fps, name, project_dir)
