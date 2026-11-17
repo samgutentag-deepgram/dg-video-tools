@@ -204,23 +204,23 @@
 <p>Every command runs from the repo folder as <code>python3 -m svt ...</code>. Allow about 5 minutes for the first part, which is all you need to write scripts with the cue block builder, and about 15 more for the rest, which you need to build whole videos.</p>
 
 <h3>Get the repo and run setup</h3>
-<p>The repo is <a href="https://github.com/samgutentag-deepgram/sam-video-tools">github.com/samgutentag-deepgram/sam-video-tools</a>. It is private, so ask Sam for an invite first. You need:</p>
+<p>The repo is <a href="https://github.com/samgutentag-deepgram/sam-video-tools">github.com/samgutentag-deepgram/sam-video-tools</a>. It is private, and so is the brand kit it uses, <a href="https://github.com/samgutentag-deepgram/devrel-brand-kit">samgutentag-deepgram/devrel-brand-kit</a>, so ask Sam for an invite to both first. You need:</p>
 <ol>
   <li><strong>Python 3.11 or newer</strong> and Pillow: <code>python3 -m pip install pillow</code>.</li>
   <li><strong>Node.js</strong>: <code>brew install node</code>. It runs the motion templates.</li>
-  <li><strong>The GitHub command line tool</strong>, signed in with an account that can read the repo: <code>brew install gh</code>, then <code>gh auth login</code>. Setup uses it to download the brand pack.</li>
+  <li><strong>The GitHub command line tool</strong>, signed in with an account that can read both repos: <code>brew install gh</code>, then <code>gh auth login</code>. Setup uses it to download the brand files.</li>
 </ol>
-<pre><code>gh repo clone samgutentag-deepgram/sam-video-tools
+<pre><code>gh repo clone samgutentag-deepgram/sam-video-tools -- --recurse-submodules
 cd sam-video-tools
 python3 -m svt setup</code></pre>
-<p><code>setup</code> checks Python and Pillow, installs the motion packages (<code>npm ci</code> inside <code>motion/</code>), and downloads the brand pack. It only does what is missing, so it is safe to run again. When it finishes it prints <code>ready: python3 -m svt cues</code>.</p>
-<p>The <strong>brand pack</strong> is the design team's official Voice Textures and props, which the motion templates draw on, plus the intro bumper (<code>brand/intro</code>) and the music library (<code>brand/music</code>). It is about 800 MB, too big for git, so it lives as a zip on the repo's <code>brand-pack</code> release and unpacks into <code>brand/</code>. Three commands look after it:</p>
+<p><code>setup</code> checks Python and Pillow, installs the motion packages (<code>npm ci</code> inside <code>motion/</code>), checks out the brand kit into <code>brand-kit/</code> (so a clone without <code>--recurse-submodules</code> works too), and downloads the brand files. It only does what is missing, so it is safe to run again. When it finishes it prints <code>ready: python3 -m svt cues</code>.</p>
+<p>The <strong>brand kit</strong> is the team's shared brand repo, checked out into <code>brand-kit/</code> as a git submodule. svt takes the color palette (<code>brand-kit/tokens/tokens.toml</code>), the fonts and the logos from it; <code>brand/fonts</code> and <code>brand/logo</code> point into it. Its big files, the design team's official Voice Textures and props plus the intro bumper and the music library, are the <strong>brand pack</strong>: about 800 MB, too big for git, so they live as <code>devrel-brand-media.zip</code> on the kit's <code>media-v1</code> release and unpack into <code>brand-kit/media/</code>. svt links <code>brand/textures</code>, <code>official</code>, <code>intro</code> and <code>music</code> to them, but only where <code>brand/</code> has nothing there yet, so folders you already have are left alone. Three commands look after it:</p>
 <ul>
-  <li><code>svt brand status</code> lists each brand folder and the motion packages as <code>ok</code> or <code>MISS</code>, and which pack version you have.</li>
-  <li><code>svt brand fetch</code> downloads the pack again. <code>--file &lt;zip&gt;</code> unpacks one you downloaded from the release page yourself, for when <code>gh</code> cannot reach the repo. <code>svt setup --file &lt;zip&gt;</code> does the same as part of setup.</li>
-  <li><code>svt brand publish</code> zips this machine's brand files and uploads them as the release. Only the maintainer runs this, when the design team sends new textures or props. Everyone else then runs <code>svt setup --refresh</code>.</li>
+  <li><code>svt brand status</code> lists the brand kit, each brand folder and the motion packages as <code>ok</code> or <code>MISS</code>, and which media release you have.</li>
+  <li><code>svt brand fetch</code> downloads the media again. <code>--file &lt;zip&gt;</code> unpacks a <code>devrel-brand-media.zip</code> you downloaded from the kit's release page yourself, for when <code>gh</code> cannot reach the repo. <code>svt setup --file &lt;zip&gt;</code> does the same as part of setup.</li>
+  <li><code>svt brand publish</code> uploads <code>brand-kit/media/</code> as the kit's media release. Only the maintainer runs this, when the design team sends new textures or props, and only after bumping <code>release</code> in the kit's <code>media.toml</code>: a published release is never overwritten. Everyone else then runs <code>svt setup --refresh</code>.</li>
 </ul>
-<p><code>--repo owner/name</code> on any of these picks the repo; the default is the clone's <code>origin</code>.</p>
+<p>The kit's <code>media.toml</code> names where the media comes from, so none of these take a repo. Placeholder card headlines are always set in Work Sans.</p>
 
 <h3>Tell svt who you are <span class="tag">svt init</span></h3>
 <pre><code>python3 -m svt init</code></pre>
@@ -239,7 +239,7 @@ python3 -m svt setup</code></pre>
   <li><strong>The face guide in your recording app.</strong> <code>brand/obs/face-safe-area.png</code> goes over the camera in OBS Studio as a locked image source that shows in the preview but not the recording. Full steps in <code>docs/obs-setup.md</code>, about 10 minutes.</li>
 </ol>
 <pre><code>python3 -m svt doctor</code></pre>
-<p><code>doctor</code> runs 12 checks, one line each, in the order a new machine gets set up: Python 3.11 or newer, your settings from <code>svt init</code>, Pillow, ffmpeg, ffprobe, Node.js, the motion packages, the GitHub command line tool signed in, the brand pack, the Deepgram key, the projects folder, and the connection to Resolve. Every line should say <code>ok</code>. Each <code>MISS</code> line is followed by a <code>fix:</code> line that says what to run, so work down the list from the top. When it all passes it prints <code>ready.</code> <code>--no-resolve</code> skips the Resolve check, for a day you only need the prompter or the cue block builder.</p>
+<p><code>doctor</code> runs 13 checks, one line each, in the order a new machine gets set up: Python 3.11 or newer, your settings from <code>svt init</code>, Pillow, ffmpeg, ffprobe, Node.js, the motion packages, the GitHub command line tool signed in, the brand kit, the brand pack, the Deepgram key, the projects folder, and the connection to Resolve. Every line should say <code>ok</code>. Each <code>MISS</code> line is followed by a <code>fix:</code> line that says what to run, so work down the list from the top. When it all passes it prints <code>ready.</code> <code>--no-resolve</code> skips the Resolve check, for a day you only need the prompter or the cue block builder.</p>
 
 <h2 id="words">3. Words you need first</h2>
 <dl class="defn">
@@ -688,13 +688,13 @@ hero = 3</code></pre>
 <table>
   <thead><tr><th>Command</th><th>What it does</th><th>Flags worth knowing</th></tr></thead>
   <tbody>
-    <tr><td><code>setup</code></td><td>First run on a machine: checks Python and Pillow, installs the motion packages, fetches the brand pack</td><td><code>--file</code> for a pack zip you downloaded, <code>--refresh</code> to fetch the pack again, <code>--repo</code></td></tr>
+    <tr><td><code>setup</code></td><td>First run on a machine: checks Python and Pillow, installs the motion packages, checks out the brand kit, fetches the brand pack</td><td><code>--file</code> for a <code>devrel-brand-media.zip</code> you downloaded, <code>--refresh</code> to fetch it again</td></tr>
     <tr><td><code>init</code></td><td>Writes your settings, <code>~/.config/svt/config.toml</code>: <code>[presenter]</code> name, title, company, handle and links, and <code>[folders]</code> projects, archive and music</td><td><code>--name</code>, <code>--title</code>, <code>--company</code>, <code>--handle</code>, <code>--links</code>, <code>--projects</code>, <code>--archive</code>, <code>--music</code>, <code>--yes</code> to skip the questions, <code>--force</code></td></tr>
-    <tr><td><code>brand status</code></td><td>What brand files (textures, props, intro bumper, music library) and motion packages are here, and what is missing</td><td></td></tr>
-    <tr><td><code>brand fetch</code></td><td>Downloads the brand pack (about 800 MB) and unpacks it into <code>brand/</code></td><td><code>--file</code>, <code>--repo</code></td></tr>
-    <tr><td><code>brand publish</code></td><td>Maintainer only: zips this machine's brand files and uploads them as the <code>brand-pack</code> release</td><td><code>--repo</code></td></tr>
+    <tr><td><code>brand status</code></td><td>Whether the brand kit is checked out, what brand files (textures, props, intro bumper, music library) and motion packages are here, and what is missing</td><td></td></tr>
+    <tr><td><code>brand fetch</code></td><td>Downloads the brand pack (about 800 MB) from the brand kit's release into <code>brand-kit/media/</code></td><td><code>--file</code></td></tr>
+    <tr><td><code>brand publish</code></td><td>Maintainer only: uploads <code>brand-kit/media/</code> as the kit's media release (bump <code>release</code> in <code>media.toml</code> first)</td><td></td></tr>
     <tr><td><code>cues</code></td><td>The cue block builder, live in Chrome</td><td><code>--port</code> (default 8770), <code>--tab</code>, <code>--no-open</code></td></tr>
-    <tr><td><code>doctor</code></td><td>Runs 12 checks: Python, settings, Pillow, ffmpeg, ffprobe, Node.js, motion packages, GitHub sign-in, brand pack, Deepgram key, projects folder and Resolve. Each miss prints a <code>fix:</code> line</td><td><code>--env</code>, <code>--no-resolve</code> skips the Resolve check</td></tr>
+    <tr><td><code>doctor</code></td><td>Runs 13 checks: Python, settings, Pillow, ffmpeg, ffprobe, Node.js, motion packages, GitHub sign-in, brand kit, brand pack, Deepgram key, projects folder and Resolve. Each miss prints a <code>fix:</code> line</td><td><code>--env</code>, <code>--no-resolve</code> skips the Resolve check</td></tr>
     <tr><td><code>site</code></td><td>Saves deepgram.com's headline font and paper shapes into <code>brand/site</code>, for the word boards</td><td></td></tr>
   </tbody>
 </table>
