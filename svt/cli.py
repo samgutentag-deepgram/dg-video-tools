@@ -420,7 +420,7 @@ def cmd_tighten(args):
     raise SystemExit(f'No {path}: run svt ingest first.')
   for beat, before, after in tighten(data, path, vertical=args.vertical):
     print(f'  {beat}  {before:6.1f}s -> {after:6.1f}s')
-  print(f'wrote {path} (the original is takes.untightened.toml)')
+  print(f'wrote {path} (the original is {path.with_suffix(".untightened.toml").name})')
 
 
 def cmd_voices(args):

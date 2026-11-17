@@ -156,7 +156,7 @@ def tighten(data, takes_path, vertical=False):
     blocks.append((take, pieces))
     report.append((take['beat'], end - start, sum(p[1] - p[0] for p in pieces)))
   blocks, clamped = _clamp(blocks, clips)
-  takes_path.with_suffix('.untightened.toml').write_text(takes_path.read_text())
+  back_up(takes_path)
   for clip in clips.values():
     if 'file' in clip:
       clip['file'] = project.rel(clip['file'])
@@ -164,6 +164,19 @@ def tighten(data, takes_path, vertical=False):
   for beat, seconds in clamped:
     print(f'  {beat}: started {seconds:.2f}s inside the take before it, so it now starts where that one ends')
   return report
+
+
+TIGHTENED = 'pauses shortened by `svt tighten`'
+
+
+def back_up(takes_path):
+  """Keep the untightened takes beside the file. A takes file tighten already wrote is never the
+  original, so running tighten again keeps the first backup instead of overwriting it."""
+  backup = takes_path.with_suffix('.untightened.toml')
+  current = takes_path.read_text()
+  if TIGHTENED not in current or not backup.exists():
+    backup.write_text(current)
+  return backup
 
 
 def _clamp(blocks, clips):
@@ -185,8 +198,8 @@ def _clamp(blocks, clips):
 
 
 def _write(raw, blocks):
-  lines = ['# Takes: drafted by `svt ingest`, pauses shortened by `svt tighten`.',
-           '# The original is beside this file as takes.untightened.toml. Set keep = true on a',
+  lines = [f'# Takes: drafted by `svt ingest`, {TIGHTENED}.',
+           '# The original is beside this file as 04-takes.untightened.toml. Set keep = true on a',
            '# take to leave it as one piece the next time tighten runs.', '', '[clips]']
   for name, clip in raw.get('clips', {}).items():
     fields = ', '.join(f'{k} = {json.dumps(v)}' for k, v in clip.items())
