@@ -59,6 +59,15 @@ class ProjectsTest(unittest.TestCase):
       projects.clean(self.project, ask=lambda q: 'n')
     self.assertNotIn('warning', out.getvalue())
 
+  def test_resolve_name_is_the_folder_in_the_new_layout(self):
+    self.assertEqual(projects.resolve_name(self.project), self.project.name)
+
+  def test_resolve_name_is_the_old_pattern_before_it(self):
+    old = self.root / 'kit'
+    old.mkdir()
+    (old / 'shotlist.toml').write_text('[video]\nid = "07"\nslug = "kit-sampler"\n')
+    self.assertEqual(projects.resolve_name(paths.Project(old)), 'svt 07 kit-sampler')
+
   def test_find_by_name_without_the_date(self):
     self.assertEqual(projects.find('demo', self.root).root, self.project.root)
 

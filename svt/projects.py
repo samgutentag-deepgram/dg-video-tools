@@ -319,17 +319,28 @@ def build_index(root=None):
 
 # --- svt publish -------------------------------------------------------------------------
 
-def save_drp(project, resolve_name=None):
-  """Export the Resolve project into the folder. Returns the path, or None when Resolve is closed."""
+def resolve_name(project):
+  """The Resolve project's name: the folder's in the new layout, "svt <id> <slug>" before it."""
+  if project.new or not project.shotlist.is_file():
+    return project.name
+  try:
+    video = tomllib.loads(project.shotlist.read_text()).get('video', {})
+  except tomllib.TOMLDecodeError:
+    return project.name
+  return f'svt {video["id"]} {video["slug"]}' if video.get('id') and video.get('slug') else project.name
+
+
+def save_drp(project, name=None):
+  """Export the Resolve project into the folder. Returns (path, None), or (None, why not)."""
+  name = name or resolve_name(project)
   try:
     from . import resolve_build as rb
     manager = rb.connect().GetProjectManager()
   except (SystemExit, ImportError, OSError):
-    return None
-  name = resolve_name or project.name
+    return None, 'Resolve is closed'
   if not manager.ExportProject(name, str(project.drp), True):
-    return None
-  return project.drp
+    return None, f'Resolve has no project named "{name}"'
+  return project.drp, None
 
 
 def publish(project, url, today=None):
@@ -338,9 +349,9 @@ def publish(project, url, today=None):
   if url and url not in urls:
     urls.append(url)
   set_status(project, state='published', published=(today or datetime.date.today()).isoformat(), urls=urls)
-  drp = save_drp(project)
+  drp, why = save_drp(project)
   print(f'{project.name}: published' + (f', {url}' if url else ''))
-  print(f'  saved {project.rel(drp)}' if drp else '  Resolve is closed, so no .drp was saved. Run svt publish again with it open.')
+  print(f'  saved {project.rel(drp)}' if drp else f'  {why}, so no .drp was saved. Run svt publish again once it is.')
 
 
 # --- svt archive -------------------------------------------------------------------------
@@ -408,8 +419,9 @@ def archive(project, root=None, archive_root=None, ask=input, today=None):
     dest = archive_root / member.name
     if dest.exists():
       raise SystemExit(f'{dest} already exists. Nothing was copied for {member.name}.')
-    if not save_drp(member):
-      print(f'  {member.name}: Resolve is closed, so the archive has no .drp. The edit stays in Resolve.')
+    drp, why = save_drp(member)
+    if not drp:
+      print(f'  {member.name}: {why}, so the archive has no .drp. The edit stays in Resolve.')
     pairs, bad = copy_and_check(member, dest)
     if bad:
       raise SystemExit(f'{member.name}: {len(bad)} copied file(s) did not match, first {bad[0]}. '
