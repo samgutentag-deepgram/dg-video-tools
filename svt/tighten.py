@@ -4,7 +4,7 @@ Reading a script with graphics in mind leaves long pauses: Sam waits where a car
 clip will go. This cuts each pause down to what the moment needs, in the silence, so the cut
 never lands on a word:
 
-  a plain pause          0.8 s
+  a plain pause          0.5 s at most (RULES 12)
   a [PLAY] clip          the clip's length plus a little air
   a full-screen insert   its own hold (graphics.hold_seconds)
 
@@ -23,7 +23,7 @@ import tomllib
 from . import paths
 from .graphics import hold_seconds, time_cues
 
-PLAIN = 0.8      # a pause with nothing in it
+PLAIN = 0.5      # a pause with nothing in it: RULES 12 allows 0.5 s at most
 AIR = 0.35       # silence kept on each side of a cut
 LEAD = 0.5       # before a section's first word
 TAIL = 0.5       # after its last word, when nothing is held there
@@ -56,7 +56,8 @@ def segments(words, start, end, cues_at, after_last, before_first, plain=PLAIN):
     need = hold_in(a, b)
     want = need + 0.4 if need else plain
     raw = b - a
-    if raw <= want + 0.3:
+    # a held pause can run a little long rather than add a cut; a plain one can't, RULES 12
+    if raw <= want + (0.3 if need else 0.05):
       if need and raw < want - 0.1:
         middle = (a + b) / 2
         out.append((cursor, middle))

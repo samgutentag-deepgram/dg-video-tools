@@ -92,8 +92,7 @@ music_offset_db = 18       # music bed sits this far under the measured narratio
 target_seconds = [25, 35]
 hard_max_seconds = 45
 safe = { left = 65, right = 960, top = 270, bottom = 1248 }
-punch_every_seconds = 3.5     # reframe a full-frame face this often, at a word boundary
-punch_tight = 1.18            # how far the punch-in pushes past the wide framing
+punch_tight = 1.18            # how far a punch-in pushes past the wide framing; where: [[short.piece]] punch
 
 [shorts.layouts]
 # target rectangles on the 1080x1920 frame: [x, y, width, height]

@@ -286,6 +286,12 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
       # a second marker on the next frame, so it doesn't replace the section marker
       timeline.AddMarker(cursor + 1, 'Red', f'{beat["id"]} MISSING {" ".join(beat["missing"])}',
                          'No real take yet for: ' + ', '.join(beat['missing']), 1)
+    if not vertical:
+      for t in beat.get('uncovered', []):
+        # RULES 12: a jump cut with no B-roll or transition over it. At least 2 frames in, so
+        # it never replaces the section or MISSING marker
+        timeline.AddMarker(cursor + max(2, to_frames(t, fps)), 'Yellow', f'{beat["id"]} UNCOVERED JUMP CUT',
+                           'RULES 12: cover this cut with B-roll or a transition, 0.5 s past each side', 1)
     for cue in beat.get('cues', []):
       frame = cursor + to_frames(cue['offset'], fps)
       if frame < cursor + length:

@@ -259,6 +259,7 @@ def cmd_assemble(args):
     plan['beats'] = [b for b in plan['beats'] if b['id'] in args.sections.split(',')]
   if args.graphics:
     _graphics(rb, project, data, plan, fps)
+  _check_jump_cuts(plan, args.graphics)
   from .assemble import opening_issue
   plan['opening_issue'] = opening_issue(data, plan['beats'])
   if plan['opening_issue']:
@@ -270,6 +271,28 @@ def cmd_assemble(args):
   _music_16x9(rb, project, brand, data, plan, fps, args.music)
   _level(plan['landscape'], DIALOG_LUFS)
   resolve.GetProjectManager().SaveProject()
+
+
+def _check_jump_cuts(plan, graphics_placed):
+  """RULES 12: every jump cut sits under B-roll or a full-frame graphic. Warns and marks each
+  uncovered one on the 16:9 timeline. B-roll is laid by hand, so svt only knows the graphics."""
+  from .assemble import uncovered
+  from .graphics import FULL_FRAME
+  bare = []
+  for beat in plan['beats']:
+    covers = [(g['offset'], g['offset'] + g['seconds']) for g in beat.get('graphics', [])
+              if g['template'].startswith(FULL_FRAME)]
+    beat['uncovered'] = uncovered(beat.get('jump_cuts', []), covers)
+    if beat['uncovered']:
+      bare.append(f'{beat["id"]} at {", ".join(f"{t:.1f}s" for t in beat["uncovered"])}')
+  if not bare:
+    return
+  print(f'  WARNING (RULES 12): {sum(len(b["uncovered"]) for b in plan["beats"])} jump cuts with no cover, '
+        'marked yellow on the 16:9 timeline. Cover each with B-roll or a transition cue.')
+  for line in bare:
+    print(f'    {line}')
+  if not graphics_placed:
+    print('    (no --graphics this run, so transitions and cards were not counted as cover)')
 
 
 # Dialog alone lands here, the music bed keeps its distance under it, and played clips match it.

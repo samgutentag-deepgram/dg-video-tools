@@ -134,6 +134,27 @@ def _bounds(take, clip, words):
   return max(0.0, start), end
 
 
+def jump_cuts(segs, holds_dir=None):
+  """Seconds into a section where its picture jumps: a seam between two takes of one angle
+  that don't continue each other. A freeze from tighten (in holds_dir) continues the frame
+  it was taken from, so a seam next to one is not a jump."""
+  holds = str(holds_dir) if holds_dir else None
+  out, at = [], 0.0
+  for prev, seg in zip(segs, segs[1:]):
+    at += prev['out'] - prev['in']
+    frozen = holds and (prev['file'].startswith(holds) or seg['file'].startswith(holds))
+    continues = prev['file'] == seg['file'] and abs(seg['in'] - prev['out']) < 0.02
+    if not frozen and not continues:
+      out.append(round(at, 3))
+  return out
+
+
+def uncovered(cuts, covers, margin=0.5):
+  """The cuts no cover hides, RULES 12: a cover starts `margin` s before the cut and ends
+  `margin` s after it. covers: [(start, end)] seconds into the section."""
+  return [t for t in cuts if not any(a <= t - margin and t + margin <= b for a, b in covers)]
+
+
 def find_named_takes(data, folder):
   """Files named <stem>[anything].ext, newest wins. Trimmed later, each on its own audio."""
   wanted = {shotlist.stem(data, b, l): (b['id'], l) for b in data['beat'] for l in data['angles']}
@@ -260,6 +281,8 @@ def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
     if heard:
       from .graphics import time_cues
       beat['cues'] = time_cues(parts, [(s['in'], s['out'], s['file'] == voice[0]['file']) for s in voice], heard)
+    # where the picture jumps, for the RULES 12 check once the graphics are placed
+    beat['jump_cuts'] = jump_cuts(mine[beat['primary']], paths.of(data).ingest / 'holds')
     beat['missing'] = [planned_primary] if planned_primary not in recorded else []
     if audio_angles and not any(l in recorded for l in audio_angles):
       beat['missing'].append(f'{audio_angles[0]}-voice')

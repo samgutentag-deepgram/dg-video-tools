@@ -17,6 +17,8 @@ shorts.toml:
   from = "Voice input works"      # first words of the piece, as spoken
   to = "the wrong speaker."       # last words, as spoken. Either can be left out
   layout = "stacked_face_top"     # optional; see [shorts.layouts] in brand.toml
+  punch = ["the wrong speaker"]   # optional: phrases, as spoken, where a full-frame face punches
+                                  # in to land the point, and back out after
 
   [short.piece.popover]           # optional: a code card over the picture (svt/popover.py)
   filename = "first_stream.py"
@@ -25,7 +27,8 @@ shorts.toml:
   from = "three speak messages"   # optional, when it pops in; `to` when it leaves
 
 Layout, when not set: face and screen both recorded -> stacked_face_top; only the
-screen -> screen_full; only the face -> face_full, with a punch-in every few seconds.
+screen -> screen_full; only the face -> face_full. A face_full piece punches in only where
+`punch` says: a punch-in makes a point, it is never a timer.
 """
 import hashlib
 import json
@@ -433,17 +436,33 @@ def pick_layout(spec, face, screen, beat_id):
   return wanted
 
 
-def punch_points(words, length, every, quiet=None):
-  """Word starts roughly `every` seconds apart, where a full-frame face reframes.
-  None inside `quiet` (start, end) seconds: the pop-over is the reframe there."""
-  points, last = [], 0.0
-  for word in words:
-    if quiet and quiet[0] - 1.0 < word['start'] < quiet[1] + 1.0:
+def punch_windows(words, length, phrases, quiet=None, shortest=1.0):
+  """(in, out) seconds where a full-frame face punches in: from the first word of each phrase
+  to the first word after it, so both cuts land on a word boundary. Every shot, punched or
+  not, runs at least `shortest` s (RULES 12), so a window grows, or merges with the next.
+  A phrase inside `quiet` is left out: the pop-over already reframes there."""
+  windows = []
+  for phrase in phrases:
+    first = _find(words, phrase)
+    last = _find(words, phrase, after=first['start'], last=True) if first else None
+    if last is None:
+      raise SystemExit(f'punch: could not find "{phrase}" in what was said')
+    if quiet and quiet[0] - 1.0 < first['start'] < quiet[1] + 1.0:
       continue
-    if word['start'] - last >= every and length - word['start'] >= 1.0:
-      points.append(word['start'])
-      last = word['start']
-  return points
+    begin = first['start']
+    out = next((w['start'] for w in words if w['start'] >= max(last['end'], begin + shortest)), length)
+    windows.append([begin, out])
+  merged = []
+  for begin, out in sorted(windows):
+    if begin < shortest:
+      begin = 0.0
+    if merged and begin - merged[-1][1] < shortest:
+      merged[-1][1] = max(merged[-1][1], out)
+    else:
+      merged.append([begin, out])
+  if merged and length - merged[-1][1] < shortest:
+    merged[-1][1] = length
+  return [tuple(w) for w in merged]
 
 
 def _frame(item, role, framing, shot, layout, fmt):
@@ -575,14 +594,25 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
       popovers.append({'spec': spec['popover'], 'start': cursor + a, 'end': cursor + b, 'lines': lines,
                        'geo': popover.geometry(lines, cfg['popover'], cfg['captions'])})
       quiet = (float(a / fps), float(b / fps))
-    cuts = [0] + ([round(t * fps) for t in punch_points(heard, float(length / fps), cfg['punch_every_seconds'], quiet)]
-                  if name == 'face_full' else []) + [length]
-    for n, (a, b) in enumerate(zip(cuts, cuts[1:])):
+    punches = (punch_windows(heard, float(length / fps), spec.get('punch', []), quiet)
+               if name == 'face_full' else [])
+    if spec.get('punch') and name != 'face_full':
+      print(f'  short "{short["id"]}": {beat["id"]} is {name}, so its punch phrases are ignored (face_full only)')
+    cuts, at = [], 0
+    for begin, out in punches:
+      a, b = round(begin * fps), round(out * fps)
+      if a > at:
+        cuts.append((at, a, False))
+      cuts.append((a, b, True))
+      at = b
+    if at < length:
+      cuts.append((at, length, False))
+    for n, (a, b, punched) in enumerate(cuts):
       parts = {role: slice_segments(beat['clips'][{'face': face, 'screen': screen}[role]], start + a, start + b)
                for role in ('face', 'screen') if role in layout}
       shots.append({'beat': beat, 'layout': name, 'frames': b - a, 'parts': parts,
-                    'tight': cfg['punch_tight'] if n % 2 else 1.0, 'marker': n == 0})
-    first = shots[-(len(cuts) - 1)]
+                    'tight': cfg['punch_tight'] if punched else 1.0, 'marker': n == 0})
+    first = shots[-len(cuts)]
     first['audio'] = slice_segments(beat['clips'][beat['audio_angle']], start, end)
     first['audio_frames'] = length
     shift = float(cursor / fps)

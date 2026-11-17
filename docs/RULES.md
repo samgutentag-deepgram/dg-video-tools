@@ -35,8 +35,10 @@ The vertical deliverables are **shorts cut from the video**, not the whole video
 - **Hook in 2 seconds, on your face.** The first frame is you on camera saying the
   hook (RULES 1d), never a greeting. With a screen take, the stacked layout shows the
   problem or the payoff under your face from the first frame.
-- **Reframe every 3 to 4 seconds.** A full-frame face gets an automatic punch-in at a
-  word boundary every 3.5 s; a layout change counts as a reframe.
+- **Punch in to make a point.** A full-frame face punches in only on a line that lands
+  something, never on a timer. Name the line in the piece's `punch` list in `shorts.toml`;
+  svt punches in on its first word and back out on the word after it, each shot at least
+  1 s. Overuse it and it stops meaning anything.
 - **One safe rectangle for both platforms:** x 65-960, y 270-1248 on 1080x1920. It is
   where Instagram's Reels zone (14% top, 35% bottom, 6% sides) and YouTube's Shorts zone
   (10% top, 25% bottom, 10% right) overlap. Anything that must be read sits inside it.
@@ -60,7 +62,7 @@ The vertical deliverables are **shorts cut from the video**, not the whole video
 
 | Layout | Frame | When |
 |---|---|---|
-| `face_full` | face fills the frame, punch-ins every 3.5 s | a section with only the face recorded |
+| `face_full` | face fills the frame, punch-ins on the `punch` lines | a section with only the face recorded |
 | `screen_full` | screen 1080x1500 below a 420 px band for the progress bar and headline | only the screen recorded, or a dense demo |
 | `stacked_face_top` | face 1080x640 on top, screen 1080x1280 below | face and screen both recorded (the default) |
 | `stacked_screen_top` | screen 1080x780 under the headline band, face 1080x720 below at the camera's full height | code that needs the height; Instagram's UI covers part of the face |
@@ -287,11 +289,14 @@ Editing rules for every cut, landscape and shorts alike.
   worrying about the face jumping.
 - **A punch-in is the last resort.** A scale change of 15% or more at the cut also hides
   it, but use it only where no B-roll or transition fits, such as a face-only short, and
-  never twice in a row. The shorts reframe rhythm in section 1b is separate: it sets
-  pacing, it does not cover cuts.
+  never twice in a row. The emphasis punch-ins in section 1b are separate: they make a
+  point, they do not cover cuts. `svt assemble` warns about every jump cut with no
+  transition or full-frame card over it and marks it yellow on the 16:9 timeline; B-roll
+  laid by hand covers it too, svt just can't see that.
 - **Voice cuts land in silence.** Cut on a breath or a pause, never inside a word. Every
   audio cut gets a 2 to 4 frame crossfade so it doesn't click. Pauses between sentences
-  run 0.5 s at most, which is what two `handle_seconds` (0.25 s) give at a take seam.
+  run 0.5 s at most, which is what two `handle_seconds` (0.25 s) give at a take seam,
+  and what `svt tighten` cuts a plain pause down to.
 - **Split the audio at section changes.** Use a J-cut or an L-cut: the next section's
   audio starts about 0.5 s before its picture, or the last section's audio runs about
   0.5 s over the new picture. A section change should never be a hard stop on both
