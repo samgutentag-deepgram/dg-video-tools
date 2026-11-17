@@ -39,6 +39,8 @@ Where the script comes from:
   the code does, in their words, not yours.
 - **They have an idea in a sentence:** `svt new <id> --think`, which starts `source/00-brain-dump.md`.
   Help them fill it, then draft the script from it.
+- **They recorded an unscripted ramble to find the ideas:** see [Ramble for ideas](#ramble-for-ideas)
+  below. It ends with a script and a pickup shoot list.
 
 Script shape: sections are `## [P] Title · 0:00-0:12` (a prompter piece, read word for word,
 its **Prompter:** blockquote) or `## [B] Title · 0:12-0:37` (a beat, spoken from the draft, its
@@ -46,6 +48,51 @@ its **Prompter:** blockquote) or `## [B] Title · 0:12-0:37` (a beat, spoken fro
 terminal, editor, browser, screen). Role headings (`## CAMERA · title`, `## SCREEN · title`)
 work too. Graphics go in as cue blocks: `python3 -m svt cues` builds each block to paste. Never
 rewrite their script without asking; draft in a copy and show them.
+
+### Ramble for ideas
+
+Some videos start as a few minutes of talking to camera with no script, to find out what the
+video is. Turn that into a script and a list of what to record next.
+
+1. `svt new <id> --think`, then link the ramble into `source/takes/`.
+2. Transcribe it, from `<repo>`. There is no command for one file yet; this uses ingest's own
+   transcriber (mic track picked by loudness, Nova-3, cached):
+
+   ```
+   python3 - <<'EOF'
+   import pathlib
+   from svt import config, ingest
+   f = pathlib.Path('<project>/source/takes/<ramble file>')
+   track = ingest.loudest_track(f, ingest.audio_tracks(f))[0]
+   r = ingest.transcribe(f, track, config.deepgram_key(), pathlib.Path('<project>/build/ingest/cache'))
+   print(len(r['words']), 'words')
+   EOF
+   ```
+
+   Write `source/00-transcript.md` from `r['words']`: a `**m:ss**` time, then one sentence per
+   line, as heard, nothing corrected.
+3. Draft `source/00-brain-dump.md` (the one point, who it is for, what was said) and then
+   `source/01-script.md` from the transcript, in their words. Show both before going on.
+4. **Coverage pass.** Read the transcript against the script and write `source/sheet-notes.md`.
+   `svt sheet` prints it as the pickup shoot list. Mark every item **must** (the cut needs it)
+   or **nice** (better with it), and name the script section it lands in:
+   1. **Talk more about this:** an idea said once with no example, a question asked and never
+      answered, a thought that trails off. Each one is a prompt to answer on camera.
+   2. **Key topics, in order:** the spine for the next ramble or the scripted take.
+   3. **Facts to capture:** names, numbers and claims to say cleanly on camera, especially ones
+      the transcript misheard, or to check before publishing.
+   4. **Clean re-takes:** the weak lines, rewritten as the sentence to say.
+   5. **B-roll pass:** hardware on the desk, as product shots.
+   6. **Screen pass:** code or commands as a terminal or editor, an AI agent's work as that
+      agent's window, the tool itself as a screen capture.
+   7. **Moments the shorts will want.**
+
+   What becomes which shot: hardware is B-roll of the object, code is a terminal or editor, an
+   agent is its window, and an abstract idea is a graphic or `svt collage`.
+5. Then carry on from [Shot list](#1-shot-list). The ramble's own takes can still go into the cut.
+
+A worked example: `~/VideoContent/projects/2026-11-talk-first-obs/source/sheet-notes.md`, if it
+exists on this machine.
 
 ## 1. Shot list
 

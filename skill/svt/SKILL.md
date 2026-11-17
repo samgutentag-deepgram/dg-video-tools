@@ -1,6 +1,6 @@
 ---
 name: svt
-description: Set up and drive svt, the tool that turns a video script into a DaVinci Resolve edit (placeholder cut, real takes, 9:16 shorts) with Deepgram's motion graphics. Walks a new teammate through installing everything, one fix at a time, then runs the video steps. Use when someone says "set up svt", "install svt", "svt doctor fails", "get me ready to make videos", "make a video from this script", "build the template for this script", "what do I need to shoot", "make the prompter paste", "assemble this", "cut the shorts", or hands over a script or a folder of recordings.
+description: Set up and drive svt, the tool that turns a video script into a DaVinci Resolve edit (placeholder cut, real takes, 9:16 shorts) with Deepgram's motion graphics. Walks a new teammate through installing everything, one fix at a time, then runs the video steps. Use when someone says "set up svt", "install svt", "svt doctor fails", "get me ready to make videos", "make a video from this script", "build the template for this script", "what do I need to shoot", "make the prompter paste", "turn this ramble into a video", "assemble this", "cut the shorts", or hands over a script or a folder of recordings.
 ---
 
 # svt
