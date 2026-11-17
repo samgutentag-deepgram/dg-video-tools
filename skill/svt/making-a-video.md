@@ -1,0 +1,145 @@
+# Making a video with svt
+
+Every step is an svt command. This file supplies the judgment between commands: which clip is
+which angle, which take is the keeper, where the flubs are, where the vertical crop sits.
+
+Before reviewing takes, read `<repo>/docs/RULES.md` once per session (the look, the cuts, the file
+names). Do not restate it to the person. The full human guide is `<repo>/docs/user-guide.html`.
+
+`python3 -m svt doctor` must say `ready.` first. If it does not, go back to Setup in `SKILL.md`.
+
+## The project folder
+
+`python3 -m svt new <id>` makes `<projects>/<yyyy-mm>-<id>/` with its own git repo:
+
+```
+project.toml          id, title, status, dates, presenter override
+source/               what the person made or chose. Keep it.
+  01-script.md   02-shotlist.toml   03-shorts.toml   04-takes.toml   sheet-notes.md
+  takes/  screen/  broll/  voices/
+build/                what svt can make again (`svt clean` deletes it)
+  graphics/  ingest/  placeholders/  music/  shorts/  shoot-sheet.html  prompter.md
+export/               finals
+```
+
+Commands that take a shot list find the rest of the project from it, so pass
+`source/02-shotlist.toml` and let the defaults do the work.
+
+## 0. Ask for what is missing
+
+You need a script, and after a shoot a folder of recordings. If either path is missing, ask
+with AskUserQuestion: one question per path, with likely candidates as options (`ls` folders
+they named, recent folders in `~/Downloads`, `~/Movies`, `~/Desktop`).
+
+Where the script comes from:
+
+- **They have a script:** copy it to `source/01-script.md` in a new project.
+- **They have a code file or a repo to show:** `svt new <id> --repo <repo>`, then draft
+  `source/01-script.md` around the code with them. Read the code first; the script shows what
+  the code does, in their words, not yours.
+- **They have an idea in a sentence:** `svt new <id> --think`, which starts `source/00-brain-dump.md`.
+  Help them fill it, then draft the script from it.
+
+Script shape: sections are `## [P] Title · 0:00-0:12` (a prompter piece, read word for word,
+its **Prompter:** blockquote) or `## [B] Title · 0:12-0:37` (a beat, spoken from the draft, its
+**Spoken:** blockquote), each with a `**Cue:**` line that starts with an angle word (to camera,
+terminal, editor, browser, screen). Role headings (`## CAMERA · title`, `## SCREEN · title`)
+work too. Graphics go in as cue blocks: `python3 -m svt cues` builds each block to paste. Never
+rewrite their script without asking; draft in a copy and show them.
+
+## 1. Shot list
+
+`python3 -m svt plan source/01-script.md --id <id> --angles <names>` writes `source/02-shotlist.toml`.
+
+- Angles are words: `face`, `screen`, `wide` by default; also `terminal`, `editor`, `browser`,
+  `broll`. Pass only the ones this video uses.
+- Check each section's `primary` against the script's intent and fix it by hand. The person
+  records **one pass per angle** (face cam reading everything, then one screen pass per app,
+  then B-roll), mic on in every pass.
+
+## 2. Placeholder cut (before a shoot, or to fill gaps after one)
+
+`python3 -m svt render <shotlist>` then `python3 -m svt build <shotlist>`. Resolve must be open.
+
+If a placeholder changed after a build, `render` says so: rebuild with `build --fresh`. Never
+overwrite a media file Resolve already has open; it shows Media Offline and can hang Resolve.
+
+## 3. Shoot sheet and prompter (before a shoot)
+
+1. Write `source/sheet-notes.md`: only what applies to this video (setup, what must be in frame
+   per screen section, retake words, the moments the shorts will want, each with a 1 s hold).
+   Markdown with `###` headings. Never restate RULES.md; the sheet includes its own recording list.
+2. `python3 -m svt sheet <shotlist>` writes `build/shoot-sheet.html`, one checklist per pass.
+   Open it in Chrome once.
+3. `python3 -m svt prompter <project folder> --copy` writes `build/prompter.md` and puts it on the
+   clipboard. They paste it into Camera Hub, Text Mode, autoscroll off. `--plain` gives words only.
+
+## 4. Ingest (after a shoot)
+
+`python3 -m svt ingest <shotlist> --clips <folder>` writes `build/ingest/` (`clips.json`,
+`clips.md` with transcripts and script matches, `sheet.png` with three frames per clip) and a
+drafted `source/04-takes.toml`.
+
+If no clip matches the script, the takes were probably read against an older version of it.
+Check the script's git history around the recording dates (the clip file names carry them) and
+plan from the version that matches. Say so.
+
+## 5. Review the takes (the part only you can do)
+
+Read `clips.md`, look at `sheet.png`, and edit `source/04-takes.toml`:
+
+1. **Angle per clip** in `[clips]`. A face on screen is `face`; an app on screen is `screen`, or
+   `terminal`/`editor`/`browser` if the shot list splits them.
+2. **Keeper per section.** Prefer the last complete read. Cut flubs by splitting a take into
+   several `[[take]]` blocks for the same section and angle; they play in order as jump cuts.
+   About 0.3 s of air before and 0.4 s after.
+3. **Screen sections** take two entries: the narration (angle `face`, from the face cam pass)
+   and the picture (the screen angle). Pick the stretch that shows what the script says must be
+   in frame.
+4. **Framing for shorts:** `focus_x`, `focus_y` (0 to 1) center the subject, `zoom` tightens,
+   `content = [x0, y0, x1, y1]` marks a recording inset on a desktop so no crop shows wallpaper.
+5. Bounds by what was said: `from = "first words"`, `to = "last words."`, `after = <seconds>` to
+   skip earlier attempts. Phrases survive re-transcription.
+6. A `note` on every take saying why it was picked.
+7. **Read the cut back:** `python3 -m svt transcript <shotlist>` prints what the edit says, with
+   ` / ` at each jump cut. Fix repeats, restarts, half thoughts, and numbers the script's claims
+   do not back. Transcription mistakes go in the shot list's `caption_fixes`.
+
+Show them a short table (section, picture, audio, length, anything missing) and wait for a yes
+before assembling, unless they said to go straight through.
+
+## 6. Assemble
+
+`python3 -m svt assemble <shotlist>` builds the `v2` timeline beside the placeholder `v1`.
+`--version v3` for a new pass, `--replace` to redo one, `--real-only` for only the sections with
+a real voice. Every cut opens on the person on camera, never on an AI voice (RULES 1d): clear any
+`WARNING (RULES 1d)` or red marker before calling a cut ready. Sections without a real take keep
+their placeholder and get a red **MISSING** marker.
+
+## 7. Shorts
+
+20 to 45 seconds each, about 30, from sections with real narration (RULES 1b, 1c, 1d).
+
+1. Propose 2 or 3 in `source/03-shorts.toml` (format at the top of `svt/shorts.py`): the
+   strongest line first, an ending that leaves something open, a sentence-case headline, a `why`.
+   `from` and `to` are phrases as actually spoken, from the transcript.
+2. `python3 -m svt transcript <shotlist> --shorts` and read each one as a viewer who never saw
+   the video.
+3. Show the list and wait for a yes, then `python3 -m svt shorts <shotlist>`.
+
+Music: `assemble`, `build` and `shorts` put a bed on A2 from the music library (the brand pack's,
+unless `svt init` set another). Tags: `default`, `montage` for quick cuts, `fast` for fast demos.
+
+## 8. Check your own work
+
+Export a still from the middle of every section in every timeline and look at it: the 9:16 crop
+shows the subject, nothing is black or Media Offline, the picture matches the narration, captions
+and headline sit in their bands. Fix the takes and reassemble with `--replace` until it holds.
+
+## 9. Finish
+
+`python3 -m svt render-out <shotlist>` renders the cut and the shorts to `export/` and masters
+them to -14 LUFS. After upload, `python3 -m svt publish <id> <url>`.
+
+Report: the timeline names to open first, what is real, what is still placeholder, every MISSING
+marker as a reshoot list grouped by pass.

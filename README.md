@@ -24,6 +24,8 @@ step, worked through on two practice videos.
   of every template and style. Nothing to install.
 - **Make one for your video:** the [cue block builder](#the-cue-block-builder) runs on your machine.
   Pick a template, change it while it plays, and copy the block into your script.
+- **Set up with Claude Code:** link the [skill](#the-skill) and say "set up svt". It walks you
+  through every install, one fix at a time.
 - **Build a whole video:** a script in, a DaVinci Resolve edit out. See [Use](#use) and the
   [user guide](docs/user-guide.html).
 
@@ -51,7 +53,7 @@ Then:
 ```sh
 gh repo clone samgutentag-deepgram/sam-video-tools
 cd sam-video-tools
-python3 -m svt setup   # motion packages (npm) and the brand pack (about 535 MB, one time)
+python3 -m svt setup   # motion packages (npm) and the brand pack (about 800 MB, one time)
 python3 -m svt cues    # opens the builder in Chrome at http://localhost:8770
 ```
 
@@ -116,7 +118,8 @@ Everything runs as `python3 -m svt <command>`; `--help` on any command shows its
 | `setup` | First run on a machine: motion packages and the brand pack |
 | `cues` | The cue block builder, live in the browser |
 | `brand status`, `brand fetch`, `brand publish` | What brand files are here, download them, or (maintainers) upload a new pack |
-| `doctor` | Checks ffmpeg, Pillow, the Deepgram key and Resolve |
+| `init` | Your settings: name and title for the graphics, and where your folders are |
+| `doctor` | Is this machine ready: every tool, setting and file, with the fix for each miss |
 | `python3 -m svt.convert_cues SCRIPT.md` | Rewrites a script's one-line `[CUE · ...]` lines as cue blocks |
 
 **Before the shoot**
@@ -211,12 +214,21 @@ the blockquote, `[PLAY · ...]` leaves room for a demo and `[CUE · ...]` drops 
 
 ## The skill
 
-`skill/video-builder/SKILL.md`, linked at `~/.claude/skills/video-builder`, walks Claude
-through the whole thing: ask for the script and clips folder, plan, ingest, pick the
-keepers and cut the flubs in `takes.toml`, set the 9:16 crop per take, assemble, then
-build the shorts, and check stills from every timeline before reporting.
+`skill/svt/` is the Claude Code skill. Link it once:
 
-Working files for each video go in `~/VideoContent/projects/<id>/`, not in this repo.
+```sh
+mkdir -p ~/.claude/skills
+ln -s "$(pwd)/skill/svt" ~/.claude/skills/svt
+```
+
+Then tell Claude Code "set up svt". It runs `svt doctor`, fixes each miss in order (or tells
+you exactly what to do when it needs your accounts or your hands), and writes your settings
+with `svt init`. After that, "make a video from this script" runs the whole flow:
+`skill/svt/making-a-video.md` covers the script, the shot list, the prompter, the takes, the
+assemble, the shorts and the final render.
+
+Your settings live in `~/.config/svt/config.toml` (your name and title for the graphics, your
+folders). Working files for each video go in the projects folder you picked, not in this repo.
 
 ## Driving it from Claude Code
 
@@ -243,12 +255,14 @@ before it goes into `svt/resolve_build.py`.
 | `svt/layout.py` | calibrated placement of a source rectangle into a vertical frame |
 | `svt/sheet.py` | print-ready shoot sheet, pass by pass |
 | `svt/prompter.py` | the Elgato Prompter paste from a script |
+| `svt/settings.py` | per-person settings from `~/.config/svt/config.toml` |
+| `svt/doctor.py` | `svt init` and `svt doctor` |
 | `svt/cueblock.py` | fenced cue blocks: parse, check against the template, write |
 | `svt/convert_cues.py` | one-line cues to cue blocks |
 | `svt/brand_pack.py` | the brand pack: status, fetch, publish |
 | `motion/templates/` | the motion templates; `tools/configurator.py` is the cue block builder |
 | `svt/cli.py` | the commands |
-| `skill/video-builder/` | the Claude skill that drives all of it |
+| `skill/svt/` | the Claude skill: setup, then the whole video flow |
 | `brand/` | `brand.toml` (the rules as data), fonts (OFL), logos from the 2026 kit |
 | `examples/` | a shot list per video built so far |
 | `tests/` | `python3 -m unittest discover tests` |
