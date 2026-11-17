@@ -448,6 +448,17 @@ python3 -m svt migrate --rename-resolve</code></pre>
   <figcaption>The numbered files in <code>source/</code> are the ones you edit. The commands only ever write them as drafts; your edits are what the next command reads.</figcaption>
 </figure>
 
+<h3>Starting from a ramble</h3>
+<p>Sometimes there's no script yet, just an idea you want to talk through. Record yourself rambling about it, unscripted, then ask Claude to "turn this ramble into a video" (the <code>svt</code> skill has the steps). It links the recording into <code>source/takes/</code>, transcribes it to <code>source/00-transcript.md</code>, and drafts <code>00-brain-dump.md</code> and <code>01-script.md</code> in your own words. Then it runs a coverage pass and writes <code>source/sheet-notes.md</code>, which <code>svt sheet</code> prints as the pickup shoot list. Each item is marked must or nice:</p>
+<ul>
+  <li><strong>Talk more about this:</strong> ideas you mentioned once with no example, questions you raised and never answered, thoughts that trailed off.</li>
+  <li><strong>Key topics, in order:</strong> the spine for the next ramble or the scripted take.</li>
+  <li><strong>Facts to capture</strong> cleanly on camera or check before publishing, and <strong>clean re-takes</strong> of weak lines, written out as the sentence to say.</li>
+  <li><strong>B-roll and screen passes:</strong> hardware becomes B-roll of the object, code becomes a terminal or editor, talk about an agent becomes that agent's window, and an abstract idea becomes a graphic or <code>svt collage</code>.</li>
+  <li><strong>Moments the shorts will want.</strong></li>
+</ul>
+<p>From there it's the normal flow. Lines from the ramble that already work can stay in the cut. The worked example is <code>projects/2026-11-talk-first-obs</code>, and its shoot sheet is in <code>build/shoot-sheet.html</code>.</p>
+
 <h2 id="cues">6. Graphics: cue blocks and the builder</h2>
 <p>A script asks for its graphics in its own text. The words you say decide when a graphic plays; the cue decides what plays and how it looks. At <code>assemble</code> and <code>shorts</code>, svt renders each one from the motion templates in <code>motion/templates/</code> and lays it over the picture, landing on the word you actually said in the take.</p>
 
@@ -729,6 +740,7 @@ hero = 3</code></pre>
 <h2 id="notyet">12. Not built yet</h2>
 <ul>
   <li><strong>Spelled-out headings.</strong> <code>## [Prompter piece]</code> and <code>## [Beat]</code> in place of the short ones, a warning when a cue line does not start with an angle word, and a script template. Next on the list.</li>
+  <li><strong><code>svt transcribe FILE</code>.</strong> There is no command yet to transcribe one recording on its own, so the ramble step calls svt's transcriber from a short Python snippet. Planned for after v0.1.</li>
   <li><strong>The rest of the export.</strong> Rendering and the upload masters now exist (<code>render-out</code> and <code>master</code>), and each short writes its own caption file. Still missing: a caption file for the long cut, a thumbnail image to upload (the thumbnail graphic plays inside the video and carries no photo of you), and blog assets.</li>
 </ul>
 
