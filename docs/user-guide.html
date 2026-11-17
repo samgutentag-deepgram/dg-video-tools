@@ -548,7 +548,7 @@ cp examples/test-scripts/kit-sampler.md $P/source/01-script.md</code></pre>
 
 <h3>Step 2. Draft the shot list <span class="tag">svt plan</span></h3>
 <pre><code>python3 -m svt plan $P/source/01-script.md --id kit --angles face,broll</code></pre>
-<p>It writes <code>source/02-shotlist.toml</code>; <code>-o</code> picks another file. <code>--id</code> is the short name in every file name and timeline. Without it the id is <code>00</code>, so always pass it. <code>--angles</code> lists only the angles this video uses; the default is face, screen and wide.</p>
+<p>It writes <code>source/02-shotlist.toml</code>; <code>-o</code> picks another file. The id is the short name in every file name and timeline. It defaults to the project folder name, like <code>2026-11-kit-sampler</code>; pass <code>--id</code> for something shorter, like <code>kit</code>. The id is set when the shot list is first written, so changing it later takes <code>--force</code>. <code>--angles</code> lists only the angles this video uses; the default is face, screen and wide.</p>
 <p>The shot list has one block per section. The kit sampler comes out as seven sections, six on <code>face</code> and one, "What it's made of", on <code>broll</code>, because its cue says "b-roll". Each block has its primary angle, the angles it needs recorded, an estimated length, and the script's lines. Open it and check every primary angle against what you meant. Fix it by hand; that is what the file is for.</p>
 <p>The estimate comes from the times in the heading (<code>0:20-0:42</code> is 22 seconds). A heading without times gets its words divided by 2.6 words a second.</p>
 <p>Then tell the B-roll section what to put on its word board. Under that section's block, add:</p>
@@ -672,7 +672,7 @@ hero = 3</code></pre>
     <line x1="291" y1="70" x2="291" y2="104" stroke="#1d7a4d"/>
     <line x1="397" y1="70" x2="397" y2="140" stroke="#999"/>
     <text x="40" y="118" class="svg-label" font-size="12" font-weight="700" fill="#9a2bb3">Project short name</text>
-    <text x="40" y="133" class="svg-label" font-size="10" fill="#555">the --id you gave plan</text>
+    <text x="40" y="133" class="svg-label" font-size="10" fill="#555">the project folder name, or plan's --id</text>
     <text x="150" y="156" class="svg-label" font-size="12" font-weight="700" fill="#0d6cb0">Section id</text>
     <text x="150" y="171" class="svg-label" font-size="10" fill="#555">from 02-shotlist.toml, never renumbered</text>
     <text x="270" y="118" class="svg-label" font-size="12" font-weight="700" fill="#1d7a4d">Angle</text>
