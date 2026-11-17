@@ -46,6 +46,19 @@ class ProjectsTest(unittest.TestCase):
     quiet(projects.clean, self.project, ask=lambda q: 'n')
     self.assertTrue(self.project.graphics.exists())
 
+  def test_clean_all_warns_what_it_breaks_before_asking(self):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+      projects.clean(self.project, everything=True, ask=lambda q: 'n')
+    self.assertIn('Until `svt ingest` runs again', out.getvalue())
+    self.assertTrue((self.project.ingest / 'clips.json').is_file())
+
+  def test_plain_clean_has_no_warning(self):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+      projects.clean(self.project, ask=lambda q: 'n')
+    self.assertNotIn('warning', out.getvalue())
+
   def test_find_by_name_without_the_date(self):
     self.assertEqual(projects.find('demo', self.root).root, self.project.root)
 

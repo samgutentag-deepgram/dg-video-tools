@@ -105,6 +105,20 @@ def clean_targets(project, everything=False):
   return [getattr(project, key) for key in keys if getattr(project, key).exists()]
 
 
+def costly_warning(project, targets):
+  """What deleting ingest/ or placeholders/ breaks until they are made again (Deepgram calls)."""
+  lines = []
+  if project.ingest in targets:
+    lines.append(f'  warning: {project.rel(project.ingest)}/ holds the transcripts and the frozen-frame holds your '
+                 f'takes file names. Until `svt ingest` runs again, tighten stops and assemble cannot import the holds.')
+  if project.placeholders in targets:
+    lines.append(f'  warning: {project.rel(project.placeholders)}/ holds the cards and scratch reads. Until `svt render` '
+                 f'runs again, they show Media Offline in Resolve.')
+  if lines:
+    lines.append('  Making them again costs Deepgram calls. Only do this for a finished video.')
+  return lines
+
+
 def clean(project, everything=False, ask=input):
   if not project.new:
     raise SystemExit(f'{project.name} is in the old layout. Run svt migrate first.')
@@ -116,6 +130,8 @@ def clean(project, everything=False, ask=input):
   print(f'{project.name}: {gb(total)} that svt makes again')
   for target in targets:
     print(f'  {project.rel(target):28} {gb(size_of(target))}')
+  for line in costly_warning(project, targets):
+    print(line)
   if ask and not _yes(ask, 'Delete these? y/n '):
     print('  kept')
     return 0
