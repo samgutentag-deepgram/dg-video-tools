@@ -385,7 +385,8 @@ def cmd_shorts(args):
     if args.graphics:
       _short_graphics(rb, project, data, plan, short, transcripts, fps, name, project_dir)
     flag = '' if low <= seconds <= high else f'  outside {low:.0f}-{high:.0f}s'
-    print(f'  {name}: {seconds:.1f}s from {count} piece(s){flag}')
+    shape = short['shape'] or 'no shape yet (add shape = "problem/fix" or another)'
+    print(f'  {name}: {seconds:.1f}s from {count} piece(s), {shape}{flag}')
   for index in range(1, project.GetTimelineCount() + 1):
     if project.GetTimelineByIndex(index).GetName() == first:
       project.SetCurrentTimeline(project.GetTimelineByIndex(index))

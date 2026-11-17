@@ -11,6 +11,8 @@ shorts.toml:
   headline = "Voice input breaks when someone else talks"   # optional, top of frame
   texture = "green"             # optional: this short's backdrop, else brand.toml [shorts.look] rotation
   why = "the problem in one breath, ends on the twist"       # for the review, not on screen
+  shape = "problem/fix"         # problem/fix, claim/proof, before/after, myth/reality or
+                                # question/answer: the one move the short makes (D26)
 
   [[short.piece]]
   section = "C02"
@@ -51,6 +53,22 @@ def _tokens(text):
   return re.findall(r"[a-z0-9']+", text.lower().replace('’', "'"))
 
 
+SHAPES = ('problem/fix', 'claim/proof', 'before/after', 'myth/reality', 'question/answer')
+
+
+def shape_of(short):
+  """The short's shape, written the canonical way, or None when it has none.
+  "Problem / Fix", "problem-fix" and "problem fix" all read as problem/fix."""
+  wanted = short.get('shape')
+  if wanted is None:
+    return None
+  key = '/'.join(re.split(r'\s*[/\- ]\s*', str(wanted).strip().lower()))
+  if key not in SHAPES:
+    raise SystemExit(f'shorts.toml: short "{short.get("id")}" has shape "{wanted}". '
+                     f'Use one of: {", ".join(SHAPES)}.')
+  return key
+
+
 def load(path):
   with open(path, 'rb') as f:
     raw = tomllib.load(f)
@@ -60,6 +78,7 @@ def load(path):
       raise SystemExit(f'shorts.toml: short "{short.get("id")}" has no [[short.piece]]')
     if not re.fullmatch(r'[a-z0-9-]+', short.get('id', '')):
       raise SystemExit(f'shorts.toml: id "{short.get("id")}" must be lowercase words joined by dashes')
+    short['shape'] = shape_of(short)
   return shorts
 
 

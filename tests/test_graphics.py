@@ -126,5 +126,23 @@ class CaptionPiecesTest(unittest.TestCase):
     self.assertEqual(caption_pieces([], 500), [(0, 500)])
 
 
+
+class ShapeTest(unittest.TestCase):
+  def test_shape_spellings_read_the_same(self):
+    from svt.shorts import shape_of
+    for written in ('problem/fix', 'Problem / Fix', 'problem-fix', 'problem fix'):
+      self.assertEqual(shape_of({'id': 'a', 'shape': written}), 'problem/fix')
+
+  def test_no_shape_is_allowed(self):
+    from svt.shorts import shape_of
+    self.assertIsNone(shape_of({'id': 'a'}))
+
+  def test_unknown_shape_names_the_choices(self):
+    from svt.shorts import shape_of
+    with self.assertRaises(SystemExit) as caught:
+      shape_of({'id': 'a', 'shape': 'hook'})
+    self.assertIn('claim/proof', str(caught.exception))
+
+
 if __name__ == '__main__':
   unittest.main()
