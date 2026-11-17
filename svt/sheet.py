@@ -2,7 +2,7 @@
 
 Built from the shot list, the "Recording for vertical" list in docs/RULES.md (read from
 there, so the rule lives in one place), and an optional <project>/sheet-notes.md with
-the notes that only apply to this video. Uses Sam's print-ready HTML template verbatim.
+the notes that only apply to this video. Uses the print-ready HTML template in svt/templates/page.html verbatim.
 """
 import datetime
 import html
@@ -12,7 +12,8 @@ import re
 from . import shotlist
 from .config import ROOT
 
-TEMPLATE = pathlib.Path.home() / 'Developer' / 'gutils' / 'templates' / 'print-ready-html-doc.html'
+# a copy of Sam's print-ready template, shipped in the package so teammates have it too
+TEMPLATE = pathlib.Path(__file__).parent / 'templates' / 'page.html'
 EXTRA_CSS = """
   .sheet td.box { width: 1.6rem; text-align: center; font-size: 1.1rem; }
   .sheet td.stem code { white-space: nowrap; }

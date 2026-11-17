@@ -2,7 +2,7 @@
 
     python3 svt/tools/render_plan.py docs/superpowers/plans/<name>.md
 
-Writes <name>.html beside the .md, from Sam's print-ready template. Each ```mermaid block is
+Writes <name>.html beside the .md, from the print-ready template in svt/templates/page.html. Each ```mermaid block is
 replaced by the next hand-drawn SVG from <name>.flows.py beside the .md (DIAGRAMS and CSS),
 because the review copy carries no external assets. Without that file, mermaid blocks show
 as source. The .md stays canonical; never edit the HTML.
@@ -13,7 +13,7 @@ import pathlib
 import re
 import sys
 
-TEMPLATE = pathlib.Path('~/Developer/gutils/templates/print-ready-html-doc.html').expanduser()
+TEMPLATE = pathlib.Path(__file__).resolve().parent.parent / 'templates' / 'page.html'
 
 if len(sys.argv) != 2:
   sys.exit('usage: python3 svt/tools/render_plan.py PLAN.md')
