@@ -8,7 +8,7 @@
 #smoke { position: absolute; inset: 0; background: rgba(29,29,29,0.55); }
 #tint { position: absolute; inset: 0; mix-blend-mode: soft-light; opacity: 0.55; background-size: cover; background-position: center; }
 
-#frame { position: absolute; color: #FCFAF8; border-radius: 26px; padding: 28px;
+#frame { position: absolute; color: var(--off-white); border-radius: 26px; padding: 28px;
   background: linear-gradient(rgba(255,255,255,0.05), rgba(255,255,255,0.05)), rgba(29,29,29,0.62);
   box-shadow: 0 2px 4px rgba(20,16,14,0.18), 0 40px 110px rgba(20,16,14,0.45); }
 #media { position: relative; border-radius: 14px; overflow: hidden; background: #111; }
@@ -24,7 +24,7 @@
 /* quote mode */
 #frame.quote { padding: 80px 90px 70px; }
 #mark { font-size: 170px; line-height: 0.6; height: 70px; margin-bottom: 6px; }
-#quote { font-size: 84px; color: #FCFAF8; }
+#quote { font-size: 84px; color: var(--off-white); }
 #who { display: flex; align-items: center; gap: 18px; margin-top: 46px; }
 #rule { display: inline-block; width: 52px; height: 2px; transform-origin: 0 50%; flex: none; }
 #attr { font: 500 28px var(--mono); letter-spacing: 0.04em; color: rgba(252,250,248,0.86); }

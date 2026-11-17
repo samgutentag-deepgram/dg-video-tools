@@ -3,19 +3,19 @@
 // name-pill glass. Built at Figma size (191x77) and scaled.
 
 const VOICES = {
-  colin: '#FA8100', gemma: '#FA8100', alexis: '#7F39FF', brittany: '#7F39FF',
-  haley: '#F7F300', kit: '#F7F300', sean: '#F7F300', sienna: '#F7F300',
-  kai: '#00B2FF', miles: '#00B2FF', cliff: '#00B2FF', brooke: '#00B2FF',
-  meena: '#E042FF', bree: '#E042FF', cole: '#EB2A2E', hannah: '#EB2A2E', heather: '#7CD941',
+  colin: K.color('bakelite'), gemma: K.color('bakelite'), alexis: K.color('led'), brittany: K.color('led'),
+  haley: K.color('brass'), kit: K.color('brass'), sean: K.color('brass'), sienna: K.color('brass'),
+  kai: K.color('glass'), miles: K.color('glass'), cliff: K.color('glass'), brooke: K.color('glass'),
+  meena: K.color('fuchsia'), bree: K.color('fuchsia'), cole: K.color('clay'), hannah: K.color('clay'), heather: K.color('phosphor'),
 }
 
 function build(v) {
   const voice = String(v.voice || 'colin').trim().toLowerCase()
-  const color = v.color ? K.color(v.color) : (VOICES[voice] || '#FA8100')
+  const color = v.color ? K.color(v.color) : (VOICES[voice] || K.color('bakelite'))
   K.root.insertAdjacentHTML('afterbegin', `
     <div id="pill" class="pill-glass"><div id="icon"><img id="obj" alt=""></div><div id="label"></div></div>`)
   const pill = K.$('#pill')
-  K.$('#icon').style.background = `linear-gradient(180deg, ${color} 0%, ${color} 55%, #FCFAF8 100%)`
+  K.$('#icon').style.background = `linear-gradient(180deg, ${color} 0%, ${color} 55%, ${K.color('off_white')} 100%)`
   K.$('#obj').src = v.avatar || `assets/official/avatars/${voice}.png`
   K.text('#label', v.label || voice)
   const scale = Number(v.scale) > 0 ? Number(v.scale) : 1

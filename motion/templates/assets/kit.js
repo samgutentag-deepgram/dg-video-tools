@@ -2,11 +2,20 @@
 //   <script src="assets/gsap.min.js"></script><script src="assets/kit.js"></script>
 // Everything a person edits lives in the template's data-composition-variables, not here.
 (function () {
-  const PALETTE = {
-    fuchsia: '#E042FF', off_white: '#FCFAF8', off_black: '#1D1D1D', brass: '#F7F300',
-    bakelite: '#FA8100', clay: '#EB2A2E', led: '#7F39FF', glass: '#00B2FF',
-    phosphor: '#7CD941', light_gray: '#C4C4C4', pure_black: '#000000', pure_white: '#FFFFFF',
-  }
+  // The brand colors, from the brand kit's colors.css (kit.css imports it, and scripts run only after
+  // stylesheets load). Read once here as plain hex, because HyperFrames paints colors per element.
+  const PALETTE = (() => {
+    const css = getComputedStyle(document.documentElement)
+    const names = ['fuchsia', 'off_white', 'off_black', 'brass', 'bakelite', 'clay', 'led', 'glass',
+                   'phosphor', 'light_gray', 'pure_black', 'pure_white']
+    const out = {}
+    for (const name of names) {
+      const value = css.getPropertyValue('--dg-' + name.replace(/_/g, '-')).trim()
+      if (!value) throw new Error(`brand color ${name} did not load: check assets/tokens/colors.css (the brand kit)`)
+      out[name] = value
+    }
+    return out
+  })()
   const root = document.getElementById('root')
   const W = Number(root.dataset.width)
   const H = Number(root.dataset.height)

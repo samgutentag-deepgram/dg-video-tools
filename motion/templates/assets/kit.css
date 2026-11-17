@@ -1,6 +1,8 @@
 /* Shared by every template: brand fonts, brand colors as CSS variables, a transparent stage.
-   Colors come from brand/brand.toml [palette]. Templates paint colors from their
-   variables at runtime through K.theme, so edit the variable, not this file. */
+   Colors come from the brand kit (brand-kit/tokens/tokens.toml, through assets/tokens/colors.css).
+   Templates paint colors from their variables at runtime through K.theme, so edit the variable,
+   not this file. */
+@import url('tokens/colors.css');
 @font-face { font-family: 'Work Sans'; src: url('fonts/WorkSans-Regular.ttf'); font-weight: 400; }
 @font-face { font-family: 'Work Sans'; src: url('fonts/WorkSans-Medium.ttf'); font-weight: 500; }
 @font-face { font-family: 'Work Sans'; src: url('fonts/WorkSans-SemiBold.ttf'); font-weight: 600; }
@@ -12,14 +14,14 @@
 @font-face { font-family: 'Azeret Mono'; src: url('fonts/AzeretMono-Bold.ttf'); font-weight: 700; }
 
 :root {
-  --fuchsia: #E042FF; --off-white: #FCFAF8; --off-black: #1D1D1D;
-  --brass: #F7F300; --bakelite: #FA8100; --clay: #EB2A2E; --led: #7F39FF;
-  --glass: #00B2FF; --phosphor: #7CD941; --light-gray: #C4C4C4;
+  --fuchsia: var(--dg-fuchsia); --off-white: var(--dg-off-white); --off-black: var(--dg-off-black);
+  --brass: var(--dg-brass); --bakelite: var(--dg-bakelite); --clay: var(--dg-clay); --led: var(--dg-led);
+  --glass: var(--dg-glass); --phosphor: var(--dg-phosphor); --light-gray: var(--dg-light-gray);
   /* static brand colors only: runtime colors go on elements through K.theme (data-c, data-bg) */
   --sans: 'Work Sans', sans-serif; --mono: 'Azeret Mono', monospace;
 }
 html, body { margin: 0; padding: 0; background: transparent; }
-#root { position: relative; overflow: hidden; background: transparent; font-family: var(--sans); color: #FCFAF8; }
+#root { position: relative; overflow: hidden; background: transparent; font-family: var(--sans); color: var(--off-white); }
 #root * { box-sizing: border-box; }
 /* text wraps at word boundaries with balanced lines (no orphan word on the last line); K.fit shrinks
    only when the wrapped block is too tall, and never below the floor a template sets */
@@ -46,7 +48,7 @@ html, body { margin: 0; padding: 0; background: transparent; }
   background: linear-gradient(135deg, rgba(255,255,255,.98) 0%, rgba(255,255,255,.34) 18%, transparent 38% 62%, rgba(255,255,255,.3) 82%, rgba(255,255,255,.9) 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 /* paper: limestone stock with its own grain and a contact shadow */
-.paper { position: absolute; background-color: #FCFAF8; color: #1D1D1D; border-radius: 4px;
+.paper { position: absolute; background-color: var(--off-white); color: var(--off-black); border-radius: 4px;
   box-shadow: 0 2px 3px rgba(20, 16, 14, 0.25), 0 18px 40px rgba(20, 16, 14, 0.28);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.42  0 0 0 0 0.38  0 0 0 0.16 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>"); }
 /* an official prop or paper shape (assets/official/shapes, through K.shape), with a soft drop shadow */
@@ -56,10 +58,10 @@ html, body { margin: 0; padding: 0; background: transparent; }
    behind. An alpha render has nothing behind it, so each gets a smoked off-black under-layer to keep
    off-white type legible over any footage. */
 /* card glass (voice agent card): white 5%, no stroke, radius 26 */
-.card-glass { position: absolute; border-radius: 26px; color: #FCFAF8;
+.card-glass { position: absolute; border-radius: 26px; color: var(--off-white);
   background: linear-gradient(rgba(255,255,255,0.05), rgba(255,255,255,0.05)), rgba(29,29,29,0.62);
   box-shadow: 0 2px 4px rgba(20,16,14,0.18), 0 30px 80px rgba(20,16,14,0.34); }
 /* pill glass (voice name pill): white 20%, white stroke 18% at 0.5 px, fully rounded */
-.pill-glass { position: absolute; border-radius: 999px; color: #FCFAF8;
+.pill-glass { position: absolute; border-radius: 999px; color: var(--off-white);
   background: linear-gradient(rgba(255,255,255,0.20), rgba(255,255,255,0.20)), rgba(29,29,29,0.42);
   box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.18), 0 10px 30px rgba(20,16,14,0.28); }

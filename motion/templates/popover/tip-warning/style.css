@@ -2,12 +2,12 @@
    Over footage there is nothing behind an alpha render to refract or blur, so a smoked under-layer
    (off-black 62%) keeps off-white text legible on dark and light shots.
    look = paper: limestone stock from kit.css with off-black ink. */
-#card { color: #FCFAF8; }
+#card { color: var(--off-white); }
 #card.glass { border-radius: 26px;
   background: linear-gradient(rgba(255,255,255,0.05), rgba(255,255,255,0.05)), rgba(29,29,29,0.62);
   box-shadow: 0 2px 4px rgba(20,16,14,0.18), 0 30px 80px rgba(20,16,14,0.34); text-shadow: 0 1px 14px rgba(20,16,14,0.28); }
 #card.glass::before { display: none; }  /* the Figma card has no stroke: drop the kit's rim */
-#card.paper { color: #1D1D1D; border-radius: 6px; }
+#card.paper { color: var(--off-black); border-radius: 6px; }
 #card .sub { color: rgba(252,250,248,0.78); }
 #card.paper .sub { color: #5E5850; }
 .kick { font: 500 22px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; }

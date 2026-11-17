@@ -3,10 +3,10 @@
 // plays along the track. Avatars and tile colors come from brand/official/avatars (official_assets.py).
 
 const VOICES = {
-  colin: '#FA8100', gemma: '#FA8100', alexis: '#7F39FF', brittany: '#7F39FF',
-  haley: '#F7F300', kit: '#F7F300', sean: '#F7F300', sienna: '#F7F300',
-  kai: '#00B2FF', miles: '#00B2FF', cliff: '#00B2FF', brooke: '#00B2FF',
-  meena: '#E042FF', bree: '#E042FF', cole: '#EB2A2E', hannah: '#EB2A2E', heather: '#7CD941',
+  colin: K.color('bakelite'), gemma: K.color('bakelite'), alexis: K.color('led'), brittany: K.color('led'),
+  haley: K.color('brass'), kit: K.color('brass'), sean: K.color('brass'), sienna: K.color('brass'),
+  kai: K.color('glass'), miles: K.color('glass'), cliff: K.color('glass'), brooke: K.color('glass'),
+  meena: K.color('fuchsia'), bree: K.color('fuchsia'), cole: K.color('clay'), hannah: K.color('clay'), heather: K.color('phosphor'),
 }
 
 function mask(el) {
@@ -21,19 +21,19 @@ function mask(el) {
 
 function build(v) {
   const voice = String(v.voice || 'kai').trim().toLowerCase()
-  const color = v.color ? K.color(v.color) : (VOICES[voice] || '#00B2FF')
+  const color = v.color ? K.color(v.color) : (VOICES[voice] || K.color('glass'))
   K.root.insertAdjacentHTML('afterbegin', `
     <div id="card" class="card-glass">
       <div id="tile"><div class="grad"></div><img id="obj" alt=""><div class="noise"></div></div>
       <div id="name"></div>
       <div id="desc"><b id="d1"></b> <span id="d2"></span></div>
       <div id="player">
-        <div id="play"><svg viewBox="0 0 22 22"><path d="M3 1.5 L20 11 L3 20.5 Z" fill="#1D1D1D"/></svg></div>
+        <div id="play"><svg viewBox="0 0 22 22"><path d="M3 1.5 L20 11 L3 20.5 Z" style="fill: var(--off-black)"/></svg></div>
         <div id="track"><div id="fill"></div><div id="head"></div></div>
       </div>
     </div>`)
   const card = K.$('#card')
-  K.$('#tile .grad').style.background = `linear-gradient(180deg, ${color} 0%, ${color} 55%, #FCFAF8 100%)`
+  K.$('#tile .grad').style.background = `linear-gradient(180deg, ${color} 0%, ${color} 55%, ${K.color('off_white')} 100%)`
   K.$('#fill').style.background = color
   K.$('#head').style.background = color
   K.$('#obj').src = v.avatar || `assets/official/avatars/${voice}.png`

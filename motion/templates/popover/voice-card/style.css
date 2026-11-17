@@ -9,13 +9,13 @@
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.4 -0.45'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 #obj { position: absolute; left: 39px; top: 30px; width: 478px; height: 400px; object-fit: contain; object-position: 50% 55%;
   filter: drop-shadow(0 18px 24px rgba(20,16,14,0.28)); }
-#name { margin-top: 52px; font: 600 85px/0.75 var(--sans); letter-spacing: 0; color: #FCFAF8; white-space: nowrap; padding-top: 0.1em; }
+#name { margin-top: 52px; font: 600 85px/0.75 var(--sans); letter-spacing: 0; color: var(--off-white); white-space: nowrap; padding-top: 0.1em; }
 #desc { margin-top: 26px; font: 500 22px/1.1 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; color: rgba(255,255,255,0.5); }
 #desc b { font-weight: 500; color: #FFFFFF; }
 #player { margin-top: 40px; display: flex; align-items: center; gap: 26px; }
 #play { width: 57px; height: 57px; border-radius: 50%; background: #FFFFFF; flex: none; display: flex; align-items: center; justify-content: center; }
 #play svg { width: 22px; height: 22px; margin-left: 4px; }
-#track { position: relative; flex: 1; height: 5px; background: #C4C4C4; border-radius: 3px; }
+#track { position: relative; flex: 1; height: 5px; background: var(--light-gray); border-radius: 3px; }
 #fill { position: absolute; left: 0; top: 0; bottom: 0; width: 66px; border-radius: 3px; transform-origin: 0 50%; }
 #head { position: absolute; top: -12.5px; width: 8px; height: 30px; border-radius: 2px; margin-left: -4px;
   box-shadow: 0 0 0 0.5px rgba(255,255,255,0.4), 0 2px 8px rgba(20,16,14,0.3); }

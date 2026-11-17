@@ -3,4 +3,4 @@
 #pill { display: flex; align-items: center; gap: 15.4px; height: 77px; padding: 7.7px 28.5px 7.7px 15.4px; transform-origin: 0 0; }
 #icon { position: relative; width: 54.6px; height: 54.6px; border-radius: 50%; overflow: hidden; flex: none; }
 #obj { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; object-fit: contain; }
-#label { font: 500 22px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: #FCFAF8; }
+#label { font: 500 22px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--off-white); }

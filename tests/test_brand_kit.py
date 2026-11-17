@@ -39,22 +39,25 @@ class KitCheckout(unittest.TestCase):
     for key in brand['logo']:
       self.assertEqual(pathlib.Path(brand['logo_path'](key)).resolve().parent, (KIT / 'logo').resolve())
 
-  def test_motion_templates_match_the_kit(self):
-    # The motion templates still carry the palette in kit.js and kit.css (HyperFrames paints colors
-    # per element). This fails when the kit's colors change, so the templates can't fall behind.
-    palette = {k: v.upper() for k, v in kit_palette().items()}
-    js = (ROOT / 'motion' / 'templates' / 'assets' / 'kit.js').read_text()
-    block = re.search(r'const PALETTE = \{(.*?)\}', js, re.S).group(1)
-    js_colors = re.findall(r"(\w+): '(#[0-9A-Fa-f]{6})'", block)
-    self.assertGreaterEqual(len(js_colors), 12)
-    for name, value in js_colors:
-      self.assertEqual(value.upper(), palette[name], f'kit.js PALETTE.{name}')
+  def test_motion_templates_take_colors_from_the_kit(self):
+    # kit.css imports the kit's colors.css; kit.js reads PALETTE from those variables. No template
+    # (retired ones and the parked waveform aside) carries its own copy of a brand hex.
+    for assets in ('motion/templates/assets', 'motion/collage/assets', 'motion/code-popover/assets'):
+      self.assertTrue((ROOT / assets / 'tokens' / 'colors.css').is_file(), f'{assets}/tokens should link to brand-kit/tokens')
     css = (ROOT / 'motion' / 'templates' / 'assets' / 'kit.css').read_text()
-    css_colors = re.findall(r'--([a-z-]+): (#[0-9A-Fa-f]{6})', css)
-    self.assertGreaterEqual(len(css_colors), 10)
-    for name, value in css_colors:
-      self.assertEqual(value.upper(), palette[name.replace('-', '_')], f'kit.css --{name}')
-
+    self.assertIn("@import url('tokens/colors.css');", css)
+    hexes = '|'.join(v.lstrip('#') for v in kit_palette().values() if v.upper() not in ('#000000', '#FFFFFF'))
+    pattern = re.compile(rf'#({hexes})\b', re.I)
+    found = []
+    for folder in ('motion/templates', 'motion/collage', 'motion/code-popover'):
+      for path in (ROOT / folder).rglob('*'):
+        rel = path.relative_to(ROOT).as_posix()
+        if (path.suffix not in ('.css', '.js', '.html', '.py') or '/retired/' in rel or 'node_modules' in rel
+            or '/assets/' in rel and path.is_symlink() or not path.is_file() or 'assets/tokens/' in rel
+            or rel.endswith('gsap.min.js')):
+          continue
+        found += [f'{rel}: {m.group(0)}' for m in pattern.finditer(path.read_text(errors='ignore'))]
+    self.assertEqual(found, [])
 
 class Pack(unittest.TestCase):
   def setUp(self):

@@ -18,9 +18,9 @@
   #root { width: 1080px; height: 1920px; }
   .chunk { position: absolute; left: 65px; width: 895px; text-align: center; opacity: 0; }
   .in { position: relative; display: inline-block; max-width: 860px; font-family: var(--display); font-weight: 600;
-        line-height: 1.08; letter-spacing: -0.01em; color: #FCFAF8; }
+        line-height: 1.08; letter-spacing: -0.01em; color: var(--off-white); }
   .w { display: inline-block; white-space: pre; position: relative; z-index: 2; }
-  .s-outline .w { -webkit-text-stroke: 9px #1D1D1D; paint-order: stroke fill; text-shadow: 0 6px 24px rgba(20,16,14,0.35); }
+  .s-outline .w { -webkit-text-stroke: 9px var(--off-black); paint-order: stroke fill; text-shadow: 0 6px 24px rgba(20,16,14,0.35); }
   .s-pill .w { -webkit-text-stroke: 7px rgba(29,29,29,0.9); paint-order: stroke fill; text-shadow: 0 6px 24px rgba(20,16,14,0.35); }
   .s-pill .in { word-spacing: 0.14em; }
   .s-pill .w.on { -webkit-text-stroke: 0; text-shadow: 0 1px 12px rgba(20,16,14,0.3); }
@@ -50,7 +50,7 @@ K.ready(() => {
   const per = Math.max(1, Number(v.words_per_chunk))
   const ws = Number(v.word_seconds)
   const active = K.color(v.active)
-  const ink = '#FCFAF8'
+  const ink = K.color('off_white')
   const chunks = []
   for (let i = 0; i < words.length; i += per) chunks.push(words.slice(i, i + per))
   const els = chunks.map(ch => {

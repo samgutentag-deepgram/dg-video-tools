@@ -7,16 +7,20 @@ BRAND_DIR = ROOT / 'brand'
 KIT_TOKENS = ROOT / 'brand-kit' / 'tokens' / 'tokens.toml'
 
 
+def kit_palette():
+  """The brand kit's colors, {name: '#RRGGBB'}."""
+  try:
+    with open(KIT_TOKENS, 'rb') as f:
+      return tomllib.load(f)['palette']
+  except FileNotFoundError:
+    raise SystemExit('no brand kit in brand-kit/: run python3 -m svt setup (or git submodule update --init brand-kit)')
+
+
 def load_brand():
   """brand.toml (svt's video rules) with the palette from the shared brand kit's tokens."""
   with open(BRAND_DIR / 'brand.toml', 'rb') as f:
     brand = tomllib.load(f)
-  try:
-    with open(KIT_TOKENS, 'rb') as f:
-      tokens = tomllib.load(f)
-  except FileNotFoundError:
-    raise SystemExit('no brand kit in brand-kit/: run python3 -m svt setup (or git submodule update --init brand-kit)')
-  brand['palette'] = tokens['palette']
+  brand['palette'] = kit_palette()
   brand['font_path'] = lambda key: str(BRAND_DIR / 'fonts' / brand['fonts'][key])
   brand['logo_path'] = lambda key: str(BRAND_DIR / 'logo' / brand['logo'][key])
   return brand

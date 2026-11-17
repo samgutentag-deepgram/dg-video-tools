@@ -17,14 +17,14 @@
      stone pieces. The section's phrases stack on a glass pane, one whole line at a time, and one of
      them sits on a paper strip. Everything that must be read stays in the center 9:16 column
      (x 656-1264), so the vertical cut can crop the sides. */
-  #root { width: 1920px; height: 1080px; background: #1D1D1D; }
+  #root { width: 1920px; height: 1080px; background: var(--off-black); }
   #pane { left: 676px; width: 568px; }
   #lines { position: absolute; left: 44px; right: 44px; top: 48px; }
   .row { position: relative; overflow: hidden; padding: 0.06em 0 0.12em; margin-bottom: 0.08em; }
   .row.hero { overflow: visible; margin: 0.12em 0 0.2em; }
-  .row > span { display: inline-block; white-space: nowrap; color: #FCFAF8; position: relative; z-index: 1;
+  .row > span { display: inline-block; white-space: nowrap; color: var(--off-white); position: relative; z-index: 1;
     text-shadow: 0 2px 24px rgba(20, 16, 14, 0.2); }
-  .row.hero > span { color: #1D1D1D; text-shadow: none; padding: 0 0.14em; }
+  .row.hero > span { color: var(--off-black); text-shadow: none; padding: 0 0.14em; }
   .strip { left: 0; top: 0.02em; bottom: 0.06em; transform-origin: 0 50%; }
   .side { position: absolute; }
   .mount { padding: 14px 14px 18px; border-radius: 4px; }

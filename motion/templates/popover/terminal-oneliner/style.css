@@ -2,12 +2,12 @@
    Over footage there is nothing behind an alpha render to refract or blur, so a smoked under-layer
    (off-black 62%) keeps off-white text legible on dark and light shots.
    look = paper: limestone stock from kit.css with off-black ink. */
-#card { color: #FCFAF8; }
+#card { color: var(--off-white); }
 #card.glass { border-radius: 26px;
   background: linear-gradient(rgba(255,255,255,0.05), rgba(255,255,255,0.05)), rgba(29,29,29,0.62);
   box-shadow: 0 2px 4px rgba(20,16,14,0.18), 0 30px 80px rgba(20,16,14,0.34); text-shadow: 0 1px 14px rgba(20,16,14,0.28); }
 #card.glass::before { display: none; }  /* the Figma card has no stroke: drop the kit's rim */
-#card.paper { color: #1D1D1D; border-radius: 6px; }
+#card.paper { color: var(--off-black); border-radius: 6px; }
 #card .sub { color: rgba(252,250,248,0.78); }
 #card.paper .sub { color: #5E5850; }
 .kick { font: 500 22px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; }
@@ -25,15 +25,15 @@
 #ttl { margin-left: 10px; font: 500 22px var(--mono); }
 /* the official name-pill glass: white 20%, white stroke 18% at 0.5 px */
 #chip { margin-left: auto; padding: 7px 18px; border-radius: 999px; font: 500 19px var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
-        background: rgba(255,255,255,0.20); color: #FCFAF8; box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.18); }
-.paper #chip { background: #1D1D1D; color: #FCFAF8; }
+        background: rgba(255,255,255,0.20); color: var(--off-white); box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.18); }
+.paper #chip { background: var(--off-black); color: var(--off-white); }
 #line { font: 500 46px/1.35 var(--mono); white-space: nowrap; }
 /* kit.css balances every element (#root * { text-wrap: balance }), which turns wrapping back on
    inside the line and lets it break after a hyphen; the command follows the line's own setting */
 #line * { white-space: inherit; }
 #prompt { opacity: 0.6; margin-right: 0.6em; }
-#cur { display: inline-block; width: 0.55em; height: 1.05em; vertical-align: -0.17em; margin-left: 4px; background: #FCFAF8; }
-.paper #cur { background: #1D1D1D; }
+#cur { display: inline-block; width: 0.55em; height: 1.05em; vertical-align: -0.17em; margin-left: 4px; background: var(--off-white); }
+.paper #cur { background: var(--off-black); }
 #out { font: 500 30px var(--mono); margin-top: 12px; white-space: nowrap; }
 .v #line { font-size: 46px; }
 .v #out { font-size: 32px; }

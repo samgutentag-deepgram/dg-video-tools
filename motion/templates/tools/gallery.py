@@ -222,18 +222,18 @@ def main():
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Motion templates</title>
 <style>
-  :root {{ --bg: #FCFAF8; --fg: #1D1D1D; --muted: #666; --card: #fff; --line: #ddd; --code: #f2efe9; }}
-  :root[data-theme="dark"] {{ --bg: #1D1D1D; --fg: #FCFAF8; --muted: #aaa; --card: #262626; --line: #3a3a3a; --code: #2e2e2e; }}
-  @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ --bg: #1D1D1D; --fg: #FCFAF8; --muted: #aaa; --card: #262626; --line: #3a3a3a; --code: #2e2e2e; }} }}
+  :root {{ --bg: {configurator.BRAND_COLORS["off_white"]}; --fg: {configurator.BRAND_COLORS["off_black"]}; --muted: #666; --card: #fff; --line: #ddd; --code: #f2efe9; }}
+  :root[data-theme="dark"] {{ --bg: {configurator.BRAND_COLORS["off_black"]}; --fg: {configurator.BRAND_COLORS["off_white"]}; --muted: #aaa; --card: #262626; --line: #3a3a3a; --code: #2e2e2e; }}
+  @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ --bg: {configurator.BRAND_COLORS["off_black"]}; --fg: {configurator.BRAND_COLORS["off_white"]}; --muted: #aaa; --card: #262626; --line: #3a3a3a; --code: #2e2e2e; }} }}
   nav {{ position: sticky; top: 0; z-index: 10; display: flex; gap: 4px; overflow-x: auto; padding: 10px 0; margin: 0 -4px;
          background: var(--bg); border-bottom: 1px solid var(--line); scrollbar-width: none; }}
   nav a {{ flex: none; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-size: 15px; border: 1px solid var(--line); }}
-  nav a.on {{ background: #E042FF; border-color: #E042FF; color: #1D1D1D; font-weight: 600; }}
+  nav a.on {{ background: {configurator.BRAND_COLORS["fuchsia"]}; border-color: {configurator.BRAND_COLORS["fuchsia"]}; color: {configurator.BRAND_COLORS["off_black"]}; font-weight: 600; }}
   section {{ display: none; }} section.on {{ display: block; }}
   .card.still img {{ display: block; width: 100%; }}
   body {{ max-width: 1600px; margin: 0 auto; padding: 24px 32px 64px; background: var(--bg); color: var(--fg); font: 16px/1.5 Georgia, serif; }}
   h1, h2, h3, nav, .tag, .count, summary, .files {{ font-family: -apple-system, system-ui, sans-serif; }}
-  h1 {{ margin: 0 0 4px; }} h2 {{ margin: 20px 0 4px; border-bottom: 2px solid #E042FF; padding-bottom: 6px; }}
+  h1 {{ margin: 0 0 4px; }} h2 {{ margin: 20px 0 4px; border-bottom: 2px solid {configurator.BRAND_COLORS["fuchsia"]}; padding-bottom: 6px; }}
   .count {{ font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 8px; }}
   .blurb, .empty {{ color: var(--muted); margin: 6px 0 16px; }}
   nav a, .files a {{ color: inherit; }}

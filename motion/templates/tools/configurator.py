@@ -17,6 +17,9 @@ REPO = TEMPLATES.parent.parent
 RENDERS = TEMPLATES.parent / 'renders' / 'templates'
 sys.path.insert(0, str(REPO))
 from svt import cueblock  # noqa: E402
+from svt.config import kit_palette  # noqa: E402
+
+BRAND_COLORS = kit_palette()   # the brand kit's colors, for the builder's own chrome
 
 # what svt puts in a field the block leaves out, when that differs from the template default
 # (svt/graphics.py _block_fills)
@@ -236,8 +239,8 @@ BUILDER = '''
 
 CSS = '''
   .cfg-btn { font: 13px -apple-system, system-ui, sans-serif; padding: 3px 10px; border-radius: 999px; cursor: pointer;
-             border: 1px solid #E042FF; background: transparent; color: inherit; margin-left: 8px; vertical-align: middle; }
-  .cfg-btn:hover { background: #E042FF; color: #1D1D1D; }
+             border: 1px solid @@fuchsia@@; background: transparent; color: inherit; margin-left: 8px; vertical-align: middle; }
+  .cfg-btn:hover { background: @@fuchsia@@; color: @@off_black@@; }
   .builder { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 16px 18px; margin: 12px 0 8px;
              font-family: -apple-system, system-ui, sans-serif; }
   .b-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -246,7 +249,7 @@ CSS = '''
   .builder select, .builder input[type=text], .builder input[type=number], .builder textarea, .builder button:not(.cfg-btn) {
     font: 14px system-ui; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
   .builder button:not(.cfg-btn) { cursor: pointer; }
-  #b-comps button.on { background: #E042FF; border-color: #E042FF; color: #1D1D1D; }
+  #b-comps button.on { background: @@fuchsia@@; border-color: @@fuchsia@@; color: @@off_black@@; }
   .b-note { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
   .b-head .b-note, .b-tools .b-note { margin: 0; }
   .b-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
@@ -254,27 +257,27 @@ CSS = '''
   .b-stage { position: relative; width: 100%; overflow: hidden; border-radius: 8px;
              background: linear-gradient(90deg, #2b2e35 0 50%, #e8e5df 50% 100%); }
   .b-stage.drag { cursor: move; }
-  .b-missing { margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid #E042FF; font-size: 14px; }
+  .b-missing { margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid @@fuchsia@@; font-size: 14px; }
   .b-missing code { font-size: 13px; }
   .b-stage iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
   .b-transport { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; }
-  .b-transport input { flex: 1; accent-color: #E042FF; }
+  .b-transport input { flex: 1; accent-color: @@fuchsia@@; }
   #b-time { min-width: 4.5em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
   .b-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; margin-top: 12px; }
-  .b-actions button.primary { background: #E042FF; border-color: #E042FF; color: #1D1D1D; font-weight: 600; }
+  .b-actions button.primary { background: @@fuchsia@@; border-color: @@fuchsia@@; color: @@off_black@@; font-weight: 600; }
   #b-block { font-size: 13px; margin-top: 8px; max-height: 32vh; overflow: auto; word-break: normal; overflow-wrap: anywhere; }
   .b-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 14px; margin-bottom: 8px; }
   .b-form details { border-top: 1px solid var(--line); padding: 8px 0; }
   .b-form summary { cursor: pointer; font: 600 12px system-ui; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
                     padding: 4px 0; list-style-position: inside; }
-  .b-form summary .n { font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 6px; color: #E042FF; }
+  .b-form summary .n { font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 6px; color: @@fuchsia@@; }
   .b-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin-top: 8px; }
   .b-grid .field { display: grid; gap: 3px; align-content: start; min-width: 0; }
   .b-grid .field.wide { grid-column: 1 / -1; }
   .b-grid .field[hidden] { display: none; }
   .b-grid .field > span { display: flex; align-items: center; gap: 6px; font-size: 13px; min-height: 20px; }
   .b-grid .field > span code { font-weight: 600; cursor: help; }
-  .b-grid .field.changed > span code { color: #E042FF; }
+  .b-grid .field.changed > span code { color: @@fuchsia@@; }
   .b-grid .field .undo { display: none; border: 0 !important; background: none !important; padding: 0 2px !important; color: var(--muted) !important;
                          font-size: 13px !important; }
   .b-grid .field.changed .undo { display: inline; }
@@ -283,14 +286,15 @@ CSS = '''
   .b-grid select, .b-grid input[type=text], .b-grid textarea { width: 100%; box-sizing: border-box; }
   .b-grid textarea { resize: vertical; overflow: hidden; line-height: 1.35; }
   .b-grid .range { display: flex; gap: 6px; align-items: center; }
-  .b-grid .range input[type=range] { flex: 1; min-width: 0; accent-color: #E042FF; }
+  .b-grid .range input[type=range] { flex: 1; min-width: 0; accent-color: @@fuchsia@@; }
   .b-grid .range input[type=number] { width: 5.5em; }
   .b-grid .toggle { display: flex; gap: 8px; align-items: center; font-size: 13px; }
-  .b-grid .toggle input { accent-color: #E042FF; width: 18px; height: 18px; flex: none; }
+  .b-grid .toggle input { accent-color: @@fuchsia@@; width: 18px; height: 18px; flex: none; }
   @media (max-width: 1000px) { .b-cols { grid-template-columns: 1fr; } .b-left { position: static; } }
   @media (max-width: 560px) { .b-grid { grid-template-columns: 1fr; } }
   @media print { .builder { display: none; } }
 '''
+CSS = re.sub(r'@@(\w+)@@', lambda m: BRAND_COLORS[m.group(1)], CSS)
 
 UI = r'''
   const $ = id => document.getElementById(id)

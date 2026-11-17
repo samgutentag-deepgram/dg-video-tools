@@ -24,6 +24,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import numpy as np
@@ -33,16 +34,17 @@ OFFICIAL = Path('~/VideoContent/brand-official').expanduser()
 FIGMA = OFFICIAL / '08-figma-assets'
 LOGO = OFFICIAL / '01-logo-animation' / 'render' / 'Deepgram - Logo Animation (white alpha).mov'
 OUT = Path(__file__).resolve().parents[3] / 'brand' / 'official'
+PALETTE = tomllib.loads((Path(__file__).resolve().parents[3] / 'brand-kit' / 'tokens' / 'tokens.toml').read_text())['palette']
 
 # Tile and progress color per voice, from the Speak 2026 file's variables (08-figma-assets/notes.md)
 VOICES = {
-    'colin': '#FA8100', 'gemma': '#FA8100',
-    'alexis': '#7F39FF', 'brittany': '#7F39FF',
-    'haley': '#F7F300', 'kit': '#F7F300', 'sean': '#F7F300', 'sienna': '#F7F300',
-    'kai': '#00B2FF', 'miles': '#00B2FF', 'cliff': '#00B2FF', 'brooke': '#00B2FF',
-    'meena': '#E042FF', 'bree': '#E042FF',
-    'cole': '#EB2A2E', 'hannah': '#EB2A2E',
-    'heather': '#7CD941',
+    'colin': PALETTE['bakelite'], 'gemma': PALETTE['bakelite'],
+    'alexis': PALETTE['led'], 'brittany': PALETTE['led'],
+    'haley': PALETTE['brass'], 'kit': PALETTE['brass'], 'sean': PALETTE['brass'], 'sienna': PALETTE['brass'],
+    'kai': PALETTE['glass'], 'miles': PALETTE['glass'], 'cliff': PALETTE['glass'], 'brooke': PALETTE['glass'],
+    'meena': PALETTE['fuchsia'], 'bree': PALETTE['fuchsia'],
+    'cole': PALETTE['clay'], 'hannah': PALETTE['clay'],
+    'heather': PALETTE['phosphor'],
 }
 
 

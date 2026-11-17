@@ -10,6 +10,7 @@
 ]'>
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="assets/tokens/colors.css">
 <style>
   @font-face { font-family: 'Azeret Mono'; src: url('assets/fonts/AzeretMono-Medium.ttf'); font-weight: 500; }
   @font-face { font-family: 'Azeret Mono'; src: url('assets/fonts/AzeretMono-Bold.ttf'); font-weight: 700; }
@@ -20,7 +21,7 @@
      Every height is fixed so svt can predict the card's size and put the captions under it. */
   .card {
     position: absolute; left: 120px; width: 840px; box-sizing: border-box;
-    background: rgba(29, 29, 29, 0.94); border: 3px solid #E042FF; border-radius: 30px;
+    background: rgba(29, 29, 29, 0.94); border: 3px solid var(--dg-fuchsia); border-radius: 30px;
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55); opacity: 0; transform-origin: 50% 60%;
   }
   /* glass as deepgram.com draws it: white 18% over the picture, a rim bright at the top-left and
@@ -43,17 +44,17 @@
   /* small code has to read on any shot: a near-solid dark card under the glass sheen, bright text */
   .card.glass pre { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
   .card.glass .bar { border-bottom: 1px solid rgba(255, 255, 255, 0.22); margin-bottom: -1px; }
-  .card.glass .dot { background: #FCFAF8; opacity: 0.55; }
+  .card.glass .dot { background: var(--dg-off-white); opacity: 0.55; }
   .card.glass .hl { background: rgba(224, 66, 255, 0.32); }
   .bar { display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 30px; box-sizing: border-box; }
-  .dot { width: 18px; height: 18px; border-radius: 50%; background: #C4C4C4; opacity: 0.5; }
-  .name { margin-left: 10px; font: 700 30px/1 'Work Sans', sans-serif; color: #FCFAF8; opacity: 0.85; }
-  pre { position: relative; margin: 0; padding: 0 0 30px; font-family: 'Azeret Mono', monospace; font-weight: 500; color: #FCFAF8; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; background: var(--dg-light-gray); opacity: 0.5; }
+  .name { margin-left: 10px; font: 700 30px/1 'Work Sans', sans-serif; color: var(--dg-off-white); opacity: 0.85; }
+  pre { position: relative; margin: 0; padding: 0 0 30px; font-family: 'Azeret Mono', monospace; font-weight: 500; color: var(--dg-off-white); }
   .line { position: relative; padding: 0 30px; white-space: pre; opacity: 0; }
   .hl { position: absolute; left: 12px; right: 12px; border-radius: 10px; background: rgba(224, 66, 255, 0.22);
               transform-origin: 0 50%; transform: scaleX(0); }
   .line span { position: relative; }
-  .kw { color: #E042FF; font-weight: 700; } .str { color: #7CD941; } .num { color: #F7F300; }
+  .kw { color: var(--dg-fuchsia); font-weight: 700; } .str { color: var(--dg-phosphor); } .num { color: var(--dg-brass); }
   .com { color: #D6D3CE; } .fn { color: #4CC6FF; }
 </style>
 </head>
