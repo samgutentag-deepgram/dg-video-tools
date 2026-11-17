@@ -616,7 +616,7 @@ def cmd_cutout(args):
     result = subprocess.run(['swift', str(helper), str(still), str(out)], capture_output=True, text=True)
     if result.returncode != 0:
       raise SystemExit(f'cutout failed: {result.stderr.strip() or "swift exited " + str(result.returncode)}')
-  print(f'{out}\n  the thumbnail cue uses it on the next assemble')
+  print(f'{out}\n  for a YouTube thumbnail you build by hand; svt never puts it in a video')
 
 
 def cmd_master(args):

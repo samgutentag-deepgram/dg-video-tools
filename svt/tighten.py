@@ -4,7 +4,7 @@ Reading a script with graphics in mind leaves long pauses: Sam waits where a car
 clip will go. This cuts each pause down to what the moment needs, in the silence, so the cut
 never lands on a word:
 
-  a plain pause          0.5 s at most (RULES 12)
+  a plain pause          0.7 s, or [video] pause in the shot list for this video (RULES 12)
   a [PLAY] clip          the clip's length plus a little air
   a full-screen insert   its own hold (graphics.hold_seconds)
 
@@ -23,7 +23,7 @@ import tomllib
 from . import paths
 from .graphics import hold_seconds, time_cues
 
-PLAIN = 0.5      # a pause with nothing in it: RULES 12 allows 0.5 s at most
+PLAIN = 0.7      # a pause with nothing in it, unless the shot list's [video] pause says otherwise
 AIR = 0.35       # silence kept on each side of a cut
 LEAD = 0.5       # before a section's first word
 TAIL = 0.5       # after its last word, when nothing is held there
@@ -125,6 +125,7 @@ def tighten(data, takes_path, vertical=False):
   heard = {c['path']: c['words'] for c in json.loads((project.ingest / 'clips.json').read_text())}
   plays = plays_of(data, project_dir)
   parts = {b['id']: b.get('part', []) for b in data['beat']}
+  plain = float(data['video'].get('pause', PLAIN))
   report, blocks = [], []
   for take in raw.get('take', []):
     clip = clips[take['clip']]
@@ -139,7 +140,7 @@ def tighten(data, takes_path, vertical=False):
     cues = time_cues(parts[take['beat']], [(start, end)], words)
     cues_at = [(start + c['offset'], hold_seconds(c, plays, vertical)) for c in cues]
     pieces = []
-    for piece in segments(words, start, end, [c for c in cues_at if c[1] > 0], after, before):
+    for piece in segments(words, start, end, [c for c in cues_at if c[1] > 0], after, before, plain):
       if piece[0] == 'hold':
         path = str(freeze(clip['file'], piece[1], piece[2], project.ingest / 'holds'))
         name = next((k for k, c in clips.items() if c['file'] == path), None)

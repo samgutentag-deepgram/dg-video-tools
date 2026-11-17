@@ -294,9 +294,9 @@ Editing rules for every cut, landscape and shorts alike.
   transition or full-frame card over it and marks it yellow on the 16:9 timeline; B-roll
   laid by hand covers it too, svt just can't see that.
 - **Voice cuts land in silence.** Cut on a breath or a pause, never inside a word. Every
-  audio cut gets a 2 to 4 frame crossfade so it doesn't click. Pauses between sentences
-  run 0.5 s at most, which is what two `handle_seconds` (0.25 s) give at a take seam,
-  and what `svt tighten` cuts a plain pause down to.
+  audio cut gets a 2 to 4 frame crossfade so it doesn't click. `svt tighten` cuts a
+  pause between sentences to 0.7 s. Tune it per video in a review pass with `pause` under
+  `[video]` in the shot list (0.5 s reads fast, as tested 2026-11-16).
 - **Split the audio at section changes.** Use a J-cut or an L-cut: the next section's
   audio starts about 0.5 s before its picture, or the last section's audio runs about
   0.5 s over the new picture. A section change should never be a hard stop on both
@@ -306,3 +306,6 @@ Editing rules for every cut, landscape and shorts alike.
   visible on screen.
 - **No clip under 1 s.** No clip shorter than 1 s unless it's a deliberate flash, no
   gaps between clips, and B-roll used as cover stays up for at least 1.5 s.
+- **Never a cutout of you in the video.** A machine cutout of your face over a texture
+  reads as a fake green screen. The `thumbnail` cue shows the headline and a prop, no
+  photo; `svt cutout` is only for a YouTube thumbnail made by hand.

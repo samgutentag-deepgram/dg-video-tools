@@ -138,21 +138,6 @@ def _who(video):
   return settings.presenter(paths.find_root(out) if out else None)
 
 
-def thumbnail_photo(video):
-  """The cutout of the presenter for the thumbnail: `photo` under [video] in the shot list
-  (relative to the project), else <project>/photo.png, which `svt cutout` writes. '' for none."""
-  project_dir = paths.find_root(video['out']) or pathlib.Path(video['out']).parent
-  project = paths.Project(project_dir)
-  if video.get('photo'):
-    path = pathlib.Path(video['photo']).expanduser()
-    path = project.resolve(path)
-    if not path.is_file():
-      raise SystemExit(f'[video] photo: no file at {path}')
-    return str(path)
-  default = project.photo
-  return str(default) if default.is_file() else ''
-
-
 def _media_path(value):
   path = pathlib.Path(value).expanduser()
   return path if path.is_absolute() else ROOT / path
@@ -269,10 +254,11 @@ def spec(cue, video, sequence):
                                 'seconds': SHOWCASE_SECONDS}
     return None, f'no showcase style for "{what}"'
   if low.startswith('thumbnail'):
+    # never the cutout of Sam: in a video it reads as a fake green screen
     hero = re.search(r'hero\s+"([^"]*)"', text)
     return 'extra/thumbnail', {'headline': quoted[0] if quoted else video['title'],
                                'hero': hero.group(1) if hero else '', 'tag': '', 'seconds': 3.5,
-                               'photo': thumbnail_photo(video)}
+                               'photo': ''}
   if low.startswith('big number'):
     fields = _plain_list(rest)
     value = fields[0] if fields else ''
@@ -301,7 +287,8 @@ def _block_fills(template, video):
   if template == 'outro/brand-card':
     return {**settings.outro(_who(video)), 'music': ''}
   if template == 'extra/thumbnail':
-    return {'headline': video['title'], 'photo': thumbnail_photo(video)}
+    # never the cutout of Sam: in a video it reads as a fake green screen
+    return {'headline': video['title'], 'photo': ''}
   if template == 'lower-third/speak-band':
     return settings.band(_who(video))
   return {}

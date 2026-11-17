@@ -36,14 +36,19 @@ class UncoveredTest(unittest.TestCase):
 
 
 class TightenPauseTest(unittest.TestCase):
-  def test_a_plain_pause_keeps_half_a_second(self):
-    heard = [{'w': 'one', 'start': 1.0, 'end': 1.4}, {'w': 'two', 'start': 3.0, 'end': 3.4}]
-    pieces = segments(heard, 0.5, 4.0, [], 10.0, 0.0)
-    kept = pieces[1][0] - pieces[0][1]
-    self.assertAlmostEqual((3.0 - 1.4) - kept, 0.5, places=2)
+  heard = [{'w': 'one', 'start': 1.0, 'end': 1.4}, {'w': 'two', 'start': 3.0, 'end': 3.4}]
+
+  def kept(self, pieces):
+    return (3.0 - 1.4) - (pieces[1][0] - pieces[0][1])
+
+  def test_a_plain_pause_keeps_the_default(self):
+    self.assertAlmostEqual(self.kept(segments(self.heard, 0.5, 4.0, [], 10.0, 0.0)), 0.7, places=2)
+
+  def test_a_video_can_set_its_own_pause(self):
+    self.assertAlmostEqual(self.kept(segments(self.heard, 0.5, 4.0, [], 10.0, 0.0, 0.5)), 0.5, places=2)
 
   def test_a_pause_just_over_is_cut_too(self):
-    heard = [{'w': 'one', 'start': 1.0, 'end': 1.4}, {'w': 'two', 'start': 2.1, 'end': 2.5}]
+    heard = [{'w': 'one', 'start': 1.0, 'end': 1.4}, {'w': 'two', 'start': 2.2, 'end': 2.6}]
     self.assertEqual(len(segments(heard, 0.5, 3.0, [], 10.0, 0.0)), 2)
 
 
