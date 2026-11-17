@@ -412,6 +412,21 @@ def _template_digest(template):
   return parts
 
 
+def _purge_frame_cache():
+  """HyperFrames keeps the frames it pulls from a <video> in $TMPDIR. macOS clears old files
+  there but leaves the folder and its .hf-complete mark, so HyperFrames trusts an empty entry
+  and fails with 'captured 0 of expected N frames'. Drop those entries. True if any went."""
+  import os
+  import shutil
+  import tempfile
+  root = pathlib.Path(tempfile.gettempdir()) / f'hyperframes-extract-cache-{os.getuid()}'
+  stale = [d for d in root.glob('hfcache-*') if (d / '.hf-complete').is_file()
+           and not any(f.name != '.hf-complete' for f in d.iterdir())] if root.is_dir() else []
+  for folder in stale:
+    shutil.rmtree(folder, ignore_errors=True)
+  return bool(stale)
+
+
 def render_one(template, variables, out_dir):
   if template.startswith('file:'):
     path = pathlib.Path(template[5:])
@@ -432,6 +447,8 @@ def render_one(template, variables, out_dir):
   if variables:
     cmd += ['--variables', json.dumps(variables)]
   result = subprocess.run(cmd, cwd=MOTION, capture_output=True, text=True)
+  if result.returncode != 0 and 'captured 0 of expected' in (result.stderr + result.stdout) and _purge_frame_cache():
+    result = subprocess.run(cmd, cwd=MOTION, capture_output=True, text=True)
   if result.returncode != 0 or not tmp.is_file():
     raise RuntimeError(f'{template} did not render: {(result.stderr or result.stdout).strip()[-400:]}')
   tmp.rename(out)
