@@ -116,6 +116,11 @@ class CaptionPiecesTest(unittest.TestCase):
     # a voice card under its waveform overlaps it; a card at frame 0 and one running to the end
     self.assertEqual(caption_pieces([(0, 50), (120, 200), (150, 260), (400, 600)], 500), [(50, 120), (260, 400)])
 
+  def test_a_sliver_between_cards_stays_empty(self):
+    from svt.short_graphics import caption_pieces
+    # the rebuilt test short had 4-frame gaps between back-to-back cards
+    self.assertEqual(caption_pieces([(0, 100), (104, 200)], 400, 15), [(200, 400)])
+
   def test_no_cards_keeps_the_whole_short(self):
     from svt.short_graphics import caption_pieces
     self.assertEqual(caption_pieces([], 500), [(0, 500)])

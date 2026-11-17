@@ -173,8 +173,9 @@ def follow_nudge(short, spans, fps, out_dir):
   return tall, cursor + (end - start) - round(seconds * fps)
 
 
-def caption_pieces(windows, length):
-  """The stretches of a short where the captions show: all of it except while a card is up."""
+def caption_pieces(windows, length, min_frames=0):
+  """The stretches of a short where the captions show: all of it except while a card is up.
+  A gap shorter than `min_frames` between two cards stays empty, so captions never flash."""
   pieces, at = [], 0
   for start, end in sorted(windows):
     start, end = max(0, start), min(length, end)
@@ -183,10 +184,10 @@ def caption_pieces(windows, length):
     at = max(at, end)
   if at < length:
     pieces.append((at, length))
-  return pieces
+  return [(a, b) for a, b in pieces if b - a >= min_frames]
 
 
-def _hide_captions(rb, media_pool, timeline, base, length, windows):
+def _hide_captions(rb, media_pool, timeline, base, length, windows, fps):
   """In 9:16 a card covers the captions (about y 1100), so the captions step out while one is
   up: the one captions clip build_short laid is cut into the stretches between cards."""
   if not windows:
@@ -201,7 +202,7 @@ def _hide_captions(rb, media_pool, timeline, base, length, windows):
   if not timeline.DeleteClips(items, False):
     print('      could not cut the captions around the cards; captions stay up under them')
     return
-  for start, end in caption_pieces(windows, min(length, rb.clip_frames(clip))):
+  for start, end in caption_pieces(windows, min(length, rb.clip_frames(clip)), round(0.5 * fps)):
     rb.place(media_pool, clip, track, base + start, start, end, 1)
 
 
@@ -237,7 +238,7 @@ def add_to_short(rb, project, timeline, short, plan, spans, length, video, fps, 
       ends[track] = frame + rb.clip_frames(clip)
       card_windows.append((frame, frame + frames))
     rb.place(media_pool, clip, track, base + frame, 0, frames, 1)
-  _hide_captions(rb, media_pool, timeline, base, length, card_windows)
+  _hide_captions(rb, media_pool, timeline, base, length, card_windows, fps)
   bar_clip = clips[str(files[-1])]
   rb.place(media_pool, bar_clip, first + 4, base, 0, min(rb.clip_frames(bar_clip), length), 1)
   if nudge:
