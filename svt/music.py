@@ -1,6 +1,6 @@
-"""Background music: a bed under the narration, from Sam's hand-picked library.
+"""Background music: a bed under the narration, from the team's hand-picked library.
 
-The library is ~/VideoContent/music/music.toml: one [[track]] per file, with a `use` list
+The library is music.toml in the folder `svt init` names, else brand/music/ from the brand pack: one [[track]] per file, with a `use` list
 ("default", "montage", "fast") and the Pixabay page URL as the license record. Tracks are
 downloaded by hand: Pixabay's terms forbid scripted downloads.
 

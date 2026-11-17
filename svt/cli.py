@@ -3,11 +3,11 @@
   svt new      ID [--repo PATH | --think]        start projects/<yyyy-mm>-ID: source/ build/ export/, git
   svt plan     SCRIPT.md  [-o shotlist.toml]     draft a shot list from a script
   svt render   SHOTLIST   [--no-tts]             cards + scratch read -> one .mov per section per angle
-  svt build    SHOTLIST   [--fresh]              Resolve project, bins, 16x9 and 9x16 placeholder timelines
-  svt ingest   SHOTLIST   --clips DIR            transcribe recordings, contact sheet, draft takes.toml
+  svt build    SHOTLIST   [--fresh]              Resolve project, bins, the 16x9 placeholder timeline
+  svt ingest   SHOTLIST   --clips DIR            transcribe recordings, contact sheet, draft 04-takes.toml
   svt assemble SHOTLIST   [--takes-file T] [--takes DIR]
-                                                 real takes in, new 16x9 and 9x16 timelines beside v1
-  svt shorts   SHOTLIST   [--only ID]            9:16 shorts from shorts.toml: pieces, captions, headline
+                                                 real takes in, a new 16x9 timeline beside v1
+  svt shorts   SHOTLIST   [--only ID]            9:16 shorts from 03-shorts.toml: pieces, captions, headline
   svt site                                      save deepgram.com's headline font and paper shapes into brand/site
   svt collage  SHOTLIST   [--sections B05]       word-board B-roll (glass, paper, site shapes) for sections with no footage
   svt sheet    SHOTLIST                       print-ready shoot sheet, organized by pass
@@ -15,7 +15,7 @@
   svt status   SHOTLIST   [--takes-file T] [--takes DIR]
                                                  which sections have real takes yet
   svt master   RENDER.mp4 [-o OUT]               upload master: the whole mix at -14 LUFS, peaks under -1 dBTP
-svt render-out SHOTLIST [--timeline T]       render from Resolve to <project>/export, then the upload master
+  svt render-out SHOTLIST [--timeline T]     render from Resolve to <project>/export, then the upload master
   svt migrate  [--apply] [--rename-resolve]      move older projects into source/ build/ export/ logs/
   svt clean    ID... | --every [--all]           delete renders svt makes again; asks first
   svt index                                      rebuild projects/index.html, every project on one page
@@ -818,7 +818,7 @@ def main(argv=None):
   p.add_argument('script')
   p.add_argument('-o', '--output')
   p.add_argument('--id', help='video id, default: the NN prefix of the script folder')
-  p.add_argument('--out', help='where placeholders go, default: placeholders/ next to the script')
+  p.add_argument('--out', help='where placeholders go, default: build/placeholders/ in a project, else placeholders/ next to the script')
   p.add_argument('--opener')
   p.add_argument('--closer')
   p.add_argument('--angles', help='comma list of angle names, default face,screen,wide '
@@ -836,7 +836,7 @@ def main(argv=None):
                                  ('conform', cmd_assemble, 'v2')):
     p = sub.add_parser(command, help='same as assemble' if command == 'conform' else None)
     p.add_argument('shotlist')
-    p.add_argument('--project', help='Resolve project name, default: "svt <id> <slug>"')
+    p.add_argument('--project', help='Resolve project name, default: the project folder name ("svt <id> <slug>" in an older project)')
     p.add_argument('--version', default=default, help=f'timeline name suffix, default {default}')
     p.add_argument('--replace', action='store_true', help='replace timelines with the same name')
     p.add_argument('--music', help='music track by use tag or file name (default: the shot list\'s '
@@ -847,7 +847,7 @@ def main(argv=None):
       p.add_argument('--fresh', action='store_true',
                      help='delete this video\'s svt project first and build it again from scratch')
     else:
-      p.add_argument('--takes-file', help='takes.toml, default: <project>/ingest/takes.toml if it exists')
+      p.add_argument('--takes-file', help='default: source/04-takes.toml in the project')
       p.add_argument('--takes', help='folder of real takes named by stem, e.g. 01_B03_S.mov')
       p.add_argument('--no-trim', dest='trim', action='store_false', help='keep named takes whole')
       p.add_argument('--real-only', action='store_true',
@@ -857,9 +857,9 @@ def main(argv=None):
                      help='skip rendering and placing the cue graphics')
     p.set_defaults(func=func)
 
-  p = sub.add_parser('shorts', help='build the 9:16 shorts listed in shorts.toml')
+  p = sub.add_parser('shorts', help='build the 9:16 shorts listed in 03-shorts.toml')
   p.add_argument('shotlist')
-  p.add_argument('--shorts-file', help='default: <project>/shorts.toml')
+  p.add_argument('--shorts-file', help='default: source/03-shorts.toml in the project')
   p.add_argument('--only', action='append', help='build just this short id (repeatable)')
   p.add_argument('--no-graphics', dest='graphics', action='store_false',
                  help='only the picture, headline and captions: no cue graphics, progress bar or nudge')
@@ -901,14 +901,14 @@ def main(argv=None):
   p.add_argument('--rename-resolve', action='store_true', help='rename Resolve projects to their folder names')
   p.set_defaults(func=cmd_migrate)
 
-  p = sub.add_parser('ingest', help='transcribe a folder of clips and draft takes.toml')
+  p = sub.add_parser('ingest', help='transcribe a folder of clips and draft 04-takes.toml')
   p.add_argument('shotlist')
   p.add_argument('--clips', required=True, help='folder of recordings')
-  p.add_argument('--work', help='where clips.json, sheet.png and takes.toml go')
+  p.add_argument('--work', help='where clips.json and sheet.png go, default: build/ingest/ in the project')
   p.add_argument('--env', action='append')
   p.set_defaults(func=cmd_ingest)
 
-  p = sub.add_parser('tighten', help='shorten the long pauses inside each section of takes.toml')
+  p = sub.add_parser('tighten', help='shorten the long pauses inside each section of 04-takes.toml')
   p.add_argument('shotlist')
   p.add_argument('--takes-file')
   p.add_argument('--vertical', action='store_true', help='a 9:16-first script: cards over the face get a quiet beat')
@@ -932,8 +932,8 @@ def main(argv=None):
 
   p = sub.add_parser('sheet', help='print-ready shoot sheet, pass by pass')
   p.add_argument('shotlist')
-  p.add_argument('-o', '--output', help='default: <project>/shoot-sheet.html')
-  p.add_argument('--notes', help='markdown notes for this video, default: <project>/sheet-notes.md')
+  p.add_argument('-o', '--output', help='default: build/shoot-sheet.html in the project')
+  p.add_argument('--notes', help='markdown notes for this video, default: source/sheet-notes.md in the project')
   p.set_defaults(func=cmd_sheet)
 
   p = sub.add_parser('prompter', help='the Elgato Prompter paste from a script, one chapter per spoken stretch')
@@ -969,7 +969,7 @@ def main(argv=None):
   p = sub.add_parser('render-out', help='render the cut and the shorts from Resolve to <project>/export, then master them')
   p.add_argument('shotlist')
   p.add_argument('--timeline', help='render timelines whose name contains this; default: the newest 16x9 cut and every short')
-  p.add_argument('--project', help='Resolve project name, default svt <id> <slug>')
+  p.add_argument('--project', help='Resolve project name, default: the project folder name ("svt <id> <slug>" in an older project)')
   p.add_argument('--no-master', action='store_true', help='skip the -14 LUFS upload master')
   p.set_defaults(func=cmd_render_out)
 
