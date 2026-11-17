@@ -3,7 +3,6 @@
 Everything a viewer must read sits inside the center 9:16 column, so the same card
 works in the landscape and the vertical timeline. The dashed lines show that column.
 """
-import pathlib
 import random
 
 import numpy as np
@@ -13,7 +12,6 @@ from . import look
 
 from .config import angle_color, color
 
-SITE_FONTS = pathlib.Path(__file__).resolve().parent.parent / 'brand' / 'site' / 'fonts'
 
 
 def _font(brand, key, size):
@@ -172,11 +170,8 @@ def render(brand, out_path, *, video, beat, angle_letter, angle, primary, start_
   draw.text((width / 2, y), meta, font=meta_font, fill=glow_rgb, anchor='ma')
   y += 100 * unit
 
-  display = SITE_FONTS / 'Perfektta-SemiBold.woff2'
-  if textured and display.is_file():
-    title_font = ImageFont.truetype(str(display), int(150 * unit))
-  else:
-    title_font = _font(brand, 'headline', int(132 * unit))
+  # Work Sans always: Perfektta is design-team only, even when `svt site` saved a copy into brand/site.
+  title_font = _font(brand, 'headline', int(132 * unit))
   for line in _wrap(draw, beat['title'], title_font, inner, 3):
     draw.text((width / 2, y), line, font=title_font, fill=off_white, anchor='ma')
     y += 150 * unit
