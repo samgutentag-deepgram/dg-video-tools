@@ -59,10 +59,16 @@ def open_project(resolve, name, brand):
   return project, True
 
 
-def delete_project(resolve, name):
+def owns(name, folder=None):
+  """svt made this Resolve project: the old "svt <id> <slug>" name, or named after its project folder."""
+  return name.startswith('svt ') or (folder is not None and name == folder)
+
+
+def delete_project(resolve, name, folder=None):
   """Remove a generated project so it can be rebuilt. Only ever called on svt's own projects."""
-  if not name.startswith('svt '):
-    raise SystemExit(f'Refusing to delete "{name}": --fresh only deletes projects named "svt ..."')
+  if not owns(name, folder):
+    raise SystemExit(f'Refusing to delete "{name}": --fresh only deletes the Resolve project named after '
+                     f'this project folder{f" ({folder})" if folder else ""}, or an older one named "svt ..."')
   manager = resolve.GetProjectManager()
   current = manager.GetCurrentProject()
   if current and current.GetName() == name:

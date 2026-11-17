@@ -104,7 +104,8 @@ def _open(args, data, brand):
   resolve = rb.connect()
   name = _project_name(data, args.project)
   if getattr(args, 'fresh', False):
-    rb.delete_project(resolve, name)
+    project_dir = paths.of(data)
+    rb.delete_project(resolve, name, project_dir.name if project_dir.new else None)
   project, created = rb.open_project(resolve, name, brand)
   print(f'{"created" if created else "opened"} project "{name}"')
   return rb, resolve, project
