@@ -244,7 +244,7 @@ python3 -m svt setup</code></pre>
 <h2 id="words">3. Words you need first</h2>
 <dl class="defn">
   <dt>Project folder</dt>
-  <dd><code>~/VideoContent/projects/&lt;yyyy-mm&gt;-&lt;name&gt;/</code>, like <code>2026-11-kit-sampler/</code>. Everything for one video lives here: the script, the shot list, your recordings, the placeholders, the transcripts, the shorts, the finals. The folder name is also the project's ID. It is its own git repository, so every pass on the script is a commit, but the video and audio files, <code>build/</code>, <code>export/</code> and <code>logs/</code> are left out of git. <a href="#project">Section 4</a> shows what goes where.</dd>
+  <dd><code>~/VideoContent/projects/&lt;yyyy-mm&gt;-&lt;name&gt;/</code>, like <code>2026-11-kit-sampler/</code>. Everything for one video lives here: the script, the shot list, your recordings, the placeholders, the transcripts, the shorts, the finals. The folder name is also the project's ID. It is its own git repository, so every pass on the script is a commit, but the video and audio files, <code>build/</code>, <code>export/</code> and (in migrated projects) <code>logs/</code> are left out of git. <a href="#project">Section 4</a> shows what goes where.</dd>
   <dt>Section</dt>
   <dd>One heading in the script, and one stretch of the video. There are two kinds.</dd>
   <dt>Prompter piece</dt>
@@ -303,7 +303,7 @@ python3 -m svt setup</code></pre>
    │  ├─ prompter.md              the prompter paste (svt prompter)
    │  └─ prompter.plain.md        the same, words only (svt prompter --plain)
    ├─ export/                     the finals and their upload masters
-   └─ logs/                       command output you want to keep</code></pre>
+   └─ logs/                       migrated projects only: stray logs svt migrate filed here</code></pre>
 <p>The numbered files in <code>source/</code> are the ones you edit by hand, numbered in the order you work on them. A demo from a repo has no brain dump and simply starts at <code>01</code>. Files svt writes have no number. <code>voices/</code> sits in <code>source/</code> even though svt made it, because a text-to-speech voice reads a line differently on every call: the take you approved is a choice, not something svt can make again the same way.</p>
 <p><code>build/</code> is the opposite: everything in it comes from what is in <code>source/</code>, so <code>svt clean</code> can delete it to free space. Paths written into project files (the shot list, the takes file, the music record) are relative to the project folder, so a project keeps working after it moves to another disk.</p>
 <p>The <code>.drp</code> file is not there from the start. <code>svt publish</code> and <code>svt archive</code> export it from Resolve, and only while Resolve is open. The Resolve project itself has the folder's name, <code>2026-11-kit-sampler</code>.</p>
@@ -343,7 +343,7 @@ python3 -m svt setup</code></pre>
   <figcaption>Every project command also rebuilds the index page, so it always shows where each project stands.</figcaption>
 </figure>
 <ol>
-  <li><strong>New.</strong> <code>svt new &lt;name&gt;</code> makes the dated folder with <code>source/</code>, <code>build/</code>, <code>export/</code> and <code>logs/</code>, writes <code>project.toml</code>, and starts the git repository. The project is <em>active</em>.</li>
+  <li><strong>New.</strong> <code>svt new &lt;name&gt;</code> makes the dated folder with <code>source/</code>, <code>build/</code> and <code>export/</code>, writes <code>project.toml</code>, and starts the git repository. The project is <em>active</em>.</li>
   <li><strong>Active.</strong> All the work in sections 5 to 9 happens here.</li>
   <li><strong>Published.</strong> <code>svt publish &lt;ID&gt; [URL]</code> sets the state to <code>published</code>, records today's date, adds the URL if you give one (run it again to add another), and saves the <code>.drp</code> if Resolve is open. When it can't save one, it says why: Resolve is closed, or Resolve has no project by that name. Run it once more with Resolve open if it was closed.</li>
   <li><strong>Archived.</strong> <code>svt archive &lt;ID&gt;</code> moves the project off the Mac. See below.</li>
@@ -378,7 +378,7 @@ python3 -m svt clean --every</code></pre>
 <pre><code>python3 -m svt migrate
 python3 -m svt migrate --apply
 python3 -m svt migrate --rename-resolve</code></pre>
-<p>Projects made before this layout kept every file at the top of their folder, as <code>script.md</code>, <code>shotlist.toml</code> and so on. Every command still works on them, but <code>clean</code> refuses them. <code>svt migrate</code> on its own is a dry run: it prints every move and rename for every older project and changes nothing. Read it, then run it with <code>--apply</code> to do the moves. That dates each folder by its creation month, moves the files into <code>source/</code>, <code>build/</code>, <code>export/</code> and <code>logs/</code>, renames the hand-edited files with their numbers, rewrites full paths in the project files as relative ones, moves linked recordings into the project, files stray logs from the projects folder into the project they belong to, sets <code>parent</code> on a <code>&lt;name&gt;-vertical</code> project, and, when the project is a git repository, makes one commit in it.</p>
+<p>Projects made before this layout kept every file at the top of their folder, as <code>script.md</code>, <code>shotlist.toml</code> and so on. Every command still works on them, but <code>clean</code> refuses them. <code>svt migrate</code> on its own is a dry run: it prints every move and rename for every older project and changes nothing. Read it, then run it with <code>--apply</code> to do the moves. That dates each folder by its creation month, moves the files into <code>source/</code>, <code>build/</code> and <code>export/</code> (and <code>logs/</code> when it has stray logs to file), renames the hand-edited files with their numbers, rewrites full paths in the project files as relative ones, moves linked recordings into the project, files stray logs from the projects folder into the project they belong to, sets <code>parent</code> on a <code>&lt;name&gt;-vertical</code> project, and, when the project is a git repository, makes one commit in it.</p>
 <p>Then open Resolve and run <code>svt migrate --rename-resolve</code>. It renames each older Resolve project from its old <code>svt &lt;id&gt; &lt;slug&gt;</code> name to the folder name, and relinks its media to the files' new places. It prints one line per project with how many clips it relinked and any it could not find.</p>
 
 <h3>Move the projects to an SSD</h3>
@@ -708,7 +708,7 @@ hero = 3</code></pre>
 <table>
   <thead><tr><th>Command</th><th>What it does</th><th>Flags worth knowing</th></tr></thead>
   <tbody>
-    <tr><td><code>new &lt;name&gt;</code></td><td>Dated project folder <code>&lt;yyyy-mm&gt;-&lt;name&gt;/</code> with <code>source/</code>, <code>build/</code>, <code>export/</code> and <code>logs/</code>, a git repository and <code>project.toml</code></td><td><code>--repo</code> or <code>--think</code>, <code>--title</code>, <code>--north-star</code>, <code>--long</code>, <code>--shorts</code>, <code>--asana</code>, <code>--root</code></td></tr>
+    <tr><td><code>new &lt;name&gt;</code></td><td>Dated project folder <code>&lt;yyyy-mm&gt;-&lt;name&gt;/</code> with <code>source/</code>, <code>build/</code> and <code>export/</code>, a git repository and <code>project.toml</code></td><td><code>--repo</code> or <code>--think</code>, <code>--title</code>, <code>--north-star</code>, <code>--long</code>, <code>--shorts</code>, <code>--asana</code>, <code>--root</code></td></tr>
     <tr><td><code>plan &lt;script&gt;</code></td><td>Drafts <code>source/02-shotlist.toml</code>, and checks every cue block</td><td><code>--id</code>, <code>--angles</code>, <code>-o</code> for another file, <code>--out</code> (placeholder folder), <code>--opener</code>, <code>--closer</code>, <code>--force</code> to overwrite</td></tr>
     <tr><td><code>render</code></td><td>Cards and scratch read into <code>build/placeholders/</code></td><td><code>--no-tts</code> for silent cards, <code>--env</code></td></tr>
     <tr><td><code>collage</code></td><td>Word-board B-roll into <code>source/broll/</code>, for sections with no footage</td><td><code>--sections</code></td></tr>
