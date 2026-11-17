@@ -133,25 +133,83 @@ def archived_list(root=None):
   return tomllib.loads(path.read_text()).get('project', []) if path.is_file() else []
 
 
+VIDEO = ('.mp4', '.mov', '.m4v', '.mkv')
+
+
+def thumb_source(project):
+  """The video a project's tile shows a frame of: a final, else a recording, else a scratch read."""
+  finals = sorted(f for f in project.export.glob('*') if f.suffix.lower() in VIDEO) if project.export.is_dir() else []
+  finals.sort(key=lambda f: ('master' in f.name, '1080p' in f.name))
+  if finals:
+    return finals[0]
+  if project.takes_file.is_file():
+    clips = tomllib.loads(project.takes_file.read_text()).get('clips', {}).values()
+    for clip in sorted(clips, key=lambda c: c.get('angle') != 'face'):
+      path = project.resolve(clip.get('file', ''))
+      if path.suffix.lower() in VIDEO and path.is_file() and '/holds/' not in str(path):
+        return path
+  for folder in (project.takes, project.placeholders):
+    if folder.is_dir():
+      found = sorted(f for f in folder.rglob('*') if f.suffix.lower() in VIDEO)
+      if found:
+        return found[0]
+  return None
+
+
+def thumbnail(project, root):
+  """<projects>/.index/<name>.jpg: one frame a quarter of the way in, made again when the video
+  changes. It lives outside the project so it survives svt clean and shows for archived ones."""
+  from .media import probe, run
+  source = thumb_source(project)
+  out = root / '.index' / f'{project.name}.jpg'
+  if not source:
+    return out if out.is_file() else None
+  if out.is_file() and out.stat().st_mtime >= source.stat().st_mtime:
+    return out
+  out.parent.mkdir(exist_ok=True)
+  try:
+    at = max(0.5, probe(source)['duration'] * 0.25)
+    run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-ss', f'{at:.2f}', '-i', str(source),
+         '-frames:v', '1', '-vf', 'scale=640:-2', '-q:v', '4', str(out)])
+  except (OSError, RuntimeError, ValueError, KeyError, SystemExit) as error:  # a broken video should not stop the page
+    print(f'  no thumbnail for {project.name}: {error}')
+    return out if out.is_file() else None
+  return out if out.is_file() else None
+
+
 def _link(path, label):
   return f'<a href="{html.escape(pathlib.Path(path).as_uri())}">{html.escape(label)}</a>'
 
 
-def _row(project, data, child=False):
+def _tall(thumb):
+  """A 9:16 frame shows whole on a dark tile instead of cropped to its middle."""
+  from PIL import Image
+  try:
+    with Image.open(thumb) as image:
+      return ' class="tall"' if image.height > image.width else ''
+  except OSError:
+    return ''
+
+
+def _tile(project, data, root, parent_title=None):
   p, s = data['project'], data['status']
   links = []
   for label, path in (('folder', project.root), ('script', project.script), ('shot list', project.shotlist),
                       ('exports', project.export), ('logs', project.logs)):
     if path.exists():
       links.append(_link(path, label))
-  links += [f'<a href="{html.escape(u)}">{html.escape(u)}</a>' for u in s.get('urls', [])]
-  title = html.escape(p.get('title') or project.name)
-  meta = [html.escape(project.name), str(p.get('created', '')), gb(size_of(project.root)),
-          f'Resolve: {html.escape(project.name)}']
+  links += [f'<a href="{html.escape(u)}">watch</a>' for u in s.get('urls', [])]
+  thumb = thumbnail(project, root)
+  picture = (f'<img src=".index/{html.escape(thumb.name)}" alt=""{_tall(thumb)}>' if thumb
+             else f'<span class="none">{html.escape(p.get("title") or project.name)}</span>')
+  meta = [html.escape(project.name), f'{p.get("created", "")} · {gb(size_of(project.root))}']
   if s.get('published'):
     meta.append(f'published {s["published"]}')
-  return (f'<li class="{"child" if child else ""}"><strong>{title}</strong>'
-          f'<span class="meta">{" · ".join(meta)}</span><span class="links">{" · ".join(links)}</span></li>')
+  badge = f'<span class="badge">9:16 of {html.escape(parent_title)}</span>' if parent_title else ''
+  return (f'<li class="tile"><a class="pic" href="{html.escape(project.root.as_uri())}">{picture}</a>'
+          f'<strong>{html.escape(p.get("title") or project.name)}</strong>{badge}'
+          + ''.join(f'<span class="meta">{m}</span>' for m in meta)
+          + f'<span class="links">{" · ".join(links)}</span></li>')
 
 
 def build_index(root=None):
@@ -173,19 +231,22 @@ def build_index(root=None):
     for project, data in projects:
       if data['status'].get('state', 'active') != state or data['project'].get('parent', '') in names:
         continue
-      rows.append(_row(project, data))
-      rows += [_row(c, d, child=True) for c, d in children.get(project.name, [])]
-    sections.append(f'<h2>{heading} ({len(rows)})</h2>' + (f'<ul class="projects">{"".join(rows)}</ul>' if rows else '<p class="meta">None.</p>'))
+      rows.append(_tile(project, data, root))
+      title = data['project'].get('title') or project.name
+      rows += [_tile(c, d, root, parent_title=title) for c, d in children.get(project.name, [])]
+    sections.append(f'<h2>{heading} ({len(rows)})</h2>' + (f'<ul class="grid">{"".join(rows)}</ul>' if rows else '<p class="meta">None.</p>'))
   archived = archived_list(root)
   rows = []
   for entry in sorted(archived, key=lambda e: e['id'], reverse=True):
     where = pathlib.Path(entry['path'])
     online = where.is_dir()
     place = _link(where, 'open on the drive') if online else f'drive offline: {html.escape(str(where))}'
-    rows.append(f'<li><strong>{html.escape(entry.get("title", entry["id"]))}</strong>'
+    thumb = root / '.index' / f'{entry["id"]}.jpg'
+    picture = f'<img src=".index/{html.escape(thumb.name)}" alt=""{_tall(thumb)}>' if thumb.is_file() else f'<span class="none">{html.escape(entry.get("title", entry["id"]))}</span>'
+    rows.append(f'<li class="tile"><span class="pic">{picture}</span><strong>{html.escape(entry.get("title", entry["id"]))}</strong>'
                 f'<span class="meta">{html.escape(entry["id"])} · archived {entry.get("archived", "")} · '
                 f'{gb(entry.get("size", 0))}</span><span class="links">{place}</span></li>')
-  sections.append(f'<h2>Archived ({len(rows)})</h2>' + (f'<ul class="projects">{"".join(rows)}</ul>' if rows else '<p class="meta">None yet.</p>'))
+  sections.append(f'<h2>Archived ({len(rows)})</h2>' + (f'<ul class="grid">{"".join(rows)}</ul>' if rows else '<p class="meta">None yet.</p>'))
   total = sum(size_of(p.root) for p, _ in projects)
   body = (f'<h1>Video projects</h1><p class="meta">{html.escape(str(root))} · {len(projects)} on this Mac, '
           f'{gb(total)} · rebuilt {datetime.datetime.now():%Y-%m-%d %H:%M} by <code>svt index</code></p>'
@@ -196,11 +257,24 @@ def build_index(root=None):
                 lambda m: m.group(1) + body + m.group(2), page, flags=re.S)
   page = page.replace('/* ===== Document-specific styles may be ADDED below this line ===== */',
                       '/* ===== Document-specific styles may be ADDED below this line ===== */\n'
-                      '  ul.projects { list-style: none; padding: 0; }\n'
-                      '  ul.projects li { padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }\n'
-                      '  ul.projects li.child { padding-left: 1.5rem; }\n'
-                      '  ul.projects li strong { display: block; font-family: system-ui, sans-serif; }\n'
-                      '  .meta, .links { display: block; font-family: system-ui, sans-serif; font-size: 0.85rem; color: var(--muted); }\n'
+                      '  body { max-width: 64rem; }\n'
+                      '  ul.grid { list-style: none; padding: 0; display: grid; gap: 1.5rem 1.25rem;\n'
+                      '    grid-template-columns: repeat(3, minmax(0, 1fr)); }\n'
+                      '  @media (max-width: 800px) { ul.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }\n'
+                      '  @media (max-width: 520px) { ul.grid { grid-template-columns: 1fr; } }\n'
+                      '  .tile { min-width: 0; page-break-inside: avoid; }\n'
+                      '  .tile .pic { display: block; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden;\n'
+                      '    background: var(--code-bg); border: 1px solid var(--rule); margin-bottom: 0.5rem; }\n'
+                      '  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }\n'
+                      '  .tile img.tall { object-fit: contain; background: #111; }\n'
+                      '  .tile a.pic { text-decoration: none; }\n'
+                      '  .tile .none { display: flex; height: 100%; align-items: center; justify-content: center;\n'
+                      '    padding: 1rem; text-align: center; color: var(--faint); font-family: system-ui, sans-serif; }\n'
+                      '  .tile strong { display: block; font-family: system-ui, sans-serif; line-height: 1.3; }\n'
+                      '  .badge { display: inline-block; margin: 0.2rem 0; font-family: system-ui, sans-serif; font-size: 0.75rem;\n'
+                      '    padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--watch-bg); border: 1px solid var(--watch-border); }\n'
+                      '  .meta, .links { display: block; margin-top: 0.15rem; font-family: system-ui, sans-serif; font-size: 0.82rem; color: var(--muted);\n'
+                      '    overflow-wrap: anywhere; }\n'
                       '  .links { margin-top: 0.15rem; }')
   out = root / 'index.html'
   out.write_text(page)

@@ -61,7 +61,8 @@ class ProjectsTest(unittest.TestCase):
     (child.root / 'project.toml').write_text(text)
     page = projects.build_index(self.root).read_text()
     self.assertIn('Active (2)', page)
-    self.assertLess(page.index('2026-11-demo '), page.index('class="child"'))
+    self.assertLess(page.index('<span class="meta">2026-11-demo</span>'), page.index('9:16 of Demo'))
+    self.assertIn('class="grid"', page)
 
   def test_archive_copies_checks_records_and_asks(self):
     drive = pathlib.Path(self.tmp.name) / 'VideoArchive'
