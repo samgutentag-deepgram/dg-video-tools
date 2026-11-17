@@ -106,5 +106,20 @@ class ScheduleTest(unittest.TestCase):
     self.assertLessEqual(pop['offset'] + pop['vars']['seconds'], 10.0)
 
 
+class CaptionPiecesTest(unittest.TestCase):
+  def test_captions_step_out_while_a_card_is_up(self):
+    from svt.short_graphics import caption_pieces
+    self.assertEqual(caption_pieces([(100, 200), (300, 350)], 500), [(0, 100), (200, 300), (350, 500)])
+
+  def test_overlapping_cards_and_edges(self):
+    from svt.short_graphics import caption_pieces
+    # a voice card under its waveform overlaps it; a card at frame 0 and one running to the end
+    self.assertEqual(caption_pieces([(0, 50), (120, 200), (150, 260), (400, 600)], 500), [(50, 120), (260, 400)])
+
+  def test_no_cards_keeps_the_whole_short(self):
+    from svt.short_graphics import caption_pieces
+    self.assertEqual(caption_pieces([], 500), [(0, 500)])
+
+
 if __name__ == '__main__':
   unittest.main()

@@ -173,6 +173,38 @@ def follow_nudge(short, spans, fps, out_dir):
   return tall, cursor + (end - start) - round(seconds * fps)
 
 
+def caption_pieces(windows, length):
+  """The stretches of a short where the captions show: all of it except while a card is up."""
+  pieces, at = [], 0
+  for start, end in sorted(windows):
+    start, end = max(0, start), min(length, end)
+    if start > at:
+      pieces.append((at, start))
+    at = max(at, end)
+  if at < length:
+    pieces.append((at, length))
+  return pieces
+
+
+def _hide_captions(rb, media_pool, timeline, base, length, windows):
+  """In 9:16 a card covers the captions (about y 1100), so the captions step out while one is
+  up: the one captions clip build_short laid is cut into the stretches between cards."""
+  if not windows:
+    return
+  track = next((n for n in range(1, timeline.GetTrackCount('video') + 1)
+                if timeline.GetTrackName('video', n) == 'Captions'), None)
+  items = (timeline.GetItemListInTrack('video', track) or []) if track else []
+  if not items:
+    print('      no Captions track to cut around the cards; captions stay up under them')
+    return
+  clip = items[0].GetMediaPoolItem()
+  if not timeline.DeleteClips(items, False):
+    print('      could not cut the captions around the cards; captions stay up under them')
+    return
+  for start, end in caption_pieces(windows, min(length, rb.clip_frames(clip))):
+    rb.place(media_pool, clip, track, base + start, start, end, 1)
+
+
 def add_to_short(rb, project, timeline, short, plan, spans, length, video, fps, plays, source_at, out_dir, stereo):
   """Render and place everything on `timeline`, built by shorts.build_short."""
   out_dir = pathlib.Path(out_dir)
@@ -194,14 +226,18 @@ def add_to_short(rb, project, timeline, short, plan, spans, length, video, fps, 
   lane = {'card': first, 'band': first + 2, 'pill': first + 3}
   base = timeline.GetStartFrame()
   ends = {first: 0, first + 1: 0}
+  card_windows = []
   for (template, variables, frame, kind), path in zip(entries, files[:len(entries)]):
     clip = clips[str(path)]
     track = lane[kind]
+    frames = min(rb.clip_frames(clip), length - frame)
     if kind == 'card':
       # a card that overlaps the one before it (a voice card under its waveform) takes the second lane
       track = first if ends[first] <= frame else first + 1
       ends[track] = frame + rb.clip_frames(clip)
-    rb.place(media_pool, clip, track, base + frame, 0, min(rb.clip_frames(clip), length - frame), 1)
+      card_windows.append((frame, frame + frames))
+    rb.place(media_pool, clip, track, base + frame, 0, frames, 1)
+  _hide_captions(rb, media_pool, timeline, base, length, card_windows)
   bar_clip = clips[str(files[-1])]
   rb.place(media_pool, bar_clip, first + 4, base, 0, min(rb.clip_frames(bar_clip), length), 1)
   if nudge:
