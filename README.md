@@ -28,6 +28,10 @@ step, worked through on two practice videos.
   through every install, one fix at a time.
 - **Build a whole video:** a script in, a DaVinci Resolve edit out. See [Use](#use) and the
   [user guide](docs/user-guide.html).
+- **Picture guides:** [setup](https://claude.ai/artifact/QdwGnJx9876R3RW429Noh8),
+  [using svt on a typical day](https://claude.ai/artifact/Xgfu919gMQTZQvyQE5adgw) and
+  [how the skill works](https://claude.ai/artifact/G5FhCAmJMFxGTZEAMjoyi1). If a link does not
+  open, ask whoever invited you to the repo to share it.
 
 ## The cue block builder
 
@@ -132,6 +136,7 @@ Everything runs as `python3 -m svt <command>`; `--help` on any command shows its
 | `build SHOTLIST` | The Resolve project, bins, and 16:9 and 9:16 placeholder timelines |
 | `sheet SHOTLIST` | A print-ready shoot sheet, pass by pass |
 | `prompter SCRIPT.md` (or a project folder) | The Elgato Prompter paste: one chapter per spoken stretch, with the time and what is on screen. `--plain` for words only, `--copy` for the clipboard, `--check` for a chapter report |
+| `transcribe FILE` | One recording, like an unscripted ramble, to `source/00-transcript.md`: one sentence per line with its time. `--keyterm` for names it might mishear |
 | `guide` | The face cam safe-area overlay for OBS |
 
 **After the shoot**
@@ -254,6 +259,7 @@ before it goes into `svt/resolve_build.py`.
 | `svt/layout.py` | calibrated placement of a source rectangle into a vertical frame |
 | `svt/sheet.py` | print-ready shoot sheet, pass by pass |
 | `svt/prompter.py` | the Elgato Prompter paste from a script |
+| `svt/transcribe.py` | one recording, like a ramble, to a timed transcript |
 | `svt/settings.py` | per-person settings from `~/.config/svt/config.toml` |
 | `svt/doctor.py` | `svt init` and `svt doctor` |
 | `svt/cueblock.py` | fenced cue blocks: parse, check against the template, write |
