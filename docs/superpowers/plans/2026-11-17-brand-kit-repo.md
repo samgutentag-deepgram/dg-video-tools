@@ -1,6 +1,6 @@
 # One brand kit repo
 
-Plan, 2026-11-17. Status: **draft, for review with Sam.** Nothing below is built yet, and no project changes until Sam approves each phase.
+Plan, 2026-11-17. Status: **Phase 1 built 2026-11-17** (repo pushed; media release and `v1.0.0` tag wait for Sam's yes). Phases 2 and 3 each wait for Sam's yes.
 
 ## Goal
 
@@ -14,12 +14,15 @@ One place to keep the Deepgram brand up to date. Every project that needs logos,
 | Home | `samgutentag-deepgram`, private for now (Sam, 2026-11-17) |
 | First projects | sam-video-tools (svt) and changelog-posts. Built so any project can join later (Sam, 2026-11-17) |
 | Timing | svt's part waits until packaging's v0.1 cold test is done. The current brand pack and `brand_pack.py` FOLDERS and PROBES stay as they are until then (orchestrator, 2026-11-17) |
+| Repo name | `devrel-brand-kit` (Sam, 2026-11-17) |
+| Media zip | In the kit repo's own releases (Sam, 2026-11-17) |
+| Old svt pack | svt's `brand-pack` release stays in place until the kit's media is tested (Sam, 2026-11-17) |
 | Headline font | Work Sans stands in for Perfektta. Perfektta is design-team only and never goes in the kit |
 
 ## What goes where
 
 ```
-deepgram-brand-kit/            (private repo)
+devrel-brand-kit/            (private repo)
   README.md                    what this is, how to use it
   REBRAND.md                   instructions a Claude session follows
   tokens/
@@ -36,9 +39,9 @@ deepgram-brand-kit/            (private repo)
                                which background for which post type
   scripts/
     build-tokens               tokens.toml -> css + json
-    publish-media              zip media/ -> release (from svt's
-                               brand_pack.py)
-    fetch-media                download + unzip a media version
+    media                      status / fetch / pack / publish
+                               (ported from svt's brand_pack.py)
+  media.toml                   which media release this commit uses
   media/                       NOT in git, fetched from the release
     textures/ official/ intro/ music/
 ```
@@ -52,8 +55,8 @@ Never in the kit: Perfektta, and anything design marked as design-team only.
 ## How a project uses it
 
 1. **Small files.** Add the kit as a git submodule at `brand-kit/`, pinned to a tag. To update: bump the submodule, commit. Cloud runs and teammates get the files with `git clone --recurse-submodules`.
-2. **Big files.** Run `brand-kit/scripts/fetch-media` with the version the project pins. It downloads into `brand-kit/media/` (gitignored).
-3. **On Sam's Mac.** One working checkout at `~/Developer/deepgram-brand-kit` is where edits happen. Push, tag, and then bump each project's submodule. The project submodules are read-only copies.
+2. **Big files.** Run `brand-kit/scripts/media fetch`. It downloads the media release that the pinned kit commit names in `media.toml`. It downloads into `brand-kit/media/` (gitignored).
+3. **On Sam's Mac.** One working checkout at `~/Developer/devrel-brand-kit` is where edits happen. Push, tag, and then bump each project's submodule. The project submodules are read-only copies.
 
 ## REBRAND.md (the "rebrand it" entry point)
 
@@ -90,12 +93,4 @@ Written for a Claude session that has never seen the project. It says:
 
 ### Phase 4: later projects
 
-Point a session at the project and say "rebrand it with the brand kit at samgutentag-deepgram/deepgram-brand-kit". REBRAND.md does the rest.
-
-## Open questions
-
-| ID | Question | Rec |
-|---|---|---|
-| Q4 | Repo name | `deepgram-brand-kit` (the existing `deepgram-brand` plugin holds only slide skills, so a different name avoids confusion) |
-| Q5 | Should the 800 MB media zip live in the same repo's releases, or in a second repo? | Same repo |
-| Q6 | Retire svt's old `brand-pack` release after Phase 3, or leave it up for older clones? | Leave it up for one month, then delete |
+Point a session at the project and say "rebrand it with the brand kit at samgutentag-deepgram/devrel-brand-kit". REBRAND.md does the rest.
