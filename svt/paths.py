@@ -39,6 +39,7 @@ NEW = {
   'music': 'build/music',
   'shorts_build': 'build/shorts',
   'sheet': 'build/shoot-sheet.html',
+  'prompter': 'build/prompter.md',
   'export': 'export',
   'logs': 'logs',
 }
@@ -64,6 +65,7 @@ OLD = {
   'music': 'music',
   'shorts_build': 'shorts',
   'sheet': 'shoot-sheet.html',
+  'prompter': 'prompter.md',
   'export': 'export',
   'logs': 'logs',
 }

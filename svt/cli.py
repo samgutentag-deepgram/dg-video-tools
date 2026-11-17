@@ -436,6 +436,41 @@ def cmd_sheet(args):
   print(f'wrote {out}' + ('' if notes.is_file() else f'  (no {notes.name}: add one for this video\'s own notes)'))
 
 
+def cmd_prompter(args):
+  from . import prompter
+  given = pathlib.Path(args.script).expanduser().resolve()
+  root = paths.find_root(given if given.is_dir() else given.parent)
+  script_path = paths.Project(given).script if given.is_dir() else given
+  if not script_path.is_file():
+    raise SystemExit(f'no script at {script_path}')
+  chs, beats = prompter.build(script_path.read_text(), wpm=args.wpm, play_seconds=args.play_seconds)
+  if args.check:
+    print(f'{script_path}\n')
+    print(prompter.report(chs, beats, wpm=args.wpm))
+    return
+  text = prompter.render(chs, plain=args.plain)
+  if args.output:
+    out = pathlib.Path(args.output)
+  elif root:
+    out = paths.Project(root).prompter
+  else:
+    out = script_path.with_name(f'{script_path.stem}.prompter.md')
+  if args.plain and not args.output:
+    out = out.with_name(out.name.replace('.md', '.plain.md'))
+  out.parent.mkdir(parents=True, exist_ok=True)
+  out.write_text(text)
+  print(f'wrote {out}  ({len(chs)} chapters)')
+  for problem in prompter.problems(chs, beats):
+    print(f'  !! {problem}')
+  if args.copy:
+    import subprocess
+    try:
+      subprocess.run(['pbcopy'], input=text.encode(), check=True)
+      print('  on the clipboard: paste into Camera Hub, Text Mode, autoscroll off')
+    except (OSError, subprocess.CalledProcessError) as error:
+      print(f'  could not copy to the clipboard ({error}); paste from the file instead')
+
+
 def cmd_transcript(args):
   from . import transcript
   data = shotlist.load(args.shotlist)
@@ -880,6 +915,17 @@ def main(argv=None):
   p.add_argument('-o', '--output', help='default: <project>/shoot-sheet.html')
   p.add_argument('--notes', help='markdown notes for this video, default: <project>/sheet-notes.md')
   p.set_defaults(func=cmd_sheet)
+
+  p = sub.add_parser('prompter', help='the Elgato Prompter paste from a script, one chapter per spoken stretch')
+  p.add_argument('script', help='a script.md, or a project folder (uses its script)')
+  p.add_argument('-o', '--output', help='default: <project>/build/prompter.md, or <script>.prompter.md '
+                 'beside a script outside a project')
+  p.add_argument('--plain', action='store_true', help='words only, no time and cue lines, no playback stops')
+  p.add_argument('--copy', action='store_true', help='also put the paste on the clipboard (macOS)')
+  p.add_argument('--check', action='store_true', help='print a chapter report and write nothing')
+  p.add_argument('--wpm', type=int, default=200, help='pace for the chapter times, default 200 words a minute')
+  p.add_argument('--play-seconds', type=float, default=4.0, help='seconds allowed per playback, default 4')
+  p.set_defaults(func=cmd_prompter)
 
   p = sub.add_parser('transcript', help='read the cut back as text, to check that it flows')
   p.add_argument('shotlist')

@@ -128,6 +128,7 @@ Everything runs as `python3 -m svt <command>`; `--help` on any command shows its
 | `render SHOTLIST` | Placeholder cards and a scratch read (Flux TTS), one clip per section per angle |
 | `build SHOTLIST` | The Resolve project, bins, and 16:9 and 9:16 placeholder timelines |
 | `sheet SHOTLIST` | A print-ready shoot sheet, pass by pass |
+| `prompter SCRIPT.md` (or a project folder) | The Elgato Prompter paste: one chapter per spoken stretch, with the time and what is on screen. `--plain` for words only, `--copy` for the clipboard, `--check` for a chapter report |
 | `guide` | The face cam safe-area overlay for OBS |
 
 **After the shoot**
@@ -241,6 +242,7 @@ before it goes into `svt/resolve_build.py`.
 | `svt/music.py` | music bed: library, loudness under the voice, license record |
 | `svt/layout.py` | calibrated placement of a source rectangle into a vertical frame |
 | `svt/sheet.py` | print-ready shoot sheet, pass by pass |
+| `svt/prompter.py` | the Elgato Prompter paste from a script |
 | `svt/cueblock.py` | fenced cue blocks: parse, check against the template, write |
 | `svt/convert_cues.py` | one-line cues to cue blocks |
 | `svt/brand_pack.py` | the brand pack: status, fetch, publish |

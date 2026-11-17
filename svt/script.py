@@ -74,6 +74,8 @@ def parse(text):
       else:
         fence[1].append(inner)
       continue
+    if line.startswith('>') and inner.startswith('>'):
+      continue   # review notes beside the spoken text (`>> TODO:`), never read or pasted
     opened = cueblock.FENCE.match(inner)
     if opened:
       fence = (opened['category'], [], number)
