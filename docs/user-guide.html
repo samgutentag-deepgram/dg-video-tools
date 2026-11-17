@@ -345,7 +345,7 @@ python3 -m svt setup</code></pre>
 <ol>
   <li><strong>New.</strong> <code>svt new &lt;name&gt;</code> makes the dated folder with <code>source/</code>, <code>build/</code>, <code>export/</code> and <code>logs/</code>, writes <code>project.toml</code>, and starts the git repository. The project is <em>active</em>.</li>
   <li><strong>Active.</strong> All the work in sections 5 to 9 happens here.</li>
-  <li><strong>Published.</strong> <code>svt publish &lt;ID&gt; [URL]</code> sets the state to <code>published</code>, records today's date, adds the URL if you give one (run it again to add another), and saves the <code>.drp</code> if Resolve is open. Run it once more with Resolve open if it was closed.</li>
+  <li><strong>Published.</strong> <code>svt publish &lt;ID&gt; [URL]</code> sets the state to <code>published</code>, records today's date, adds the URL if you give one (run it again to add another), and saves the <code>.drp</code> if Resolve is open. When it can't save one, it says why: Resolve is closed, or Resolve has no project by that name. Run it once more with Resolve open if it was closed.</li>
   <li><strong>Archived.</strong> <code>svt archive &lt;ID&gt;</code> moves the project off the Mac. See below.</li>
 </ol>
 
@@ -358,7 +358,7 @@ python3 -m svt setup</code></pre>
 <pre><code>python3 -m svt clean kit-sampler
 python3 -m svt clean --every</code></pre>
 <p><code>svt clean</code> takes one or more IDs, or <code>--every</code> for every project in the current layout. It lists what it would delete and how big it is, then asks before deleting anything. By default it deletes what the next <code>build</code>, <code>assemble</code>, <code>shorts</code> or <code>sheet</code> makes again on its own: <code>build/graphics/</code>, <code>build/shorts/</code>, <code>build/music/</code> and <code>build/shoot-sheet.html</code>.</p>
-<p>It keeps <code>build/ingest/</code> (the transcripts, and the frozen-frame holds your takes file names) and <code>build/placeholders/</code> (the scratch reads), because making those again costs Deepgram calls. <code>--all</code> deletes them too. <code>--yes</code> skips the question, for when you are sure. A project still in the old layout is refused until you run <code>svt migrate</code>.</p>
+<p>It keeps <code>build/ingest/</code> (the transcripts, and the frozen-frame holds your takes file names) and <code>build/placeholders/</code> (the scratch reads), because making those again costs Deepgram calls. <code>--all</code> deletes them too, and before it asks it prints what that breaks: <code>tighten</code> and <code>assemble</code> until <code>ingest</code> runs again, and Media Offline placeholders in Resolve until <code>render</code> runs again. <code>--yes</code> skips the question, for when you are sure. A project still in the old layout is refused until you run <code>svt migrate</code>.</p>
 
 <h3>Archive a project</h3>
 <pre><code>python3 -m svt archive kit-sampler</code></pre>
@@ -449,7 +449,7 @@ python3 -m svt migrate --rename-resolve</code></pre>
 </figure>
 
 <h3>Starting from a ramble</h3>
-<p>Sometimes there's no script yet, just an idea you want to talk through. Record yourself rambling about it, unscripted, then ask Claude to "turn this ramble into a video" (the <code>svt</code> skill has the steps). It links the recording into <code>source/takes/</code>, transcribes it to <code>source/00-transcript.md</code>, and drafts <code>00-brain-dump.md</code> and <code>01-script.md</code> in your own words. Then it runs a coverage pass and writes <code>source/sheet-notes.md</code>, which <code>svt sheet</code> prints as the pickup shoot list. Each item is marked must or nice:</p>
+<p>Sometimes there's no script yet, just an idea you want to talk through. Record yourself rambling about it, unscripted, then ask Claude to "turn this ramble into a video" (the <code>svt</code> skill has the steps). It links the recording into <code>source/takes/</code>, transcribes it with <code>svt transcribe</code> to <code>source/00-transcript.md</code> (one sentence per line, each with its time), and drafts <code>00-brain-dump.md</code> and <code>01-script.md</code> in your own words. Then it runs a coverage pass and writes <code>source/sheet-notes.md</code>, which <code>svt sheet</code> prints as the pickup shoot list. The B-roll and screen shots it finds go into the script as <a href="#cues">shots to record</a>. Each item is marked must or nice:</p>
 <ul>
   <li><strong>Talk more about this:</strong> ideas you mentioned once with no example, questions you raised and never answered, thoughts that trailed off.</li>
   <li><strong>Key topics, in order:</strong> the spine for the next ramble or the scripted take.</li>
@@ -484,6 +484,14 @@ message: Name your takes before you shoot them.
 short-only: yes
 ```</code></pre>
 <p><code>svt plan</code> marks it <code>short_only = true</code> in the shot list. It keeps its row on the shoot sheet (labeled "Short only") and its prompter entry, so you record it with everything else. <code>build</code> and <code>assemble</code> leave it out of both full-video timelines, 16:9 and the full 9:16, and say so; <code>svt transcript</code> skips it too. A <code>[[short.piece]]</code> uses it like any other section, and <code>svt shorts</code> lists short-only sections no short uses yet, so none gets forgotten.</p>
+<h3>Shots to record</h3>
+<p>The same <code>```cue section</code> block tells the shoot sheet what to record for that section. Write an angle name (<code>face</code>, <code>screen</code>, <code>terminal</code>, <code>editor</code>, <code>browser</code>, <code>wide</code> or <code>broll</code>), then the shot, with <code>must</code> or <code>nice</code> first if you like. Repeat an angle for more than one shot:</p>
+<pre><code>```cue section
+broll: must PodTrak close-up, levels moving while I talk
+broll: nice SD card going into the PodTrak
+screen: must Claude Code building a demo, start to first run
+```</code></pre>
+<p><code>svt plan</code> writes these as <code>shots</code> on the section in the shot list and adds the angle to the section's angles. If the video's <code>--angles</code> leaves that angle out, plan says so. On the shoot sheet, "What to record" lists the shots, with must or nice in bold. A section with no shots shows its cue line, as before. Notes that apply to a whole pass, like "hold each shot 5 seconds", still go in <code>source/sheet-notes.md</code>.</p>
 <p>The full format, with every template and every field it takes, is in <a href="cue-blocks.md"><code>docs/cue-blocks.md</code></a>. Its field reference is generated from the templates, so it is always the current list.</p>
 
 <h3>One-line cues still work</h3>
@@ -556,7 +564,7 @@ hero = 2          # the second word sits on a paper strip</code></pre>
 
 <h3>Step 5. Print the shoot sheet and make the prompter paste <span class="tag">svt sheet</span> <span class="tag">svt prompter</span></h3>
 <pre><code>python3 -m svt sheet $P/source/02-shotlist.toml</code></pre>
-<p>Writes <code>build/shoot-sheet.html</code>: what to record, pass by pass, with a box to tick per section and the recording-for-vertical checklist from <code>docs/RULES.md</code>. Add a <code>source/sheet-notes.md</code> for notes that only apply to this video.</p>
+<p>Writes <code>build/shoot-sheet.html</code>: what to record, pass by pass, with a box to tick per section and the recording-for-vertical checklist from <code>docs/RULES.md</code>. Each section's "What to record" comes from its <a href="#cues">shots to record</a>, or its cue line when it has none. Add a <code>source/sheet-notes.md</code> for notes that only apply to this video.</p>
 <pre><code>python3 -m svt prompter $P --copy</code></pre>
 <p>Writes <code>build/prompter.md</code>, the text for the Elgato prompter, and with <code>--copy</code> also puts it on the clipboard. Paste it into Camera Hub in Text Mode, with autoscroll off. It takes the project folder or a script file. Each spoken stretch becomes one chapter, headed by a bracketed line with its time and what is on screen; that line is not read aloud. Only the words you speak reach the prompter: cue lines, review notes and markdown are left out.</p>
 <ul>
@@ -587,7 +595,7 @@ hero = 2          # the second word sits on a paper strip</code></pre>
 <pre><code>python3 -m svt tighten $P/source/02-shotlist.toml</code></pre>
 <p>Reading a script with graphics in mind leaves long pauses: you wait where a card or a played clip will go. <code>tighten</code> cuts each pause inside a section down to what that moment needs, always in the silence, so a cut never lands on a word. A plain pause becomes 0.7 seconds at most by default, set by <code>[cuts] pause</code> in <code>brand/brand.toml</code>, the one place every cut, shorts, music and mastering number lives (<code>docs/RULES.md</code> names the setting rather than repeating it). To change it for one video, set <code>pause = 0.6</code> (or any length) under <code>[video]</code> in its shot list; tune it per video in review rather than changing the default. A pause before a played clip keeps the clip's length plus a little air. A pause before a full-screen insert keeps that insert's hold.</p>
 <p>When a pause is shorter than the hold it needs, svt pads it with a freeze of your face at that frame, so the graphic never runs over your next line. It freezes the frame rather than replaying the quiet second before it, which made your head jump back around a card's fades. The freezes are short clips in <code>build/ingest/holds/</code>, and they carry no sound, so the dialog level skips them.</p>
-<p>It rewrites <code>source/04-takes.toml</code> in place, turning each section into several takes played in order, and keeps the version before as <code>source/04-takes.untightened.toml</code>. It prints each section's length before and after. Every run writes <code>04-takes.untightened.toml</code> again from the file it is about to change, so that file only holds your reviewed takes until the second run. Run it once, after you review <code>04-takes.toml</code> and before you assemble. For a script made 9:16 first, pass <code>--vertical</code>: a card over the face gets a quiet beat of its own.</p>
+<p>It rewrites <code>source/04-takes.toml</code> in place, turning each section into several takes played in order, and keeps the version before as <code>source/04-takes.untightened.toml</code>. It prints each section's length before and after. The first run writes <code>04-takes.untightened.toml</code> and later runs keep it, so your reviewed takes stay there however many times you run <code>tighten</code>. Run it after you review <code>04-takes.toml</code> and before you assemble. For a script made 9:16 first, pass <code>--vertical</code>: a card over the face gets a quiet beat of its own.</p>
 
 <h3>Step 9. Assemble the real cut <span class="tag">svt assemble</span></h3>
 <pre><code>python3 -m svt assemble $P/source/02-shotlist.toml --takes $P/source/broll</code></pre>
@@ -628,7 +636,7 @@ punch = ["thirty one graphics"]   # optional: phrases, as spoken, where the face
 
 <h3>Step 12. Render and master <span class="tag">svt render-out</span></h3>
 <pre><code>python3 -m svt render-out $P/source/02-shotlist.toml</code></pre>
-<p>When the hand pass is done, this has Resolve render the newest 16:9 cut and every short as H.264 MP4 files into <code>export/</code> in the project folder, waits for each render, then writes an upload master beside each one. The 16:9 cut is named <code>&lt;slug&gt;-16x9.mp4</code>, a single short <code>&lt;slug&gt;-9x16.mp4</code>, and with several shorts each one carries its id. The masters end in <code>-master.mp4</code>, and those are the files you upload.</p>
+<p>When the hand pass is done, this has Resolve render the newest 16:9 cut and every short. "Newest" means any 16:9 cut except the v1 placeholder: a higher version number wins (v3 beats v2-real), then the most recent, so named cuts like <code>v2-real</code> count, and it says which one it picked when there was a choice. It renders them as H.264 MP4 files into <code>export/</code> in the project folder, waits for each render, then writes an upload master beside each one. The 16:9 cut is named <code>&lt;slug&gt;-16x9.mp4</code>, a single short <code>&lt;slug&gt;-9x16.mp4</code>, and with several shorts each one carries its id. The masters end in <code>-master.mp4</code>, and those are the files you upload.</p>
 <p>The <strong>upload master</strong> measures the whole finished mix and brings it to -14 LUFS integrated with true peaks at or under -1 dBTP (decibels true peak), from <code>[audio] master_lufs</code> and <code>master_true_peak</code> in <code>brand/brand.toml</code>: the level YouTube plays at, with headroom for its re-encode. The picture is copied untouched. Inside Resolve your dialog stays at -16; only the master moves.</p>
 <p><code>--timeline &lt;text&gt;</code> renders only timelines whose name contains that text. <code>--no-master</code> skips the masters. To master a file you rendered yourself, run <code>python3 -m svt master &lt;render.mp4&gt;</code>. It prints the loudness before and after, and warns when the master misses the target, which usually means a clipped clip in the mix.</p>
 <p>Once the video is up, record it with <code>python3 -m svt publish kit-sampler &lt;URL&gt;</code>. What comes after that, cleaning and archiving, is in <a href="#project">section 4</a>.</p>
@@ -700,7 +708,7 @@ hero = 3</code></pre>
     <tr><td><code>plan &lt;script&gt;</code></td><td>Drafts <code>source/02-shotlist.toml</code>, and checks every cue block</td><td><code>--id</code>, <code>--angles</code>, <code>-o</code> for another file, <code>--out</code> (placeholder folder), <code>--opener</code>, <code>--closer</code>, <code>--force</code> to overwrite</td></tr>
     <tr><td><code>render</code></td><td>Cards and scratch read into <code>build/placeholders/</code></td><td><code>--no-tts</code> for silent cards, <code>--env</code></td></tr>
     <tr><td><code>collage</code></td><td>Word-board B-roll into <code>source/broll/</code>, for sections with no footage</td><td><code>--sections</code></td></tr>
-    <tr><td><code>build</code></td><td>Resolve project and the placeholder timeline</td><td><code>--replace</code>, <code>--version</code>, <code>--music</code>, <code>--full-vertical</code>, <code>--project</code>. Do not use <code>--fresh</code> for now: see <a href="#faq">Good to know</a></td></tr>
+    <tr><td><code>build</code></td><td>Resolve project and the placeholder timeline</td><td><code>--replace</code>, <code>--version</code>, <code>--music</code>, <code>--full-vertical</code>, <code>--project</code>, <code>--fresh</code> (deletes this video's Resolve project and builds it from scratch)</td></tr>
     <tr><td><code>sheet</code></td><td>Print-ready shoot sheet, <code>build/shoot-sheet.html</code></td><td><code>-o</code>, <code>--notes</code> (default <code>source/sheet-notes.md</code>)</td></tr>
     <tr><td><code>prompter</code></td><td>The Elgato prompter paste, <code>build/prompter.md</code>, one chapter per spoken stretch. Takes a script or a project folder</td><td><code>--copy</code> to the clipboard, <code>--plain</code> for words only (<code>build/prompter.plain.md</code>), <code>--check</code> for a report that writes nothing, <code>--wpm</code> (default 200), <code>--play-seconds</code> (default 4), <code>-o</code></td></tr>
     <tr><td><code>guide</code></td><td>Redraws the face guide image for the recording app</td><td><code>-o</code></td></tr>
@@ -711,6 +719,7 @@ hero = 3</code></pre>
 <table>
   <thead><tr><th>Command</th><th>What it does</th><th>Flags worth knowing</th></tr></thead>
   <tbody>
+    <tr><td><code>transcribe FILE</code></td><td>One recording to text: <code>source/00-transcript.md</code> in a project, or <code>&lt;file&gt;.transcript.md</code> beside it outside one. One sentence per line with its time. Shares ingest's cache, so ingest doesn't pay twice, and never overwrites a transcript</td><td><code>-o</code>, <code>--keyterm NAME</code></td></tr>
     <tr><td><code>ingest</code></td><td>Moves linked recordings into <code>source/takes/</code>, then transcripts and contact sheet into <code>build/ingest/</code>, draft <code>source/04-takes.toml</code></td><td><code>--clips</code> (required), <code>--work</code>, <code>--env</code></td></tr>
     <tr><td><code>tighten</code></td><td>Shortens the long pauses inside each section of <code>04-takes.toml</code>, padding short ones with a frozen frame</td><td><code>--takes-file</code>, <code>--vertical</code></td></tr>
     <tr><td><code>voices</code></td><td>Waveform data and a transcript beside each played clip listed under <code>[plays]</code>, for the waveform graphics</td><td></td></tr>
@@ -730,7 +739,7 @@ hero = 3</code></pre>
   <tbody>
     <tr><td><code>index</code></td><td>Rebuilds <code>projects/index.html</code>: every project as a tile with a frame, a stage badge from Idea to Exported, and links. Every project command also rebuilds it</td><td><code>--root</code></td></tr>
     <tr><td><code>publish &lt;ID&gt; [URL]</code></td><td>Marks the project published with today's date, adds the URL, saves the <code>.drp</code> when Resolve is open</td><td><code>--root</code></td></tr>
-    <tr><td><code>clean &lt;ID&gt;...</code></td><td>Lists and, after you say yes, deletes the renders svt makes again on its own: <code>build/graphics/</code>, <code>build/shorts/</code>, <code>build/music/</code>, the shoot sheet</td><td><code>--every</code> for every project, <code>--all</code> also deletes <code>build/ingest/</code> and <code>build/placeholders/</code> (costs Deepgram calls to make again), <code>--yes</code> skips the question, <code>--root</code></td></tr>
+    <tr><td><code>clean &lt;ID&gt;...</code></td><td>Lists and, after you say yes, deletes the renders svt makes again on its own: <code>build/graphics/</code>, <code>build/shorts/</code>, <code>build/music/</code>, the shoot sheet</td><td><code>--every</code> for every project, <code>--all</code> also deletes <code>build/ingest/</code> and <code>build/placeholders/</code> (costs Deepgram calls to make again, and it warns what breaks until you do), <code>--yes</code> skips the question, <code>--root</code></td></tr>
     <tr><td><code>archive &lt;ID&gt;</code></td><td>Copies the project (and its parent or verticals) to the archive drive, checks every file by SHA-256, records it in <code>projects/archived.toml</code>, then asks before deleting the Mac copy</td><td><code>--to DIR</code> (default <code>$SVT_ARCHIVE</code>, else the <code>archive</code> folder in <code>config.toml</code>, else <code>/Volumes/VideoArchive/svt-archive</code>), <code>--root</code></td></tr>
     <tr><td><code>migrate</code></td><td>Moves projects made before this layout into it. A dry run unless you pass <code>--apply</code></td><td><code>--apply</code> moves the files, <code>--rename-resolve</code> (Resolve open) renames the Resolve projects and relinks their media, <code>--root</code></td></tr>
   </tbody>
@@ -740,7 +749,6 @@ hero = 3</code></pre>
 <h2 id="notyet">12. Not built yet</h2>
 <ul>
   <li><strong>Spelled-out headings.</strong> <code>## [Prompter piece]</code> and <code>## [Beat]</code> in place of the short ones, a warning when a cue line does not start with an angle word, and a script template. Next on the list.</li>
-  <li><strong><code>svt transcribe FILE</code>.</strong> There is no command yet to transcribe one recording on its own, so the ramble step calls svt's transcriber from a short Python snippet. Planned for after v0.1.</li>
   <li><strong>The rest of the export.</strong> Rendering and the upload masters now exist (<code>render-out</code> and <code>master</code>), and each short writes its own caption file. Still missing: a caption file for the long cut, a thumbnail image to upload (the thumbnail graphic plays inside the video and carries no photo of you), and blog assets.</li>
 </ul>
 
@@ -757,7 +765,7 @@ hero = 3</code></pre>
   <dt>I edited the script after planning. Now what?</dt>
   <dd>Run <code>plan</code> with <code>-o</code> to a new file and copy the changed lines into your shot list, or plan again with <code>--force</code> if you have no edits to keep. Then <code>render</code> and <code>build --replace</code>. Never renumber a section once takes exist.</dd>
   <dt>Resolve shows "Media Offline" on a placeholder.</dt>
-  <dd>A file it had imported changed underneath it. Delete the Resolve project by hand in Resolve's Project Manager, then run <code>build</code> again to make it from scratch. <code>build --fresh</code> is meant to do this for you, but it is broken for projects in the current folder layout: it only deletes Resolve projects whose names start with <code>svt </code>, and these are named after the folder, so it stops with "Refusing to delete". Do not use it until that is fixed.</dd>
+  <dd>A file it had imported changed underneath it. Run <code>build --fresh</code>: it deletes the Resolve project named after the project folder (or an older one named <code>svt &lt;id&gt; &lt;slug&gt;</code>) and builds it again from scratch. It refuses to delete any other Resolve project.</dd>
   <dt>The builder's preview is empty.</dt>
   <dd>The brand pack or the motion packages are missing. Run <code>svt brand status</code> to see which, then <code>svt setup</code>, and refresh the page. If <code>gh</code> cannot see the repo, download <code>svt-brand-pack.zip</code> from the repo's <code>brand-pack</code> release page and run <code>svt setup --file</code> with its path.</dd>
   <dt>Can Claude run all of this?</dt>
