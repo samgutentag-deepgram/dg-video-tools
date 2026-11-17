@@ -153,12 +153,33 @@ def tighten(data, takes_path, vertical=False):
         pieces.append(piece)
     blocks.append((take, pieces))
     report.append((take['beat'], end - start, sum(p[1] - p[0] for p in pieces)))
+  blocks, clamped = _clamp(blocks, clips)
   takes_path.with_suffix('.untightened.toml').write_text(takes_path.read_text())
   for clip in clips.values():
     if 'file' in clip:
       clip['file'] = project.rel(clip['file'])
   takes_path.write_text(_write(raw, blocks))
+  for beat, seconds in clamped:
+    print(f'  {beat}: started {seconds:.2f}s inside the take before it, so it now starts where that one ends')
   return report
+
+
+def _clamp(blocks, clips):
+  """Pieces of back-to-back sections from one recording, clamped so none replays the end of the
+  one before it (assemble.clamp_overlaps). A freeze is its own clip, so it is never clamped."""
+  from .assemble import clamp_overlaps
+  entries = []
+  for b, (take, pieces) in enumerate(blocks):
+    for n, piece in enumerate(pieces):
+      name = piece[2] if len(piece) > 2 else take['clip']
+      entries.append({'file': name, 'angle': take.get('angle') or clips.get(name, {}).get('angle'),
+                      'in': piece[0], 'out': piece[1], 'at': (b, n)})
+  fixed = clamp_overlaps(entries)
+  out = [(take, list(pieces)) for take, pieces in blocks]
+  for n, _ in fixed:
+    b, i = entries[n]['at']
+    out[b][1][i] = (entries[n]['in'],) + tuple(out[b][1][i][1:])
+  return out, [(blocks[entries[n]['at'][0]][0]['beat'], seconds) for n, seconds in fixed]
 
 
 def _write(raw, blocks):

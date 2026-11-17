@@ -1,8 +1,8 @@
 import unittest
 
-from svt.assemble import jump_cuts, uncovered
+from svt.assemble import clamp_overlaps, jump_cuts, uncovered
 from svt.shorts import punch_windows
-from svt.tighten import segments
+from svt.tighten import _clamp, segments
 
 
 def words(text, start=0.0, step=0.5):
@@ -26,6 +26,48 @@ class JumpCutsTest(unittest.TestCase):
     segs = [{'file': '/p/a.mov', 'in': 0.0, 'out': 2.0}, {'file': '/p/holds/a-2.mov', 'in': 0.0, 'out': 0.3},
             {'file': '/p/a.mov', 'in': 2.0, 'out': 4.0}]
     self.assertEqual(jump_cuts(segs, '/p/holds'), [])
+
+
+class ClampOverlapsTest(unittest.TestCase):
+  def test_a_take_starting_inside_the_one_before_starts_where_it_ends(self):
+    # talk-first B09/B10: B10 began 0.53 s before B09 ended, and the words played twice
+    takes = [{'file': 'a', 'angle': 'C', 'in': 360.0, 'out': 366.76},
+             {'file': 'a', 'angle': 'C', 'in': 366.23, 'out': 372.0}]
+    self.assertEqual(clamp_overlaps(takes), [(1, 0.53)])
+    self.assertEqual(takes[1]['in'], 366.76)
+
+  def test_other_clips_and_angles_are_not_compared(self):
+    takes = [{'file': 'a', 'angle': 'C', 'in': 0.0, 'out': 5.0},
+             {'file': 'b', 'angle': 'C', 'in': 4.0, 'out': 8.0},
+             {'file': 'a', 'angle': 'S', 'in': 4.0, 'out': 8.0}]
+    self.assertEqual(clamp_overlaps(takes), [])
+
+  def test_the_previous_take_of_the_same_clip_counts_across_others(self):
+    takes = [{'file': 'a', 'angle': 'C', 'in': 0.0, 'out': 5.0},
+             {'file': 'b', 'angle': 'C', 'in': 0.0, 'out': 2.0},
+             {'file': 'a', 'angle': 'C', 'in': 4.5, 'out': 9.0}]
+    self.assertEqual(clamp_overlaps(takes), [(2, 0.5)])
+
+  def test_a_reuse_or_a_take_inside_another_is_left_alone(self):
+    takes = [{'file': 'a', 'angle': 'C', 'in': 10.0, 'out': 15.0},
+             {'file': 'a', 'angle': 'C', 'in': 2.0, 'out': 12.0},
+             {'file': 'a', 'angle': 'C', 'in': 3.0, 'out': 12.05}]
+    self.assertEqual(clamp_overlaps(takes), [])
+
+  def test_a_gap_or_a_continuing_seam_is_left_alone(self):
+    takes = [{'file': 'a', 'angle': 'C', 'in': 0.0, 'out': 5.0},
+             {'file': 'a', 'angle': 'C', 'in': 5.0, 'out': 8.0},
+             {'file': 'a', 'angle': 'C', 'in': 9.0, 'out': 10.0}]
+    self.assertEqual(clamp_overlaps(takes), [])
+
+  def test_tighten_clamps_its_own_pieces_but_not_freezes(self):
+    clips = {'c1': {'angle': 'C'}, 'c1h1': {'angle': 'C'}}
+    blocks = [({'beat': 'B09', 'clip': 'c1'}, [(360.0, 366.76), (0.0, 0.4, 'c1h1')]),
+              ({'beat': 'B10', 'clip': 'c1'}, [(366.23, 372.0)])]
+    out, fixed = _clamp(blocks, clips)
+    self.assertEqual(out[1][1], [(366.76, 372.0)])
+    self.assertEqual(out[0][1][1], (0.0, 0.4, 'c1h1'))
+    self.assertEqual(fixed, [('B10', 0.53)])
 
 
 class UncoveredTest(unittest.TestCase):

@@ -73,7 +73,7 @@ def load_takes_file(path, data):
   clips = {name: {**clip, 'file': str(project.resolve(clip['file']))} if 'file' in clip else clip
            for name, clip in raw.get('clips', {}).items()}
   words = _clip_words(project.ingest)
-  takes = {}
+  ordered = []
   beat_ids = {b['id'] for b in data['beat']}
   for take in raw.get('take', []):
     clip = clips.get(take['clip'])
@@ -87,7 +87,8 @@ def load_takes_file(path, data):
     if take['beat'] not in beat_ids:
       raise SystemExit(f'takes.toml: {take["beat"]} is not a section in the shot list')
     start, end = _bounds(take, clip, words)
-    takes.setdefault((take['beat'], angle), []).append({
+    ordered.append({
+      'beat': take['beat'], 'angle': angle,
       'file': clip['file'], 'in': start, 'out': end,
       # framing for vertical: where the subject is, how tight, and for a recording inset
       # on a desktop, the box that holds the picture. A clip-level value is the default.
@@ -104,7 +105,29 @@ def load_takes_file(path, data):
         **({'focus_y': float(take.get('focus_y', clip.get('focus_y')))} if 'focus_y' in take or 'focus_y' in clip else {}),
       },
       'note': take.get('note', '')})
+  for n, seconds in clamp_overlaps(ordered):
+    entry = ordered[n]
+    print(f'  {entry["beat"]}: take started {seconds:.2f}s inside the take before it, so it now starts where that one ends')
+  takes = {}
+  for entry in ordered:
+    takes.setdefault((entry.pop('beat'), entry.pop('angle')), []).append(entry)
   return takes
+
+
+def clamp_overlaps(entries, key=lambda e: (e['file'], e.get('angle'))):
+  """Back-to-back takes cut from one long recording can overlap in source time, so the end of
+  take A plays again at the start of take B. Where B starts inside the previous take of the same
+  clip and angle, B starts where A ends. A B that would be left under 0.1 s, or that starts before
+  A does (a deliberate reuse), is left alone. Edits entries in place; returns (index, seconds cut)."""
+  last, fixed = {}, []
+  for n, entry in enumerate(entries):
+    k = key(entry)
+    prev = last.get(k)
+    if prev is not None and prev['in'] <= entry['in'] < prev['out'] and entry['out'] - prev['out'] >= 0.1:
+      fixed.append((n, round(prev['out'] - entry['in'], 3)))
+      entry['in'] = prev['out']
+    last[k] = entry
+  return fixed
 
 
 def _clip_words(folder):
