@@ -146,7 +146,6 @@ Everything runs as `python3 -m svt <command>`; `--help` on any command shows its
 | `collage SHOTLIST` | Word-board B-roll for sections with no footage |
 | `status SHOTLIST` | Which sections have real takes yet |
 | `transcript SHOTLIST` | The cut as text, to read for flow |
-| `cutout SHOTLIST --from FILE` | A cutout photo of you for the thumbnail |
 | `master RENDER.mp4` | The upload master: the whole mix at -14 LUFS |
 | `site` | Saves deepgram.com's headline font and paper shapes into `brand/site` |
 

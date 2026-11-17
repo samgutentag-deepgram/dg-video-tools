@@ -14,7 +14,6 @@
   svt transcript SHOTLIST [--shorts]          the cut as text, to read for flow
   svt status   SHOTLIST   [--takes-file T] [--takes DIR]
                                                  which sections have real takes yet
-  svt cutout   SHOTLIST --from FILE [--at S]   cutout photo of you for the thumbnail -> <project>/photo.png
   svt master   RENDER.mp4 [-o OUT]               upload master: the whole mix at -14 LUFS, peaks under -1 dBTP
 svt render-out SHOTLIST [--timeline T]       render from Resolve to <project>/export, then the upload master
   svt migrate  [--apply] [--rename-resolve]      move older projects into source/ build/ export/ logs/
@@ -597,28 +596,6 @@ def cmd_migrate(args):
   print('Next: open Resolve and run svt migrate --rename-resolve.')
 
 
-def cmd_cutout(args):
-  import subprocess
-  import tempfile
-  from .media import run, VIDEO_EXTS
-  data = shotlist.load(args.shotlist)
-  out = paths.of(data).photo
-  source = pathlib.Path(args.source).expanduser()
-  if not source.is_file():
-    raise SystemExit(f'no file at {source}')
-  with tempfile.TemporaryDirectory() as tmp:
-    still = source
-    if source.suffix.lower() in VIDEO_EXTS:
-      still = pathlib.Path(tmp) / 'frame.png'
-      run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-ss', str(args.at), '-i', str(source),
-           '-frames:v', '1', str(still)])
-    helper = pathlib.Path(__file__).parent / 'tools' / 'cutout.swift'
-    result = subprocess.run(['swift', str(helper), str(still), str(out)], capture_output=True, text=True)
-    if result.returncode != 0:
-      raise SystemExit(f'cutout failed: {result.stderr.strip() or "swift exited " + str(result.returncode)}')
-  print(f'{out}\n  for a YouTube thumbnail you build by hand; svt never puts it in a video')
-
-
 def cmd_master(args):
   from .master import master, TARGET_LUFS, TRUE_PEAK
   for render in args.renders:
@@ -949,12 +926,6 @@ def main(argv=None):
   p.add_argument('--takes-file')
   p.add_argument('--takes')
   p.set_defaults(func=cmd_status)
-
-  p = sub.add_parser('cutout', help='cut you out of a still or a take frame for the thumbnail (macOS Vision)')
-  p.add_argument('shotlist')
-  p.add_argument('--from', dest='source', required=True, help='a photo, or a take to grab a frame from')
-  p.add_argument('--at', type=float, default=5.0, help='seconds into a take for the frame (default 5)')
-  p.set_defaults(func=cmd_cutout)
 
   p = sub.add_parser('master', help='upload master of a render: the whole mix at -14 LUFS, peaks under -1 dBTP')
   p.add_argument('renders', nargs='+')

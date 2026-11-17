@@ -24,7 +24,7 @@ SVT_FILLS = {
     'intro/title-card': 'Left out, svt fills title with the video title and turns music and the logo sting off.',
     'outro/brand-card': 'Left out, svt fills headline, name, role, links and next_label with the presenter, and turns music off.',
     'lower-third/speak-band': 'Left out, svt fills name, title and company with the presenter.',
-    'extra/thumbnail': 'Left out, svt fills headline with the video title and photo with the presenter cutout.',
+    'extra/thumbnail': 'Left out, svt fills headline with the video title and leaves photo empty (no cutout of you in a video, RULES 12).',
     'extra/waveform': 'svt fills data, seconds and the position from the [PLAY] clip after the block.',
     'extra/waveform-captions': 'svt fills data, words, seconds and the position from the [PLAY] clip after the block.',
 }

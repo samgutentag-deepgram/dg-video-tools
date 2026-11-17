@@ -709,7 +709,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `center_y` | 900 | 9:16 only: frame center, px |
 | `seconds` | 8 | On screen, seconds (blur in and out included) |
 
-**`extra/thumbnail`** (1280x720 `index.html`). YouTube thumbnail still (1280x720): a Voice Texture and grain, a white Work Sans headline with the key phrase in the accent color, a cutout photo in front of an official prop or a card-glass pane, logo in the corner.
+**`extra/thumbnail`** (1280x720 `index.html`). YouTube thumbnail still (1280x720): a Voice Texture and grain, a white Work Sans headline with the key phrase in the accent color, an optional cutout photo (svt always leaves it empty) in front of an official prop or a card-glass pane, logo in the corner.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 

@@ -75,7 +75,7 @@ leaves them out:
 | `intro` `title-card` | the video title; music and the logo sting off |
 | `outro` `brand-card` | the presenter's name, role and links; music off |
 | `lower-third` `speak-band` | the presenter's name, title and company |
-| `extra` `thumbnail` | the video title, and the presenter cutout from `svt cutout` |
+| `extra` `thumbnail` | the video title (no photo: RULES 12) |
 | `extra` `waveform` and `waveform-captions` | the data, length and position from the `[PLAY]` clip after the block |
 
 svt also picks a texture per video for full-frame graphics, and a prop per graphic for templates
@@ -456,7 +456,7 @@ what the builder offers; any value the template accepts works in a block.
 | `center_y` | 900 | number, 0 to 1920 in the builder | 9:16 only: frame center, px |
 | `seconds` | 8 | number, 0 to 30 in the builder | On screen, seconds (blur in and out included) |
 
-**`type: thumbnail`** (16:9). Left out, svt fills headline with the video title and photo with the presenter cutout.
+**`type: thumbnail`** (16:9). Left out, svt fills headline with the video title and leaves photo empty (no cutout of you in a video, RULES 12).
 
 | Field | Default | Takes | What it does |
 |---|---|---|---|

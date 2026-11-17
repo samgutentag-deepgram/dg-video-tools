@@ -308,4 +308,4 @@ Editing rules for every cut, landscape and shorts alike.
   gaps between clips, and B-roll used as cover stays up for at least 1.5 s.
 - **Never a cutout of you in the video.** A machine cutout of your face over a texture
   reads as a fake green screen. The `thumbnail` cue shows the headline and a prop, no
-  photo; `svt cutout` is only for a YouTube thumbnail made by hand.
+  photo, and svt has no command that makes a cutout.
