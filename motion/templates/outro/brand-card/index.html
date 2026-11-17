@@ -130,9 +130,9 @@ K.ready(() => {
     if (card.offsetTop + card.offsetHeight > K.ENDSCREEN.subscribe[1] - 24 && K.$('#links')) K.$('#links').remove()
     K.$('#wordmark').src = v.logo
     // props in the gaps the end screen leaves: under the type, off the top-right corner, under the
-    // lower video box. Each is checked against the type and every YouTube box and dropped if it
-    // would cover one.
-    const ES_SPOTS = [[560, 790, 300], [1792, 24, 230], [1430, 958, 300]]
+    // lower video box, low enough that its tilt and drift never reach the box. Each is checked
+    // against the type and every YouTube box and dropped if it would cover one.
+    const ES_SPOTS = [[560, 790, 300], [1792, 24, 230], [1430, 990, 300]]
     const pad = 16
     const keep = []
     const blocks = [card, ...slots].map(el => el.getBoundingClientRect())
