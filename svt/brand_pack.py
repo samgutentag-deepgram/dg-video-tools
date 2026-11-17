@@ -1,6 +1,7 @@
-"""The brand pack: the official Voice Textures and props the motion templates draw on.
+"""The brand pack: the official Voice Textures and props the motion templates draw on, Mac's
+launch-event intro bumper, and the music library (Pixabay, no attribution required).
 
-They are design's files, too big for git (about 510 MB), so they travel as one zip attached to a
+They are too big for git (about 800 MB), so they travel as one zip attached to a
 GitHub release on this repo. Only people who can read the repo can download it.
 
   svt brand status     what is here, and what is missing
@@ -20,13 +21,16 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BRAND = ROOT / 'brand'
-# the folders the templates read (motion/templates/assets/textures and official link here)
-FOLDERS = ('textures', 'official')
+# the folders the templates and svt read (motion/templates/assets/textures, official and music link
+# here). On the maintainer's Mac, brand/music and the file in brand/intro may be links to the
+# originals; publish follows them.
+FOLDERS = ('textures', 'official', 'intro', 'music')
 MANIFEST = BRAND / 'pack.json'
 TAG = 'brand-pack'
 NAME = 'svt-brand-pack.zip'
 # a file each folder must have for the pack to count as there
-PROBES = {'textures': 'd-pink-wide.png', 'official': 'shapes'}
+PROBES = {'textures': 'd-pink-wide.png', 'official': 'shapes', 'intro': 'Deepgram_IntroBumper_Clean.mov',
+          'music': 'music.toml'}
 
 
 def status():
@@ -65,7 +69,7 @@ def _files():
 
 
 def pack(out):
-  """Zip brand/textures and brand/official, with a manifest, into out. Returns the manifest."""
+  """Zip the brand folders, with a manifest, into out. Returns the manifest."""
   files = list(_files())
   manifest = {'version': datetime.date.today().isoformat(), 'files': len(files),
               'bytes': sum(p.stat().st_size for p, _ in files), 'folders': list(FOLDERS)}
@@ -110,7 +114,7 @@ def fetch(repo=None, file=None):
     return unpack(pathlib.Path(file).expanduser())
   repo = repo or repo_slug()
   with tempfile.TemporaryDirectory() as tmp:
-    print(f'downloading the brand pack from {repo} (about 510 MB)...', flush=True)
+    print(f'downloading the brand pack from {repo} (about 800 MB)...', flush=True)
     _gh('release', 'download', TAG, '--repo', repo, '--pattern', NAME, '--dir', tmp)
     return unpack(pathlib.Path(tmp) / NAME)
 
@@ -123,7 +127,7 @@ def publish(repo=None):
     manifest = pack(out)
     size = out.stat().st_size / 1e6
     print(f'packed {manifest["files"]} files, {size:.0f} MB; uploading to {repo}...', flush=True)
-    notes = (f'The official Voice Textures and props the motion templates use, {manifest["version"]}. '
+    notes = (f'The official Voice Textures and props, the intro bumper and the music library, {manifest["version"]}. '
              f'Install with: python3 -m svt brand fetch')
     exists = subprocess.run(['gh', 'release', 'view', TAG, '--repo', repo], capture_output=True).returncode == 0
     if exists:
