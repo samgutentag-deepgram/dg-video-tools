@@ -5,12 +5,12 @@
 Hand it a script and a shot list. It builds a branded placeholder edit in DaVinci
 Resolve, with every camera angle on its own track, a scratch read from Flux TTS, and a
 16:9 and a 9:16 timeline. Record the real takes with the names the cards tell you, run
-`conform`, and the real footage lands in new timelines next to the placeholders, trimmed.
+`assemble`, and the real footage lands in new timelines next to the placeholders, trimmed.
 
 ```
 script.md ──plan──▶ shotlist.toml ──render──▶ placeholders/*.mov ──build──▶ Resolve: v1
                                                                             │
-                         real takes named 01_B03_screen.mov ──conform──▶ Resolve: v2-conformed
+                           real takes named 01_B03_screen.mov ──assemble──▶ Resolve: v2
 ```
 
 The look and the naming rules are in [docs/RULES.md](docs/RULES.md).
