@@ -634,12 +634,25 @@ def _render_targets(project, wanted):
   timelines = [project.GetTimelineByIndex(i) for i in range(1, project.GetTimelineCount() + 1)]
   if wanted:
     return [t for t in timelines if wanted in t.GetName()]
-  def version(t):
-    tail = t.GetName().rsplit(' v', 1)
-    return int(tail[1]) if len(tail) == 2 and tail[1].isdigit() else 0
-  landscape = [t for t in timelines if ' 16x9 ' in t.GetName() + ' ' and version(t) > 1]
+  cut = newest_cut([t.GetName() for t in timelines])
   shorts = [t for t in timelines if ' short ' in t.GetName()]
-  return ([max(landscape, key=version)] if landscape else []) + shorts
+  return [t for t in timelines if t.GetName() == cut] + shorts
+
+
+def newest_cut(names):
+  """The 16:9 cut render-out picks: any 16x9 timeline but the v1 placeholder, highest version
+  number first (v3, v2-real), then the latest made. Says which it picked when there was a choice."""
+  import re
+  cuts = [(n, i) for i, n in enumerate(names) if ' 16x9 ' in n + ' ' and n.rsplit(' 16x9', 1)[1].strip() != 'v1']
+  if not cuts:
+    return None
+  def rank(cut):
+    number = re.match(r'v(\d+)', cut[0].rsplit(' 16x9', 1)[1].strip())
+    return (int(number.group(1)) if number else 0, cut[1])
+  name = max(cuts, key=rank)[0]
+  if len(cuts) > 1:
+    print(f'  picked "{name}" of {len(cuts)} cuts; pass --timeline to render another')
+  return name
 
 
 def cmd_render_out(args):
