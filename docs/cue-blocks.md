@@ -63,7 +63,8 @@ right first. `side` picks it for you:
 | `centered` | the middle of the frame |
 
 When the side you named is busy, the graphic waits for it rather than switching sides. Other
-templates ignore `side`, and so do shorts: every card in a 9:16 short is centered.
+templates ignore `side`, and so do shorts: every card in a 9:16 short is centered. `svt shorts`
+says so once per cue when a block names `left` or `right`. Shorts do honor `at`.
 
 ## What svt fills
 

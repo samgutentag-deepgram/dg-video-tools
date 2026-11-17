@@ -355,12 +355,14 @@ def _short_graphics(rb, project, data, plan, short, transcripts, fps, name, proj
   spans, length = sg.piece_spans(short, plan, transcripts, fps, resolve_piece)
   out_dir = paths.Project(project_dir).graphics
   out_dir.mkdir(parents=True, exist_ok=True)
-  cards, clips, skipped = sg.add_to_short(rb, project, timeline, short, plan, spans, length, data['video'], fps,
+  cards, clips, skipped, notes = sg.add_to_short(rb, project, timeline, short, plan, spans, length, data['video'], fps,
                                           plays_of(data, project_dir), _source_at(rb, fps), out_dir,
                                           lambda path: _stereo(path, out_dir / 'voices'))
   print(f'    graphics: {cards} cue graphics, the progress bar, the follow nudge, {clips} played clips')
   for beat_id, text, why in skipped:
     print(f'      {beat_id} skipped "{text}": {why}')
+  for beat_id, text, why in notes:
+    print(f'      {beat_id} "{text}": {why}')
 
 
 def _timeline_named(project, name):

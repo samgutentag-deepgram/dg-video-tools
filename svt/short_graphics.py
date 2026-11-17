@@ -26,6 +26,8 @@ DRAWN_BY_SHORTS = ('headline', 'progress bar', 'captions', 'layout', 'code card'
 CARD_TOP = 1010
 # a card left up this long at most, so the face comes back between them
 CARD_SECONDS = 3.2
+# cues already told their side is ignored, so a cue used by several shorts warns once per run
+_side_noted = set()
 
 
 def _vertical(template):
@@ -63,19 +65,22 @@ def _at(spans, beat_id, seconds, fps):
 
 
 def plan_graphics(short, plan, spans, length, video, fps, plays, source_at):
-  """[(template, variables, frame, kind)] and [(clip path, frame)] for the short."""
-  out, sounds, skipped = [], [], []
+  """[(template, variables, frame, kind)] and [(clip path, frame)] for the short, plus the cues
+  it skipped and notes about cues it drew differently from the 16:9 cut."""
+  out, sounds, skipped, notes = [], [], [], []
   for beat in plan['beats']:
     cues = beat.get('cues', [])
     for index, cue in enumerate(cues):
-      frame = _at(spans, beat['id'], cue['offset'] + (0.3 if cue['type'] == 'play' else 0), fps)
-      if frame is None:
-        continue
       if cue['type'] == 'play':
-        if cue['text'] in plays:
+        frame = _at(spans, beat['id'], cue['offset'] + 0.3, fps)
+        if frame is not None and cue['text'] in plays:
           sounds.append((str(plays[cue['text']]), frame))
         continue
       if cue['type'] != 'cue' or cue['text'].lower().startswith(DRAWN_BY_SHORTS):
+        continue
+      place = graphics.placement(cue)
+      frame = _at(spans, beat['id'], max(0.0, cue['offset'] + place['at']), fps)
+      if frame is None:
         continue
       # "lower third, vertical: name" reads the same as "lower third: name" here
       template, variables = spec(dict(cue, text=cue['text'].replace(', vertical', '')), video, 0)
@@ -86,6 +91,9 @@ def plan_graphics(short, plan, spans, length, video, fps, plays, source_at):
       if vertical is None:
         skipped.append((beat['id'], cue['text'], f'{template} has no 9:16 version'))
         continue
+      if place['side'] in ('left', 'right') and (beat['id'], cue['text']) not in _side_noted:
+        _side_noted.add((beat['id'], cue['text']))
+        notes.append((beat['id'], cue['text'], f'side {place["side"]} is ignored: cards in a short are centered'))
       # the 16:9 placement keys mean nothing in 9:16
       variables = {k: v for k, v in variables.items() if k not in ('x', 'y', 'width', 'scale')}
       if template == 'extra/chapter-card':
@@ -112,7 +120,7 @@ def plan_graphics(short, plan, spans, length, video, fps, plays, source_at):
       kind = 'band' if template.startswith('lower-third/') else 'pill' if template == 'extra/voice-pill' else 'card'
       out.append([vertical, variables, frame, kind])
   _space_cards(out, length, fps)
-  return out, sounds, skipped
+  return out, sounds, skipped, notes
 
 
 BAND_SECONDS = 3.5
@@ -209,7 +217,7 @@ def _hide_captions(rb, media_pool, timeline, base, length, windows, fps):
 def add_to_short(rb, project, timeline, short, plan, spans, length, video, fps, plays, source_at, out_dir, stereo):
   """Render and place everything on `timeline`, built by shorts.build_short."""
   out_dir = pathlib.Path(out_dir)
-  entries, sounds, skipped = plan_graphics(short, plan, spans, length, video, fps, plays, source_at)
+  entries, sounds, skipped, notes = plan_graphics(short, plan, spans, length, video, fps, plays, source_at)
   bar = progress(short, spans, length, fps)
   jobs = [(e[0], e[1]) for e in entries] + [bar]
   from concurrent.futures import ThreadPoolExecutor
@@ -251,4 +259,4 @@ def add_to_short(rb, project, timeline, short, plan, spans, length, video, fps, 
     for path, frame in sounds:
       clip = heard[wavs[path]]
       rb.place(media_pool, clip, 3, base + frame, 0, rb.clip_frames(clip), 2)
-  return len(entries), len(sounds), skipped
+  return len(entries), len(sounds), skipped, notes
