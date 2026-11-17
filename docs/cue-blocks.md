@@ -81,10 +81,12 @@ leaves them out:
 svt also picks a texture per video for full-frame graphics, and a prop per graphic for templates
 with props. A block that sets `texture` or `prop_seed` keeps its own.
 
-## Short-only sections: `cue section`
+## Section settings: `cue section`
 
-One block is not a graphic. ` ```cue section ` sets something about the section it sits in, and
-today it has one field:
+One block is not a graphic. ` ```cue section ` sets something about the section it sits in:
+whether it is short-only, and the shots to record for it.
+
+### Short-only
 
 ````markdown
 ## [B] Bonus: the one-flag fix · 0:00-0:20
@@ -100,6 +102,29 @@ anywhere in the section, under its heading. It takes `yes` or `no` (also `true`,
 A wrong field or value stops `svt plan` with the script line number. `svt plan` writes
 `short_only = true` on the section in the shot list, and you can also set it there by hand.
 docs/RULES.md (Shorts) says what each command does with the section.
+
+### Shots to record
+
+A field named after an angle (`face`, `screen`, `terminal`, `editor`, `browser`, `wide`, `broll`)
+describes a shot to record for this section. Give an angle more than once for more than one
+shot, and start the text with `must` (the cut needs it) or `nice` (better with it):
+
+````markdown
+## [B] The setup broke · 0:30-0:55
+
+```cue section
+broll: must Zoom PodTrak P4next, close-up, levels moving while you talk
+broll: nice the SD card going in
+screen: must Elgato Studio crashing, then OBS recording fine
+```
+````
+
+`svt plan` copies them into the shot list as `shots = { broll = [...], screen = [...] }` on the
+section, and adds that angle to the section's angles when the video has it (pass it with
+`--angles` if not; plan says so). The shoot sheet lists them under "What to record" in that
+angle's pass, with must or nice up front. A section with no shot for an angle shows its cue line,
+as before. Notes for a whole pass, like "hold 5 s, slow push" or "2560x1440, big fonts", go in
+`source/sheet-notes.md` instead.
 
 ## One-line cues still work
 

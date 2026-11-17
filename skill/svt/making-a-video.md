@@ -61,18 +61,25 @@ video is. Turn that into a script and a list of what to record next.
    cached, so ingest does not pay for the same file again.
 3. Draft `source/00-brain-dump.md` (the one point, who it is for, what was said) and then
    `source/01-script.md` from the transcript, in their words. Show both before going on.
-4. **Coverage pass.** Read the transcript against the script and write `source/sheet-notes.md`.
-   `svt sheet` prints it as the pickup shoot list. Mark every item **must** (the cut needs it)
-   or **nice** (better with it), and name the script section it lands in:
+4. **Coverage pass.** Read the transcript against the script. Shots for one section (most of
+   the B-roll and screen passes) go into the script, in that section's ` ```cue section ` block,
+   one line per shot: `broll: must PodTrak close-up, levels moving` or `screen: nice the
+   builder playing a pop-over` (format in `<repo>/docs/cue-blocks.md`, "Shots to record").
+   `svt plan` carries them to the shoot sheet's "What to record" column. Everything else goes
+   in `source/sheet-notes.md`, which `svt sheet` prints at the top as the pickup list: the
+   prompts, topics, facts and re-takes below, plus notes for a whole pass ("hold 5 s, slow
+   push", "2560x1440, big fonts"). Mark every item **must** (the cut needs it) or **nice**
+   (better with it), and name the script section it lands in:
    1. **Talk more about this:** an idea said once with no example, a question asked and never
       answered, a thought that trails off. Each one is a prompt to answer on camera.
    2. **Key topics, in order:** the spine for the next ramble or the scripted take.
    3. **Facts to capture:** names, numbers and claims to say cleanly on camera, especially ones
       the transcript misheard, or to check before publishing.
    4. **Clean re-takes:** the weak lines, rewritten as the sentence to say.
-   5. **B-roll pass:** hardware on the desk, as product shots.
+   5. **B-roll pass:** hardware on the desk, as product shots (as `broll:` lines in the script).
    6. **Screen pass:** code or commands as a terminal or editor, an AI agent's work as that
-      agent's window, the tool itself as a screen capture.
+      agent's window, the tool itself as a screen capture (as `screen:`, `terminal:` or
+      `editor:` lines in the script).
    7. **Moments the shorts will want.**
 
    What becomes which shot: hardware is B-roll of the object, code is a terminal or editor, an

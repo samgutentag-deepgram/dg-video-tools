@@ -62,13 +62,18 @@ class BlockError(ValueError):
 #   ```
 # short-only: the section is recorded with the rest (D28) and can be cut into a short, but never
 # plays in the long video (D23).
+# An angle name (broll: ..., screen: ...) describes a shot to record for this section, for the shoot
+# sheet. Give the same angle more than once for more than one shot, and start the text with
+# "must" or "nice" to say whether the cut needs it.
 SECTION = 'section'
-SECTION_KEYS = ('short_only',)
+SHOT_KEYS = ('face', 'screen', 'terminal', 'editor', 'browser', 'wide', 'broll')
+SECTION_KEYS = ('short_only',) + SHOT_KEYS
 YES, NO = ('yes', 'true', 'on', '1', 'y'), ('no', 'false', 'off', '0', 'n', '')
 
 
 def parse_section(lines):
-  """{'short_only': bool} from a `cue section` block's body. Raises BlockError on a bad line."""
+  """{'short_only': bool, 'shots': {angle: [text, ...]}} from a `cue section` block's body.
+  Raises BlockError on a bad line."""
   out = {}
   for raw in lines:
     line = raw.strip()
@@ -80,6 +85,12 @@ def parse_section(lines):
     key = match['key'].strip().lower().replace(' ', '_').replace('-', '_')
     if key not in SECTION_KEYS:
       raise BlockError(f'cue section has no field "{key}" (fields: {", ".join(k.replace("_", "-") for k in SECTION_KEYS)})')
+    if key in SHOT_KEYS:
+      shot = read_value(match['value']).strip()
+      if not shot:
+        raise BlockError(f'cue section: {key} needs a shot to record, like "{key}: must close-up of the mic"')
+      out.setdefault('shots', {}).setdefault(key, []).append(shot)
+      continue
     if key in out:
       raise BlockError(f'cue section: {key.replace("_", "-")} is set twice')
     value = read_value(match['value']).lower()

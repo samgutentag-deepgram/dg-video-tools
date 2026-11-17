@@ -67,7 +67,10 @@ def parse(text):
         if current is None:
           raise SystemExit(f'script line {fence[2]}: cue section goes inside a section, under its heading')
         try:
-          current.update(cueblock.parse_section(fence[1]))
+          found = cueblock.parse_section(fence[1])
+          for angle, shots in found.pop('shots', {}).items():
+            current.setdefault('shots', {}).setdefault(angle, []).extend(shots)
+          current.update(found)
         except cueblock.BlockError as error:
           raise SystemExit(f'script line {fence[2]}: {error}')
         fence = None
@@ -190,5 +193,6 @@ def parse(text):
       'est': est,
       'parts': beat['parts'],
       'short_only': beat.get('short_only', False),
+      'shots': beat.get('shots', {}),
     })
   return out

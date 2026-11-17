@@ -18,6 +18,7 @@ EXTRA_CSS = """
   .sheet td.box { width: 1.6rem; text-align: center; font-size: 1.1rem; }
   .sheet td.stem code { white-space: nowrap; }
   .sheet .lines { color: var(--muted); font-size: 0.9rem; }
+  .sheet .shots { margin: 0; padding-left: 1.1rem; }
   .sheet td.len { white-space: nowrap; }
   .pass { page-break-before: always; }
 """
@@ -99,6 +100,16 @@ def _seconds(value):
   return f'{minutes}:{seconds:02d}'
 
 
+def _shots(texts):
+  """A section's shots for one angle, each with its must or nice tag up front."""
+  items = []
+  for text in texts:
+    match = re.match(r'(must|nice)\b[:\s]*(.*)', text, re.I | re.S)
+    need, rest = (match.group(1).lower(), match.group(2)) if match else ('', text)
+    items.append(f'<li>{f"<strong>{need}</strong> " if need else ""}{_inline(rest)}</li>')
+  return f'<ul class="shots">{"".join(items)}</ul>'
+
+
 def build(data, notes_path=None):
   video = data['video']
   angles = data['angles']
@@ -148,12 +159,16 @@ def build(data, notes_path=None):
         first, last = _words(beat, 8), _words(beat, 6, last=True)
         what = (f'<strong>{_inline(role)}</strong><div class="lines">Starts: "{_inline(first)} ..."<br>'
                 f'Ends: "... {_inline(last)}"</div>')
+        if beat.get('shots', {}).get(angle):
+          what += _shots(beat['shots'][angle])
         length = f'~{_seconds(beat["est"])}'
       else:
         cue = beat.get('cue') or 'what the narration describes'
         plays = [p['text'] for p in beat['part'] if p['type'] in ('play', 'cue')]
         extra = ''.join(f'<br>{_inline(p)}' for p in plays)
-        what = f'{_inline(cue)}<div class="lines">Narration it sits under: "{_inline(_words(beat, 10))} ..."{extra}</div>'
+        shots = beat.get('shots', {}).get(angle)
+        head = _shots(shots) if shots else _inline(cue)
+        what = f'{head}<div class="lines">Narration it sits under: "{_inline(_words(beat, 10))} ..."{extra}</div>'
         length = f'at least {_seconds(beat["est"] + 10)}'
       parts.append(f'<tr><td class="box">☐</td><td><strong>{beat["id"]}</strong> {_inline(beat["title"])}'
                    f'{"<br><em>Short only</em>" if beat.get("short_only") else ""}</td>'

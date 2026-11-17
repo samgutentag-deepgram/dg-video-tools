@@ -104,24 +104,34 @@ def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, ang
       f'title = {_q(beat["title"])}',
       f'cue = {_q(beat["cue"])}',
       f'primary = {_q(primary)}',
-      f'angles = {_q(_beat_angles(primary, letters))}',
+      f'angles = {_q(_beat_angles(primary, letters, beat.get("shots", {})))}',
       f'est = {beat["est"]}',
     ]
     if beat.get('short_only'):
       lines.append('short_only = true   # recorded with the rest, cut into shorts, never in the long video')
+    shots = beat.get('shots', {})
+    if shots:
+      lines.append('shots = { ' + ', '.join(f'{angle} = [{", ".join(_q(s) for s in texts)}]'
+                                           for angle, texts in shots.items()) + ' }   # for the shoot sheet')
+      missing = [a for a in shots if a not in letters]
+      if missing:
+        print(f'  note: {beat["id"]} wants a {", ".join(missing)} shot, but this video has no such angle. '
+              f'Add it with --angles to put it on the shoot sheet.')
     for part in beat['parts']:
       lines += ['[[beat.part]]', f'type = {_q(part["type"])}', f'text = {_q(part["text"])}']
     lines.append('')
   return '\n'.join(lines)
 
 
-def _beat_angles(primary, letters):
+def _beat_angles(primary, letters, shots=None):
   """What a section needs recorded: its primary angle, the narration angle (the face cam
-  reads every section, on camera or as voice-over), and the wide shot for face sections."""
+  reads every section, on camera or as voice-over), the wide shot for face sections, and any
+  angle its cue section block names a shot for."""
   voice = next((a for a in letters if KNOWN_ANGLES[a]['audio']), None)
   wanted = [primary]
   if voice and voice not in wanted:
     wanted.append(voice)
+  wanted += [a for a in (shots or {}) if a in letters and a not in wanted]
   if 'wide' in letters and primary == voice:
     wanted.append('wide')
   return [a for a in letters if a in wanted]
@@ -147,6 +157,7 @@ def load(path):
   for beat in data.get('beat', []):
     beat.setdefault('part', [])
     beat.setdefault('short_only', False)
+    beat.setdefault('shots', {})
     beat['angles'] = [a for a in beat['angles'] if a in data['angles']]
     if beat['primary'] not in beat['angles']:
       raise SystemExit(f'Beat {beat["id"]}: primary angle {beat["primary"]} is not in its angles')
