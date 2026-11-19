@@ -46,7 +46,9 @@ Script shape: sections are `## [P] Title · 0:00-0:12` (a prompter piece, read w
 its **Prompter:** blockquote) or `## [B] Title · 0:12-0:37` (a beat, spoken from the draft, its
 **Spoken:** blockquote), each with a `**Cue:**` line that starts with an angle word (to camera,
 terminal, editor, browser, screen). Role headings (`## CAMERA · title`, `## SCREEN · title`)
-work too. Graphics go in as cue blocks: `python3 -m svt cues` builds each block to paste. Never
+work too. In a role section the words go on a `**Spoken:**` line (or the plain lines under it) or in
+`>` lines; other bold labels (`**Shows:**`, `**Hold:**`) are direction, and `plan` stops on a
+section with no spoken words. Graphics go in as cue blocks: `python3 -m svt cues` builds each block to paste. Never
 rewrite their script without asking; draft in a copy and show them.
 
 ### Ramble for ideas
@@ -92,6 +94,8 @@ exists on this machine.
 ## 1. Shot list
 
 `python3 -m svt plan source/01-script.md --angles <names>` writes `source/02-shotlist.toml`.
+Once that file exists, `plan` keeps it, because it holds your edits. After a script change,
+pass `--force` to write it again (your hand edits go), or carry the change over by hand.
 
 - The video id defaults to the project folder name, for example `2026-11-kit-sampler`. It
   starts every file name and timeline. Pass `--id <id>` only to use a shorter one.
@@ -105,8 +109,10 @@ exists on this machine.
 
 `python3 -m svt render <shotlist>` then `python3 -m svt build <shotlist>`. Resolve must be open.
 
-If a placeholder changed after a build, `render` says so: rebuild with `build --fresh`. Never
-overwrite a media file Resolve already has open; it shows Media Offline and can hang Resolve.
+`render` never rewrites a placeholder file. Unchanged ones are reused, and a changed one goes
+to a new name (`<stem>.r2.mov`, `.r3.mov`, ...) that the manifest points at, so a Resolve
+project that has the old file open never sees it change (that shows Media Offline and can hang
+Resolve). To use the changed ones, build a new timeline: `build --version v2`, or `--replace`.
 
 ## 3. Shoot sheet and prompter (before a shoot)
 

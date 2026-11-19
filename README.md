@@ -276,7 +276,9 @@ Everything runs as `python3 -m svt <command>`; `--help` on any command shows its
 `## [B] Title · 0:12-0:37` for a beat (its **Spoken** blockquote). A `**Cue:**` line
 picks the primary angle: "to camera" is `face`, "terminal" is `terminal`, "code" or a
 file name is `editor`, "browser" is `browser`, "screen" is `screen`. Role headings
-(`## CAMERA ·`, `## SCREEN ·`) work too. Inside
+(`## CAMERA ·`, `## SCREEN ·`) work too. In a role section the words go on a `**Spoken:**` line (or the plain lines under it) or in
+`>` lines; other bold labels (`**Shows:**`, `**Hold:**`) are direction, and `plan` stops on a
+section with no spoken words. Inside
 the blockquote, `[PLAY · ...]` leaves room for a demo and `[CUE · ...]` drops a marker.
 
 ## Driving it from Claude Code
