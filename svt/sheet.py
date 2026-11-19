@@ -3,6 +3,8 @@
 Built from the shot list, the "Recording for vertical" list in docs/RULES.md (read from
 there, so the rule lives in one place), and an optional <project>/sheet-notes.md with
 the notes that only apply to this video. Uses the print-ready HTML template in svt/templates/page.html verbatim.
+Laid out as a checklist with context: a table of contents, the shot list open first with a
+tickable box per file, and every other section folded into a <details> (opened for print).
 """
 import datetime
 import html
@@ -20,7 +22,57 @@ EXTRA_CSS = """
   .sheet .lines { color: var(--muted); font-size: 0.9rem; }
   .sheet .shots { margin: 0; padding-left: 1.1rem; }
   .sheet td.len { white-space: nowrap; }
-  .pass { page-break-before: always; }
+  .sheet td.box input { width: 1.1rem; height: 1.1rem; cursor: pointer; }
+  .sheet tr.done td:not(.box) { opacity: 0.45; }
+  .toc { margin: 0.6rem 0 1.2rem; padding-left: 1.2rem; }
+  .toc li { margin: 0.15rem 0; }
+  .toc .count { color: var(--muted); font-size: 0.9rem; }
+  .sheet-tools { display: flex; gap: 0.5rem; margin: 0 0 1rem; }
+  .sheet-tools button { font: inherit; font-size: 0.85rem; padding: 0.2rem 0.6rem; border: 1px solid var(--rule);
+    background: transparent; color: inherit; border-radius: 4px; cursor: pointer; }
+  details.part { border-top: 1px solid var(--rule); padding: 0.4rem 0; }
+  details.part > summary { cursor: pointer; font-family: var(--sans, system-ui, sans-serif); font-weight: 600;
+    font-size: 1.15rem; padding: 0.3rem 0; }
+  details.part > summary .count { font-weight: 400; color: var(--muted); font-size: 0.9rem; }
+  details.part.pass > summary { font-size: 1.3rem; }
+  @media print {
+    .sheet-tools, .toc { display: none; }
+    details.part.pass { page-break-before: always; }
+  }
+"""
+SCRIPT = """
+<script>
+(function () {
+  var root = document.getElementById('sheet');
+  var key = 'svt-sheet:' + (root ? root.dataset.video : location.pathname);
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { saved = {}; }
+  document.querySelectorAll('.sheet input[type=checkbox]').forEach(function (box) {
+    box.checked = !!saved[box.id];
+    box.closest('tr').classList.toggle('done', box.checked);
+    box.addEventListener('change', function () {
+      saved[box.id] = box.checked;
+      box.closest('tr').classList.toggle('done', box.checked);
+      try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) {}
+    });
+  });
+  function setAll(open) { document.querySelectorAll('details.part').forEach(function (d) { d.open = open; }); }
+  var expand = document.getElementById('expand-all'), collapse = document.getElementById('collapse-all');
+  if (expand) expand.addEventListener('click', function () { setAll(true); });
+  if (collapse) collapse.addEventListener('click', function () { setAll(false); });
+  document.querySelectorAll('.toc a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var target = document.querySelector(a.getAttribute('href'));
+      if (target && target.tagName === 'DETAILS') target.open = true;
+    });
+  });
+  var opened = [];
+  window.addEventListener('beforeprint', function () {
+    document.querySelectorAll('details.part:not([open])').forEach(function (d) { d.open = true; opened.push(d); });
+  });
+  window.addEventListener('afterprint', function () { opened.forEach(function (d) { d.open = false; }); opened = []; });
+})();
+</script>
 """
 
 
@@ -110,7 +162,36 @@ def _shots(texts):
   return f'<ul class="shots">{"".join(items)}</ul>'
 
 
+def _slug(text):
+  return re.sub(r'[^a-z0-9]+', '-', text.lower()).strip('-') or 'section'
+
+
+def _note_sections(source):
+  """Split sheet-notes.md at its headings: [(title, body markdown)]."""
+  sections, title, body = [], 'Notes', []
+  for line in source.splitlines():
+    heading = re.match(r'^#{1,4}\s+(.*)', line)
+    if heading:
+      if any(l.strip() for l in body):
+        sections.append((title, '\n'.join(body)))
+      title, body = heading.group(1).strip(), []
+    else:
+      body.append(line)
+  if any(l.strip() for l in body):
+    sections.append((title, '\n'.join(body)))
+  return sections
+
+
+def _part(anchor, title, body, open_=False, count='', extra_class=''):
+  """One collapsible section of the sheet."""
+  cls = f'part {extra_class}'.strip()
+  note = f' <span class="count">{_inline(count)}</span>' if count else ''
+  return (f'<details class="{cls}" id="{anchor}"{" open" if open_ else ""}>'
+          f'<summary>{_inline(title)}{note}</summary>\n{body}\n</details>')
+
+
 def build(data, notes_path=None):
+  """The sheet as a checklist with context: the shot list open first, everything else folded."""
   video = data['video']
   angles = data['angles']
   voice = next((a for a, v in angles.items() if v.get('audio')), None)
@@ -120,38 +201,17 @@ def build(data, notes_path=None):
   short = sum(b['est'] for b in data['beat'] if b.get('short_only'))
   # the file-name example: the first pass that has a section (a face-only script has no screen pass)
   example = next((shotlist.stem(data, b, a) for a in order for b in data['beat'] if a in b['angles']), 'video_B01_face')
-  short_note =f' ({_seconds(short)} of it short-only)' if short else ''
-  parts = [
-    f'<h1>Shoot sheet: {_inline(video["title"])}</h1>',
-    f'<p class="meta" style="margin-top:0">Video <code>{video["id"]}</code> · {len(data["beat"])} sections · '
-    f'about {_seconds(total)} of narration{short_note} · generated {datetime.date.today().isoformat()} from '
-    f'<code>{_inline(pathlib.Path(video["script"]).name)}</code></p>',
-    '<h2>How this shoot works</h2>',
-    '<ol>',
-    f'<li><strong>One pass per angle</strong>, in the order below: '
-    + ', then '.join(_inline(angles[a]['name'].lower()) for a in order)
-    + '. Screen passes come first, so the narration can describe what was actually captured.</li>',
-    '<li><strong>Mic on in every pass.</strong> Only the face cam audio is used in the cut. The other passes '
-    'use their audio to line up with the narration, so read along or describe what you are doing.</li>',
-    '<li><strong>File names:</strong> <code>&lt;video&gt;_&lt;section&gt;_&lt;angle&gt;</code>, for example '
-    f'<code>{example}.mov</code>. Anything after that is ignored, so '
-    '<code>take 3</code> is fine. Or record each pass as one long file and let <code>svt ingest</code> find the '
-    'sections by matching the transcript to the script.</li>',
-    '<li><strong>Retakes are free.</strong> Restart the sentence, not the section. Flubs get cut out.</li>',
-    '</ol>',
-  ]
-  if notes_path and pathlib.Path(notes_path).is_file():
-    parts += ['<h2>Notes for this video</h2>', markdown(pathlib.Path(notes_path).read_text())]
-  parts += ['<h2>Recording for vertical</h2>', recording_rules()]
+  short_note = f' ({_seconds(short)} of it short-only)' if short else ''
+  toc, sections = [], []
 
+  # 1. the shot list: one open section per pass, in shooting order
   for number, angle in enumerate(order, start=1):
     beats = [b for b in data['beat'] if angle in b['angles']]
     if not beats:
       continue
     name = angles[angle]['name']
-    parts += [f'<div class="pass"><h2>Pass {number}: {_inline(name)}</h2>',
-              f'<p>{_inline(angles[angle].get("source", ""))}. {len(beats)} section(s).</p>',
-              '<table class="sheet"><tr><th></th><th>Section</th><th>What to record</th><th>File name</th><th>Length</th></tr>']
+    rows = [f'<p class="meta">{_inline(angles[angle].get("source", ""))}</p>',
+            '<table class="sheet"><tr><th></th><th>Section</th><th>What to record</th><th>File name</th><th>Length</th></tr>']
     for beat in beats:
       stem = shotlist.stem(data, beat, angle)
       if angle == voice:
@@ -170,17 +230,66 @@ def build(data, notes_path=None):
         head = _shots(shots) if shots else _inline(cue)
         what = f'{head}<div class="lines">Narration it sits under: "{_inline(_words(beat, 10))} ..."{extra}</div>'
         length = f'at least {_seconds(beat["est"] + 10)}'
-      parts.append(f'<tr><td class="box">☐</td><td><strong>{beat["id"]}</strong> {_inline(beat["title"])}'
-                   f'{"<br><em>Short only</em>" if beat.get("short_only") else ""}</td>'
-                   f'<td>{what}</td><td class="stem"><code>{stem}</code></td><td class="len">{length}</td></tr>')
-    parts.append('</table></div>')
+      box = f'{stem}'
+      rows.append(f'<tr><td class="box"><input type="checkbox" id="{box}" aria-label="{box} recorded"></td>'
+                  f'<td><strong>{beat["id"]}</strong> {_inline(beat["title"])}'
+                  f'{"<br><em>Short only</em>" if beat.get("short_only") else ""}</td>'
+                  f'<td>{what}</td><td class="stem"><code>{stem}</code></td><td class="len">{length}</td></tr>')
+    rows.append('</table>')
+    anchor = f'pass-{number}'
+    count = f'{len(beats)} section(s)'
+    title = f'Pass {number}: {name}'
+    toc.append((anchor, title, count))
+    sections.append(_part(anchor, title, '\n'.join(rows), open_=True, count=count, extra_class='pass'))
 
-  parts += ['<h2>After the shoot</h2>',
-            f'<p>Put the recordings in one folder and run, from <code>{_inline(str(ROOT).replace(str(pathlib.Path.home()), "~"))}</code>:</p>',
-            f'<pre><code>python3 -m svt ingest {_inline(str(data["_path"]).replace(str(pathlib.Path.home()), "~"))} \\\n'
-            '  --clips &lt;folder&gt;</code></pre>',
-            '<p>Then ask Claude to review the takes, assemble, and cut the shorts.</p>']
-  return '\n'.join(parts)
+  # 2. this video's notes: one section per heading, open only when it holds a must
+  if notes_path and pathlib.Path(notes_path).is_file():
+    for title, body in _note_sections(pathlib.Path(notes_path).read_text()):
+      anchor = f'note-{_slug(title)}'
+      must = '**must**' in body.lower()
+      toc.append((anchor, title, 'has musts' if must else ''))
+      sections.append(_part(anchor, title, markdown(body), open_=must, count='has musts' if must else ''))
+
+  # 3. the standing context, folded
+  how = '\n'.join([
+    '<ol>',
+    f'<li><strong>One pass per angle</strong>, in the order above: '
+    + ', then '.join(_inline(angles[a]['name'].lower()) for a in order)
+    + '. Screen passes come first, so the narration can describe what was actually captured.</li>',
+    '<li><strong>Mic on in every pass.</strong> Only the face cam audio is used in the cut. The other passes '
+    'use their audio to line up with the narration, so read along or describe what you are doing.</li>',
+    '<li><strong>File names:</strong> <code>&lt;video&gt;_&lt;section&gt;_&lt;angle&gt;</code>, for example '
+    f'<code>{example}.mov</code>. Anything after that is ignored, so '
+    '<code>take 3</code> is fine. Or record each pass as one long file and let <code>svt ingest</code> find the '
+    'sections by matching the transcript to the script.</li>',
+    '<li><strong>Retakes are free.</strong> Restart the sentence, not the section. Flubs get cut out.</li>',
+    '</ol>'])
+  after = '\n'.join([
+    f'<p>Put the recordings in one folder and run, from <code>{_inline(str(ROOT).replace(str(pathlib.Path.home()), "~"))}</code>:</p>',
+    f'<pre><code>python3 -m svt ingest {_inline(str(data["_path"]).replace(str(pathlib.Path.home()), "~"))} \\\n'
+    '  --clips &lt;folder&gt;</code></pre>',
+    '<p>Then ask Claude to review the takes, assemble, and cut the shorts.</p>'])
+  for anchor, title, body in (('how', 'How this shoot works', how),
+                              ('vertical', 'Recording for vertical', recording_rules()),
+                              ('after', 'After the shoot', after)):
+    toc.append((anchor, title, ''))
+    sections.append(_part(anchor, title, body))
+
+  links = ''.join(f'<li><a href="#{a}">{_inline(t)}</a>{f" <span class=count>{_inline(c)}</span>" if c else ""}</li>'
+                  for a, t, c in toc)
+  return '\n'.join([
+    f'<div id="sheet" data-video="{html.escape(video["id"])}">',
+    f'<h1>Shoot sheet: {_inline(video["title"])}</h1>',
+    f'<p class="meta" style="margin-top:0">Video <code>{video["id"]}</code> · {len(data["beat"])} sections · '
+    f'about {_seconds(total)} of narration{short_note} · generated {datetime.date.today().isoformat()} from '
+    f'<code>{_inline(pathlib.Path(video["script"]).name)}</code></p>',
+    f'<ol class="toc">{links}</ol>',
+    '<div class="sheet-tools"><button type="button" id="expand-all">Expand all</button>'
+    '<button type="button" id="collapse-all">Collapse all</button></div>',
+    *sections,
+    '</div>',
+    SCRIPT,
+  ])
 
 
 def write(data, out_path, notes_path=None):
