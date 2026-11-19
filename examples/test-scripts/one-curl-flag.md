@@ -44,5 +44,5 @@ Graphics this script calls for, in order:
 
 **Prompter:**
 
-> that's it, just one flag. follow for more small ones like this.
+> that's it, one flag. try it on the slowest endpoint you have.
 > [CUE · follow nudge]
