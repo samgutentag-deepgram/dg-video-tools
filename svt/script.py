@@ -190,6 +190,10 @@ def parse(text):
         skipping = True
       if skipping:
         continue
+      inline = INLINE.match(content)
+      if inline:   # [PLAY · ...] in a role section: a gap in the scratch read, not spoken text
+        current['parts'].append({'type': inline['what'].lower(), 'text': inline['body'].strip()})
+        continue
       _say(current, content)
       continue
     if line.strip() == '---':
