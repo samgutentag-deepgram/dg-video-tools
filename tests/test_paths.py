@@ -9,10 +9,12 @@ SCRIPT = """\
 # A tiny video
 
 ## [P] Hello
-Say hello.
+**Prompter:**
+> Say hello.
 
 ## [B] The point
-Make the point.
+**Spoken:**
+> Make the point.
 """
 
 

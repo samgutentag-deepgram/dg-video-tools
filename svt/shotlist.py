@@ -44,7 +44,14 @@ def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, ang
   title = script.parse_title(text)
   beats = script.parse(text)
   if not beats:
-    raise SystemExit(f'No ## [P] or ## [B] sections found in {script_path}')
+    raise SystemExit(f'No ## [P], ## [B], ## CAMERA · or ## SCREEN · sections found in {script_path}')
+  silent = [b for b in beats if not b['words'] and not b['short_only']]
+  if silent:
+    where = '\n'.join(f'  script line {b["line"]}: {b["id"]} {b["title"]}' for b in silent)
+    raise SystemExit(
+      f'{len(silent)} section(s) have no spoken words:\n{where}\n'
+      'Put the words on a `**Spoken:**` line (or plain lines under it), or in `>` blockquote '
+      'lines. A section that is only ever cut into shorts takes `short-only: yes` in its cue section.')
   slug = _slug(title)
   root = paths.find_root(script_path.parent)
   project = paths.Project(root) if root else None
