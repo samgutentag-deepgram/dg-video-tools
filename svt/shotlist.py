@@ -39,7 +39,10 @@ def _slug(text):
 
 
 def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, angles=None):
-  script_path = pathlib.Path(script_path).resolve()
+  given = pathlib.Path(script_path).expanduser().resolve()
+  # a project folder means its script, which project.toml may keep outside the folder
+  root = given if given.is_dir() else paths.find_root(given.parent)
+  script_path = paths.Project(given).script if given.is_dir() else given
   text = script_path.read_text()
   title = script.parse_title(text)
   beats = script.parse(text)
@@ -53,7 +56,6 @@ def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, ang
       'Put the words on a `**Spoken:**` line (or plain lines under it), or in `>` blockquote '
       'lines. A section that is only ever cut into shorts takes `short-only: yes` in its cue section.')
   slug = _slug(title)
-  root = paths.find_root(script_path.parent)
   project = paths.Project(root) if root else None
   folder = script_path.parent.name
   video_id = video_id or (project.name if project else

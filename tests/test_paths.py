@@ -60,6 +60,24 @@ class LayoutTest(unittest.TestCase):
         project(tmp, new=True).nonsense
 
 
+class MovedScriptTest(unittest.TestCase):
+  def test_files_table_moves_the_script_out_of_the_project(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      root, repo = pathlib.Path(tmp) / '2026-11-moved', pathlib.Path(tmp) / 'repo'
+      root.mkdir()
+      repo.mkdir()
+      (root / 'source').mkdir()
+      (repo / 'script.md').write_text(SCRIPT)
+      (root / 'project.toml').write_text(f'[project]\nid = "moved"\n\n[files]\nscript = "{repo / "script.md"}"\n')
+      p = paths.Project(root)
+      self.assertEqual(p.script.resolve(), (repo / 'script.md').resolve())
+      self.assertEqual(p.shotlist, p.root / 'source' / '02-shotlist.toml')
+      text = shotlist.plan(root)
+      self.assertIn('id = "2026-11-moved"', text)
+      self.assertIn('out = "build/placeholders"', text)
+      self.assertIn(f'script = "{p.script}"', text)
+
+
 class ShotListTest(unittest.TestCase):
   def test_plan_and_load_in_the_new_layout(self):
     with tempfile.TemporaryDirectory() as tmp:

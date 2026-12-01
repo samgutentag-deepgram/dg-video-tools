@@ -15,8 +15,15 @@ on a project that `svt migrate` has not moved yet.
 
 Paths written into project files (shot list, takes, music record) are relative to the project
 folder, so a project still works after it moves to the archive drive or another Mac.
+
+A project can keep a source file somewhere else, like a script whose home is a content repo, with
+a [files] table in project.toml:
+
+  [files]
+  script = "~/LABS/_process/demo-blogs/posts/2026-11-24-names-wrong/2-video/script.md"
 """
 import pathlib
+import tomllib
 
 NEW = {
   'brain_dump': 'source/00-brain-dump.md',
@@ -75,11 +82,14 @@ class Project:
   def __init__(self, root):
     self.root = pathlib.Path(root).expanduser().resolve()
     self.new = (self.root / 'source').is_dir()
+    self.moved = _moved(self.root)
 
   def __getattr__(self, key):
     table = NEW if self.new else OLD
-    if key not in table:
+    if key.startswith('_') or key not in table:
       raise AttributeError(f'no project path named {key}')
+    if key in self.moved:
+      return self.resolve(self.moved[key])
     return self.root / table[key]
 
   @property
@@ -102,6 +112,16 @@ class Project:
       return path.resolve().relative_to(self.root).as_posix()
     except ValueError:
       return str(path)
+
+
+def _moved(root):
+  """project.toml's [files] table: source files kept outside the project folder."""
+  try:
+    with open(root / 'project.toml', 'rb') as f:
+      files = tomllib.load(f).get('files', {})
+  except (OSError, tomllib.TOMLDecodeError):
+    return {}
+  return {k: v for k, v in files.items() if k in NEW and isinstance(v, str) and v}
 
 
 def find_root(start):

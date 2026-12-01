@@ -83,9 +83,9 @@ def cmd_plan(args):
   text = shotlist.plan(args.script, video_id=args.id, out_dir=args.out,
                        opener=args.opener, closer=args.closer,
                        angles=args.angles.split(',') if args.angles else None)
-  script_path = pathlib.Path(args.script).resolve()
-  root = paths.find_root(script_path.parent)
-  default = paths.Project(root).shotlist if root else script_path.with_name('shotlist.toml')
+  given = pathlib.Path(args.script).expanduser().resolve()
+  root = given if given.is_dir() else paths.find_root(given.parent)
+  default = paths.Project(root).shotlist if root else given.with_name('shotlist.toml')
   target = pathlib.Path(args.output or default)
   if target.exists() and not args.force:
     raise SystemExit(f'{target} exists. Edit it, or pass --force to overwrite.')
@@ -826,7 +826,7 @@ def main(argv=None):
   p.add_argument('--root', help='projects folder, default: the projects folder from svt init (or $SVT_PROJECTS)')
   p.set_defaults(func=cmd_new)
 
-  p = sub.add_parser('plan', help='draft a shot list from a script.md')
+  p = sub.add_parser('plan', help='draft a shot list from a script.md, or a project folder (uses its script)')
   p.add_argument('script')
   p.add_argument('-o', '--output')
   p.add_argument('--id', help='video id, default: the project folder name (else the NN prefix of the script folder)')
