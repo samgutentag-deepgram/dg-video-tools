@@ -33,7 +33,9 @@ they named, recent folders in `~/Downloads`, `~/Movies`, `~/Desktop`).
 
 Where the script comes from:
 
-- **They have a script:** copy it to `source/01-script.md` in a new project.
+- **They have a script:** copy it to `source/01-script.md` in a new project. If the script already lives in
+  a content repo, leave it there and point the project at it instead, in `project.toml`:
+  `[files]` then `script = "<path to script.md>"`. Run `svt plan <project folder>` so plan finds it.
 - **They have a code file or a repo to show:** `svt new <id> --repo <repo>`, then draft
   `source/01-script.md` around the code with them. Read the code first; the script shows what
   the code does, in their words, not yours.
