@@ -566,6 +566,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `width` | 0 | Width of the whole piece, px; 0 = the default pair across the middle. Under 900 the cards stack, before above after, so the piece fits a side band beside a face (svt uses 440) |
 | `x` | -1 | Left edge, px; -1 = centered (the side bands start at 96 and 1384) |
 | `y` | -1 | Top edge, px; -1 = centered vertically |
+| `bottom` | 0 | With y -1: bottom edge, px, so the piece sits above the player controls (svt uses 960); 0 = centered |
 | `texture` |  | Voice Texture backdrop: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty to sit over footage |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off; only with a texture backdrop) |
 
@@ -608,6 +609,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `seconds` | 3 | On screen, seconds |
 | `texture` | b-teal | Voice Texture: a to d with pink, teal, amber, green or rose (b-teal), or an old felt name; empty for transparent |
 | `wobble` | 0.35 | How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong |
+| `fade_in` | 0 | Seconds the whole card fades in over what is under it, 0 for a cut. svt sets it when the card follows a transition |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 
 **`extra/follow-nudge`** (16:9 `index.html`). Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a pill in the official name-pill glass (or the darker card glass) lifts in at the bottom right with a Voice Texture avatar, the handle in Work Sans and a bell that swings once.
@@ -632,6 +634,30 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `right` | 192 | Gap from the right edge, px |
 | `bottom` | 140 | Gap from the bottom edge, px |
 | `seconds` | 5 | On screen, seconds |
+
+**`extra/handoff-chip`** (16:9 `index.html`). Hand-off, 16:9: a source card on the left, one to three system cards on the right, and a glass chip that travels from the source to each system in turn. Transparent over footage, or on a Voice Texture.
+
+Text slots (the default text is the slot name, so a render with no text shows which is which):
+
+| Slot | Shows by default | How much fits |
+|---|---|---|
+| `source_label` | Voice agent | a short line |
+| `source_value` | Takes the order | a short line |
+| `chip` | transcript | a short line |
+| `targets` | Order system\|Kitchen screen | a short line |
+| `notes` | wants digits\|wants shorthand | a short line |
+
+| Variable | Default | What it does |
+|---|---|---|
+| `source_label` | Voice agent | Left card kicker |
+| `source_value` | Takes the order | Left card headline (\n for a line break) |
+| `chip` | transcript | Text on the chip that travels, short |
+| `targets` | Order system\|Kitchen screen | Right cards, split with \| |
+| `notes` | wants digits\|wants shorthand | One mono note per right card, split with \|, empty to hide |
+| `accent` | fuchsia | Chip and kicker dot color |
+| `seconds` | 6 | On screen, seconds |
+| `texture` |  | Voice Texture backdrop (d-pink etc.); empty to sit over footage |
+| `grain` | 0.35 | Grain strength 0 to 1 (only with a texture backdrop) |
 
 **`extra/kinetic-number`** (16:9 `index.html`). Kinetic number on a Voice Texture, full frame 16:9: a huge Work Sans number lifts out of its mask and counts up to the value as one line, then a rule draws and the label follows.
 
@@ -709,7 +735,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `center_y` | 900 | 9:16 only: frame center, px |
 | `seconds` | 8 | On screen, seconds (blur in and out included) |
 
-**`extra/thumbnail`** (1280x720 `index.html`). YouTube thumbnail still (1280x720): a Voice Texture and grain, a white Work Sans headline with the key phrase in the accent color, an optional cutout photo (svt always leaves it empty) in front of an official prop or a card-glass pane, logo in the corner.
+**`extra/thumbnail`** (1280x720 `index.html`). YouTube thumbnail still (1280x720): a Voice Texture and grain, a white Work Sans headline with the key phrase in the accent color, a cutout photo in front of an official prop or a card-glass pane, logo in the corner.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 

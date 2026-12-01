@@ -450,6 +450,20 @@ what the builder offers; any value the template accepts works in a block.
 | `bottom` | 140 | number, 0 to 1080 in the builder | Gap from the bottom edge, px |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
 
+**`type: handoff-chip`** (16:9).
+
+| Field | Default | Takes | What it does |
+|---|---|---|---|
+| `source_label` | Voice agent | words on screen | Left card kicker |
+| `source_value` | Takes the order | words on screen | Left card headline (\n for a line break) |
+| `chip` | transcript | words on screen | Text on the chip that travels, short |
+| `targets` | Order system\|Kitchen screen | words on screen | Right cards, split with \| |
+| `notes` | wants digits\|wants shorthand | words on screen | One mono note per right card, split with \|, empty to hide |
+| `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Chip and kicker dot color |
+| `seconds` | 6 | number, 0 to 30 in the builder | On screen, seconds |
+| `texture` | (empty) | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture backdrop (d-pink etc.); empty to sit over footage |
+| `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (only with a texture backdrop) |
+
 **`type: kinetic-number`** (16:9).
 
 | Field | Default | Takes | What it does |
