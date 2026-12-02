@@ -1034,4 +1034,8 @@ def main(argv=None):
   if touched and args.command not in ('status', 'transcript'):
     root = paths.find_root(pathlib.Path(touched).expanduser().resolve().parent)
     if root:
-      _reindex(root.parent, quiet=True)
+      # a project kept in a content repo is linked from the projects folder; index that folder, not the repo
+      from . import projects
+      home = projects.root_dir()
+      linked = (home / paths.Project(root).name).resolve() == root
+      _reindex(home if linked else root.parent, quiet=True)
