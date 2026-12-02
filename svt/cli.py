@@ -89,6 +89,8 @@ def cmd_plan(args):
   target = pathlib.Path(args.output or default)
   if target.exists() and not args.force:
     raise SystemExit(f'{target} exists. Edit it, or pass --force to overwrite.')
+  if target.exists():
+    text = shotlist.keep_video(text, target.read_text())
   target.write_text(text)
   print(f'wrote {target}')
 

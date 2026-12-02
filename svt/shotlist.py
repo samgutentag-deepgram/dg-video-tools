@@ -133,6 +133,66 @@ def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, ang
   return '\n'.join(lines)
 
 
+# [video] keys that `svt plan` always derives from the script and its options
+DERIVED_VIDEO_KEYS = ('id', 'slug', 'title', 'script', 'out')
+
+
+def keep_video(new_text, old_text):
+  """Carry hand-set [video] keys (voice, keyterms, anything added after `svt plan`) from an
+  existing shot list into a freshly planned one, so `svt plan --force` does not drop them."""
+  try:
+    old = tomllib.loads(old_text).get('video', {})
+  except tomllib.TOMLDecodeError as error:
+    raise SystemExit(f'The shot list being replaced is not valid TOML ({error}). '
+                     'Fix it, or move it aside and plan again.')
+  kept = {key: value for key, value in old.items() if key not in DERIVED_VIDEO_KEYS}
+  odd = [key for key, value in kept.items() if not isinstance(value, (str, int, float, bool, list))]
+  if odd:
+    # a date or a [video.x] table has no one-line JSON form; better to stop than to drop it
+    raise SystemExit(f'[video] has {", ".join(odd)}, which `svt plan --force` cannot carry over. '
+                     'Move the shot list aside, plan again, and copy them back by hand.')
+  if not kept:
+    return new_text
+  raw = _video_lines(old_text)
+  lines = new_text.split('\n')
+  start = lines.index('[video]') + 1
+  end = next((i for i in range(start, len(lines)) if lines[i].startswith('[')), len(lines))
+  # a replaced key keeps its slot; a new one goes after the last derived key
+  for i in range(start, end):
+    key = _key(lines[i])
+    if key in kept:
+      lines[i] = _line(key, kept.pop(key), raw)
+  last = max(i for i in range(start, end) if _key(lines[i]) in DERIVED_VIDEO_KEYS)
+  lines[last + 1:last + 1] = [_line(key, value, raw) for key, value in kept.items()]
+  return '\n'.join(lines)
+
+
+def _key(line):
+  match = re.match(r'\s*([A-Za-z0-9_-]+)\s*=', line)
+  return match.group(1) if match else None
+
+
+def _video_lines(text):
+  """Single-line `key = value` lines of a [video] table, as written, to keep their comments."""
+  raw, inside = {}, False
+  for line in text.split('\n'):
+    if line.strip().startswith('['):
+      inside = line.strip() == '[video]'
+    elif inside and _key(line):
+      raw[_key(line)] = line
+  return raw
+
+
+def _line(key, value, raw):
+  line = raw.get(key)
+  try:
+    if line is not None and tomllib.loads(line).get(key) == value:
+      return line
+  except tomllib.TOMLDecodeError:
+    pass  # the value spans lines in the old file; write it on one
+  return f'{key} = {_q(value)}'
+
+
 def _beat_angles(primary, letters, shots=None):
   """What a section needs recorded: its primary angle, the narration angle (the face cam
   reads every section, on camera or as voice-over), the wide shot for face sections, and any
