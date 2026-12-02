@@ -20,7 +20,7 @@ SCRIPT = """\
 
 def project(root, new):
   root = pathlib.Path(root)
-  (root / 'project.toml').write_text('[project]\nid = "tiny"\n')
+  (root / 'project.toml').write_text('[project]\ntitle = "tiny"\n')
   if new:
     (root / 'source').mkdir()
   p = paths.Project(root)
@@ -68,7 +68,7 @@ class MovedScriptTest(unittest.TestCase):
       repo.mkdir()
       (root / 'source').mkdir()
       (repo / 'script.md').write_text(SCRIPT)
-      (root / 'project.toml').write_text(f'[project]\nid = "moved"\n\n[files]\nscript = "{repo / "script.md"}"\n')
+      (root / 'project.toml').write_text(f'[project]\ntitle = "moved"\n\n[files]\nscript = "{repo / "script.md"}"\n')
       p = paths.Project(root)
       self.assertEqual(p.script.resolve(), (repo / 'script.md').resolve())
       self.assertEqual(p.shotlist, p.root / 'source' / '02-shotlist.toml')
@@ -148,6 +148,31 @@ class BringInTest(unittest.TestCase):
       self.assertFalse((takes / 'take 1.mov').is_symlink())
       self.assertEqual((takes / 'take 1.mov').read_bytes(), b'video')
       self.assertFalse((elgato / 'rec.mov').exists())
+
+
+class RepoLayoutTest(unittest.TestCase):
+  def test_project_in_a_content_repo_takes_its_name_from_the_id(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      root = pathlib.Path(tmp) / 'posts' / '2026-11-30-turn-taking' / '2-video'
+      root.mkdir(parents=True)
+      (root / 'script.md').write_text(SCRIPT)
+      (root / 'project.toml').write_text('[project]\nid = "2026-11-30-turn-taking"\n\n[files]\n'
+                                         'script = "script.md"\nshotlist = "plan/02-shotlist.toml"\n'
+                                         'takes = "footage/takes"\n')
+      p = paths.Project(root)
+      self.assertTrue(p.new)
+      self.assertEqual(p.name, '2026-11-30-turn-taking')
+      self.assertEqual(p.drp, root.resolve() / '2026-11-30-turn-taking.drp')
+      self.assertEqual(p.shotlist, root.resolve() / 'plan' / '02-shotlist.toml')
+      self.assertEqual(p.takes, root.resolve() / 'footage' / 'takes')
+      self.assertEqual(p.export, root.resolve() / 'export')
+      self.assertIn('id = "2026-11-30-turn-taking"', shotlist.plan(root))
+
+  def test_without_an_id_the_folder_name_is_the_name(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      folder = pathlib.Path(tmp) / '2026-11-kit-sampler'
+      folder.mkdir()
+      self.assertEqual(project(folder, new=True).name, '2026-11-kit-sampler')
 
 
 if __name__ == '__main__':

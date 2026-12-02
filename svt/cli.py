@@ -575,7 +575,7 @@ def cmd_clean(args):
   from . import projects
   root = projects.root_dir(args.root)
   if args.every:
-    chosen = [paths.Project(p) for p in sorted(root.iterdir()) if (p / 'source').is_dir()]
+    chosen = [paths.Project(p) for p in sorted(root.iterdir()) if (p / 'project.toml').is_file() and paths.Project(p).new]
   elif args.ids:
     chosen = [projects.find(i, root) for i in args.ids]
   else:

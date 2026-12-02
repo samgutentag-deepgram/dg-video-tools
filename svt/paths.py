@@ -81,8 +81,10 @@ class Project:
 
   def __init__(self, root):
     self.root = pathlib.Path(root).expanduser().resolve()
-    self.new = (self.root / 'source').is_dir()
     self.moved = _moved(self.root)
+    # a [files] table means the new layout even without source/, since it can rename every folder
+    self.new = (self.root / 'source').is_dir() or bool(self.moved)
+    self._id = _project_id(self.root)
 
   def __getattr__(self, key):
     table = NEW if self.new else OLD
@@ -94,11 +96,12 @@ class Project:
 
   @property
   def name(self):
-    return self.root.name
+    # project.toml's id wins, so a project kept in a content repo (folder "2-video") keeps its own name
+    return self._id or self.root.name
 
   @property
   def drp(self):
-    return self.root / f'{self.root.name}.drp'
+    return self.root / f'{self.name}.drp'
 
   def resolve(self, value):
     """A path as written in a project file: relative ones are inside the project."""
@@ -122,6 +125,16 @@ def _moved(root):
   except (OSError, tomllib.TOMLDecodeError):
     return {}
   return {k: v for k, v in files.items() if k in NEW and isinstance(v, str) and v}
+
+
+def _project_id(root):
+  """project.toml's [project] id, or '' when it has none."""
+  try:
+    with open(root / 'project.toml', 'rb') as f:
+      value = tomllib.load(f).get('project', {}).get('id', '')
+  except (OSError, tomllib.TOMLDecodeError):
+    return ''
+  return value if isinstance(value, str) else ''
 
 
 def find_root(start):
