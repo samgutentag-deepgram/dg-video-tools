@@ -1,5 +1,5 @@
 /* link-card, measured from Mac's design review Figma (frame 07, the left card). The card, headline,
-   body and link row are .dg-card, .dg-title, .dg-body, .dg-link and .dg-icon-btn in kit.css. Figma
+   body and link row are .dg-card, .dg-title, .dg-body and .dg-link in kit.css. Figma
    trims each text box to cap height and baseline and lists 35 between the rows; on the frame the
    caps sit about 43 apart from the row above, so that is what is set here. */
 #card .w { white-space: nowrap; }

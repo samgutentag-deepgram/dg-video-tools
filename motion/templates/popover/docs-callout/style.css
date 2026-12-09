@@ -15,8 +15,6 @@
 #excerpt * { text-wrap: wrap; }
 .mark { color: #FFFFFF; }
 #url { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#copy { width: 38px; height: 38px; flex: none; display: flex; align-items: center; justify-content: center; color: #FFFFFF; }
-#copy .dg-icon { width: 30px; height: 30px; }
 .v #heading { font-size: 88px; }
 .v #excerpt { font-size: 46px; }
 .v #heading, .v #heading * { text-wrap: balance; }

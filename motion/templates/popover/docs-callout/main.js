@@ -1,6 +1,6 @@
 // docs-callout pop-over, from Mac's design review (frame 09): the review's glass card (.dg-card)
 // with the breadcrumb as a mono eyebrow in off-white, the heading as an 80 px headline, the excerpt
-// in Work Sans 40, then the URL in mono caps in the accent with a copy icon. No highlight bar: the
+// in Work Sans 40, then the URL in mono caps in the accent. No highlight bar: the
 // highlight phrase is set in white. The card fades in, the rows sweep in left to right. Shared by
 // index.html (16:9) and vertical.html (9:16).
 
@@ -33,7 +33,7 @@ function build(v) {
       <div id="crumb" class="dg-eyebrow"></div>
       <div id="heading" class="dg-title"></div>
       <div id="excerpt"></div>
-      <div id="foot" class="dg-link"><span id="url" data-c="accent"></span><span id="copy">${K.icon('copy')}</span></div>
+      <div id="foot" class="dg-link"><span id="url" data-c="accent"></span></div>
     </div>`)
   const card = K.$('#card')
   card.style.width = (K.vertical ? 895 : Number(v.width)) + 'px'

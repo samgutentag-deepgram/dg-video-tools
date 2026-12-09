@@ -1,6 +1,6 @@
 // link-card pop-over, from Mac's design review (frame 07, the left card): the review's glass card
 // (.dg-card) with an icon, the page title as an 80 px headline, a description in Work Sans 45, then
-// the link row: the URL in mono caps in the accent and a round arrow button. The card fades in, the
+// the link row: the URL in mono caps in the accent. The card fades in, the
 // rows sweep in left to right. Shared by index.html (16:9) and vertical.html (9:16).
 
 // Words as no-wrap spans, so a line only breaks at a space, never at a hyphen
@@ -41,7 +41,7 @@ function build(v) {
       ${icon ? `<div id="icon">${icon}</div>` : ''}
       <div id="title" class="dg-title"></div>
       <div id="desc" class="dg-body"></div>
-      <div id="row" class="dg-link"><span id="url" data-c="accent"></span><span class="dg-icon-btn">${K.icon('arrow-outward')}</span></div>
+      <div id="row" class="dg-link"><span id="url" data-c="accent"></span></div>
     </div>`)
   const card = K.$('#card')
   card.style.width = (K.vertical ? 895 : Number(v.width)) + 'px'

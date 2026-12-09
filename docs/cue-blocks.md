@@ -266,7 +266,7 @@ what the builder offers; any value the template accepts works in a block.
 | `heading` | Heading | words on screen | Heading |
 | `excerpt` | Excerpt with a highlight inside it | words on screen | One to three lines from the page |
 | `highlight` | highlight | text | Phrase in the excerpt to set in white (no marker bar in the design review), empty for none |
-| `url` | url | words on screen | Page URL, in mono caps with a copy icon; empty to hide |
+| `url` | url | words on screen | Page URL, in mono caps; empty to hide |
 | `width` | 650 | number, 0 to 1920 in the builder | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
 | `prop` | (empty) | an official prop name (Props tab), auto, or auto:<pool> | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |

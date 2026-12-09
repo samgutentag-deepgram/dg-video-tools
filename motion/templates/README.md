@@ -350,7 +350,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 
 ### Pop-overs
 
-**`popover/docs-callout`** (16:9 `index.html`, 9:16 `vertical.html`). Docs callout on the design review glass card: the breadcrumb as an off-white mono eyebrow, the heading as an 80 px headline, the excerpt, then the URL in mono caps with a copy icon, swept in left to right.
+**`popover/docs-callout`** (16:9 `index.html`, 9:16 `vertical.html`). Docs callout on the design review glass card: the breadcrumb as an off-white mono eyebrow, the heading as an 80 px headline, the excerpt, then the URL in mono caps, swept in left to right.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
@@ -373,13 +373,13 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `heading` | Heading | Heading |
 | `excerpt` | Excerpt with a highlight inside it | One to three lines from the page |
 | `highlight` | highlight | Phrase in the excerpt to set in white (no marker bar in the design review), empty for none |
-| `url` | url | Page URL, in mono caps with a copy icon; empty to hide |
+| `url` | url | Page URL, in mono caps; empty to hide |
 | `width` | 650 | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
 | `seconds` | 5 | On screen, seconds |
 | `prop` |  | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
 | `prop_seed` | 1 | Which prop auto picks: any whole number, the same number always gives the same prop |
 
-**`popover/link-card`** (16:9 `index.html`, 9:16 `vertical.html`). Link on the design review glass card: an icon, the page title as an 80 px headline, a description, then the URL in mono caps beside a round arrow button, swept in left to right.
+**`popover/link-card`** (16:9 `index.html`, 9:16 `vertical.html`). Link on the design review glass card: an icon, the page title as an 80 px headline, a description, then the URL in mono caps, swept in left to right.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 

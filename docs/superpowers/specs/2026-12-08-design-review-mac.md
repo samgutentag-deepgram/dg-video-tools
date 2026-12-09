@@ -19,8 +19,8 @@ weight by eye. Work Sans is a wider face, so a title runs about 15% longer than 
   On a "before" card the eyebrow and title are white at 70%.
 - **Card title** (`.dg-title`): 80 px Work Sans Medium, line height 1.0, -3% tracking. **Body** (`.dg-body`): Work Sans Regular 45,
   line height 1.1. Eyebrow to title gap 35 px.
-- **Link row** (`.dg-link`): Azeret Mono 20 caps, fuchsia, then a 44 px round icon button (white 5%) with
-  the arrow-outward icon; docs links use the copy icon instead of a button.
+- **Link row** (`.dg-link`): Azeret Mono 20 caps, fuchsia, the URL alone. Frames 07 and 09 put an arrow
+  button and a copy icon after it; both are dropped (2026-12-09) because nobody can click them in a video.
 - **Icons** (`K.icon(name)`): discord, arrow-outward, copy, play, link, from the Figma icon set, drawn in
   currentColor.
 - **Text reveal** (`K.sweep(tl, targets, at)`): a minimal left-to-right sweep with a fade, replacing lines
