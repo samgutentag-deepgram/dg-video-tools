@@ -2,23 +2,24 @@
 <html data-composition-variables='[
   {"id": "look", "type": "string", "label": "Material: glass, the official card glass (paper is retired and falls back to glass)", "default": "glass"},
   {"id": "accent", "type": "string", "label": "Accent color, used sparingly (brand name or hex)", "default": "fuchsia"},
-  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 920},
-  {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 210},
+  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 64},
+  {"id": "y", "type": "number", "label": "16:9 only: top edge, px, used when bottom is 0", "default": 487},
+  {"id": "bottom", "type": "number", "label": "16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead", "default": 1000},
   {"id": "center_y", "type": "number", "label": "9:16 only: card center, px (between headline and captions)", "default": 731},
   {"id": "top_y", "type": "number", "label": "9:16 only: card top edge, px; 0 centers the card on center_y instead", "default": 0},
-  {"id": "breadcrumb", "type": "string", "label": "Breadcrumb, parts split by /", "default": "Breadcrumb / Path"},
+  {"id": "breadcrumb", "type": "string", "label": "Breadcrumb, parts split by /, shown as the eyebrow in off-white", "default": "Breadcrumb / Path"},
   {"id": "heading", "type": "string", "label": "Heading", "default": "Heading"},
-  {"id": "excerpt", "type": "string", "label": "One or two lines from the page", "default": "Excerpt with a highlight inside it"},
-  {"id": "highlight", "type": "string", "label": "Phrase in the excerpt to mark, empty for none", "default": "highlight"},
-  {"id": "url", "type": "string", "label": "Page URL", "default": "url"},
-  {"id": "width", "type": "number", "label": "16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit", "default": 780},
+  {"id": "excerpt", "type": "string", "label": "One to three lines from the page", "default": "Excerpt with a highlight inside it"},
+  {"id": "highlight", "type": "string", "label": "Phrase in the excerpt to set in white (no marker bar in the design review), empty for none", "default": "highlight"},
+  {"id": "url", "type": "string", "label": "Page URL, in mono caps with a copy icon; empty to hide", "default": "url"},
+  {"id": "width", "type": "number", "label": "16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit", "default": 650},
   {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5},
-  {"id": "prop", "type": "string", "label": "Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none", "default": "auto"},
+  {"id": "prop", "type": "string", "label": "Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards)", "default": ""},
   {"id": "prop_seed", "type": "number", "label": "Which prop auto picks: any whole number, the same number always gives the same prop", "default": 1}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Docs callout on the official card glass: breadcrumb in mono, the heading rises in Work Sans, the excerpt follows with a soft accent marker on the key phrase, the URL at the foot.">
+<meta name="description" content="Docs callout on the design review glass card: the breadcrumb as an off-white mono eyebrow, the heading as an 80 px headline, the excerpt, then the URL in mono caps with a copy icon, swept in left to right.">
 <meta name="still" content="2.4">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">

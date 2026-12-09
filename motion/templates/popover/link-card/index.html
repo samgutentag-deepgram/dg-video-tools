@@ -2,21 +2,23 @@
 <html data-composition-variables='[
   {"id": "look", "type": "string", "label": "Material: glass, the official card glass (paper is retired and falls back to glass)", "default": "glass"},
   {"id": "accent", "type": "string", "label": "Accent color, used sparingly (brand name or hex)", "default": "fuchsia"},
-  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 920},
-  {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 250},
+  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 82},
+  {"id": "y", "type": "number", "label": "16:9 only: top edge, px, used when bottom is 0", "default": 579},
+  {"id": "bottom", "type": "number", "label": "16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead", "default": 1000},
   {"id": "center_y", "type": "number", "label": "9:16 only: card center, px (between headline and captions)", "default": 731},
   {"id": "url", "type": "string", "label": "URL", "default": "url"},
-  {"id": "site", "type": "string", "label": "Site name above the title, empty to hide", "default": "Site"},
+  {"id": "site", "type": "string", "label": "Site name: not shown on the design review card, kept so older cues still render", "default": "Site"},
+  {"id": "icon", "type": "string", "label": "Icon above the title: discord, link, play, copy or arrow-outward, none for no icon; empty picks from the URL (discord for a Discord link, else link: the set has no GitHub mark)", "default": ""},
   {"id": "title", "type": "string", "label": "Page title", "default": "Title"},
-  {"id": "description", "type": "string", "label": "One line about it, empty to hide", "default": "Description"},
-  {"id": "width", "type": "number", "label": "16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit", "default": 760},
+  {"id": "description", "type": "string", "label": "A line or two about it, empty to hide", "default": "Description"},
+  {"id": "width", "type": "number", "label": "16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit", "default": 605},
   {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5},
-  {"id": "prop", "type": "string", "label": "Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none", "default": "auto"},
+  {"id": "prop", "type": "string", "label": "Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards)", "default": ""},
   {"id": "prop_seed", "type": "number", "label": "Which prop auto picks: any whole number, the same number always gives the same prop", "default": 1}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Link on glass (the Figma card glass over a smoked layer): site kicker in mono, the page title rises in Work Sans, the URL settles in below with an arrow that nudges.">
+<meta name="description" content="Link on the design review glass card: an icon, the page title as an 80 px headline, a description, then the URL in mono caps beside a round arrow button, swept in left to right.">
 <meta name="still" content="2.4">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">

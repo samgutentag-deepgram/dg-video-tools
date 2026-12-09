@@ -55,12 +55,13 @@ type: title-card
 > hi, I'm Sam.
 ```cue lower-third
 # was: [CUE · lower third: name]
-type: speak-band
+type: glass-card
 ```
 > I make developer videos at Deepgram, and this one exists to test my own graphics kit.
 ```cue lower-third
 # was: [CUE · lower third: topic, "Every graphic, one video"]
-type: speak-band
+type: glass-card
+kind: tag
 name: Every graphic, one video
 title: This video
 company: ""
@@ -82,7 +83,8 @@ title: Commands
 > part one is commands. when I want you to type something, it shows up low on the screen
 ```cue lower-third
 # was: [CUE · lower third: terminal tag, "pip install deepgram-sdk"]
-type: speak-band
+type: glass-card
+kind: tag
 name: pip install deepgram-sdk
 title: Run this
 company: ""
@@ -225,7 +227,6 @@ type: stat-count
 value: 20
 suffix: ""
 label: templates in this video
-source: ""
 ```
 > a big number takes over the whole screen.
 ```cue extra
@@ -266,7 +267,8 @@ title: Odds and ends
 > part five is the odds and ends. a link I want you to type goes low on the screen, like my GitHub.
 ```cue lower-third
 # was: [CUE · lower third: link, "github.com/samgutentag"]
-type: speak-band
+type: glass-card
+kind: link
 name: github.com/samgutentag
 title: Link below
 company: ""
@@ -315,7 +317,6 @@ after_note: ""
 type: thumbnail
 headline: Every graphic, one video
 hero: graphic
-tag: ""
 seconds: 3.5
 ```
 > and this is the intro Deepgram made for a launch event.

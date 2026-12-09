@@ -1,13 +1,15 @@
 <!doctype html>
 <html data-composition-variables='[
   {"id": "title", "type": "string", "label": "Title, centered, up to 3 lines: wraps on its own, or break with \\n. Best under 30 characters", "default": "Title"},
-  {"id": "kicker", "type": "string", "label": "Small mono line above the title, like Episode 03; empty to hide", "default": "Kicker"},
-  {"id": "accent", "type": "string", "label": "Kicker dot color (brand name or hex)", "default": "off_white"},
+  {"id": "kicker", "type": "string", "label": "Small mono line above the title, like Episode 03; empty to hide (the design review shows none)", "default": ""},
+  {"id": "accent", "type": "string", "label": "Kicker color (brand name or hex)", "default": "off_white"},
+  {"id": "wordmark", "type": "number", "label": "1 = the small Deepgram wordmark above the title, 0 = title only", "default": 1},
+  {"id": "columns", "type": "number", "label": "1 = the two paper columns at the left and right edges (multiply), 0 = the texture alone", "default": 1},
   {"id": "title_seconds", "type": "number", "label": "How long the title holds before the logo, seconds", "default": 2.6},
   {"id": "logo", "type": "number", "label": "1 = end on the official logo animation, 0 = title only", "default": 1},
   {"id": "logo_seconds", "type": "number", "label": "How much of the logo animation to play, seconds (it builds in 1.2 s, then holds)", "default": 3},
   {"id": "logo_sting", "type": "number", "label": "1 = the logo animation sound under the logo, 0 = silent (default: our generated bumpers are picture only)", "default": 0},
-  {"id": "texture", "type": "string", "label": "Voice Texture: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty for transparent", "default": "d-pink"},
+  {"id": "texture", "type": "string", "label": "Voice Texture: a to d with pink, teal, amber, green or rose (c-pink, the fuchsia the design review leads with), or an old felt name; empty for transparent", "default": "c-pink"},
   {"id": "grain", "type": "number", "label": "Grain strength 0 to 1 (0 = off)", "default": 0.35},
   {"id": "wobble", "type": "number", "label": "How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong", "default": 0.35},
   {"id": "music", "type": "string", "label": "Music file, empty for none (default: picture only, no audio track; svt or a person can set one)", "default": ""},
@@ -16,27 +18,34 @@
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="The default intro. Episode title on a Voice Texture, centered white type with no panel, then Mac's logo animation alone in the center. Picture only by default (no music, no sting). The official look: type straight on the texture, the wordmark as the last beat.">
+<meta name="description" content="The default intro, as Mac's design review draws it: the fuchsia Voice Texture with two paper columns bleeding off the left and right edges, the small Deepgram wordmark over a 190 px centered title that sweeps in left to right, then Mac's logo animation large in the center on the same background. Picture only by default (no music, no sting).">
 <meta name="still" content="1.6">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
   #root { width: 1920px; height: 1080px; }
-  #block { left: 160px; right: 160px; top: 0; bottom: 0; display: flex; flex-direction: column;
-           align-items: center; justify-content: center; text-align: center; }
-  #kicker { font: 400 30px var(--mono); letter-spacing: 0.03em; text-transform: uppercase; color: var(--off-white);
-            display: flex; align-items: center; gap: 14px; margin-bottom: 40px; }
-  #dot { width: 14px; height: 14px; border-radius: 50%; }
-  #title { font-size: 150px; color: var(--off-white); text-shadow: 0 2px 30px rgba(20,16,14,.22); }
-  .line { overflow: hidden; padding: 0.06em 0 0.12em; margin-bottom: -0.12em; }
-  .line > span { display: inline-block; white-space: nowrap; }
-  #logo-anim { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  /* Figma: two 1196 px Column_01 squares at x -800 and x 1322, y -58, multiplied onto the texture */
+  .col { position: absolute; top: -58px; width: 1196px; height: 1196px; object-fit: cover; mix-blend-mode: multiply; }
+  /* our cut of the column is trimmed tighter than Figma's image, so nudge it to land where Figma shows it */
+  #col-l { left: -800px; transform: translate(-20px, -30px); }
+  #col-r { left: 1322px; transform: translate(20px, -30px); }
+  #mark { left: 816px; top: 201px; width: 288px; }
+  #block { left: 160px; right: 160px; top: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  #kicker { font: 400 30px var(--mono); letter-spacing: 0.03em; text-transform: uppercase; color: var(--off-white); margin-bottom: 30px; }
+  #title { font-size: 190px; line-height: 1.1; color: var(--off-white); }
+  .line { white-space: nowrap; }
+  /* the animation's wordmark is 470 px wide, centered on 974,538: scale it to Figma's 775 and center it */
+  #logo-anim { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+               transform-origin: 974px 538px; transform: translate(-14px, 2px) scale(1.649); }
 </style>
 </head>
 <body>
 <div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
   <div class="felt"></div>
+  <img id="col-l" class="col" src="assets/official/shapes/column-01.png" alt="">
+  <img id="col-r" class="col" src="assets/official/shapes/column-01.png" alt="">
+  <img id="mark" class="abs" src="assets/logo/deepgram-logo-2026-dark.svg" alt="">
   <div id="block" class="abs">
-    <div id="kicker"><div id="dot" data-bg="accent"></div><span id="kick"></span></div>
+    <div id="kicker" data-c="accent"></div>
     <div id="title" class="display"></div>
   </div>
   <video id="logo-anim" src="assets/official/logo/logo-white.webm" data-start="2.8" muted playsinline></video>
@@ -49,23 +58,29 @@
 K.ready(() => {
   const v = K.vars()
   K.music(v)
-  K.text('#kick', v.kicker)
+  K.text('#kicker', v.kicker)
   if (!v.kicker) K.$('#kicker').remove()
+  const showMark = !(v.wordmark === 0 || v.wordmark === '0')
+  if (!showMark) K.$('#mark').remove()
+  if (v.columns === 0 || v.columns === '0') K.$$('.col').forEach(el => el.remove())
   const title = K.$('#title')
-  const lines = K.wrapLines(v.title, title, 1500, 3).slice(0, 3).map(t => {
+  const lines = K.wrapLines(v.title, title, 1560, 3).slice(0, 3).map(t => {
     const line = document.createElement('div')
     line.className = 'line'
-    const s = document.createElement('span')
-    s.textContent = t
-    line.appendChild(s)
+    line.textContent = t
     title.appendChild(line)
-    return s
+    return line
   })
   // one size for every line: the size at which the widest line fits
-  const size = Math.min(...lines.map(s => K.fit(s, 1500)))
+  const size = Math.min(...lines.map(s => K.fit(s, 1560)))
   title.style.fontSize = size + 'px'
   lines.forEach(s => { s.style.fontSize = '' })
   K.theme(v)
+  // Figma: with the wordmark the two-line title centers on y 558 (93 px under the mark), without it
+  // on the frame; a third line grows down rather than into the wordmark
+  const block = K.$('#block')
+  const cy = showMark ? 558 : 540
+  block.style.top = Math.max(showMark ? 300 : 0, Math.round(cy - block.offsetHeight / 2)) + 'px'
 
   const TT = Number(v.title_seconds)
   const withLogo = !(v.logo === 0 || v.logo === '0')
@@ -78,11 +93,10 @@ K.ready(() => {
   K.felt(tl, v, T)
   K.wobble(tl, v, T, 0.35)
   K.grain(tl, v, T)
-  tl.fromTo('#kicker', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out }, 0.25)
-  tl.fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.12 }, 0.35)
-  // out: the lines lift away and the kicker fades just before the logo builds
-  tl.to(lines, { yPercent: -110, opacity: 0, duration: 0.35, ease: K.EASE.in, stagger: 0.05 }, TT - 0.45)
-  tl.to('#kicker', { opacity: 0, duration: 0.3 }, TT - 0.4)
+  const type = [K.$('#mark'), K.$('#kicker'), ...lines].filter(Boolean)
+  K.sweep(tl, type, 0.25)
+  // out: the type fades just before the logo builds; the texture and columns hold under the logo
+  tl.to(type, { opacity: 0, duration: 0.35, ease: K.EASE.in }, TT - 0.4)
 
   K.done(tl, T)
 })

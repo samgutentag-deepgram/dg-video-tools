@@ -43,8 +43,11 @@ class SpecTest(unittest.TestCase):
     got, _ = spec({'type': 'cue', 'text': 'intro: official bumper'}, VIDEO, 0)
     self.assertTrue(got.endswith('Deepgram_IntroBumper_Clean.mov'))
     self.check('intro: title card, "Barge-in, handled"', 'intro/title-card', title='Barge-in, handled')
-    self.check('lower third: name', 'lower-third/speak-band')
-    self.check('lower third: link, "github.com/samgutentag"', 'lower-third/speak-band', name='github.com/samgutentag')
+    self.check('lower third: name', 'lower-third/glass-card', kind='name')
+    self.check('lower third: link, "github.com/samgutentag"', 'lower-third/glass-card', kind='link',
+               name='github.com/samgutentag', title='Link below')
+    self.check('lower third: terminal tag, "pip install deepgram-sdk"', 'lower-third/glass-card', kind='tag',
+               name='pip install deepgram-sdk', title='Run this')
     self.check('chapter card: 02 Callouts', 'extra/chapter-card', number='02', title='Callouts')
     self.check('pop-over: tip, "Name your takes."', 'popover/tip-warning', kind='tip', message='Name your takes.')
     self.check('pop-over: stat, 31, "graphics in the kit"', 'popover/stat-count', value=31, label='graphics in the kit')
@@ -86,8 +89,8 @@ class ScheduleTest(unittest.TestCase):
 
   def test_overlays_keep_off_the_face_and_each_other(self):
     beat = {'graphics': [self.entry('extra/chapter-card', 0.0, 3.0),
-                         self.entry('lower-third/speak-band', 1.0),
-                         self.entry('lower-third/speak-band', 2.0),
+                         self.entry('lower-third/glass-card', 1.0),
+                         self.entry('lower-third/glass-card', 2.0),
                          self.entry('popover/tip-warning', 4.0),
                          self.entry('popover/quote-card', 4.0),
                          self.entry('popover/link-card', 5.0)]}

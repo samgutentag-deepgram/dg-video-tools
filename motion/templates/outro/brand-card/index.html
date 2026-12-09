@@ -1,64 +1,60 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id": "look", "type": "string", "label": "plain (type alone on the texture) or props (official props drift in at the sides). Old names: glass and paper = plain, stone = props", "default": "plain"},
+  {"id": "look", "type": "string", "label": "Retired: the design review drops the props, so plain and props render the same. Kept so old settings still render", "default": "plain"},
   {"id": "headline", "type": "string", "label": "Headline, one line per \\n", "default": "Headline"},
   {"id": "name", "type": "string", "label": "Name", "default": "Name"},
   {"id": "role", "type": "string", "label": "Role", "default": "Role"},
-  {"id": "links", "type": "string", "label": "Link lines, one per \\n (mono)", "default": "Link one\nLink two"},
-  {"id": "next_label", "type": "string", "label": "End screen: label over the video boxes", "default": "Next label"},
-  {"id": "shapes", "type": "string", "label": "Up to 3 props: in the props look at the sides, on the end screen in the gaps. auto picks by prop_seed (auto:globe for a globe), or name them (column-04,globe-copper ...), or a set (stones, copper, glass, warm, objects, columns, mixed)", "default": "auto,auto,auto"},
-  {"id": "endscreen", "type": "number", "label": "1 = end-screen layout, 0 = short outro", "default": 0},
-  {"id": "es_props", "type": "number", "label": "End screen only: 1 = official props in the gaps around the type and the YouTube boxes (never over them), 0 = none", "default": 1},
-  {"id": "prop", "type": "string", "label": "Same as shapes (the name the other templates use); when set it wins over shapes", "default": ""},
+  {"id": "links", "type": "string", "label": "Link lines, one per \\n (mono caps)", "default": "Link one\nLink two"},
+  {"id": "next_label", "type": "string", "label": "End screen: mono eyebrow over the video boxes, empty to hide", "default": "Next label"},
+  {"id": "shapes", "type": "string", "label": "Retired: the design review drops the props. Kept so old settings still render", "default": "auto,auto,auto"},
+  {"id": "endscreen", "type": "number", "label": "1 = end-screen layout (type at the left, two video boxes at the right, logo bottom left), 0 = short outro", "default": 0},
+  {"id": "es_props", "type": "number", "label": "Retired: the design review drops the props. Kept so old settings still render", "default": 0},
+  {"id": "prop", "type": "string", "label": "Retired: same as shapes. Kept so old settings still render", "default": ""},
   {"id": "guides", "type": "number", "label": "1 = draw the end-screen boxes (placement check only)", "default": 0},
   {"id": "text_seconds", "type": "number", "label": "Short outro: how long the text holds before the logo, seconds", "default": 3},
   {"id": "logo_seconds", "type": "number", "label": "Short outro: how much of the logo animation to play, seconds (0 = no logo)", "default": 3},
   {"id": "logo_sting", "type": "number", "label": "1 = the logo animation sound under the logo, 0 = silent (default: our generated bumpers are picture only)", "default": 0},
-  {"id": "prop_seed", "type": "number", "label": "Which props auto picks: any whole number, the same number always gives the same props", "default": 1},
+  {"id": "prop_seed", "type": "number", "label": "Retired with the props. Kept so old settings still render", "default": 1},
   {"id": "wobble", "type": "number", "label": "How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong", "default": 0},
   {"id": "seconds", "type": "number", "label": "End screen only: length, seconds", "default": 20},
-  {"id": "texture", "type": "string", "label": "Voice Texture: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty for transparent", "default": "d-pink"},
+  {"id": "texture", "type": "string", "label": "Voice Texture: a to d with pink, teal, amber, green or rose (c-pink: the design review ends on fuchsia), or an old felt name; empty for transparent", "default": "c-pink"},
   {"id": "grain", "type": "number", "label": "Grain strength 0 to 1 (0 = off)", "default": 0.35},
-  {"id": "logo", "type": "string", "label": "End screen: static wordmark file (dark version = off-white wordmark)", "default": "assets/logo/deepgram-logo-2026-dark.svg"},
+  {"id": "logo", "type": "string", "label": "End screen: static wordmark file at the bottom left (dark version = off-white wordmark)", "default": "assets/logo/deepgram-logo-2026-dark.svg"},
   {"id": "music", "type": "string", "label": "Music file, empty for none (default: picture only, no audio track; svt or a person can set one)", "default": ""},
   {"id": "music_offset", "type": "number", "label": "Start this far into the track, seconds", "default": 40},
   {"id": "music_volume", "type": "number", "label": "Music gain (1 = as is)", "default": 0.8}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Sign-off on a Voice Texture: headline, name and links centered with no panel, then Mac's logo animation alone in the center. The props look brings official props in at the sides. End-screen mode holds 20 s with the type at the left, frames under the YouTube video boxes, and official props in the gaps (never over the type or the boxes). Picture only by default (no music, no sting).">
+<meta name="description" content="Sign-off on the fuchsia Voice Texture, no drop shadows. End-screen mode is Mac's design review layout: Thanks for watching, name, role and links at the left, the wordmark bottom left, and two off-black boxes at the right where YouTube's end-screen videos go, under a WATCH NEXT eyebrow; it holds 20 s. The short outro centers the same type, then plays Mac's logo animation large in the center. Picture only by default (no music, no sting).">
 <meta name="still" content="1.8">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
   #root { width: 1920px; height: 1080px; }
   #card { left: 260px; width: 1400px; top: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .es #card { left: 192px; width: 840px; top: 170px; align-items: flex-start; text-align: left; }
-  #headline { font-size: 132px; color: var(--off-white); text-shadow: 0 2px 30px rgba(20,16,14,.22); }
-  .es #headline { font-size: 104px; }
-  .hl { overflow: hidden; padding: 0.06em 0 0.12em; margin-bottom: -0.12em; }
-  .hl > span { display: inline-block; white-space: nowrap; }
-  #name { font: 600 46px var(--sans); color: var(--off-white); margin-top: 52px; text-shadow: 0 1px 16px rgba(20,16,14,.28); }
-  #role { font: 500 32px var(--sans); color: var(--off-white); margin-top: 6px; text-shadow: 0 1px 16px rgba(20,16,14,.28); }
-  #links { margin-top: 26px; font: 500 26px/1.6 var(--mono); letter-spacing: 0.03em; white-space: pre-line; color: var(--off-white); text-shadow: 0 1px 16px rgba(20,16,14,.28); }
-  .slot { border-radius: 26px; }
-  .slot-label { font: 500 24px var(--mono); letter-spacing: 0.03em; text-transform: uppercase; color: var(--off-white);
-                display: flex; align-items: center; gap: 12px; }
-  .slot-label::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--off-white); }
-  #sub { border-radius: 50%; }
-  #s0 { left: -40px; top: 90px; width: 380px; }
-  #s1 { right: -20px; top: 60px; width: 360px; }
-  #s2 { right: 140px; top: 700px; width: 300px; }
-  #wordmark { left: 192px; top: 64px; height: 40px; opacity: 0; }
-  #logo-anim { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  #headline { font-size: 150px; line-height: 0.9; color: var(--off-white); }
+  .hl { white-space: nowrap; }
+  #who { margin-top: 95px; display: flex; flex-direction: column; align-items: inherit; }
+  #name { font: 600 48px/1.12 var(--sans); color: var(--off-white); }
+  #role { font: 500 48px/1.12 var(--sans); color: var(--off-white); }
+  #links { margin-top: 36px; font: 500 25px/1.5 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; white-space: pre-line; color: var(--off-white); }
+  /* end screen, Figma frame 35: headline at 102,80 (850 wide), the name block at 102,445 (495 wide) */
+  .es #card { left: 102px; width: 850px; top: 80px; align-items: flex-start; text-align: left; }
+  .es #who { position: absolute; left: 0; top: 365px; width: 495px; margin-top: 0; }
+  .slot { position: absolute; border-radius: 24px; }
+  #eyebrow { left: 1114px; top: 78px; font: 400 20px/1.15 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; color: var(--off-white); }
+  #wordmark { left: 108px; top: 921px; width: 329px; }
+  /* the animation's wordmark is 470 px wide, centered on 974,538: scale it to Figma's 775 and center it */
+  #logo-anim { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+               transform-origin: 974px 538px; transform: translate(-14px, 2px) scale(1.649); }
 </style>
 </head>
 <body>
 <div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
   <div class="felt"></div>
-  <img id="s0" class="shape" alt=""><img id="s1" class="shape" alt=""><img id="s2" class="shape" alt="">
   <div id="card" class="abs">
     <div id="headline" class="display"></div>
-    <div id="name"></div><div id="role"></div><div id="links"></div>
+    <div id="who"><div id="name"></div><div id="role"></div><div id="links"></div></div>
   </div>
   <img id="wordmark" class="abs" alt="">
   <video id="logo-anim" src="assets/official/logo/logo-white.webm" data-start="3.2" muted playsinline></video>
@@ -68,93 +64,82 @@
 <script src="assets/gsap.min.js"></script>
 <script src="assets/kit.js"></script>
 <script>
+// Where YouTube's end-screen videos go, as the design review draws them (Figma frame 35): two 16:9
+// boxes at the right. They replace K.ENDSCREEN's videoA/videoB for this layout, and the subscribe
+// circle is left out because the wordmark sits in that corner now.
+const SLOTS = {
+  videoA: [1114, 136, 721, 405],
+  videoB: [1114, 586, 721, 405],
+}
+
 K.ready(() => {
   const v = K.vars()
   const es = Number(v.endscreen) === 1
-  const props = v.look === 'props' || v.look === 'stone'
   if (es) K.root.classList.add('es')
   const card = K.$('#card')
   K.text('#name', v.name)
   K.text('#role', v.role)
   K.text('#links', v.links)
-  if (!v.links) K.$('#links').remove()
+  ;['name', 'role', 'links'].forEach(k => { if (!v[k]) K.$('#' + k).remove() })
   const head = K.$('#headline')
-  const lines = K.wrapLines(v.headline, head, 1500, 3).slice(0, 3).map(t => {
+  const inner = es ? 850 : 1400
+  const lines = K.wrapLines(v.headline, head, inner, 3).slice(0, 3).map(t => {
     const d = document.createElement('div')
     d.className = 'hl'
-    const s = document.createElement('span')
-    s.textContent = t
-    d.appendChild(s)
+    d.textContent = t
     head.appendChild(d)
-    return s
+    return d
   })
-  const inner = es ? 840 : 1400
   const size = Math.min(...lines.map(s => K.fit(s, inner)))
   head.style.fontSize = size + 'px'
   lines.forEach(s => { s.style.fontSize = '' })
-  ;['#name', '#role'].forEach(s => K.fit(s, inner))
+  ;['#name', '#role'].forEach(s => K.$(s) && K.fit(s, es ? 495 : inner, null, 32))
 
-  // Props: in the props look, and on the end screen by default (es_props 0 turns them off there).
-  // A set name, or official props by name; auto entries pick by prop_seed, so each video can differ.
-  // `prop` is the same list under the name the other templates use, and wins over `shapes`.
-  const showProps = es ? Number(v.es_props) !== 0 : props
-  const list = v.prop != null && String(v.prop).trim() !== '' ? v.prop : v.shapes
-  const names = showProps ? K.props(list, v.prop_seed) : []
-  const shapes = [0, 1, 2].map(i => {
-    const el = K.$('#s' + i)
-    if (names[i]) { el.src = names[i]; return el }
-    el.remove()
-    return null
-  }).filter(Boolean)
-
-  // end screen: frames under the YouTube boxes, so the elements land on the brand material
   const slots = []
   if (es) {
-    const label = document.createElement('div')
-    label.className = 'abs slot-label'
-    label.textContent = v.next_label
-    const [ax, ay] = K.ENDSCREEN.videoA
-    Object.assign(label.style, { left: ax + 'px', top: (ay - 56) + 'px' })
-    if (v.next_label) { K.root.insertBefore(label, card); slots.push(label) }
-    for (const k of ['videoA', 'videoB', 'subscribe']) {
-      const [x, y, w, h] = K.ENDSCREEN[k]
+    // a longer headline pushes the name block down rather than under it
+    const who = K.$('#who')
+    who.style.top = Math.max(365, head.offsetHeight + 60) + 'px'
+    if (v.next_label) {
+      const label = document.createElement('div')
+      label.id = 'eyebrow'
+      label.className = 'abs'
+      label.textContent = v.next_label
+      K.root.insertBefore(label, card)
+      slots.push(label)
+    }
+    for (const [x, y, w, h] of Object.values(SLOTS)) {
       const d = document.createElement('div')
-      d.className = 'card-glass slot'
-      if (k === 'subscribe') d.id = 'sub'
-      const pad = k === 'subscribe' ? 10 : 12
-      Object.assign(d.style, { left: (x - pad) + 'px', top: (y - pad) + 'px', width: (w + 2 * pad) + 'px', height: (h + 2 * pad) + 'px' })
+      d.className = 'slot'
+      d.setAttribute('data-bg', 'off_black')
+      Object.assign(d.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' })
       K.root.insertBefore(d, card)
       slots.push(d)
     }
-    // the type has to end above the subscribe circle: drop the links if it would not
-    if (card.offsetTop + card.offsetHeight > K.ENDSCREEN.subscribe[1] - 24 && K.$('#links')) K.$('#links').remove()
+    // the links go before they would run into the wordmark
+    const links = K.$('#links')
+    if (links && card.offsetTop + who.offsetTop + who.offsetHeight > 921 - 40) links.remove()
     K.$('#wordmark').src = v.logo
-    // props in the gaps the end screen leaves: under the type, off the top-right corner, under the
-    // lower video box, low enough that its tilt and drift never reach the box. Each is checked
-    // against the type and every YouTube box and dropped if it would cover one.
-    const ES_SPOTS = [[560, 790, 300], [1792, 24, 230], [1430, 990, 300]]
-    const pad = 16
-    const keep = []
-    const blocks = [card, ...slots].map(el => el.getBoundingClientRect())
-      .concat(Object.values(K.ENDSCREEN).map(([x, y, w, h]) => ({ left: x, top: y, right: x + w, bottom: y + h })))
-    shapes.forEach((el, i) => {
-      const [x, y, w] = ES_SPOTS[i]
-      const h = el.naturalWidth ? w * el.naturalHeight / el.naturalWidth : w
-      const r = { left: x, top: y, right: x + w, bottom: y + h }
-      const hits = blocks.some(b => r.left < b.right + pad && r.right > b.left - pad && r.top < b.bottom + pad && r.bottom > b.top - pad)
-      if (hits) { el.remove(); return }
-      Object.assign(el.style, { left: x + 'px', top: y + 'px', right: 'auto', width: w + 'px' })
-      keep.push(el)
-    })
-    shapes.length = 0
-    shapes.push(...keep)
     K.$('#logo-anim').remove()
     K.$('#sting')?.remove()
+    if (Number(v.guides) === 1) {
+      for (const [k, [x, y, w, h]] of Object.entries(SLOTS)) {
+        const g = document.createElement('div')
+        g.className = 'abs'
+        Object.assign(g.style, {
+          left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', zIndex: 50, borderRadius: '24px',
+          border: '3px dashed rgba(252,250,248,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          font: '500 20px "Azeret Mono", monospace', color: 'rgba(252,250,248,0.7)',
+        })
+        g.textContent = k === 'videoA' ? 'End-screen video' : 'End-screen video or playlist'
+        K.root.appendChild(g)
+      }
+    }
   } else {
     card.style.top = Math.round((1080 - card.offsetHeight) / 2) + 'px'
     K.$('#wordmark').remove()
   }
-  K.guides(Number(v.guides) === 1)
+  K.theme(v)
 
   const TT = Number(v.text_seconds)
   const withLogo = !es && Number(v.logo_seconds) > 0
@@ -168,21 +153,13 @@ K.ready(() => {
   K.felt(tl, v, T)
   K.wobble(tl, v, T, 0)
   K.grain(tl, v, T)
-  const t0 = 0.2
-  if (es) tl.fromTo('#wordmark', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.1)
-  shapes.forEach((el, i) => {
-    const left = es ? false : el.id === 's0'
-    tl.fromTo(el, { x: left ? -520 : 520, rotation: (i - 1) * 8 }, { x: 0, rotation: (i - 1) * 5, duration: 1.0, ease: K.EASE.out }, t0 + i * 0.08)
-    tl.to(el, { y: (i % 2 ? -1 : 1) * 18, duration: Math.max(0.5, TT - t0 - 1), ease: 'none' }, t0 + 1)
-  })
-  tl.fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.12 }, t0 + 0.1)
-  tl.fromTo(['#name', '#role', '#links'], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out, stagger: 0.1 }, t0 + 0.5)
-  slots.forEach((d, i) => tl.fromTo(d, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, ease: K.EASE.out }, 0.6 + i * 0.12))
-  // out: the type and props lift away just before the logo builds (end screen: at the very end)
+  const type = [...lines, ...['#name', '#role', '#links', '#wordmark', '#eyebrow'].map(s => K.$(s))].filter(Boolean)
+  K.sweep(tl, type, 0.2, { stagger: 0.08 })
+  const boxes = slots.filter(d => d.classList.contains('slot'))
+  boxes.forEach((d, i) => tl.fromTo(d, { opacity: 0 }, { opacity: 1, duration: 0.7, ease: K.EASE.out }, 0.5 + i * 0.12))
+  // out: everything fades just before the logo builds (end screen: at the very end); the texture holds
   const outAt = es ? T - 0.55 : TT - 0.45
-  tl.to(lines, { yPercent: -110, opacity: 0, duration: 0.35, ease: K.EASE.in, stagger: 0.05 }, outAt)
-  tl.to(['#name', '#role', '#links', ...slots, ...shapes, '#wordmark'].filter(x => typeof x !== 'string' || K.$(x)),
-    { opacity: 0, y: -24, duration: 0.4, ease: K.EASE.in }, outAt)
+  tl.to([...type, ...boxes], { opacity: 0, duration: 0.4, ease: K.EASE.in }, outAt)
 
   K.done(tl, T)
 })

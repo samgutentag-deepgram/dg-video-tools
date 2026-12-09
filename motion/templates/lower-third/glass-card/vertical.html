@@ -1,0 +1,40 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id": "kind", "type": "string", "label": "name (name over title and company), tag (an eyebrow over a headline, as Run this), or link (an icon and a label over the link)", "default": "name"},
+  {"id": "name", "type": "string", "label": "The name (name), the headline or command (tag), or the link (link)", "default": "Name"},
+  {"id": "title", "type": "string", "label": "Job title (name), the eyebrow (tag), or the label beside the icon (link); empty to hide", "default": "Title"},
+  {"id": "company", "type": "string", "label": "Company, after the title with a comma (name only); empty to hide", "default": "Company"},
+  {"id": "icon", "type": "string", "label": "link only: discord, link, arrow-outward, copy or play; empty picks from the link (discord for a Discord link, else link)", "default": ""},
+  {"id": "accent", "type": "string", "label": "Accent color for the name and the eyebrow (brand name or hex)", "default": "fuchsia"},
+  {"id": "x", "type": "number", "label": "16:9 only: card left edge, px; 0 = the Figma spot for the kind (95 name, 73 tag, 88 link)", "default": 0},
+  {"id": "y", "type": "number", "label": "Card bottom edge, px; a taller card grows upward. 9:16 default 1560, in the lower third of the frame (some apps draw their buttons over the bottom of it); 1248 keeps it clear of all app buttons", "default": 1560},
+  {"id": "width", "type": "number", "label": "Card width, px; 0 = the Figma width for the kind (16:9: 803 name, 605 tag, 547 link). Longer text wraps to two lines, then shrinks", "default": 0},
+  {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Glass card lower third (Mac's design review): one glass card bottom-left, for a name and title, a Run this tag, or a Link below. The text sweeps in left to right. No props, no shadows.">
+<meta name="still" content="2.0">
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="stylesheet" href="style.css">
+<style>#root { width: 1080px; height: 1920px; }</style>
+</head>
+<body>
+<!-- 9:16. Markup and motion live in main.js (shared with the other orientation); style in style.css. -->
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0">
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script src="main.js"></script>
+<script>
+K.ready(() => {
+  const v = K.vars()
+  K.music(v)
+  const tl = build(v)
+  K.done(tl, v.seconds)
+  window.__timelines = window.__timelines || {}
+  window.__timelines['root'] = tl
+})
+</script>
+</body>
+</html>

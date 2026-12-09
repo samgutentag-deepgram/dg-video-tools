@@ -1,28 +1,14 @@
-/* Card material. look = glass: the Figma voice agent card's glass (white 5%, no stroke, radius 26).
-   Over footage there is nothing behind an alpha render to refract or blur, so a smoked under-layer
-   (off-black 62%) keeps off-white text legible on dark and light shots.
-   look = paper: limestone stock from kit.css with off-black ink. */
-#card { color: var(--off-white); }
-#card.glass { border-radius: 26px;
-  background: linear-gradient(rgba(255,255,255,0.05), rgba(255,255,255,0.05)), rgba(29,29,29,0.62);
-  box-shadow: 0 2px 4px rgba(20,16,14,0.18), 0 30px 80px rgba(20,16,14,0.34); text-shadow: 0 1px 14px rgba(20,16,14,0.28); }
-#card.glass::before { display: none; }  /* the Figma card has no stroke: drop the kit's rim */
-#card.paper { color: var(--off-black); border-radius: 6px; }
-#card .sub { color: rgba(252,250,248,0.78); }
-#card.paper .sub { color: #5E5850; }
-.kick { font: 500 22px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; }
-/* whole-line mask reveal: each line clips its own text, which rises into place */
-.ln { overflow: hidden; }
-.ln > span { display: inline-block; white-space: nowrap; }
-.display .ln { padding: 0.06em 0 0.12em; margin-bottom: -0.18em; }
+/* Mac's design review, frame 13 (layout full) and frame 12's card (layout card). The card itself is
+   .dg-card from kit.css. */
 
-#card { padding: 64px 60px 50px; }
-#mark { font-size: 150px; line-height: 0.6; height: 64px; margin-bottom: 4px; }
-#quote { font-size: 68px; }
-#who { display: flex; align-items: center; gap: 16px; margin-top: 40px; }
-#rule { display: inline-block; width: 44px; height: 2px; transform-origin: 0 50%; flex: none; }
-#attr { font: 500 22px var(--mono); letter-spacing: 0.04em; }
-#shape { width: 320px; }
-.v #quote { font-size: 80px; }
-.v #attr { font-size: 26px; }
-.v #mark { font-size: 170px; height: 72px; }
+/* full: the black layer is part of the render, so the footage under it dims in the edit */
+#shade { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.75); }
+#block { position: absolute; text-align: center; color: var(--off-white); }
+#block #quote { font-size: 154px; line-height: 1; letter-spacing: -0.02em; }
+#attr { margin-top: 69px; font: 500 34px/1.2 var(--sans); }
+.v #block #quote { font-size: 104px; }
+.v #attr { margin-top: 48px; font-size: 36px; }
+
+/* card: Figma spaces eyebrow and title 35 apart, measured from the glyphs, which the line boxes already pad */
+#eyebrow { margin-bottom: 18px; }
+.v #card #quote { font-size: 88px; }

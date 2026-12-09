@@ -1,26 +1,22 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id": "look", "type": "string", "label": "Material: glass, the official card glass (paper is retired and falls back to glass)", "default": "glass"},
-  {"id": "accent", "type": "string", "label": "Accent color, used sparingly (brand name or hex)", "default": "fuchsia"},
-  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 1000},
-  {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 220},
+  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 1422},
+  {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 80},
   {"id": "center_y", "type": "number", "label": "9:16 only: card center, px (between headline and captions)", "default": 731},
   {"id": "value", "type": "number", "label": "The number", "default": 123},
   {"id": "prefix", "type": "string", "label": "Before the number, like $ or ~", "default": ""},
   {"id": "suffix", "type": "string", "label": "After the number, like ms or %", "default": "Suffix"},
   {"id": "decimals", "type": "number", "label": "Decimal places", "default": 0},
   {"id": "label", "type": "string", "label": "What the number is", "default": "Label"},
-  {"id": "source", "type": "string", "label": "Where it comes from (claims table), empty to hide", "default": "Source"},
-  {"id": "fill", "type": "number", "label": "How far the accent line draws, 0 to 1", "default": 0.62},
+  {"id": "source", "type": "string", "label": "Where it comes from (claims table), in small mono under the label; empty to hide", "default": ""},
   {"id": "count_seconds", "type": "number", "label": "Count-up time, seconds", "default": 1.2},
-  {"id": "width", "type": "number", "label": "16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit", "default": 680},
+  {"id": "width", "type": "number", "label": "16:9 only: card width, px (the review card is 425)", "default": 425},
   {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5},
-  {"id": "prop", "type": "string", "label": "Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none", "default": "auto"},
-  {"id": "prop_seed", "type": "number", "label": "Which prop auto picks: any whole number, the same number always gives the same prop", "default": 1}
+  {"id": "prop_seed", "type": "number", "label": "Not used: cards carry no props since the design review (svt still sends it)", "default": 1}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Stat callout on glass (the Figma card glass over a smoked layer): a big Work Sans number counts up, a fine accent line draws under it, the label rises line by line, the source follows in mono.">
+<meta name="description" content="Stat on the review card, from Mac's design review: a big centered number counts up, the label sweeps in under it. Top-right by default.">
 <meta name="still" content="2.0">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">

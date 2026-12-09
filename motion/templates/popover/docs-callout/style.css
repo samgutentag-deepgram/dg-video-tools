@@ -1,32 +1,22 @@
-/* Card material. look = glass: the Figma voice agent card's glass (white 5%, no stroke, radius 26).
-   Over footage there is nothing behind an alpha render to refract or blur, so a smoked under-layer
-   (off-black 62%) keeps off-white text legible on dark and light shots.
-   look = paper: limestone stock from kit.css with off-black ink. */
-#card { color: var(--off-white); }
-#card.glass { border-radius: 26px;
-  background: linear-gradient(rgba(255,255,255,0.05), rgba(255,255,255,0.05)), rgba(29,29,29,0.62);
-  box-shadow: 0 2px 4px rgba(20,16,14,0.18), 0 30px 80px rgba(20,16,14,0.34); text-shadow: 0 1px 14px rgba(20,16,14,0.28); }
-#card.glass::before { display: none; }  /* the Figma card has no stroke: drop the kit's rim */
-#card.paper { color: var(--off-black); border-radius: 6px; }
-#card .sub { color: rgba(252,250,248,0.78); }
-#card.paper .sub { color: #5E5850; }
-.kick { font: 500 22px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; }
-/* whole-line mask reveal: each line clips its own text, which rises into place */
-.ln { overflow: hidden; }
-.ln > span { display: inline-block; white-space: nowrap; }
-.display .ln { padding: 0.06em 0 0.12em; margin-bottom: -0.18em; }
-
-#card { padding: 40px 54px 40px; }
-#crumb { margin-bottom: 22px; white-space: nowrap; font-size: 20px; }
-#heading { font-size: 72px; }
-#excerpt { font-size: 34px; line-height: 1.42; margin-top: 22px; }
-.mark { font-weight: 600; padding: 0 3px; margin: 0 -3px; background-repeat: no-repeat; background-position: 0 85%;
-        background-size: 0% 78%; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-#foot { display: flex; align-items: center; gap: 14px; margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(29,29,29,0.14); }
-.glass #foot { border-top-color: rgba(252,250,248,0.22); }
-#page { width: 20px; height: 26px; flex: none; }
-#url { font: 500 22px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.v #heading { font-size: 86px; }
-.v #excerpt { font-size: 42px; }
-.v #url { font-size: 26px; }
-.v #crumb { font-size: 24px; }
+/* docs-callout, measured from Mac's design review Figma (frame 09). The card, eyebrow, headline and
+   link row are .dg-card, .dg-eyebrow, .dg-title and .dg-link in kit.css. Figma: 650 wide, padding 51
+   top and 39 at the sides, the breadcrumb in off-white, rows 35 apart between trimmed text boxes. */
+#card { padding: 51px 39px 45px; }
+#card .w { white-space: nowrap; }
+#crumb { color: var(--off-white); }
+#heading, #excerpt { text-box: trim-both cap alphabetic; }
+/* Figma fills the heading's lines in order (Flush to hear / it now) rather than balancing them */
+#heading { line-height: 0.9; text-wrap: wrap; }
+#heading * { text-wrap: wrap; }
+#heading, #excerpt, #foot { margin-top: 35px; }
+#card > :first-child { margin-top: 0; }
+/* body copy fills each line the way Figma sets it, instead of the kit's balanced lines */
+#excerpt { font: 400 40px/1.1 var(--sans); color: var(--off-white); text-wrap: wrap; }
+#excerpt * { text-wrap: wrap; }
+.mark { color: #FFFFFF; }
+#url { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#copy { width: 38px; height: 38px; flex: none; display: flex; align-items: center; justify-content: center; color: #FFFFFF; }
+#copy .dg-icon { width: 30px; height: 30px; }
+.v #heading { font-size: 88px; }
+.v #excerpt { font-size: 46px; }
+.v #heading, .v #heading * { text-wrap: balance; }

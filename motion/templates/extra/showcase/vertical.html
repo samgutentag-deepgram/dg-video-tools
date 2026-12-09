@@ -5,27 +5,23 @@
   {"id": "media_start", "type": "number", "label": "Inset video: start this far into the clip, seconds", "default": 0},
   {"id": "media_audio", "type": "number", "label": "Inset video: 1 keeps its sound, 0 mutes it", "default": 0},
   {"id": "fit", "type": "string", "label": "Media fit in its box: contain (whole picture, letterboxed) or cover (fill and crop)", "default": "contain"},
-  {"id": "aspect", "type": "string", "label": "Media box shape, like 16:9, 4:3, 1:1 or 9:16", "default": "16:9"},
-  {"id": "media_width", "type": "number", "label": "16:9 only: media box width, px (the height follows aspect, capped at 740)", "default": 1280},
-  {"id": "label", "type": "string", "label": "Mono dot kicker above, empty to hide", "default": "Label"},
-  {"id": "caption", "type": "string", "label": "Mono line under the media, empty to hide", "default": "Caption"},
-  {"id": "quote", "type": "string", "label": "Quote mode: the quote (wraps and shrinks to fit)", "default": "Quote"},
-  {"id": "attribution", "type": "string", "label": "Quote mode: who said it, empty to hide", "default": "Attribution"},
-  {"id": "backdrop", "type": "string", "label": "The talking-head clip (or a still) to blur behind the frame; empty renders alpha over footage with a smoked layer (blur the face clip in Resolve for the same span)", "default": ""},
+  {"id": "aspect", "type": "string", "label": "Media box shape, like 16:9, 4:3, 1:1 or 9:16 (fits inside the design frame, 1522x856 in 16:9)", "default": "16:9"},
+  {"id": "label", "type": "string", "label": "Mono caps line above the frame, empty to hide", "default": "Label"},
+  {"id": "caption", "type": "string", "label": "Mono caps line under the frame, empty to hide", "default": "Caption"},
+  {"id": "quote", "type": "string", "label": "Quote mode: the quote (wraps and shrinks to fit; curly quotes are added)", "default": "Quote"},
+  {"id": "attribution", "type": "string", "label": "Quote mode: who said it, set like the caption, empty to hide", "default": "Attribution"},
+  {"id": "background", "type": "string", "label": "gradient (the design: color into off-white) or blur (the talking head from backdrop, blurred and darkened)", "default": "gradient"},
+  {"id": "color", "type": "string", "label": "Gradient color, solid to 55 percent: purple, blue, a brand name or a hex", "default": "purple"},
+  {"id": "backdrop", "type": "string", "label": "Blur background only: the talking-head clip (or a still) to blur; empty renders a smoked layer over footage", "default": ""},
   {"id": "backdrop_start", "type": "number", "label": "Backdrop clip in-point, seconds", "default": 0},
   {"id": "blur", "type": "number", "label": "Backdrop blur, px", "default": 36},
-  {"id": "dim", "type": "number", "label": "Smoked layer strength 0 to 1 when there is no backdrop", "default": 0.55},
-  {"id": "texture", "type": "string", "label": "Voice Texture background instead of footage (a to d with pink, teal, amber, green or rose), empty for none; ignored when backdrop is set", "default": ""},
-  {"id": "grain", "type": "number", "label": "Grain strength 0 to 1 (with a texture background)", "default": 0.35},
-  {"id": "accent", "type": "string", "label": "Kicker dot and quote mark color", "default": "fuchsia"},
-  {"id": "prop", "type": "string", "label": "Official prop behind a corner of the frame, by name, auto to pick by prop_seed, auto:<pool>, empty for none", "default": ""},
-  {"id": "prop_seed", "type": "number", "label": "Which prop auto picks", "default": 1},
+  {"id": "dim", "type": "number", "label": "Blur background: smoked layer strength 0 to 1 when there is no backdrop", "default": 0.55},
   {"id": "center_y", "type": "number", "label": "9:16 only: frame center, px", "default": 900},
-  {"id": "seconds", "type": "number", "label": "On screen, seconds (blur in and out included)", "default": 8}
+  {"id": "seconds", "type": "number", "label": "On screen, seconds (fade in and out included)", "default": 8}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Showcase, 9:16: a full-screen insert for a screenshot, an inset video or a longer quote. The talking head behind it blurs and darkens (pass backdrop, or blur the face track in Resolve under the alpha render), a centered official card glass frame lifts in, and it all reverses at the end.">
+<meta name="description" content="Showcase, 9:16: a full-screen insert for a screenshot, an inset video or a longer quote, on a color into off-white gradient. The picture sits in a plain rounded frame; the label is above it and the caption below, in mono caps, never on the picture.">
 <meta name="still" content="3">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">
@@ -42,8 +38,6 @@ K.ready(() => {
   const v = K.vars()
   const tl = build(v)
   K.done(tl, v.seconds)
-  window.__timelines = window.__timelines || {}
-  window.__timelines['root'] = tl
 })
 </script>
 </body>

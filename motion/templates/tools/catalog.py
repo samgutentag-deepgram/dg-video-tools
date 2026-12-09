@@ -26,7 +26,7 @@ def parse(html):
 NOT_TEXT = {'look', 'accent', 'texture', 'shapes', 'shape', 'prop', 'slab', 'globe', 'logo', 'music', 'photo', 'avatar',
             'color', 'voice', 'kind', 'style', 'layout', 'data', 'words', 'audio', 'material', 'unplayed', 'brick',
             'panel', 'align', 'scale', 'tint', 'active', 'fill', 'kind_color', 'ok_color', 'direction', 'chapters',
-            'highlight', 'mode', 'media', 'fit', 'aspect', 'backdrop'}
+            'highlight', 'mode', 'media', 'fit', 'aspect', 'backdrop', 'icon'}
 # how much fits, by slot name; anything else is a short line
 LENGTH = {
     'title': 'a few words; wraps to 3 balanced lines, then shrinks', 'headline': 'a few words; wraps to 3 lines',
@@ -41,6 +41,8 @@ LENGTH = {
 
 
 SPECIAL = {('speak-band', 'title'): 'a job title; shrinks, then wraps to 2 lines',
+           ('glass-card', 'name'): 'a name, a command or a link; wraps to 2 lines, then shrinks',
+           ('glass-card', 'title'): 'a job title, an eyebrow or a label; one short line',
            ('link-card', 'title'): 'a page title; wraps, then shrinks', ('chapter-card', 'number'): '1 to 3 characters',
            ('thumbnail', 'headline'): 'a few words; break lines with \\\\n'}
 

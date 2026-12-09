@@ -1,83 +1,62 @@
-// tip-warning pop-over: the official card glass. A mono label with a dot in the kind's color,
-// a fine rule draws down, the message rises line by line. kind = tip, warning, or note.
+// tip-warning pop-over, from Mac's design review (frames 10 to 12): the review's glass card
+// (.dg-card) with a mono eyebrow (TIP, HEADS UP, NOTE) in the accent over the message as an 80 px
+// headline. Every kind uses the accent now: no colored dot, no side bar. The card fades in, the text
+// sweeps in left to right. Shared by index.html (16:9) and vertical.html (9:16).
 
-// Shared by the pop-overs (copied into each main.js so a template stands alone).
-// material: every card is the official card glass now. The old paper look was our own limestone,
-// not an official material, so look = paper falls back to glass and old settings keep working.
-function material(card, v, def) {
-  card.classList.add('glass')
-  return 'glass'
-}
-// Break an element's text into its laid-out lines, one .ln > span per line, so whole lines
-// can rise through a mask. Call after the element has its final width and font size.
-function lines(el) {
-  // a line break in the text (\n) starts a new row; the rest wraps as before
-  const paras = String(el.textContent).split('\n')
+// Words as no-wrap spans, so a line only breaks at a space, never at a hyphen
+function words(el, text) {
   el.textContent = ''
-  const spans = []
-  paras.forEach((p, n) => {
+  String(text == null ? '' : text).replace(/\\n/g, '\n').split('\n').forEach((line, n) => {
     if (n) el.appendChild(document.createElement('br'))
-    p.split(/\s+/).filter(Boolean).forEach((w, i) => {
+    line.split(/\s+/).filter(Boolean).forEach((w, i) => {
       if (i) el.appendChild(document.createTextNode(' '))
       const s = document.createElement('span')
+      s.className = 'w'
       s.textContent = w
       el.appendChild(s)
-      spans.push(s)
     })
   })
-  const rows = []
-  spans.forEach(s => {
-    const r = rows[rows.length - 1]
-    if (r && Math.abs(r.top - s.offsetTop) < 4) r.words.push(s.textContent)
-    else rows.push({ top: s.offsetTop, words: [s.textContent] })
-  })
-  el.textContent = ''
-  return rows.map(r => {
-    const ln = document.createElement('div')
-    ln.className = 'ln'
-    const s = document.createElement('span')
-    s.textContent = r.words.join(' ')
-    ln.appendChild(s)
-    el.appendChild(ln)
-    return s
-  })
+  return el
+}
+
+// 16:9: a card with a bottom edge grows upward from it, so a longer message never runs off the frame
+function placeCard(card, v) {
+  K.place(card, v)
+  if (!K.vertical && Number(v.bottom) > 0) card.style.top = (Number(v.bottom) - card.offsetHeight) + 'px'
 }
 
 function build(v) {
   if (K.vertical) K.root.classList.add('v')
-  const KINDS = {
-    tip: { color: 'accent', label: 'Tip' },
-    warning: { color: 'clay', label: 'Heads up' },
-    note: { color: 'glass', label: 'Note' },
-  }
-  const kind = KINDS[String(v.kind).toLowerCase()] || KINDS.tip
-  const colorName = v.kind_color || kind.color
+  const LABELS = { tip: 'Tip', warning: 'Heads up', note: 'Note' }
+  const label = v.label || LABELS[String(v.kind).toLowerCase()] || LABELS.tip
   K.root.insertAdjacentHTML('afterbegin', `
-    <div id="card" class="abs">
-      <div id="label" class="kick"><span id="dot"></span><span id="labelt"></span></div>
-      <div id="msg"><span id="bar"></span><div id="body"></div></div>
+    <div id="card" class="dg-card">
+      <div id="eyebrow" class="dg-eyebrow" data-c="${v.kind_color ? 'kind_color' : 'accent'}"></div>
+      <div id="body" class="dg-title"></div>
     </div>`)
   const card = K.$('#card')
-  material(card, v, 'paper')
-  K.$('#dot').setAttribute('data-bg', colorName)
-  K.$('#bar').setAttribute('data-bg', colorName)
   const w = K.vertical ? 895 : Number(v.width)
   card.style.width = w + 'px'
-  K.text('#labelt', v.label || kind.label)
-  K.text('#body', v.message)
-  K.fit('#body', w - 100 - 29, K.vertical ? 560 : 330, 26)
-  const rows = lines(K.$('#body'))
+  K.text('#eyebrow', label)
+  words(K.$('#body'), v.message)
+  // Work Sans runs wider than Figma's Perfektta, so a message Figma sets on two lines would wrap to
+  // three: shrink a little to keep two lines, and only past that floor take a third line (four in 9:16)
+  const body = K.$('#body')
+  const size = parseFloat(getComputedStyle(body).fontSize)
+  K.fit(body, w - 90, size * 2.45, size * 0.8)
+  if (body.getBoundingClientRect().height > parseFloat(body.style.fontSize || size) * 2.45) {
+    body.style.fontSize = size + 'px'
+    K.fit(body, w - 90, size * (K.vertical ? 4.4 : 3.4), 36)
+  }
   K.theme(v)
-  K.place(card, v)
+  placeCard(card, v)
 
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
-  // an official prop behind the corner: v.prop by name, `auto` picks by v.prop_seed, '' for none
+  // an official prop behind the corner, only when v.prop names one (Mac: no props behind cards)
   K.cornerProp(card, v, tl)
-  tl.fromTo(card, { opacity: 0, y: 60, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: K.EASE.out }, 0)
-  tl.fromTo('#label', { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.6, ease: K.EASE.out }, 0.25)
-  tl.fromTo('#bar', { scaleY: 0 }, { scaleY: 1, duration: 0.9, ease: K.EASE.out }, 0.35)
-  tl.fromTo(rows, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.1 }, 0.4)
-  tl.to(card, { opacity: 0, y: -20, duration: 0.4, ease: K.EASE.in }, T - 0.45)
+  tl.fromTo(card, { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.7, ease: K.EASE.out }, 0)
+  K.sweep(tl, ['#eyebrow', '#body'], 0.2)
+  tl.to(card, { opacity: 0, duration: 0.4, ease: K.EASE.in }, T - 0.45)
   return tl
 }

@@ -1,25 +1,53 @@
-// Waveform plus Deepgram captions, both driven by the timeline clock so every frame is the
-// same on every render. Data: tools/waveform.py peaks and tools/transcript.py.
+// Waveform plus Deepgram captions in one card, Mac's Sound Visualizer (design review 2026-12-04).
+// Both run off the timeline clock so every frame is the same on every render. Data:
+// tools/waveform.py peaks and tools/transcript.py.
+
+// The bar helpers match extra/waveform/main.js; keep the two in step.
+// One height per bar from the peaks overview: the average loudness of its slice of the clip, as a
+// share of the loudest bar, to the power 1.6 so loud and quiet read apart as in the design.
+function barHeights(data, n, lo, hi) {
+  const src = (data && (data.overview || data.levels)) || []
+  if (!src.length) return Array.from({ length: n }, (_, i) => lo + (hi - lo) * (0.3 + 0.3 * Math.abs(Math.sin(i * 1.7))))
+  const raw = Array.from({ length: n }, (_, i) => {
+    const a = Math.floor(i * src.length / n), b = Math.max(a + 1, Math.floor((i + 1) * src.length / n))
+    const slice = src.slice(a, b).map(Number)
+    return slice.reduce((t, x) => t + x, 0) / slice.length
+  })
+  const top = Math.max(1, ...raw)
+  return raw.map(x => Math.round(lo + (hi - lo) * Math.pow(x / top, 1.6)))
+}
+
+function buildBars(row, heights, barW) {
+  row.style.height = Math.max(...heights, 1) + 'px'
+  return heights.map(h => {
+    const bar = document.createElement('div')
+    bar.className = 'wf-bar'
+    Object.assign(bar.style, { width: barW + 'px', height: h + 'px' })
+    const fill = document.createElement('div')
+    fill.className = 'wf-fill'
+    bar.appendChild(fill)
+    row.appendChild(bar)
+    return fill
+  })
+}
+
+function paintBars(fills, p) {
+  const x = Math.min(1, Math.max(0, p)) * fills.length
+  fills.forEach((f, i) => { f.style.width = (Math.min(1, Math.max(0, x - i)) * 100).toFixed(2) + '%' })
+}
+
 K.ready(async () => {
   const v = K.vars()
-  const panel = document.querySelector('.wf-panel')
-  const canvas = document.querySelector('.wf-canvas')
-  const cap = document.querySelector('.cap-panel')
+  const card = document.querySelector('.wf-card')
+  const row = card.querySelector('.wf-bars')
+  const cap = card.querySelector('.wf-cap')
   const box = cap.querySelector('.dgt')
 
-  const W = Number(v.width), H = Number(v.height), size = Number(v.size)
-  Object.assign(panel.style, { width: W + 'px', height: H + 'px', left: (v.cx - W / 2) + 'px', top: (v.cy - H / 2) + 'px' })
-  const capH = Math.round(size * 1.25 + 44)
-  Object.assign(cap.style, { width: W + 'px', height: capH + 'px', left: (v.cx - W / 2) + 'px', top: (v.caption_y - capH / 2) + 'px' })
-  box.style.setProperty('--dg-size', size + 'px')
-  box.style.setProperty('--dg-active', K.color(v.active))
-  if (v.panel === 'none') { panel.classList.add('none'); cap.classList.add('none') }
-  if (v.material === 'paper') panel.classList.add('paper')
-  // the shared caption look, from dg-transcript.js
+  // the shared caption layout (one absolutely placed line at a time), from dg-transcript.js;
+  // style.css overrides its colors and type
   const css = document.createElement('style')
   css.textContent = DGTranscript.CSS
-  document.head.appendChild(css)
-  box.classList.add('dgt')
+  document.head.insertBefore(css, document.head.firstChild)
 
   const load = async url => {
     try {
@@ -33,36 +61,46 @@ K.ready(async () => {
   }
   const [data, words] = await Promise.all([load(v.data), v.words ? load(v.words) : null])
 
-  const wf = new DGWaveform(canvas, {
-    mode: v.style, material: v.material, unplayed: v.unplayed, bars: v.bars, gap: v.gap,
-    radius: v.radius, pulse: v.pulse, minHeight: v.min_height, shadow: Number(v.shadow) !== 0,
-    playhead: Number(v.playhead) === 1,
-  })
-  wf.fit(1)
-  if (data) wf.load(data)
-  await wf.ready()
+  const n = Math.max(4, Math.round(Number(v.bars) || 20))
+  const fills = buildBars(row, barHeights(data, n, Number(v.min_height), Number(v.max_height)), Number(v.bar_width))
 
   const tr = new DGTranscript(box, { maxChars: v.max_chars, mode: 'line' })
   if (words) tr.load(words)
   else cap.remove()
+  // one size for every line: the design size, or smaller so the longest line fits the card
+  const inner = row.offsetWidth || n * Number(v.bar_width)
+  const ctx = document.createElement('canvas').getContext('2d')
+  let size = Number(v.size)
+  ctx.font = `500 ${size}px "Work Sans"`
+  const widest = Math.max(1, ...tr.lines.map(l => ctx.measureText(l.text).width))
+  if (widest > inner) size = Math.max(32, Math.floor(size * inner / widest))
+  box.style.fontSize = size + 'px'
+  cap.style.height = Math.round(Number(v.size) * 1.2) + 'px'
 
-  const seconds = Number(v.seconds) > 0 ? Number(v.seconds)
-    : (data && data.duration) || (words && words.duration) || 5
+  Object.assign(card.style, { left: Number(v.x) + 'px', top: Number(v.y) + 'px' })
+  gsap.set(card, { scale: Number(v.scale) || 1, transformOrigin: '0 0' })
+
+  const lead = Math.max(0, Number(v.lead_seconds) || 0)
+  const clip = (data && data.duration) || (words && words.duration) || 5
+  const seconds = Number(v.seconds) > 0 ? Number(v.seconds) : clip + lead
   const a = document.getElementById('music')
-  if (v.audio) a.setAttribute('src', v.audio)
+  if (v.audio) { a.setAttribute('src', v.audio); a.setAttribute('data-start', String(lead)) }
   else a.remove()
 
   const tl = gsap.timeline({ paused: true })
   // a setter, not a callback: it runs on every seek, whatever the renderer suppresses
   const clock = { _t: 0 }
-  Object.defineProperty(clock, 't', { get() { return this._t }, set(t) { this._t = t; wf.setTime(t); tr.setTime(t) } })
+  Object.defineProperty(clock, 't', {
+    get() { return this._t },
+    set(t) { this._t = t; paintBars(fills, (t - lead) / clip); tr.setTime(Math.max(0, t - lead)) },
+  })
   tl.fromTo(clock, { t: 0 }, { t: seconds, duration: seconds, ease: 'none' }, 0)
 
   if (Number(v.entrance) === 1) {
-    tl.fromTo([panel, cap], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: K.EASE.out, stagger: 0.08 }, 0)
-    tl.to([panel, cap], { opacity: 0, y: 12, duration: 0.35, ease: K.EASE.in }, Math.max(0.6, seconds - 0.35))
+    tl.fromTo(card, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: K.EASE.out }, 0)
+    tl.to(card, { opacity: 0, y: 8, duration: 0.35, ease: K.EASE.in }, Math.max(0.6, seconds - 0.35))
   }
-  wf.setTime(0)
+  paintBars(fills, -1)
   tr.setTime(0)
   K.done(tl, seconds)
 })

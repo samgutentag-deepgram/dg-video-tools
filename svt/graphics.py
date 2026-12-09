@@ -29,6 +29,8 @@ OFFICIAL_INTRO = 'file:' + str(pathlib.Path(__file__).resolve().parent.parent / 
 # a showcase holds the screen this long, its blur in and out included
 SHOWCASE_SECONDS = 5.0
 TRANSITIONS = ('transition/felt-wipe', 'transition/stone-fall')
+# every lower third cue: name, topic, link and terminal tag are kinds of the one glass card
+LOWER_THIRD = 'lower-third/glass-card'
 
 
 def _tokens(text):
@@ -175,14 +177,16 @@ def spec(cue, video, sequence):
   if low.startswith('lower third'):
     what = kind.split(':', 1)[1].strip() if ':' in kind else ''
     value = quoted[0] if quoted else ''
+    # the glass card (Mac's design review); speak-band is the Speak event's own treatment, by name
+    # in a cue block (type: speak-band)
     if what == 'name':
-      return 'lower-third/speak-band', settings.band(_who(video))
+      return LOWER_THIRD, {'kind': 'name', **settings.band(_who(video))}
     if what == 'topic':
-      return 'lower-third/speak-band', {'name': value or video['title'], 'title': 'This video', 'company': ''}
+      return LOWER_THIRD, {'kind': 'tag', 'name': value or video['title'], 'title': 'This video', 'company': ''}
     if what == 'link':
-      return 'lower-third/speak-band', {'name': value, 'title': 'Link below', 'company': ''}
+      return LOWER_THIRD, {'kind': 'link', 'name': value, 'title': 'Link below', 'company': ''}
     if what == 'terminal tag':
-      return 'lower-third/speak-band', {'name': value, 'title': 'Run this', 'company': ''}
+      return LOWER_THIRD, {'kind': 'tag', 'name': value, 'title': 'Run this', 'company': ''}
     return None, f'no lower third style for "{what}"'
   if low.startswith('pop-over') or low.startswith('popover'):
     what = kind.split(':', 1)[1].strip() if ':' in kind else ''
@@ -289,7 +293,7 @@ def _block_fills(template, video):
   if template == 'extra/thumbnail':
     # never the cutout of Sam: in a video it reads as a fake green screen
     return {'headline': video['title'], 'photo': ''}
-  if template == 'lower-third/speak-band':
+  if template in (LOWER_THIRD, 'lower-third/speak-band'):
     return settings.band(_who(video))
   return {}
 
@@ -491,9 +495,8 @@ def schedule(beat, length):
       begin = max(begin, sides_free[side])
       entry['vars'] = dict(entry['vars'], **POPOVER_SIDES[side])
       if kind == 'popover/voice-card':
-        # no width setting: at scale 0.65 it is about 440 px, the band's width
+        # no width setting: the website card is 432 px at scale 1, already the band's width
         entry['vars'].pop('width')
-        entry['vars'].setdefault('scale', 0.65)
     seconds = entry['planned']
     # stop before the section ends, or before a full-frame graphic would cover it
     stop = min([length] + [start for start, _ in full if start > begin + 0.5])
@@ -509,8 +512,9 @@ def schedule(beat, length):
       sides_free[side] = end
 
 
-# 16:9 waveforms sit in the right-hand band, clear of the face, like a pop-over
-WAVEFORM_BAND = {'width': 440, 'cx': 1920 - 96 - 220}
+# the waveform card starts this long before its [PLAY] clip, so it is in before the voice; the
+# template places it top right (Mac's design review) and starts the bars after lead_seconds
+WAVEFORM_LEAD = 0.4
 
 
 def _voice_files(clip):
@@ -553,11 +557,11 @@ def render_all(plan, video, out_dir, fps, plays=None, source_at=None):
           skipped.append((beat['id'], cue['text'], f'no waveform data next to {clip} (svt voices writes it)'))
           continue
         play_at = next(c['offset'] for c in cues[index + 1:] if c['type'] == 'play') + 0.3
-        variables = dict(variables, data=str(data), audio='', seconds=round(probe(clip)['duration'] + 0.8, 2),
-                         **WAVEFORM_BAND)
+        variables = dict(variables, data=str(data), audio='', lead_seconds=WAVEFORM_LEAD,
+                         seconds=round(probe(clip)['duration'] + 0.8, 2))
         if template.endswith('captions'):
-          variables.update(words=str(words), height=200, cy=430, caption_y=640, size=40, max_chars=16)
-        cue = dict(cue, offset=max(0.0, play_at - 0.4))
+          variables.update(words=str(words))
+        cue = dict(cue, offset=max(0.0, play_at - WAVEFORM_LEAD))
       if template == 'extra/showcase' and source_at:
         backdrop = source_at(beat, cue['offset'])
         if backdrop:
@@ -566,9 +570,11 @@ def render_all(plan, video, out_dir, fps, plays=None, source_at=None):
         beat['sounds'].append({'file': template[5:], 'offset': cue['offset']})
       if template.startswith('transition/'):
         transitions += 1
+      # each full-frame template carries the design review's color (fuchsia intro and outro, green
+      # chapters); only a texture set in the shot list's [video] table replaces it
       if ((template.startswith(FULL_FRAME) or template in BUMPERS) and not template.startswith('file:')
-          and template != 'extra/showcase'):
-        variables = {'texture': video_texture(video), **variables}
+          and template != 'extra/showcase' and video.get('texture')):
+        variables = {'texture': video['texture'], **variables}
       if template.startswith(PROPPED):
         # a different prop per graphic, the same ones on every rerun of this video
         seed = int(hashlib.sha1(f'{video["id"]}|{beat["id"]}|{cue["text"]}'.encode()).hexdigest(), 16) % 1000

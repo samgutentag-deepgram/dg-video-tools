@@ -1,55 +1,48 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id": "headline", "type": "string", "label": "Headline, 2 to 5 words (\\n for a line break)", "default": "Headline with Hero"},
-  {"id": "hero", "type": "string", "label": "Word or phrase in the headline set in the accent color, the official tagline look (one line of it)", "default": "Hero"},
-  {"id": "tag", "type": "string", "label": "Small mono tag, empty to hide", "default": "Tag"},
-  {"id": "photo", "type": "string", "label": "Cutout photo (transparent PNG), empty for none (a placeholder figure shows with glass or no shape)", "default": ""},
-  {"id": "logo", "type": "string", "label": "Logo file (dark version = off-white wordmark)", "default": "assets/logo/deepgram-logo-2026-dark.svg"},
-  {"id": "layout", "type": "string", "label": "Text side: left or right", "default": "left"},
-  {"id": "texture", "type": "string", "label": "Voice Texture: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name", "default": "d-pink"},
-  {"id": "shape", "type": "string", "label": "Official prop beside the headline, by name (column-03, globe-copper, speaker-clay ...), auto to pick by prop_seed, auto:<pool> for one pool, glass for a glass pane instead, empty for none", "default": "column-03"},
-  {"id": "accent", "type": "string", "label": "Accent: the hero phrase and the tag dot (brand name or hex)", "default": "fuchsia"},
+  {"id": "headline", "type": "string", "label": "Headline, 2 to 5 words, centered (\\n for a line break)", "default": "Headline with Hero"},
+  {"id": "hero", "type": "string", "label": "Word or phrase in the headline set in the accent color (one line of it); empty for all white, as the design review draws it", "default": ""},
+  {"id": "tag", "type": "string", "label": "Small mono tag above the headline, empty to hide", "default": ""},
+  {"id": "photo", "type": "string", "label": "Cutout photo (transparent PNG) at the bottom of the text side, empty for none", "default": ""},
+  {"id": "logo", "type": "string", "label": "Logo file in the bottom corner (dark version = off-white wordmark), empty for none. The design review shows none: a DevRel thumbnail system with the logo is still in design", "default": ""},
+  {"id": "layout", "type": "string", "label": "Headline alignment: center (the design review), left or right", "default": "center"},
+  {"id": "texture", "type": "string", "label": "Voice Texture: a to d with pink, teal, amber, green or rose (c-pink, the fuchsia the design review leads with), or an old felt name", "default": "c-pink"},
+  {"id": "shape", "type": "string", "label": "Paper shape bleeding off both edges, multiplied onto the texture: column-01 (the design review), another shape by name (column-03, rock-b9 ...), auto to pick by prop_seed, empty for none", "default": "column-01"},
+  {"id": "accent", "type": "string", "label": "Accent: the hero phrase (brand name or hex). Off-white by default: fuchsia type disappears on the fuchsia texture", "default": "off_white"},
   {"id": "grain", "type": "number", "label": "Grain strength 0 to 1 (0 = off)", "default": 0.35},
-  {"id": "prop_seed", "type": "number", "label": "Which prop auto picks: any whole number, the same number always gives the same prop", "default": 1},
+  {"id": "prop_seed", "type": "number", "label": "Which shape auto picks: any whole number, the same number always gives the same shape", "default": 1},
   {"id": "seconds", "type": "number", "label": "Length (a still: keep it short)", "default": 0.5}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="YouTube thumbnail still (1280x720): a Voice Texture and grain, a white Work Sans headline with the key phrase in the accent color, a cutout photo in front of an official prop or a card-glass pane, logo in the corner.">
+<meta name="description" content="YouTube thumbnail still (1280x720), the same look as the intro title card without the wordmark: the fuchsia Voice Texture, two paper columns bleeding off the left and right edges, and the headline centered in white Work Sans.">
 <meta name="still" content="0.2">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
+  /* the title card's 1920x1080 layout at 2/3 scale */
   #root { width: 1280px; height: 720px; }
-  /* props come in different proportions: fit each into one box on the photo side */
-  #shape { bottom: -20px; width: 560px; height: 600px; object-fit: contain; object-position: 50% 100%; }
-  #pane { top: 96px; bottom: -40px; width: 470px; }
+  .col { position: absolute; top: -39px; width: 797px; height: 797px; object-fit: cover; mix-blend-mode: multiply; }
+  #col-l { left: -533px; transform: translate(-13px, -20px); }
+  #col-r { left: 881px; transform: translate(13px, -20px); }
+  #headline { left: 107px; right: 107px; top: 0; bottom: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  #hl { font-size: 127px; line-height: 1.1; color: var(--off-white); }
+  .hero { color: inherit; }
+  #tag { font: 400 20px var(--mono); letter-spacing: 0.03em; text-transform: uppercase; color: var(--off-white); margin-bottom: 20px; }
   #ph { bottom: 0; height: 640px; }
   #ph img { height: 100%; display: block; }
-  #silhouette { bottom: 0; width: 440px; height: 540px; }
-  #headline { top: 0; bottom: 0; width: 680px; display: flex; flex-direction: column; justify-content: center; }
-  #hl { font-size: 136px; white-space: pre; color: var(--off-white); text-shadow: 0 3px 30px rgba(20,16,14,.25); }
-  /* the official tagline look: white type, one phrase in the accent color */
-  .hero { color: inherit; }
-  #tag { top: 48px; font: 500 22px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--off-white);
-         display: flex; align-items: center; gap: 12px; }
-  #dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
-  #logo { bottom: 44px; height: 32px; }
-  .L #headline, .L #tag, .L #logo { left: 64px; }
-  .L #shape { right: -10px; } .L #pane { right: 30px; } .L #ph, .L #silhouette { right: 40px; }
-  .R #headline, .R #tag, .R #logo { right: 64px; }
-  .R #headline { align-items: flex-end; text-align: right; } .R #tag { flex-direction: row-reverse; }
-  .R #shape { left: -10px; } .R #pane { left: 30px; } .R #ph, .R #silhouette { left: 40px; }
+  #logo { bottom: 44px; left: 64px; width: 192px; }
+  .L #headline { align-items: flex-start; text-align: left; left: 64px; }
+  .R #headline { align-items: flex-end; text-align: right; right: 64px; }
+  .L #ph { right: 40px; } .R #ph, .C #ph { left: 40px; }
 </style>
 </head>
 <body>
 <div id="root" data-composition-id="root" data-width="1280" data-height="720" data-start="0">
   <div class="felt"></div>
-  <img id="shape" class="shape" alt="">
-  <div id="pane" class="card-glass"></div>
+  <img id="col-l" class="col" alt="">
+  <img id="col-r" class="col" alt="">
   <div id="ph" class="abs"></div>
-  <svg id="silhouette" class="abs" viewBox="0 0 440 540"><circle cx="220" cy="165" r="105" fill="rgba(252,250,248,0.28)"/><path d="M20 540 C20 370 115 300 220 300 C325 300 420 370 420 540 Z" fill="rgba(252,250,248,0.28)"/><text x="220" y="450" text-anchor="middle" font-family="Azeret Mono" font-size="20" fill="rgba(252,250,248,0.75)">photo goes here</text></svg>
-  <div id="headline" class="abs"><div id="hl" class="display"></div></div>
-  <div id="tag" class="abs"><div id="dot" data-bg="accent"></div><span id="tagt"></span></div>
+  <div id="headline" class="abs"><div id="tag"></div><div id="hl" class="display"></div></div>
   <img id="logo" class="abs" alt="">
   <div class="grain"></div>
 </div>
@@ -58,38 +51,33 @@
 <script>
 K.ready(() => {
   const v = K.vars()
-  K.root.classList.add(String(v.layout).toLowerCase() === 'right' ? 'R' : 'L')
-  K.$('#logo').src = v.logo
-  K.text('#tagt', v.tag)
+  const layout = String(v.layout || 'center').toLowerCase()
+  K.root.classList.add(layout === 'right' ? 'R' : layout === 'left' ? 'L' : 'C')
+  if (v.logo) K.$('#logo').src = v.logo
+  else K.$('#logo').remove()
+  K.text('#tag', v.tag)
   if (!v.tag) K.$('#tag').remove()
+  // the old glass pane option has no place in this look: it leaves the texture bare
   const shape = String(v.shape || '').trim()
-  if (shape === 'glass') K.$('#shape').remove()
-  else {
-    K.$('#pane').remove()
-    if (shape) {
-      K.$('#shape').src = K.prop(shape, v.prop_seed, 0)
-    } else K.$('#shape').remove()
-  }
+  const src = shape && shape !== 'glass' ? K.prop(shape, v.prop_seed, 0) : ''
+  K.$$('.col').forEach(el => { if (src) el.src = src; else el.remove() })
   const head = String(v.headline).replace(/\\n/g, '\n')
   const hero = String(v.hero || '')
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
   const i = hero ? head.indexOf(hero) : -1
   K.$('#hl').innerHTML = i < 0 ? esc(head)
     : `${esc(head.slice(0, i))}<span class="hero" data-c="accent">${esc(hero)}</span>${esc(head.slice(i + hero.length))}`
-  K.fit('#hl', 680, 520)
-  // the placeholder figure shows only on glass or a bare texture; a prop reads fine on its own
-  if (v.photo || (shape && shape !== 'glass')) K.$('#silhouette').remove()
+  if (head.includes('\n')) K.$('#hl').style.whiteSpace = 'pre-line'
+  K.fit('#hl', 1066, 560)
   if (v.photo) {
     const img = document.createElement('img'); img.src = v.photo; K.$('#ph').appendChild(img)
-  }
+  } else K.$('#ph').remove()
   K.theme(v)
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
   K.felt(tl, v, T)
   K.grain(tl, v, T)
   K.done(tl, T)
-  window.__timelines = window.__timelines || {}
-  window.__timelines['root'] = tl
 })
 </script>
 </body>

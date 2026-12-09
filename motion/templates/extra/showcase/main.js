@@ -1,14 +1,21 @@
-// showcase: a full-screen insert for a screenshot, an inset video or a longer quote. The talking
-// head behind it blurs out: pass `backdrop` (the face clip and its in-point) and the template blurs
-// it itself, or leave it empty for an alpha render whose smoked layer sits over the face track
-// (blur that clip in Resolve for the same span). A Voice Texture can stand in as the background.
+// showcase: a full-screen insert for a screenshot, an inset video or a longer quote, as Mac drew it
+// (design review 2026-12-04, frame 28): a color gradient into off-white, the picture in a plain
+// rounded frame, the label above it and the caption below it in mono caps. Copy never sits on the
+// picture. `background: blur` keeps the older look, the talking head blurred behind the frame.
 
 const IMAGE = /\.(png|jpe?g|webp|gif|svg)$/i
 const VIDEO = /\.(mp4|mov|webm|m4v)$/i
+// Figma: the color holds to 55 percent of the height, then fades to off-white at the bottom
+const SOLID = 0.55
+const ALIASES = { purple: 'led', blue: 'glass' }
 
-// break an element's text into laid-out lines (one .ln > span each) so whole lines rise in
+// the design frame: 1522x856 centered in 16:9, label top 53 and caption top 1002 (Figma)
+const LAYOUT = K.vertical
+  ? { maxW: 950, maxH: 1150, cx: 540 }
+  : { maxW: 1522, maxH: 856, cx: 960, cy: 540, labelY: 44, captionY: 1002 }
+
+// break an element's text into laid-out lines (one .ln each) so each line can sweep in
 function lines(el) {
-  // a line break in the text (\n) starts a new row; the rest wraps as before
   const paras = String(el.textContent).split('\n')
   el.textContent = ''
   const spans = []
@@ -32,11 +39,9 @@ function lines(el) {
   return rows.map(r => {
     const ln = document.createElement('div')
     ln.className = 'ln'
-    const s = document.createElement('span')
-    s.textContent = r.words.join(' ')
-    ln.appendChild(s)
+    ln.textContent = r.words.join(' ')
     el.appendChild(ln)
-    return s
+    return ln
   })
 }
 
@@ -45,64 +50,75 @@ function ratio(a) {
   return m ? Number(m[1]) / Number(m[2]) : 16 / 9
 }
 
+function curly(q) {
+  const t = String(q || '').trim().replace(/^["“]+|["”]+$/g, '')
+  return t ? `“${t}”` : ''
+}
+
 function build(v) {
   const T = Number(v.seconds)
   const media = String(v.media || '').trim()
   let mode = String(v.mode || 'auto').toLowerCase()
   if (mode === 'auto') mode = !media ? 'placeholder' : VIDEO.test(media) ? 'video' : 'image'
-  const backdrop = String(v.backdrop || '').trim()
-  const blur = Number(v.blur)
-
-  // the background: the blurred talking head, a Voice Texture, or a smoked layer over footage
-  K.root.insertAdjacentHTML('afterbegin', `<div id="bd"></div><div class="felt"></div><div id="smoke"></div><div id="frame"></div><div class="grain"></div>`)
-  const bd = K.$('#bd')
-  let bdEl = null
-  if (backdrop) {
-    bdEl = document.createElement(VIDEO.test(backdrop) ? 'video' : 'img')
-    bdEl.setAttribute('src', backdrop)
-    if (bdEl.tagName === 'VIDEO') {
-      bdEl.setAttribute('muted', '')
-      bdEl.muted = true
-      bdEl.setAttribute('playsinline', '')
-      bdEl.setAttribute('data-start', '0')
-      bdEl.setAttribute('data-duration', String(T))
-      bdEl.setAttribute('data-playback-start', String(Number(v.backdrop_start) || 0))
-    }
-    bd.appendChild(bdEl)
-  } else bd.remove()
+  const gradient = String(v.background || 'gradient').toLowerCase() !== 'blur'
+  const backdrop = gradient ? '' : String(v.backdrop || '').trim()
   const tl = gsap.timeline({ paused: true })
-  if (backdrop || !v.texture) K.$('.felt').remove(); else K.felt(tl, v, T)
-  if (v.texture && !backdrop) K.grain(tl, v, T); else K.$('.grain').remove()
-  const smoke = K.$('#smoke')
-  smoke.style.background = `rgba(29,29,29,${Number(v.dim)})`
-  if (v.texture && !backdrop) smoke.remove()
 
-  // the frame: kicker, then the media (or the quote), then a caption
-  const frame = K.$('#frame')
-  const maxW = K.vertical ? 950 : Number(v.media_width)
-  const maxH = K.vertical ? 1150 : 740
-  const r = ratio(v.aspect)
-  let mw = maxW, mh = Math.round(maxW / r)
-  if (mh > maxH) { mh = maxH; mw = Math.round(maxH * r) }
-  const kicker = v.label ? `<div id="top" class="kick"><div class="dot" data-bg="accent"></div><span id="lbl"></span></div>` : ''
-  if (mode === 'quote') {
-    frame.classList.add('quote')
-    frame.innerHTML = `${kicker}<div id="mark" class="display" data-c="accent">“</div><div id="quote" class="display"></div>
-      <div id="who"><span id="rule" data-bg="accent"></span><span id="attr"></span></div>`
-    frame.style.width = (K.vertical ? 960 : Math.min(1240, Number(v.media_width))) + 'px'
-    K.text('#quote', v.quote)
-    K.text('#attr', v.attribution)
-    if (!v.attribution) K.$('#who').remove()
-    const inner = frame.clientWidth - (K.vertical ? 180 : 180)
-    K.fit('#quote', inner, K.vertical ? 1000 : 560, 40)
+  K.root.insertAdjacentHTML('afterbegin', `<div id="bg"></div><div id="bd"></div><div id="smoke"></div>
+    <div id="label" class="mono-caps"></div><div id="frame"></div><div id="cap" class="mono-caps"></div>`)
+  const bg = K.$('#bg'), bd = K.$('#bd'), smoke = K.$('#smoke')
+
+  // the background: the gradient, or the blurred talking head (or a smoked layer over footage)
+  let bdEl = null
+  if (gradient) {
+    const top = K.color(ALIASES[String(v.color).trim().toLowerCase()] || v.color, K.PALETTE.led)
+    // a plain string, not a custom property: runtime custom properties do not reach rendered frames
+    bg.style.background = `linear-gradient(180deg, ${top} 0%, ${top} ${SOLID * 100}%, ${K.PALETTE.off_white} 100%)`
+    bd.remove(); smoke.remove()
   } else {
-    frame.innerHTML = `${kicker}<div id="media"></div>${v.caption ? '<div id="cap"></div>' : ''}`
-    const box = K.$('#media')
-    Object.assign(box.style, { width: mw + 'px', height: mh + 'px' })
+    bg.remove()
+    if (backdrop) {
+      bdEl = document.createElement(VIDEO.test(backdrop) ? 'video' : 'img')
+      bdEl.setAttribute('src', backdrop)
+      if (bdEl.tagName === 'VIDEO') {
+        bdEl.setAttribute('muted', '')
+        bdEl.muted = true
+        bdEl.setAttribute('playsinline', '')
+        bdEl.setAttribute('data-start', '0')
+        bdEl.setAttribute('data-duration', String(T))
+        bdEl.setAttribute('data-playback-start', String(Number(v.backdrop_start) || 0))
+      }
+      bd.appendChild(bdEl)
+    } else bd.remove()
+    smoke.style.background = `rgba(29,29,29,${Number(v.dim)})`
+  }
+
+  // the frame: the media (or the quote), sized inside the design frame
+  const frame = K.$('#frame')
+  const r = ratio(v.aspect)
+  let mw = LAYOUT.maxW, mh = Math.round(LAYOUT.maxW / r)
+  if (mh > LAYOUT.maxH) { mh = LAYOUT.maxH; mw = Math.round(LAYOUT.maxH * r) }
+  const cy = K.vertical ? Number(v.center_y) : LAYOUT.cy
+  let quoteRows = []
+  if (mode === 'quote') {
+    frame.className = 'quote display'
+    const qw = LAYOUT.maxW, qh = K.vertical ? 1000 : 600
+    Object.assign(frame.style, { width: qw + 'px', left: Math.round(LAYOUT.cx - qw / 2) + 'px' })
+    frame.textContent = curly(v.quote)
+    K.fit(frame, qw, qh, 48)
+    quoteRows = lines(frame)
+    // the quote sits in the solid color, clear of the light end of the gradient
+    const qcy = K.vertical ? cy - 60 : 410
+    frame.style.top = Math.round(qcy - frame.offsetHeight / 2) + 'px'
+  } else {
+    frame.className = 'media'
+    Object.assign(frame.style, { width: mw + 'px', height: mh + 'px', left: Math.round(LAYOUT.cx - mw / 2) + 'px',
+      top: Math.round(cy - mh / 2) + 'px' })
     if (mode === 'image') {
       const img = document.createElement('img')
       img.setAttribute('src', media)
-      box.appendChild(img)
+      img.style.objectFit = v.fit === 'cover' ? 'cover' : 'contain'
+      frame.appendChild(img)
     } else if (mode === 'video') {
       const vid = document.createElement('video')
       vid.setAttribute('src', media)
@@ -112,50 +128,54 @@ function build(v) {
       vid.setAttribute('data-duration', String(Math.max(0.5, T - 1.1)))
       vid.setAttribute('data-playback-start', String(Number(v.media_start) || 0))
       vid.style.objectFit = v.fit === 'cover' ? 'cover' : 'contain'
-      box.appendChild(vid)
+      frame.appendChild(vid)
     } else {
-      box.insertAdjacentHTML('beforeend', '<div class="ph">Media</div>')
+      frame.insertAdjacentHTML('beforeend', '<div class="ph">Media</div>')
     }
-    if (v.caption) { K.text('#cap', v.caption); K.fit('#cap', mw - 12, 0, 18) }
   }
-  if (v.label) { K.text('#lbl', v.label); K.fit('#lbl', (frame.clientWidth || mw) - 80, 0, 16) }
-  K.theme(v)
-  // center the frame (9:16: inside the shorts safe column, centered on center_y)
-  const fw = frame.offsetWidth, fh = frame.offsetHeight
-  frame.style.left = Math.round((K.vertical ? 540 : 960) - fw / 2) + 'px'
-  frame.style.top = Math.round((K.vertical ? Number(v.center_y) : 540) - fh / 2) + 'px'
 
-  // motion: the background blurs and darkens, the frame lifts in, contents follow in whole lines;
-  // at the end it all reverses so the cut back to the face is clean
-  const inT = 0.7, outT = 0.7
+  // label above the frame, caption (or the attribution) below it, both outside the picture
+  const label = K.$('#label'), cap = K.$('#cap')
+  const under = mode === 'quote' ? v.attribution : v.caption
+  if (v.label) K.text(label, v.label); else label.remove()
+  if (under) K.text(cap, under); else cap.remove()
+  const textW = K.vertical ? 950 : LAYOUT.maxW
+  for (const el of [label, cap]) {
+    if (!el.isConnected) continue
+    el.style.width = textW + 'px'
+    el.style.left = Math.round(LAYOUT.cx - textW / 2) + 'px'
+    K.fit(el, textW, 0, 14)
+  }
+  const fTop = frame.offsetTop, fBottom = frame.offsetTop + frame.offsetHeight
+  if (label.isConnected) label.style.top = (K.vertical ? fTop - 70 : LAYOUT.labelY) + 'px'
+  if (cap.isConnected) cap.style.top = (K.vertical ? fBottom + 34 : LAYOUT.captionY) + 'px'
+  // type on the gradient takes off-white over the color and off-black once it is mostly off-white
+  const ink = el => {
+    if (!gradient) return K.PALETTE.off_white
+    const mid = (el.offsetTop + el.offsetHeight / 2) / K.H
+    return (mid - SOLID) / (1 - SOLID) > 0.5 ? K.PALETTE.off_black : K.PALETTE.off_white
+  }
+  for (const el of [label, cap]) if (el.isConnected) el.style.color = ink(el)
+
+  // motion, kept quiet: the background fades up, the frame settles in, the copy sweeps left to
+  // right; at the end it all fades so the cut back to the face is clean
+  const inT = 0.6, outT = 0.6
+  const back = [bg, smoke].filter(el => el.isConnected)
+  if (back.length) {
+    tl.fromTo(back, { opacity: 0 }, { opacity: 1, duration: inT, ease: K.EASE.soft }, 0)
+    tl.to(back, { opacity: 0, duration: outT, ease: K.EASE.inOut }, T - outT)
+  }
   if (bdEl) {
-    tl.fromTo(bdEl, { filter: 'blur(0px) brightness(1) saturate(1)' }, { filter: `blur(${blur}px) brightness(0.62) saturate(1.1)`, duration: inT, ease: K.EASE.soft }, 0)
+    tl.fromTo(bdEl, { filter: 'blur(0px) brightness(1) saturate(1)' }, { filter: `blur(${Number(v.blur)}px) brightness(0.62) saturate(1.1)`, duration: inT, ease: K.EASE.soft }, 0)
     tl.to(bdEl, { filter: 'blur(0px) brightness(1) saturate(1)', duration: outT, ease: K.EASE.inOut }, T - outT)
   }
-  if (K.$('#smoke')) {
-    tl.fromTo('#smoke', { opacity: 0 }, { opacity: 1, duration: inT, ease: K.EASE.soft }, 0)
-    tl.to('#smoke', { opacity: 0, duration: outT, ease: K.EASE.inOut }, T - outT)
-  }
-  if (K.$('.felt')) {
-    tl.fromTo('.felt', { opacity: 0 }, { opacity: 1, duration: inT, ease: K.EASE.soft }, 0)
-    tl.to('.felt', { opacity: 0, duration: outT, ease: K.EASE.inOut }, T - outT)
-  }
-  K.cornerProp(frame, v, tl, { at: 0.35 })
-  tl.fromTo(frame, { opacity: 0, y: 70, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: K.EASE.out }, 0.2)
-  if (K.$('#top')) tl.fromTo('#top', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out }, 0.45)
   if (mode === 'quote') {
-    const rows = lines(K.$('#quote'))
-    tl.fromTo('#mark', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: K.EASE.out }, 0.45)
-    tl.fromTo(rows, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.14 }, 0.55)
-    const after = 0.55 + rows.length * 0.14 + 0.35
-    if (v.attribution) {
-      tl.fromTo('#rule', { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: K.EASE.out }, after)
-      tl.fromTo('#attr', { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.6, ease: K.EASE.out }, after + 0.1)
-    }
+    K.sweep(tl, quoteRows, 0.35, { stagger: 0.16 })
   } else {
-    tl.fromTo('#media', { opacity: 0, scale: 0.985 }, { opacity: 1, scale: 1, duration: 0.8, ease: K.EASE.out }, 0.4)
-    if (K.$('#cap')) tl.fromTo('#cap', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out }, 0.75)
+    tl.fromTo(frame, { opacity: 0, y: 30, scale: 0.985 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: K.EASE.out }, 0.2)
   }
-  tl.to(frame, { opacity: 0, y: -24, duration: 0.5, ease: K.EASE.in }, T - outT)
+  const copy = [label, cap].filter(el => el.isConnected)
+  if (copy.length) K.sweep(tl, copy, mode === 'quote' ? 0.35 + quoteRows.length * 0.16 : 0.5, { stagger: 0.15 })
+  tl.to([frame, ...copy], { opacity: 0, duration: 0.45, ease: K.EASE.in }, T - outT)
   return tl
 }

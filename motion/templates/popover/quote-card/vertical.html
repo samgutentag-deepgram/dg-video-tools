@@ -1,22 +1,21 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id": "look", "type": "string", "label": "Material: glass, the official card glass (paper is retired and falls back to glass)", "default": "glass"},
-  {"id": "accent", "type": "string", "label": "Accent color, used sparingly (brand name or hex)", "default": "fuchsia"},
-  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 900},
-  {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 230},
-  {"id": "center_y", "type": "number", "label": "9:16 only: card center, px (between headline and captions)", "default": 731},
-  {"id": "top_y", "type": "number", "label": "9:16 only: card top edge, px; 0 centers the card on center_y instead", "default": 0},
-  {"id": "quote", "type": "string", "label": "The quote", "default": "Quote"},
-  {"id": "attribution", "type": "string", "label": "Who said it", "default": "Attribution"},
-  {"id": "shape", "type": "string", "label": "Official prop behind the corner, by name (globe-copper, column-03, speaker-clay ...), auto to pick by prop_seed, auto:globe to pick a globe, empty for none", "default": "auto"},
-  {"id": "width", "type": "number", "label": "16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit", "default": 760},
+  {"id": "layout", "type": "string", "label": "Layout: full (the quote centered over the frame, footage dimmed under black 75%) or card (the review card with an eyebrow, bottom-left)", "default": "full"},
+  {"id": "quote", "type": "string", "label": "The quote (curly quotes are added)", "default": "Quote"},
+  {"id": "attribution", "type": "string", "label": "Who said it: full shows it under the quote after a dash; card uses it as the eyebrow", "default": "Attribution"},
+  {"id": "eyebrow", "type": "string", "label": "Card only: the eyebrow, empty for the attribution (or Quote when there is none)", "default": ""},
+  {"id": "accent", "type": "string", "label": "Card only: eyebrow color (brand name or hex)", "default": "fuchsia"},
+  {"id": "x", "type": "number", "label": "16:9 card only: left edge, px", "default": 73},
+  {"id": "y", "type": "number", "label": "16:9 card only: top edge, px; a taller card moves up so its bottom stays above y 1000", "default": 718},
+  {"id": "width", "type": "number", "label": "16:9 card only: card width, px", "default": 827},
+  {"id": "center_y", "type": "number", "label": "9:16 only: center of the quote (full) or the card (card), px", "default": 731},
+  {"id": "top_y", "type": "number", "label": "9:16 card only: card top edge, px; 0 centers the card on center_y instead", "default": 0},
   {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5},
-  {"id": "prop", "type": "string", "label": "Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (overrides shape)", "default": ""},
-  {"id": "prop_seed", "type": "number", "label": "Which prop auto picks: any whole number, the same number always gives the same prop", "default": 1}
+  {"id": "prop_seed", "type": "number", "label": "Not used: cards carry no props since the design review (svt still sends it)", "default": 1}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Quote on the official card glass: the card lifts in, the quote rises line by line in Work Sans, the attribution follows in mono. An optional official prop sits behind the corner.">
+<meta name="description" content="Quote, from Mac's design review. Full (default): the footage dims under a black layer at 75%, the quote sweeps in centered at 154 px with curly quotes, the attribution follows as - source. Card: the review card bottom-left with an eyebrow and the quote at 80 px.">
 <meta name="still" content="2.6">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">

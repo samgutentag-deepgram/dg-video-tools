@@ -10,7 +10,7 @@ with alpha, so Resolve layers them over the picture.
 
 | Composition | What | Variables |
 |---|---|---|
-| `collage/` | 16:9 collage B-roll: the section's words as ransom-note cutouts, halftone images or paper shapes, on a kit felt texture, with stop-motion boil. Readable parts stay in the center 9:16 column | `words` (one phrase per line), `images`, `texture`, `seconds`, `seed` |
+| `collage/` | 16:9 word-board B-roll (Mac's design review): a purple or blue gradient with noise, one glass panel with the section's phrases, one highlighted, and props of its material at the sides. Calm motion. The phrases stay in the center 9:16 column | `words` (one phrase per line), `hero`, `caption`, `label`, `images`, `shapes`, `texture` or `color`, `grain`, `seconds`, `seed` |
 | `code-popover/` | 9:16 code card that pops over a short, lines reveal, highlighted lines sweep in | `filename`, `code`, `highlight` (`5-6`), `seconds`, `top`, `font_px`, `style` (`glass` or `dark`) |
 
 ```
@@ -60,8 +60,16 @@ a change by hand; change `brand.toml` to make it stick.
 
 `python3 -m svt collage SHOTLIST` renders one for every section with a `broll` angle (or
 `--sections B05,B06`) into `<project>/broll/`, named like a take, so
-`svt assemble SHOTLIST --takes <project>/broll` puts it on the broll angle. Words, length,
-texture and seed go in an optional `[beat.collage]` table (format in `svt/collage.py`).
-Screenshots or photos in `<project>/broll/images/<section id>/` are halftoned onto the
-sides (dark screenshots print their light parts). Renders are 4K H.264, about two minutes
-for ten seconds.
+`svt assemble SHOTLIST --takes <project>/broll` puts it on the broll angle. Words, the
+highlighted phrase, caption, label, length, color and seed go in a `[beat.collage]` table
+(format in `svt/collage.py`). The highlighted phrase picks the props when it names a material
+("Glass": the glass globe and bowl; otherwise paper: key, globe, sound bar and a rock).
+Screenshots or photos in `<project>/broll/images/<section id>/` are mounted on paper at the
+sides instead. Renders are 4K H.264, about two minutes for ten seconds. To try a look
+without a project, render the composition directly:
+
+```
+cd motion
+npx hyperframes render collage --format mp4 --fps 30000/1001 -o renders/collage.mp4 \
+  --variables '{"words":"Felt\nGlass\nPaper","hero":2,"caption":"B-roll from four words","texture":"purple"}'
+```

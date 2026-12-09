@@ -1,19 +1,21 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id": "voice", "type": "string", "label": "Voice: colin, alexis, haley, kai, meena, cole, gemma, hannah, miles, kit, sean, cliff, bree, sienna, brittany, brooke or heather (picks the avatar and icon color)", "default": "colin"},
-  {"id": "label", "type": "string", "label": "Text in the pill, empty for the voice name", "default": ""},
-  {"id": "color", "type": "string", "label": "Icon color, empty for the voice color from Figma (brand name or hex)", "default": ""},
+  {"id": "voice", "type": "string", "label": "Voice: colin, alexis, haley, kai, meena, cole, gemma, hannah, miles, kit, sean, cliff, bree, sienna, brittany, brooke or heather (picks the avatar and tile color)", "default": "colin"},
+  {"id": "label", "type": "string", "label": "Name on the card, empty for the voice name", "default": ""},
+  {"id": "descriptor", "type": "string", "label": "Accent line in mono caps: the first word shows at full white, the rest at 50% (British warm narrator)", "default": "Flux text-to-speech"},
+  {"id": "color", "type": "string", "label": "Tile color, empty for the voice color from Figma (brand name or hex)", "default": ""},
   {"id": "avatar", "type": "string", "label": "Avatar image, empty for the official one for the voice", "default": ""},
-  {"id": "scale", "type": "number", "label": "Pill size (1 = Figma size, 77 px tall)", "default": 1.5},
-  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 192},
-  {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 840},
-  {"id": "center_y", "type": "number", "label": "9:16 only: pill center, px", "default": 1150},
+  {"id": "timeline", "type": "number", "label": "1 = a thin timeline bar beside the play button that fills while the card holds; 0 = the play button alone, as in the review", "default": 0},
+  {"id": "scale", "type": "number", "label": "Card size (1 = the website card, 432 wide)", "default": 1},
+  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 1422},
+  {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 55},
+  {"id": "center_y", "type": "number", "label": "9:16 only: card center, px", "default": 1150},
   {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 4}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Voice name pill from the Speak 2026 Figma: the official avatar in a round icon of the voice color, the name in Azeret Mono caps, on the official name-pill glass. A light label for naming a voice on screen. 17 voices.">
-<meta name="still" content="1.4">
+<meta name="description" content="Names a voice on screen with the deepgram.com voice agent card (Mac's design review: keep the voice agent design the same format), the same card as popover/voice-card: avatar tile, name, mono accent line, play button. 17 voices.">
+<meta name="still" content="2.2">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">
 <style>#root { width: 1920px; height: 1080px; }</style>

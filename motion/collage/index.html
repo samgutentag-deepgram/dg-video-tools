@@ -1,11 +1,14 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id": "words", "type": "string", "label": "Phrases, one per line (the section&apos;s own words)", "default": "Speak\nFlush\naudio back"},
-  {"id": "hero", "type": "number", "label": "Which phrase sits on paper (1 = first, 0 = last, -1 = none)", "default": 0},
+  {"id": "words", "type": "string", "label": "Phrases, one per line (the section&apos;s own words)", "default": "Felt\nGlass\nPaper"},
+  {"id": "hero", "type": "number", "label": "Which phrase is highlighted, off-white over the rest at 70% (1 = first, 0 = last, -1 = none). Its material picks the props: Glass gets glass, Paper gets paper", "default": 0},
+  {"id": "caption", "type": "string", "label": "Line under the phrases in the panel, empty for none", "default": ""},
+  {"id": "label", "type": "string", "label": "Mono caps line above the panel, empty for none", "default": ""},
   {"id": "images", "type": "string", "label": "Images for the sides, one path per line (svt copies them from your folder)", "default": ""},
-  {"id": "shapes", "type": "string", "label": "With no images: props for the sides, comma separated: official props by name, auto (picked by seed), or a set (stones, copper, glass, warm, objects, columns, mixed); empty = paper shapes picked by seed", "default": ""},
-  {"id": "texture", "type": "string", "label": "Felt texture (purple, violet, green, mint, teal, magenta, dusk, amber)", "default": "purple"},
-  {"id": "grain", "type": "number", "label": "Grain strength 0 to 1 (0 = off)", "default": 0.35},
+  {"id": "shapes", "type": "string", "label": "With no images: props for the sides, comma separated: official props by name, auto (picked by seed), or a set (stones, copper, glass, warm, objects, columns, mixed); empty = the props of the highlighted material", "default": ""},
+  {"id": "texture", "type": "string", "label": "The video&apos;s texture name; it picks the gradient color when color is empty (teal, mint, green: blue; the rest: purple)", "default": "purple"},
+  {"id": "color", "type": "string", "label": "Gradient color, solid to 55% then into off-white: purple, blue, a brand name or a hex; empty = from texture", "default": ""},
+  {"id": "grain", "type": "number", "label": "Noise strength 0 to 1 (0 = off; the design is 25%)", "default": 0.25},
   {"id": "seconds", "type": "number", "label": "Length, seconds", "default": 6},
   {"id": "seed", "type": "number", "label": "Layout seed: same seed, same board", "default": 7}
 ]'>
@@ -13,35 +16,77 @@
 <meta charset="utf-8">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
-  /* B-roll for sections with no footage, in the brand materials: felt, the site's glass, paper and
-     stone pieces. The section's phrases stack on a glass pane, one whole line at a time, and one of
-     them sits on a paper strip. Everything that must be read stays in the center 9:16 column
-     (x 656-1264), so the vertical cut can crop the sides. */
-  #root { width: 1920px; height: 1080px; background: var(--off-black); }
-  #pane { left: 676px; width: 568px; }
-  #lines { position: absolute; left: 44px; right: 44px; top: 48px; }
-  .row { position: relative; overflow: hidden; padding: 0.06em 0 0.12em; margin-bottom: 0.08em; }
-  .row.hero { overflow: visible; margin: 0.12em 0 0.2em; }
-  .row > span { display: inline-block; white-space: nowrap; color: var(--off-white); position: relative; z-index: 1;
-    text-shadow: 0 2px 24px rgba(20, 16, 14, 0.2); }
-  .row.hero > span { color: var(--off-black); text-shadow: none; padding: 0 0.14em; }
-  .strip { left: 0; top: 0.02em; bottom: 0.06em; transform-origin: 0 50%; }
+  /* B-roll for sections with no footage, Mac's word board (design review 2026-12-04, frames 29 and 34):
+     a color gradient into off-white with noise, one glass panel 685x794 at 618,143, the phrases stacked
+     in it with the highlighted one off-white, and props of the highlighted material blended into the
+     background at the sides. The words stay inside the center 9:16 column (x 656-1264); the panel's
+     edges and the props crop away in a vertical cut. */
+  #root { width: 1920px; height: 1080px; }
+  #bg { position: absolute; inset: 0; }
+  #pane { position: absolute; left: 618px; top: 143px; width: 685px; height: 794px; border-radius: 18px;
+    background: linear-gradient(160deg, rgba(255,255,255,0.14), rgba(255,255,255,0.06) 45%, rgba(255,255,255,0.1));
+    backdrop-filter: blur(24px) saturate(1.1); -webkit-backdrop-filter: blur(24px) saturate(1.1);
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.32); }
+  #block { position: absolute; left: 50px; right: 50px; top: 50%; transform: translateY(-50%); text-align: center; }
+  #lines { font-size: 150px; line-height: 1.17; letter-spacing: -0.02em; }
+  .row { white-space: nowrap; color: rgba(255,255,255,0.7); }
+  #caption { margin-top: 34px; font: 400 45px/1.25 var(--sans); color: var(--off-white); }
+  #label { position: absolute; left: 618px; width: 685px; top: 88px; text-align: center; white-space: nowrap;
+    font: 400 20px/1.75 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; color: var(--off-white); }
+  /* Figma's noise is a 25% layer that darkens evenly, light end included: multiply, not the kit's overlay */
+  .grain { mix-blend-mode: multiply; }
   .side { position: absolute; }
+  .prop { position: absolute; opacity: 0.8; }
   .mount { padding: 14px 14px 18px; border-radius: 4px; }
   .mount img { display: block; width: 100%; border-radius: 2px; }
 </style>
 </head>
 <body>
 <div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
-  <div class="felt"></div>
+  <div id="bg"></div>
   <div id="sides"></div>
-  <div id="pane" class="glass"><div id="lines" class="display"></div></div>
+  <div id="label"></div>
+  <div id="pane"><div id="block"><div id="lines" class="display"></div><div id="caption"></div></div></div>
   <div class="grain"></div>
 </div>
 <script src="assets/gsap.min.js"></script>
 <script src="assets/kit.js"></script>
 <script>
-K.ready(() => {
+// Props per highlighted material, in slot order (Mac: glass globe and glass Bowl of Hygieia for Glass;
+// paper key, paper globe, paper sound bar and a rock for Paper)
+const MATERIAL_PROPS = {
+  glass: ['globe-glass', 'bowl-glass'],
+  paper: ['globe-paper', 'soundbar-paper', 'rock-a9', 'key-paper'],
+  stone: ['globe-stone', 'soundbar-stone', 'rock-a2', 'bulb-stone'],
+  copper: ['globe-copper', 'soundbar-copper', 'block-copper', 'megaphone-copper'],
+  clay: ['globe-clay', 'soundbar-clay', 'block-clay', 'speaker-clay'],
+  bakelite: ['globe-bakelite', 'soundbar-bakelite', 'block-bakelite', 'player-bakelite'],
+  vinyl: ['globe-vinyl', 'soundbar-vinyl', 'block-vinyl', 'trophy-vinyl'],
+  aluminium: ['globe-aluminium', 'soundbar-aluminium', 'block-aluminium', 'sand-clock-aluminium'],
+}
+const MATERIAL_WORDS = { rock: 'stone', aluminum: 'aluminium', metal: 'aluminium' }
+// Mac's blends at 80%: glass reads through as a tint of the background (luminosity); paper, stone and
+// the rest sink into it (multiply, his note on paper textures)
+const BLEND = { glass: 'luminosity', default: 'multiply' }
+// Figma frames 29 (two props) and 34 (four): center, the box each prop fits in, rotation
+const LAYOUTS = {
+  1: [{ cx: 1590, cy: 760, w: 640, h: 640, rot: 0 }],
+  2: [{ cx: -10, cy: 535, w: 925, h: 925, rot: 0 }, { cx: 1660, cy: 771, w: 720, h: 650, rot: 0 }],
+  3: [{ cx: 60, cy: 540, w: 760, h: 760, rot: 0 }, { cx: 1640, cy: 190, w: 680, h: 420, rot: 10 },
+      { cx: 1680, cy: 900, w: 520, h: 420, rot: 0 }],
+  4: [{ cx: 188, cy: 63, w: 600, h: 600, rot: 0 }, { cx: 1650, cy: 200, w: 700, h: 420, rot: 10 },
+      { cx: 210, cy: 880, w: 600, h: 640, rot: -18 }, { cx: 1680, cy: 960, w: 440, h: 300, rot: 50 }],
+}
+const BLUE_TEXTURES = /teal|mint|green|glass|blue/i
+
+const imgSize = src => new Promise(res => {
+  const im = new Image()
+  im.onload = () => res([im.naturalWidth, im.naturalHeight])
+  im.onerror = () => res([1, 1])
+  im.src = src
+})
+
+K.ready(async () => {
   const v = K.vars()
   const r = K.rng(Number(v.seed) || 7)
   const range = (a, b) => a + r() * (b - a)
@@ -51,90 +96,97 @@ K.ready(() => {
   const heroN = Number(v.hero)
   const hero = heroN === -1 ? -1 : heroN === 0 ? phrases.length - 1 : heroN - 1
 
-  // the phrases: one size for every line, fit to the widest and to the pane
-  const lines = K.$('#lines')
-  const rows = phrases.map((text, i) => {
-    const row = document.createElement('div')
-    row.className = 'row' + (i === hero ? ' hero' : '')
-    let strip = null
-    if (i === hero) { strip = document.createElement('div'); strip.className = 'strip paper'; row.appendChild(strip) }
-    const s = document.createElement('span')
-    s.textContent = text
-    row.appendChild(s)
-    lines.appendChild(row)
-    return { row, s, strip }
-  })
-  let size = Math.min(128, 620 / Math.max(phrases.length, 1) / 1.15)
-  rows.forEach((o, i) => { o.s.style.fontSize = size + 'px'; size = Math.min(size, K.fit(o.s, i === hero ? 440 : 480)) })
-  rows.forEach(o => { o.s.style.fontSize = '' })
-  lines.style.fontSize = size + 'px'
-  rows.forEach(o => { if (o.strip) o.strip.style.width = (o.s.getBoundingClientRect().width) + 'px' })
-  const pane = K.$('#pane')
-  const h = lines.offsetHeight + 96
-  Object.assign(pane.style, { height: h + 'px', top: Math.round((1080 - h) / 2) + 'px' })
+  // the background: one color, solid to 55%, into off-white; written as a plain string because
+  // runtime custom properties do not reach rendered frames
+  const named = String(v.color || '').trim() || (BLUE_TEXTURES.test(String(v.texture)) ? 'blue' : 'purple')
+  const top = K.color({ purple: 'led', blue: 'glass' }[named.toLowerCase()] || named, K.PALETTE.led)
+  K.$('#bg').style.background = `linear-gradient(180deg, ${top} 0%, ${top} 55%, ${K.PALETTE.off_white} 100%)`
 
-  // the sides: your images mounted on paper, or the site's paper and stone pieces. They crop away at 9:16.
+  // the phrases: one size for all, 150 px or smaller so the widest fits the panel
+  const lines = K.$('#lines')
+  const rows = phrases.map(text => {
+    const row = document.createElement('div')
+    row.className = 'row'
+    row.textContent = text
+    lines.appendChild(row)
+    return row
+  })
+  let size = 150
+  rows.forEach(row => { row.style.fontSize = size + 'px'; size = Math.min(size, K.fit(row, 585, 0, 60)) })
+  rows.forEach(row => { row.style.fontSize = '' })
+  lines.style.fontSize = size + 'px'
+  const cap = K.$('#caption')
+  if (v.caption) { K.text(cap, v.caption); K.fit(cap, 585, 0, 30) } else cap.remove()
+  const label = K.$('#label')
+  if (v.label) K.text(label, v.label); else label.remove()
+
+  // the sides: your images mounted on paper, else props of the highlighted phrase's material
   const sides = K.$('#sides')
   const pieces = []
   if (images.length) {
-    const slots = [[70, 120, 470], [1380, 90, 460], [1330, 600, 420]]
+    const slots = [[80, 130, 440], [1400, 100, 430], [1380, 610, 400]]
     images.forEach((src, i) => {
       const [x, y, w] = slots[i]
       const m = document.createElement('div')
       m.className = 'side mount paper'
-      Object.assign(m.style, { left: x + range(-20, 20) + 'px', top: y + range(-20, 30) + 'px', width: w + 'px' })
+      Object.assign(m.style, { left: x + range(-15, 15) + 'px', top: y + range(-15, 15) + 'px', width: w + 'px' })
       const img = document.createElement('img')
       img.src = src
       m.appendChild(img)
       sides.appendChild(m)
-      pieces.push({ el: m, left: x < 960, rot: range(-5, 5) })
+      pieces.push({ el: m, left: x < 960, rot: range(-3, 3), opacity: 1 })
     })
   } else {
-    const all = ['column-03', 'rock-b1', 'globe-paper', 'block-paper', 'column-04', 'rock-b9', 'block-stone', 'rock-a4', 'column-02', 'rock-a2']
-    let names = String(v.shapes || '').split(',').map(s => s.trim()).filter(Boolean)
-    // a set name or auto entries resolve through the kit's prop pools, picked by the layout seed
-    if (K.PROP_SETS[String(v.shapes).trim()] || names.some(n => n.startsWith('auto'))) names = K.props(v.shapes, v.seed)
-    if (!names.length) {
-      const start = Math.floor(r() * all.length)
-      names = [0, 1, 2, 3].map(k => all[(start + k * 3) % all.length])
+    let material = 'paper', names = []
+    const shapes = String(v.shapes || '').trim()
+    if (shapes) {
+      names = K.PROP_SETS[shapes] || shapes.split(',').some(n => n.trim().startsWith('auto'))
+        ? K.props(shapes, v.seed).map(p => p.split('/').pop().replace(/\.png$/, ''))
+        : shapes.split(',').map(s => s.trim()).filter(Boolean)
+      material = shapes.includes('glass') ? 'glass' : 'default'
+    } else {
+      const word = hero >= 0 ? phrases[hero].toLowerCase() : ''
+      const found = Object.keys(MATERIAL_PROPS).concat(Object.keys(MATERIAL_WORDS)).find(m => word.includes(m))
+      material = found ? (MATERIAL_WORDS[found] || found) : 'paper'
+      names = MATERIAL_PROPS[material]
     }
-    const slots = [[-90, -40, 600], [150, 560, 500], [1330, -20, 560], [1480, 560, 520]]
-    names.slice(0, 4).forEach((n, i) => {
-      const [x, y, w] = slots[i]
+    names = names.slice(0, 4)
+    const layout = LAYOUTS[names.length] || []
+    const sizes = await Promise.all(names.map(n => imgSize(K.shape(n))))
+    names.forEach((n, i) => {
+      const s = layout[i], [nw, nh] = sizes[i]
+      const k = Math.min(s.w / nw, s.h / nh)
+      const w = Math.round(nw * k), h = Math.round(nh * k)
       const img = document.createElement('img')
-      img.className = 'shape'
+      img.className = 'prop'
       img.src = K.shape(n)
-      Object.assign(img.style, { left: x + range(-30, 30) + 'px', top: y + range(-30, 30) + 'px', width: w + 'px' })
+      Object.assign(img.style, { left: Math.round(s.cx - w / 2 + range(-15, 15)) + 'px', top: Math.round(s.cy - h / 2 + range(-15, 15)) + 'px',
+        width: w + 'px', height: h + 'px', mixBlendMode: BLEND[material] || BLEND.default })
       sides.appendChild(img)
-      pieces.push({ el: img, left: x < 960, rot: range(-8, 8) })
+      pieces.push({ el: img, left: s.cx < 960, rot: s.rot + range(-3, 3), opacity: 0.8 })
     })
   }
 
+  // calm motion (Mac: the old board was too chaotic): props fade in and settle a short way, then
+  // drift a few pixels; the panel rises in; the phrases sweep in left to right, one at a time,
+  // and the highlighted one brightens once they are all in
   const tl = gsap.timeline({ paused: true })
-  K.felt(tl, v, T)
-  K.grain(tl, v, T)
-  // pieces slide in from their own edge, then drift at their own speed for the rest of the clip
+  // the kit's noise tile is about half transparent, so Figma's 25% noise layer is 0.5 here
+  K.grain(tl, { ...v, grain: Math.min(1, 2 * Number(v.grain)) }, T)
   pieces.forEach((p, i) => {
-    tl.fromTo(p.el, { x: p.left ? -560 : 560, rotation: p.rot + (p.left ? -8 : 8) },
-      { x: 0, rotation: p.rot, duration: 1.1, ease: K.EASE.out }, 0.05 + i * 0.1)
-    tl.to(p.el, { y: (i % 2 ? -1 : 1) * (16 + i * 6), rotation: p.rot + (i % 2 ? 1 : -1), duration: Math.max(0.5, T - 1.2), ease: 'none' }, 1.15 + i * 0.1)
+    const dx = p.left ? -40 : 40
+    tl.fromTo(p.el, { opacity: 0, x: dx, rotation: p.rot }, { opacity: p.opacity, x: 0, duration: 1.6, ease: K.EASE.soft }, 0.1 + i * 0.2)
+    tl.to(p.el, { x: -dx / 4, y: (i % 2 ? -1 : 1) * 10, rotation: p.rot + (i % 2 ? 0.8 : -0.8), duration: Math.max(0.5, T - 1.7 - i * 0.2), ease: 'sine.inOut' }, 1.7 + i * 0.2)
   })
-  tl.fromTo(pane, { y: 70, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: K.EASE.out }, 0.25)
-  tl.to(pane, { y: -14, duration: Math.max(0.5, T - 1.2), ease: 'none' }, 1.15)
-  // phrases land one at a time over the first half of the clip, so they pace with the read
-  const gap = Math.min(1.1, Math.max(0.35, (T * 0.5) / Math.max(phrases.length, 1)))
-  rows.forEach((o, i) => {
-    const t = 0.6 + i * gap
-    if (o.strip) {
-      tl.fromTo(o.strip, { scaleX: 0, rotation: -1.2 }, { scaleX: 1, rotation: -1.2, duration: 0.55, ease: K.EASE.out }, t)
-      tl.fromTo(o.s, { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.5, ease: K.EASE.out }, t + 0.12)
-    } else {
-      tl.fromTo(o.s, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out }, t)
-    }
-  })
+  const pane = K.$('#pane')
+  tl.fromTo(pane, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, ease: K.EASE.soft }, 0.2)
+  if (label.isConnected) K.sweep(tl, label, 0.4)
+  const gap = Math.min(0.45, Math.max(0.25, (T * 0.3) / Math.max(rows.length, 1)))
+  K.sweep(tl, rows, 0.7, { stagger: gap, duration: 1 })
+  const settled = 0.7 + rows.length * gap + 0.5
+  if (cap.isConnected) K.sweep(tl, cap, settled - 0.2)
+  if (hero >= 0) tl.to(rows[hero], { color: K.PALETTE.off_white, duration: 0.6, ease: 'power2.out' }, settled)
   K.done(tl, T)
-  window.__timelines = window.__timelines || {}
-  window.__timelines['root'] = tl
 })
 </script>
 </body>

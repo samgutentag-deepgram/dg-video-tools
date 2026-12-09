@@ -24,7 +24,7 @@ import re
 TEMPLATES = pathlib.Path(__file__).resolve().parent.parent / 'motion' / 'templates'
 CATEGORIES = ('intro', 'outro', 'lower-third', 'popover', 'transition', 'extra')
 # the template a category uses when the block has no type
-DEFAULT_TYPE = {'intro': 'title-card', 'outro': 'brand-card', 'lower-third': 'speak-band'}
+DEFAULT_TYPE = {'intro': 'title-card', 'outro': 'brand-card', 'lower-third': 'glass-card'}
 FENCE = re.compile(r'^```\s*cue\s+(?P<category>[a-z-]+)\s*$', re.I)
 KEY = re.compile(r'^(?P<key>[a-z_][a-z0-9_ -]*?)\s*:\s?(?P<value>.*)$', re.I)
 MARK = ' block '
@@ -49,7 +49,7 @@ SHORTHAND = {'intro/title-card': 'intro', 'intro/official': 'intro: official bum
 NOT_TEXT = {'look', 'accent', 'texture', 'shapes', 'shape', 'prop', 'slab', 'globe', 'logo', 'music', 'photo', 'avatar',
             'color', 'voice', 'kind', 'style', 'layout', 'data', 'words', 'audio', 'material', 'unplayed', 'brick',
             'panel', 'align', 'scale', 'tint', 'active', 'fill', 'kind_color', 'ok_color', 'direction', 'chapters',
-            'highlight', 'mode', 'media', 'fit', 'aspect', 'backdrop', 'rock'}
+            'highlight', 'mode', 'media', 'fit', 'aspect', 'backdrop', 'rock', 'icon'}
 
 
 class BlockError(ValueError):

@@ -1,6 +1,24 @@
-/* Figma "Agent" pill: 77 px tall, radius 74, padding 7.7 / 28.5 right / 15.4 left, gap 15.4.
-   Icon 54.6 px, clips the avatar. Figma overflows a padded 102 px image; our avatars are cut tight, so 60 px shows the same amount of the object. Glass from kit.css .pill-glass. */
-#pill { display: flex; align-items: center; gap: 15.4px; height: 77px; padding: 7.7px 28.5px 7.7px 15.4px; transform-origin: 0 0; }
-#icon { position: relative; width: 54.6px; height: 54.6px; border-radius: 50%; overflow: hidden; flex: none; }
-#obj { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; object-fit: contain; }
-#label { font: 500 22px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--off-white); }
+/* The deepgram.com agent card, from Mac's design review (frame 16): 432 wide, radius 16, padding 24,
+   gap 24, the review card glass (.dg-card in kit.css). Image tile 384x288 radius 12, name 40 px display,
+   accent line in Azeret Mono 12 caps (first word white, the rest white 50%), a white 40 px play button.
+   A copy of popover/voice-card/style.css (Mac: keep the voice agent design the same format). */
+#card { width: 432px; padding: 24px; border-radius: 16px; display: flex; flex-direction: column; gap: 24px;
+  transform-origin: 0 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14); }
+#tile { position: relative; width: 384px; height: 288px; border-radius: 12px; overflow: hidden; flex: none; }
+#tile .grad { position: absolute; inset: 0; }
+/* the Figma noise effect: multitone, black at 25% */
+#tile .noise { position: absolute; inset: 0; opacity: 0.25; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.4 -0.45'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+#obj { position: absolute; left: 72px; top: 44px; width: 240px; height: 200px; object-fit: contain; object-position: 50% 50%;
+  filter: drop-shadow(0 12px 16px rgba(20,16,14,0.28)); }
+#name { font-size: 40px; line-height: 1; letter-spacing: -0.01em; color: var(--off-white); white-space: nowrap; }
+#desc { margin-top: 12px; font: 400 12px/1.4 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap;
+  color: rgba(255,255,255,0.5); }
+#desc b { font-weight: 400; color: #FFFFFF; }
+#player { display: flex; align-items: center; gap: 16px; }
+#play { width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; color: var(--off-black); flex: none;
+  display: flex; align-items: center; justify-content: center; }
+#play .dg-icon { width: 12px; height: 13.3px; margin-left: 3px; }
+/* optional timeline bar (timeline 1): a thin track the fill plays along */
+#track { position: relative; flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.2); overflow: hidden; }
+#fill { position: absolute; inset: 0; background: #FFFFFF; transform-origin: 0 50%; }

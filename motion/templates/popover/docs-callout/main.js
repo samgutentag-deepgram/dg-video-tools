@@ -1,102 +1,76 @@
-// docs-callout pop-over: a slice of a docs page on the official card glass. Breadcrumb in mono,
-// the heading rises line by line in Work Sans, the excerpt follows with a soft marker on the key
-// phrase, the URL sits at the foot.
+// docs-callout pop-over, from Mac's design review (frame 09): the review's glass card (.dg-card)
+// with the breadcrumb as a mono eyebrow in off-white, the heading as an 80 px headline, the excerpt
+// in Work Sans 40, then the URL in mono caps in the accent with a copy icon. No highlight bar: the
+// highlight phrase is set in white. The card fades in, the rows sweep in left to right. Shared by
+// index.html (16:9) and vertical.html (9:16).
 
-// Shared by the pop-overs (copied into each main.js so a template stands alone).
-// material: every card is the official card glass now. The old paper look was our own limestone,
-// not an official material, so look = paper falls back to glass and old settings keep working.
-function material(card, v, def) {
-  card.classList.add('glass')
-  return 'glass'
-}
-// Break an element's text into its laid-out lines, one .ln > span per line, so whole lines
-// can rise through a mask. Call after the element has its final width and font size.
-function lines(el) {
-  // a line break in the text (\n) starts a new row; the rest wraps as before
-  const paras = String(el.textContent).split('\n')
+// Words as no-wrap spans, so a line only breaks at a space, never at a hyphen
+function words(el, text) {
   el.textContent = ''
-  const spans = []
-  paras.forEach((p, n) => {
+  String(text == null ? '' : text).replace(/\\n/g, '\n').split('\n').forEach((line, n) => {
     if (n) el.appendChild(document.createElement('br'))
-    p.split(/\s+/).filter(Boolean).forEach((w, i) => {
+    line.split(/\s+/).filter(Boolean).forEach((w, i) => {
       if (i) el.appendChild(document.createTextNode(' '))
       const s = document.createElement('span')
+      s.className = 'w'
       s.textContent = w
       el.appendChild(s)
-      spans.push(s)
     })
   })
-  const rows = []
-  spans.forEach(s => {
-    const r = rows[rows.length - 1]
-    if (r && Math.abs(r.top - s.offsetTop) < 4) r.words.push(s.textContent)
-    else rows.push({ top: s.offsetTop, words: [s.textContent] })
-  })
-  el.textContent = ''
-  return rows.map(r => {
-    const ln = document.createElement('div')
-    ln.className = 'ln'
-    const s = document.createElement('span')
-    s.textContent = r.words.join(' ')
-    ln.appendChild(s)
-    el.appendChild(ln)
-    return s
-  })
+  return el
+}
+
+// 16:9: a card with a bottom edge grows upward from it, so a longer excerpt never runs off the frame
+function placeCard(card, v) {
+  K.place(card, v)
+  if (!K.vertical && Number(v.bottom) > 0) card.style.top = (Number(v.bottom) - card.offsetHeight) + 'px'
 }
 
 function build(v) {
   if (K.vertical) K.root.classList.add('v')
   K.root.insertAdjacentHTML('afterbegin', `
-    <div id="card" class="abs">
-      <div id="crumb" class="kick sub"></div>
-      <div id="heading" class="display"></div>
+    <div id="card" class="dg-card">
+      <div id="crumb" class="dg-eyebrow"></div>
+      <div id="heading" class="dg-title"></div>
       <div id="excerpt"></div>
-      <div id="foot"><svg id="page" viewBox="0 0 24 30"><path d="M2 2 H15 L22 9 V28 H2 Z M15 2 V9 H22" fill="none" stroke-width="2" stroke-linejoin="round" data-stroke="accent"/></svg><span id="url" class="sub"></span></div>
+      <div id="foot" class="dg-link"><span id="url" data-c="accent"></span><span id="copy">${K.icon('copy')}</span></div>
     </div>`)
   const card = K.$('#card')
-  material(card, v, 'paper')
   card.style.width = (K.vertical ? 895 : Number(v.width)) + 'px'
-  const inner = card.clientWidth - 108
-  K.text('#crumb', String(v.breadcrumb).split('/').map(s => s.trim()).filter(Boolean).join('  /  '))
+  const inner = card.clientWidth - 78
+  K.text('#crumb', String(v.breadcrumb).split('/').map(s => s.trim()).filter(Boolean).join(' / '))
   if (!v.breadcrumb) K.$('#crumb').remove()
-  K.text('#heading', v.heading)
+  words(K.$('#heading'), v.heading)
   K.text('#url', v.url)
   if (!v.url) K.$('#foot').remove()
-  // excerpt with the highlight phrase wrapped in a marker span
+  // the highlight phrase, if any, in white: no marker bar in the design review
   const ex = String(v.excerpt)
   const hi = String(v.highlight || '')
-  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\r?\n/g, '<br>')
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\\n|\r?\n/g, '<br>')
   const i = hi ? ex.indexOf(hi) : -1
   K.$('#excerpt').innerHTML = i < 0 ? esc(ex)
     : `${esc(ex.slice(0, i))}<span class="mark">${esc(hi)}</span>${esc(ex.slice(i + hi.length))}`
-  if (v.breadcrumb) K.fit('#crumb', inner, 0, 14)
-  K.fit('#heading', inner, K.vertical ? 300 : 200, 34)
-  K.fit('#excerpt', inner, K.vertical ? 320 : 200, 22)
-  if (v.url) K.fit('#url', inner - 34, 0, 14)
-  const rows = lines(K.$('#heading'))
-  // the marker is a background on the inline phrase, so it follows the phrase across a line wrap;
-  // painted here because runtime colors do not reach the frames through CSS variables
-  const mark = K.$('.mark')
-  if (mark) {
-    const a = K.color(v.accent).replace('#', '')
-    const rgb = a.length === 6 ? [0, 2, 4].map(k => parseInt(a.slice(k, k + 2), 16)).join(',') : '224,66,255'
-    const alpha = card.classList.contains('glass') ? 0.35 : 0.24
-    mark.style.backgroundImage = `linear-gradient(rgba(${rgb},${alpha}), rgba(${rgb},${alpha}))`
+  if (!ex) K.$('#excerpt').remove()
+  if (v.breadcrumb) {
+    K.$('#crumb').style.whiteSpace = 'nowrap'
+    K.fit('#crumb', inner, 0, 14)
+  }
+  // the heading wraps to two lines, then shrinks; the excerpt to four
+  const hs = parseFloat(getComputedStyle(K.$('#heading')).fontSize)
+  K.fit('#heading', inner, hs * 0.9 * 2 + hs * 0.35, 40)
+  if (ex) {
+    const es = parseFloat(getComputedStyle(K.$('#excerpt')).fontSize)
+    K.fit('#excerpt', inner, es * 1.1 * 4 + es * 0.3, 24)
   }
   K.theme(v)
-  K.place(card, v)
+  placeCard(card, v)
 
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
-  // an official prop behind the corner: v.prop by name, `auto` picks by v.prop_seed, '' for none
+  // an official prop behind the corner, only when v.prop names one (Mac: no props behind cards)
   K.cornerProp(card, v, tl)
-  tl.fromTo(card, { opacity: 0, y: 60, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: K.EASE.out }, 0)
-  if (v.breadcrumb) tl.fromTo('#crumb', { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.6, ease: K.EASE.out }, 0.25)
-  tl.fromTo(rows, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: K.EASE.out, stagger: 0.12 }, 0.3)
-  const t1 = 0.45 + rows.length * 0.12
-  tl.fromTo('#excerpt', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: K.EASE.out }, t1)
-  if (i >= 0) tl.fromTo('.mark', { backgroundSize: '0% 78%' }, { backgroundSize: '100% 78%', duration: 0.8, ease: K.EASE.out }, t1 + 0.45)
-  if (v.url) tl.fromTo('#foot', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out }, t1 + 0.3)
-  tl.to(card, { opacity: 0, y: -20, duration: 0.4, ease: K.EASE.in }, T - 0.45)
+  tl.fromTo(card, { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.7, ease: K.EASE.out }, 0)
+  K.sweep(tl, Array.from(card.children), 0.2)
+  tl.to(card, { opacity: 0, duration: 0.4, ease: K.EASE.in }, T - 0.45)
   return tl
 }

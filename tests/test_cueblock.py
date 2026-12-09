@@ -85,6 +85,10 @@ headline: ""
     _, _, place = cueblock.resolve(block('lower-third', 'side: right'))
     self.assertIn('ignored', place)
 
+  def test_a_lower_third_is_the_glass_card_unless_it_names_speak_band(self):
+    self.assertEqual(cueblock.resolve(block('lower-third', 'kind: tag'))[0], 'lower-third/glass-card')
+    self.assertEqual(cueblock.resolve(block('lower-third', 'type: speak-band'))[0], 'lower-third/speak-band')
+
   def test_errors(self):
     for category, body in [('popover', 'type: confetti'), ('popover', 'message: hi'),
                            ('popover', 'type: stat-count\nvalue: lots'), ('popover', 'type: tip-warning\nside: up')]:

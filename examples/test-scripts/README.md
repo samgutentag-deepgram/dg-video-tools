@@ -6,6 +6,8 @@ also a `[CUE · ...]` line in the script, so it shows up on the placeholder card
 
 | Script | Length | Shoots | Tests |
 |---|---|---|---|
+| [Every graphic, take two](every-graphic-take-two.md) | ~3:15 | face cam, one sitting | every 16:9 template after Mac's design review (2026-12-08): no topic lower third, no transitions |
+| [Every graphic, take two, standing up](every-graphic-take-two-vertical.md) | ~1:40 | 9:16, face cam and terminal | every 9:16 template after Mac's design review |
 | [Every graphic, one video](everything.md) | ~3:30 | face cam, one sitting | every 16:9 template in the gallery |
 | [Every graphic, one short](everything-vertical.md) | ~1:40 | 9:16, face cam and terminal | every 9:16 template: headline, progress bar, all three caption styles, all four layouts, centered cards, follow nudge |
 | [The whole kit in one take](kit-sampler.md) | ~2:00 | face cam, one sitting | nearly everything: start here |

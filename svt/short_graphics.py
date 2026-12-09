@@ -13,11 +13,9 @@ from . import graphics
 from .graphics import TEMPLATES, render_one, spec
 
 # vertical positions, clear of the captions (y about 1150) and the app buttons at the bottom
-VOICE_PILL_Y = 1330
 # the bar runs above the headline pill: the pill sits at y 240 over a face and drops to 330
 # over a screen or a card, so anywhere below it the two would cross
 PROGRESS_Y = 180
-WAVEFORM = {'cx': 540, 'cy': 1360, 'width': 900}
 NUDGE = {'right': 96, 'bottom': 330}
 # cues build_short draws itself, or that only steer it
 DRAWN_BY_SHORTS = ('headline', 'progress bar', 'captions', 'layout', 'code card', 'follow nudge')
@@ -96,12 +94,11 @@ def plan_graphics(short, plan, spans, length, video, fps, plays, source_at):
         notes.append((beat['id'], cue['text'], f'side {place["side"]} is ignored: cards in a short are centered'))
       # the 16:9 placement keys mean nothing in 9:16
       variables = {k: v for k, v in variables.items() if k not in ('x', 'y', 'width', 'scale')}
-      if template == 'extra/chapter-card':
-        variables['texture'] = graphics.video_texture(video)
-      if template.startswith('popover/'):
+      if template == 'extra/chapter-card' and video.get('texture'):
+        variables['texture'] = video['texture']
+      # the voice pill is the voice card now, so it sits where every other card does
+      if template.startswith('popover/') or template == 'extra/voice-pill':
         variables['top_y'] = CARD_TOP
-      if template == 'extra/voice-pill':
-        variables['center_y'] = VOICE_PILL_Y
       if template.startswith('extra/waveform'):
         clip = next((plays.get(c['text']) for c in cues[index + 1:] if c['type'] == 'play'), None)
         if not clip:
@@ -110,9 +107,11 @@ def plan_graphics(short, plan, spans, length, video, fps, plays, source_at):
         data, _ = graphics._voice_files(clip)
         from .media import probe
         vertical = 'extra/waveform/vertical.html'
-        variables = dict(data=str(data), audio='', seconds=round(probe(clip)['duration'] + 0.8, 2), **WAVEFORM)
+        # vertical.html places the card itself, centered low in the frame
+        variables = dict(data=str(data), audio='', lead_seconds=graphics.WAVEFORM_LEAD,
+                         seconds=round(probe(clip)['duration'] + 0.8, 2))
         play = next(c for c in cues[index + 1:] if c['type'] == 'play')
-        frame = _at(spans, beat['id'], play['offset'] + 0.3 - 0.4, fps) or frame
+        frame = _at(spans, beat['id'], play['offset'] + 0.3 - graphics.WAVEFORM_LEAD, fps) or frame
       if template == 'extra/showcase' and source_at:
         backdrop = source_at(beat, cue['offset'])
         if backdrop:

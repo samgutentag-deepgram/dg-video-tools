@@ -1,0 +1,23 @@
+/* glass-card lower third, measured from Mac's design review Figma (frames 03, 06 and 27).
+   The card itself is .dg-card in kit.css. Figma trims text boxes to cap height and baseline, so the
+   paddings and gaps below are between caps, the way Figma measures them. */
+#card { position: absolute; }
+#card .w { white-space: nowrap; }
+#head, #sub, #url { text-box: trim-both cap alphabetic; }
+/* name (frame 03): padding 49 top and bottom, name to title 40 */
+.k-name { padding: 49px 45px; }
+#sub { margin-top: 40px; font: 500 45px/1.1 var(--sans); color: var(--off-white); }
+/* tag (frame 06): eyebrow, 35, the command as a headline. Figma's bottom padding reads 35 from the
+   descender, about 53 from the baseline */
+.k-tag { padding-bottom: 53px; }
+.k-tag #head { margin-top: 35px; }
+/* link (frame 27): icon and label, then the link in white mono caps. Measured on the frame: 22 from
+   the row to the link's caps, 48 below its baseline */
+.k-link { padding-bottom: 48px; }
+#row { display: flex; align-items: center; gap: 20px; }
+#icon { width: 43px; height: 43px; flex: none; display: flex; align-items: center; color: var(--off-white); }
+#icon .dg-icon { width: 100%; }
+#label { font: 400 45px/1 var(--sans); text-box: trim-both cap alphabetic; }
+.k-link #url { margin-top: 22px; color: #FFFFFF; }
+.v #sub { font-size: 48px; }
+.v #label { font-size: 48px; }

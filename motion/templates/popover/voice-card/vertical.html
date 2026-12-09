@@ -2,20 +2,20 @@
 <html data-composition-variables='[
   {"id": "voice", "type": "string", "label": "Voice: colin, alexis, haley, kai, meena, cole, gemma, hannah, miles, kit, sean, cliff, bree, sienna, brittany, brooke or heather (picks the avatar and tile color)", "default": "kai"},
   {"id": "name", "type": "string", "label": "Name on the card, empty for the voice name", "default": ""},
-  {"id": "descriptor", "type": "string", "label": "Mono line: the first word shows at full white, the rest at 50%", "default": "Descriptor"},
+  {"id": "descriptor", "type": "string", "label": "Accent line in mono caps: the first word shows at full white, the rest at 50% (Singaporean clear & professional)", "default": "Descriptor"},
   {"id": "color", "type": "string", "label": "Tile color, empty for the voice color from Figma (brand name or hex)", "default": ""},
   {"id": "avatar", "type": "string", "label": "Avatar image, empty for the official one for the voice", "default": ""},
-  {"id": "progress", "type": "number", "label": "1 = the progress fill plays along the track, 0 = a still player", "default": 1},
-  {"id": "scale", "type": "number", "label": "Card size (1 = Figma master size, 644x813)", "default": 1},
-  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 1180},
-  {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 215},
+  {"id": "timeline", "type": "number", "label": "1 = a thin timeline bar beside the play button that fills while the card holds; 0 = the play button alone, as in the review", "default": 0},
+  {"id": "scale", "type": "number", "label": "Card size (1 = the website card, 432 wide)", "default": 1.5},
+  {"id": "x", "type": "number", "label": "16:9 only: left edge, px", "default": 1422},
+  {"id": "y", "type": "number", "label": "16:9 only: top edge, px", "default": 55},
   {"id": "center_y", "type": "number", "label": "9:16 only: card center, px (between headline and captions)", "default": 731},
   {"id": "top_y", "type": "number", "label": "9:16 only: card top edge, px; 0 centers the card on center_y instead", "default": 0},
   {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Voice agent card from the Speak 2026 Figma: the official avatar on a tile in the voice color, the name in Work Sans, a mono descriptor and a player whose progress plays along. 17 voices. The official card glass over a smoked layer.">
+<meta name="description" content="The deepgram.com voice agent card, from Mac's design review: the official avatar on a tile in the voice color, the name, a mono accent line and a white play button, top-right. An optional timeline bar beside the play button. 17 voices.">
 <meta name="still" content="2.2">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">

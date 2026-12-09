@@ -1,56 +1,52 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id": "before_label", "type": "string", "label": "Left kicker", "default": "Before label"},
-  {"id": "before_value", "type": "string", "label": "Left headline (\\n for a line break)", "default": "Before value"},
-  {"id": "before_note", "type": "string", "label": "Left note (mono), empty to hide", "default": "Before note"},
-  {"id": "after_label", "type": "string", "label": "Right kicker", "default": "After label"},
-  {"id": "after_value", "type": "string", "label": "Right headline (\\n for a line break)", "default": "After value"},
-  {"id": "after_note", "type": "string", "label": "Right note (mono), empty to hide", "default": "After note"},
-  {"id": "accent", "type": "string", "label": "After kicker dot color", "default": "fuchsia"},
+  {"id": "before_label", "type": "string", "label": "Before eyebrow (white 70%)", "default": "Before label"},
+  {"id": "before_value", "type": "string", "label": "Before title (\\n for a line break)", "default": "Before value"},
+  {"id": "before_note", "type": "string", "label": "Before note under the title, empty to hide", "default": "Before note"},
+  {"id": "after_label", "type": "string", "label": "After eyebrow (in the accent)", "default": "After label"},
+  {"id": "after_value", "type": "string", "label": "After title (\\n for a line break)", "default": "After value"},
+  {"id": "after_note", "type": "string", "label": "After note under the title, empty to hide", "default": "After note"},
+  {"id": "accent", "type": "string", "label": "After eyebrow and arrow color (brand name or hex)", "default": "fuchsia"},
   {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5},
-  {"id": "width", "type": "number", "label": "Width of the whole piece, px; 0 = the default pair across the middle. Under 900 the cards stack, before above after, so the piece fits a side band beside a face (svt uses 440)", "default": 0},
-  {"id": "x", "type": "number", "label": "Left edge, px; -1 = centered (the side bands start at 96 and 1384)", "default": -1},
-  {"id": "y", "type": "number", "label": "Top edge, px; -1 = centered vertically", "default": -1},
-  {"id": "bottom", "type": "number", "label": "With y -1: bottom edge, px, so the piece sits above the player controls (svt uses 960); 0 = centered", "default": 0},
+  {"id": "width", "type": "number", "label": "Width of the whole piece, px; 0 = the review layout (two 491 px cards, 1552 across). Under 900 the cards stack, before above after, so the piece fits a side band beside a face (svt uses 440)", "default": 0},
+  {"id": "x", "type": "number", "label": "Left edge, px; -1 = centered (the side bands start at 96 and 1384)", "default": 193},
+  {"id": "y", "type": "number", "label": "Top edge, px; -1 = placed by bottom", "default": -1},
+  {"id": "bottom", "type": "number", "label": "With y -1: bottom edge, px (923 puts the review layout at y 728; svt uses 960 to sit above the player controls); 0 = centered", "default": 923},
   {"id": "texture", "type": "string", "label": "Voice Texture backdrop: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty to sit over footage", "default": ""},
   {"id": "grain", "type": "number", "label": "Grain strength 0 to 1 (0 = off; only with a texture backdrop)", "default": 0.35}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Before and after, 16:9: two cards in the official card glass. The before side lands, then the after side lifts in beside it and the before side steps back. Transparent over footage, or on a Voice Texture.">
-<meta name="still" content="2.4">
+<meta name="description" content="Before and after, from Mac's design review: two review cards with a fuchsia arrow between them. The before card sweeps in dimmed to white 70%, the arrow draws left to right, then the after card sweeps in with a fuchsia eyebrow. Transparent over footage, or on a Voice Texture.">
+<meta name="still" content="3.2">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
   #root { width: 1920px; height: 1080px; }
-  .card { width: 728px; padding: 56px 60px 60px; display: flex; flex-direction: column; justify-content: center; }
-  #before { left: 200px; }
-  #after { left: 992px; }
-  .kick { font: 500 26px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
-  .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
-  #before .dot { background: rgba(252,250,248,0.5); }
-  .val { font-size: 96px; white-space: pre; color: var(--off-white); }  /* lines break only at \n; K.fit shrinks to fit */
-  .note { font: 500 27px var(--mono); margin-top: 30px; }
-  #before .kick, #before .note { color: rgba(252,250,248,0.6); }
-  #before .val { color: rgba(252,250,248,0.72); }
-  #after .kick, #after .note { color: rgba(252,250,248,0.86); }
-  #arrow { width: 84px; height: 84px; border-radius: 50%; z-index: 5; display: flex; align-items: center; justify-content: center; }
-  #arrow svg { width: 38px; height: 38px; }
+  /* the review card is .dg-card in kit.css */
+  .card { width: 491px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .card .dg-eyebrow { margin-bottom: 18px; }
+  .card .dg-title { white-space: pre-line; }
+  .note { font: 400 30px/1.2 var(--sans); margin-top: 16px; }
+  #before .dg-eyebrow, #before .dg-title, #before .note { color: rgba(255,255,255,0.7); }
+  #after .dg-title { color: var(--off-white); }
+  #after .note { color: rgba(252,250,248,0.86); }
+  #arrow { position: absolute; overflow: visible; }
 </style>
 </head>
 <body>
 <div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
   <div class="felt"></div>
-  <div class="card card-glass" id="before">
-    <div class="kick"><div class="dot"></div><span id="bl"></span></div>
-    <div class="val display" id="bv"></div>
+  <div class="card dg-card" id="before">
+    <div class="dg-eyebrow" id="bl"></div>
+    <div class="dg-title" id="bv"></div>
     <div class="note" id="bn"></div>
   </div>
-  <div class="card card-glass" id="after">
-    <div class="kick"><div class="dot" data-bg="accent"></div><span id="al"></span></div>
-    <div class="val display" id="av"></div>
+  <div class="card dg-card" id="after">
+    <div class="dg-eyebrow" id="al" data-c="accent"></div>
+    <div class="dg-title" id="av"></div>
     <div class="note" id="an"></div>
   </div>
-  <div id="arrow" class="pill-glass"><svg viewBox="0 0 40 40"><path d="M6 20 H32 M22 10 L32 20 L22 30" fill="none" style="stroke: var(--off-white)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <svg id="arrow"><path id="shaft" fill="none" stroke-width="5" stroke-linecap="round" data-stroke="accent"/><path id="head" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" data-stroke="accent"/></svg>
   <div class="grain"></div>
 </div>
 <script src="assets/gsap.min.js"></script>
@@ -60,56 +56,87 @@ K.ready(() => {
   const v = K.vars()
   K.text('#bl', v.before_label); K.text('#bv', v.before_value); K.text('#bn', v.before_note)
   K.text('#al', v.after_label); K.text('#av', v.after_value); K.text('#an', v.after_note)
-  if (!v.before_note) K.$('#bn').remove()
-  if (!v.after_note) K.$('#an').remove()
-  // layout: the default pair across the middle, or, for a narrow width, the two cards stacked in a side band
+  for (const [id, key] of [['#bl', 'before_label'], ['#al', 'after_label'], ['#bn', 'before_note'], ['#an', 'after_note']]) {
+    if (!v[key]) K.$(id).remove()
+  }
+  // the review layout is two 491 px cards 571 apart (1552 across); a narrow width stacks them for a side band
   const W = Number(v.width) || 0
   const stack = W > 0 && W < 900
-  const gap = stack ? 64 : 64
-  const cardW = W === 0 ? 728 : stack ? W : Math.round((W - gap) / 2)
+  const pieceW = W === 0 ? 1552 : W
+  const cardW = stack ? W : Math.round(pieceW * 491 / 1552)
+  const gap = stack ? 120 : pieceW - cardW * 2
   const before = K.$('#before'), after = K.$('#after')
   for (const c of [before, after]) c.style.width = cardW + 'px'
-  if (stack) for (const c of [before, after]) c.style.padding = '36px 36px 40px'
-  // one headline size for both sides, the size at which both fit
-  const inner = cardW - (stack ? 72 : 120)
-  const size = Math.min(K.fit('#bv', inner, 280), K.fit('#av', inner, 280))
+  if (stack) for (const c of [before, after]) c.style.padding = '36px 36px 30px'
+  // one title size for both sides. A title stays on one line (breaking only at \n) unless that would
+  // take it under 64 px; then it wraps to two lines and shrinks from there.
+  const inner = cardW - (stack ? 72 : 90)
+  const titleSize = sel => {
+    const el = K.$(sel)
+    el.style.whiteSpace = 'pre'
+    // hand-set line breaks are kept as written: only shrink
+    if (el.textContent.includes('\n')) return K.fit(el, inner, 0, 40)
+    const one = K.fit(el, inner, 0, 64)
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    if (range.getBoundingClientRect().width <= inner + 1) return one
+    el.style.whiteSpace = 'pre-line'
+    el.style.fontSize = ''
+    return K.fit(el, inner, 170, 40)
+  }
+  const size = Math.min(titleSize('#bv'), titleSize('#av'))
   K.$('#bv').style.fontSize = K.$('#av').style.fontSize = size + 'px'
-  for (const s of ['#bn', '#an', '#bl', '#al']) if (K.$(s)) K.fit(s, inner)
+  for (const s of ['#bn', '#an', '#bl', '#al']) if (K.$(s)) K.fit(s, inner, 0, 14)
   K.theme(v)
-  // both cards share a height; the piece sits at x/y, or centered on the frame
   const h = Math.max(before.offsetHeight, after.offsetHeight)
   for (const c of [before, after]) c.style.height = h + 'px'
-  const pieceW = W === 0 ? 728 * 2 + 64 : W
   const pieceH = stack ? h * 2 + gap : h
   const x0 = Number(v.x) >= 0 ? Number(v.x) : Math.round(960 - pieceW / 2)
   const y0 = Number(v.y) >= 0 ? Number(v.y) : Number(v.bottom) > 0 ? Math.round(Number(v.bottom) - pieceH) : Math.round(540 - pieceH / 2)
+  // the arrow: 5 px in the accent, a line and an open head, inset 94 px from each card (the review's 778 to 1160)
+  const arrow = K.$('#arrow')
+  let a, b
   if (stack) {
     Object.assign(before.style, { left: x0 + 'px', top: y0 + 'px' })
     Object.assign(after.style, { left: x0 + 'px', top: (y0 + h + gap) + 'px' })
-    Object.assign(K.$('#arrow').style, { left: Math.round(x0 + cardW / 2 - 42) + 'px', top: Math.round(y0 + h + gap / 2 - 42) + 'px' })
-    K.$('#arrow svg').style.transform = 'rotate(90deg)'
+    const cx = x0 + cardW / 2
+    a = [cx, y0 + h + 24]; b = [cx, y0 + h + gap - 24]
   } else {
-    const cw = W === 0 ? 728 : cardW
     Object.assign(before.style, { left: x0 + 'px', top: y0 + 'px' })
-    Object.assign(after.style, { left: (x0 + cw + gap) + 'px', top: y0 + 'px' })
-    Object.assign(K.$('#arrow').style, { left: Math.round(x0 + cw + gap / 2 - 42) + 'px', top: Math.round(y0 + h / 2 - 42) + 'px' })
+    Object.assign(after.style, { left: (x0 + cardW + gap) + 'px', top: y0 + 'px' })
+    // on the titles' line, a little above the line box's middle where the letters sit (y 842 in the review)
+    const t = K.$('#av')
+    const ay = Math.round(y0 + t.offsetTop + t.offsetHeight / 2 - size * 0.1)
+    const inset = Math.round(gap * 94 / 571)
+    a = [x0 + cardW + inset, ay]; b = [x0 + cardW + gap - inset, ay]
   }
+  const pad = 20
+  const left = Math.min(a[0], b[0]) - pad, top = Math.min(a[1], b[1]) - pad
+  Object.assign(arrow.style, { left: left + 'px', top: top + 'px' })
+  arrow.setAttribute('width', Math.abs(b[0] - a[0]) + pad * 2)
+  arrow.setAttribute('height', Math.abs(b[1] - a[1]) + pad * 2)
+  const p = ([x, y]) => `${x - left} ${y - top}`
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1])
+  const ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len
+  const arm = 14
+  const wing = s => [b[0] - ux * arm - s * uy * arm, b[1] - uy * arm + s * ux * arm]
+  K.$('#shaft').setAttribute('d', `M${p(a)} L${p(b)}`)
+  K.$('#head').setAttribute('d', `M${p(wing(1))} L${p(b)} L${p(wing(-1))}`)
+  K.$('#shaft').style.strokeDasharray = len
 
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
   K.felt(tl, v, T)
   if (v.texture) K.grain(tl, v, T); else K.$('.grain').remove()
-  tl.fromTo(before, { y: 70, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: K.EASE.out }, 0.05)
-  tl.fromTo('#before > *', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out, stagger: 0.1 }, 0.3)
-  tl.fromTo(after, { y: 90, opacity: 0, rotation: 0 }, { y: 0, opacity: 1, rotation: 0, duration: 0.9, ease: K.EASE.out }, 1.2)
-  tl.fromTo('#after > *', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: K.EASE.out, stagger: 0.1 }, 1.4)
-  tl.fromTo('#arrow', stack ? { opacity: 0, y: -24 } : { opacity: 0, x: -24 }, { opacity: 1, x: 0, y: 0, duration: 0.7, ease: K.EASE.out }, 1.35)
-  // the before side steps back once the after side lands
-  tl.to(before, { opacity: 0.86, scale: 0.98, duration: 0.8, ease: K.EASE.soft }, 1.6)
-  tl.to([before, after, '#arrow'], { opacity: 0, y: -24, duration: 0.45, ease: K.EASE.in, stagger: 0.05 }, T - 0.6)
+  tl.fromTo(before, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 0.05)
+  K.sweep(tl, '#before > *', 0.2)
+  // the arrow draws from before toward after, then the after card answers it
+  tl.fromTo('#shaft', { strokeDashoffset: len }, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, 1.0)
+  tl.fromTo('#head', { opacity: 0 }, { opacity: 1, duration: 0.15, ease: 'none' }, 1.5)
+  tl.fromTo(after, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 1.55)
+  K.sweep(tl, '#after > *', 1.7)
+  tl.to([before, '#arrow', after], { opacity: 0, duration: 0.45, ease: K.EASE.in, stagger: 0.05 }, T - 0.6)
   K.done(tl, T)
-  window.__timelines = window.__timelines || {}
-  window.__timelines['root'] = tl
 })
 </script>
 </body>

@@ -65,3 +65,26 @@ html, body { margin: 0; padding: 0; background: transparent; }
 .pill-glass { position: absolute; border-radius: 999px; color: var(--off-white);
   background: linear-gradient(rgba(255,255,255,0.20), rgba(255,255,255,0.20)), rgba(29,29,29,0.42);
   box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.18), 0 10px 30px rgba(20,16,14,0.28); }
+
+/* ---- Design review cards (Mac, DevRel video asset review Figma, 2026-12-04). One system for every
+   card over footage: lower thirds, pop-overs, before-after, stat, waveform. Figma: Glass "On dark",
+   white 5% with a 20 px glass blur, radius 12, padding 45/45/35/45. An alpha render has nothing behind
+   it to blur, so the smoked off-black under-layer stays; no drop shadows on cards or type (Mac). */
+.dg-card { position: absolute; border-radius: 12px; padding: 45px 45px 35px; color: var(--off-white);
+  background: linear-gradient(rgba(255,255,255,0.05), rgba(255,255,255,0.05)), rgba(29,29,29,0.72);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); }
+/* eyebrow: Azeret Mono 20, caps, 3% tracking, fuchsia (painted with data-c) */
+.dg-eyebrow { font: 400 20px/1.75 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; }
+/* card headline: Perfektta SemiBold 80 in design, kept in Work Sans SemiBold */
+.dg-title { font-family: var(--display); font-weight: 500; font-size: 80px; line-height: 1; letter-spacing: -0.03em; }
+.dg-body { font: 400 45px/1.1 var(--sans); }
+/* link row: mono caps link in the accent, then a round glass icon button */
+.dg-link { display: flex; align-items: center; gap: 21px; font: 400 20px/1.3 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; }
+.dg-icon-btn { width: 44px; height: 44px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.05); color: var(--off-white); }
+.dg-icon svg { display: block; width: 100%; height: 100%; }
+/* the exported glyph has no padding: Figma draws it about 9 px inside an 18 px slot */
+.dg-icon-btn .dg-icon { width: 12px; height: 12px; }
+/* 9:16 versions of the same cards read from a phone: a little larger */
+.v .dg-eyebrow { font-size: 26px; }
+.v .dg-link { font-size: 24px; }

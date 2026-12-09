@@ -1,9 +1,8 @@
 #block { position: absolute; left: 160px; right: 160px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.mask { overflow: hidden; padding: 0.06em 0 0.12em; margin-bottom: -0.12em; }
-.mask > span { display: inline-block; white-space: nowrap; }
-#kicker { font: 400 30px var(--mono); letter-spacing: 0.03em; text-transform: uppercase; color: var(--off-white);
-          display: flex; align-items: center; gap: 14px; margin-bottom: 36px; }
-#dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
-#title { font-size: 150px; color: var(--off-white); text-shadow: 0 2px 30px rgba(20,16,14,.22); }
+/* Figma: CHAPTER 01 in Azeret Mono Medium 50, caps, 3% tracking, no dot; title 200 px */
+#kicker { font: 500 50px/1 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; color: var(--off-white); margin-bottom: 140px; }
+#title { font-size: 200px; line-height: 1; color: var(--off-white); }
+.line { white-space: nowrap; }
 .v #block { left: 85px; right: 85px; }
-.v #title { font-size: 130px; }
+.v #kicker { font-size: 40px; margin-bottom: 90px; }
+.v #title { font-size: 160px; }
