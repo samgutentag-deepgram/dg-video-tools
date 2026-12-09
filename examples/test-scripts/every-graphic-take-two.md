@@ -68,7 +68,7 @@ Graphics this script calls for, in order:
 > that one goes up in the top right corner, a little terminal with the command in it.
 > and the link card.
 > [CUE · pop-over: link card, "https://github.com/samgutentag/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out."]
-> when I say a link out loud, like the repo for this kit, the card shows it with an arrow button.
+> when I say a link out loud, like the repo for this kit, the card shows it.
 
 ## [B] Advice · 1:02-1:52 · 107 words
 
@@ -79,7 +79,7 @@ Graphics this script calls for, in order:
 > [CUE · chapter card: 02 Advice]
 > part two is advice. first, the docs callout.
 > [CUE · pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush to hear it now", "Send a Flush message to get audio for the text buffered so far.", "Send a Flush message"]
-> when the docs say it better than I can, I put the page up, with a copy button for the link.
+> when the docs say it better than I can, I put the page up, with its link at the bottom.
 > next, the tip card.
 > [CUE · pop-over: tip, "Name your takes before you shoot them."]
 > a tip is for the thing I wish someone had told me sooner.

@@ -17,13 +17,13 @@ when I want you to type something, it sits low on the left, under a small run th
 that one goes up in the top right corner, a little terminal with the command in it. and the link card.
 
 [0:42 · pop-over: link card, "https://github.com/samgutentag/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out."]
-when I say a link out loud, like the repo for this kit, the card shows it with an arrow button.
+when I say a link out loud, like the repo for this kit, the card shows it.
 
 [1:02 · chapter card: 02 Advice]
 part two is advice. first, the docs callout.
 
 [1:04 · pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush to hear it now", "Send a Flush message to get audio for the text buffered so far.", "Send a Flush message"]
-when the docs say it better than I can, I put the page up, with a copy button for the link. next, the tip card.
+when the docs say it better than I can, I put the page up, with its link at the bottom. next, the tip card.
 
 [1:12 · pop-over: tip, "Name your takes before you shoot them."]
 a tip is for the thing I wish someone had told me sooner. then the warning card.

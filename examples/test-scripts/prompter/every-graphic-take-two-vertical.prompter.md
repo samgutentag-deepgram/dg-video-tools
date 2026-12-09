@@ -26,10 +26,10 @@ it counts up, like the fifteen templates in this short. a command.
 the little terminal shows what to type. a link.
 
 [0:44 · pop-over: link card, "https://github.com/samgutentag/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out."]
-the card names the site and gives the link an arrow. a page from the docs.
+the card names the site and shows the link. a page from the docs.
 
 [0:49 · pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush to hear it now", "Send a Flush message to get audio for the text buffered so far.", "Send a Flush message"]
-the docs callout keeps the page title and a copy button. and a longer quote.
+the docs callout keeps the page title and its link. and a longer quote.
 
 [0:54 · showcase: quote, "Record the whole thing in one take. Let the tool find the cuts.", "the svt user guide"]
 it takes the whole frame and dims everything behind it.
