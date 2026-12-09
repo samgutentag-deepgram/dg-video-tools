@@ -1,6 +1,7 @@
 # Script: every graphic, one video
 
 ~3:30 · face cam all the way · any day, one sitting
+Updated 2026-12-09 for Mac's design review: no topic lower third, no transitions.
 For: one recording that uses every 16:9 graphic in the motion templates, so a single cut tests
 them all. The script talks about the graphics themselves, so every line has a reason for its
 graphic to appear. Read it straight through and leave a quiet beat at each [PLAY]: that is where
@@ -13,9 +14,8 @@ Graphics this script calls for, in order:
 | Where | Graphic |
 |---|---|
 | Cold open | intro: title card |
-| Hello | lower third: name, then lower third: topic |
+| Hello | lower third: name |
 | Each part | chapter card: 01 Commands, 02 Advice, 03 Voices, 04 Numbers, 05 Odds and ends |
-| Between parts | transition: felt wipe, then stone fall (svt alternates them) |
 | Commands | lower third: terminal tag, pop-overs: terminal one-liner, link card |
 | Advice | pop-overs: docs callout, tip, warning, quote; showcase insert (full screen, face blurred behind) |
 | Voices | pop-over: voice card, voice pill, waveform with captions |
@@ -48,7 +48,6 @@ take: one short per caption style.
 > hi, I'm Sam.
 > [CUE · lower third: name]
 > I make developer videos at Deepgram, and this one exists to test my own graphics kit.
-> [CUE · lower third: topic, "Every graphic, one video"]
 
 ## [B] Commands · 0:20-0:45 · 45 words
 
@@ -70,7 +69,6 @@ take: one short per caption style.
 
 **Spoken:**
 
-> [CUE · transition]
 > [CUE · chapter card: 02 Advice]
 > part two is advice. when the docs say it better than I can, I put the page up.
 > [CUE · pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush to hear it now", "Send a Flush message to get audio for the text buffered so far.", "Send a Flush message"]
@@ -89,7 +87,6 @@ take: one short per caption style.
 
 **Spoken:**
 
-> [CUE · transition]
 > [CUE · chapter card: 03 Voices]
 > part three is voices. when I play a text-to-speech voice, its card comes up first. this
 > one is Kai.
@@ -108,12 +105,11 @@ take: one short per caption style.
 
 **Spoken:**
 
-> [CUE · transition]
 > [CUE · chapter card: 04 Numbers]
 > part four is numbers. a stat counts up, like the twenty templates in this video.
 > [CUE · pop-over: stat, 20, "templates in this video"]
 > a big number takes over the whole screen.
-> [CUE · big number, 1, "take, start to finish"]
+> [CUE · big number, One take, "start to finish."]
 > and a before and after shows when something got better.
 > [CUE · before and after: "cut by hand", "cut by svt"]
 
@@ -123,7 +119,6 @@ take: one short per caption style.
 
 **Spoken:**
 
-> [CUE · transition]
 > [CUE · chapter card: 05 Odds and ends]
 > part five is the odds and ends. a link I want you to type goes low on the screen, like my GitHub.
 > [CUE · lower third: link, "github.com/samgutentag"]

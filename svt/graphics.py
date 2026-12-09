@@ -194,7 +194,9 @@ def spec(cue, video, sequence):
     if what in ('tip', 'warning'):
       return 'popover/tip-warning', {'kind': what, 'message': value or ('Tip' if what == 'tip' else 'Careful')}
     if what == 'quote':
-      return 'popover/quote-card', {'quote': value, 'attribution': ''}
+      # pop-over: quote, "the line", "optional source": the review card, bottom-left (frame 12)
+      return 'popover/quote-card', {'layout': 'card', 'quote': value,
+                                    'attribution': quoted[1] if len(quoted) > 1 else ''}
     if what == 'link card':
       # pop-over: link card, "url", "title", "description"
       if not quoted:
@@ -243,9 +245,10 @@ def spec(cue, video, sequence):
   if low.startswith('showcase'):
     what = kind.split(':', 1)[1].strip() if ':' in kind else ''
     if what == 'quote':
+      # the full-frame quote over dimmed footage (Mac's design review, frame 13)
       quote, attribution = (quoted + ['', ''])[:2]
-      return 'extra/showcase', {'mode': 'quote', 'quote': quote, 'attribution': attribution, 'label': '',
-                                'caption': '', 'seconds': SHOWCASE_SECONDS}
+      return 'popover/quote-card', {'layout': 'full', 'quote': quote, 'attribution': attribution,
+                                    'seconds': SHOWCASE_SECONDS}
     if what in ('screenshot', 'image', 'video', 'clip'):
       if not quoted:
         return None, f'showcase {what} needs a file path'
@@ -333,7 +336,8 @@ def placement(cue):
 
 
 # The face guide's box (brand/obs/face-safe-area.png) spans x 655 to 1335 of 1920, and the 5%
-# action-safe edge is 96 px. Pop-overs go in the clear band on either side, alternating.
+# action-safe edge is 96 px. A cue block with side: left or right puts its card in the clear band
+# on that side; without one, a card keeps Mac's spot for it (see schedule).
 POPOVER_WIDTH = 440
 # the top of YouTube's player controls on a 1080 px frame: a centered before-and-after sits on it
 PLAYER_CONTROLS_TOP = 960
@@ -469,34 +473,49 @@ def planned_seconds(template, variables):
   return float(defaults.get('seconds') or 5)
 
 
-def schedule(beat, length):
-  """Move a section's overlays so each one is readable and none covers Sam's face.
+# Mac's design review puts every card over footage in one of two spots: bottom-left (lower thirds,
+# tip and warning, link, docs, the quote card, before and after) or top-right (these).
+TOP_RIGHT = ('popover/terminal-oneliner', 'popover/stat-count', 'popover/voice-card')
+SPOTS = ('bottom-left', 'top-right')
 
-  Lower thirds and pop-overs wait for a full-frame graphic to finish. Lower thirds take
-  turns. Pop-overs go on the side of the face that is free (right first), and wait when
-  both sides are busy. Nothing runs past the end of its section."""
-  full = [(e['offset'], e['offset'] + e['planned']) for e in beat['graphics'] if e['template'].startswith(FULL_FRAME)]
-  lower_free, sides_free = 0.0, [0.0, 0.0]
+
+def _full_frame(entry):
+  """Full-frame graphics, and the quote in its full layout (the frame dimmed under the quote)."""
+  if entry['template'] == 'popover/quote-card':
+    return entry['vars'].get('layout', 'full') != 'card'
+  return entry['template'].startswith(FULL_FRAME)
+
+
+def schedule(beat, length):
+  """Move a section's overlays so each one is readable and none covers another.
+
+  Cards wait for a full-frame graphic to finish. Each card keeps Mac's spot for it (the
+  template's default position), and cards that share a spot take turns. A cue block that
+  names a side gets the narrow band beside the face instead. Nothing runs past the end of
+  its section."""
+  full = [(e['offset'], e['offset'] + e['planned']) for e in beat['graphics'] if _full_frame(e)]
+  free = {spot: 0.0 for spot in SPOTS}
   for entry in sorted(beat['graphics'], key=lambda e: e['offset']):
     kind = entry['template']
-    if (not kind.startswith(('lower-third/',) + SIDE_OVERLAYS) or entry['vars'].get('x') == -1
-        or entry.get('side') == 'centered'):
+    if (not kind.startswith(('lower-third/',) + SIDE_OVERLAYS) or _full_frame(entry)
+        or entry['vars'].get('x') == -1 or entry.get('side') == 'centered'):
       continue
     begin = entry['offset']
     for start, end in full:
       if start - 0.2 < begin < end:
         begin = end + 0.3
-    if kind.startswith('lower-third/'):
-      begin = max(begin, lower_free)
-    else:
-      side = {'right': 0, 'left': 1}.get(entry.get('side', ''))
-      if side is None:
-        side = next((s for s in (0, 1) if sides_free[s] <= begin), min((0, 1), key=lambda s: sides_free[s]))
-      begin = max(begin, sides_free[side])
+    side = {'right': 0, 'left': 1}.get(entry.get('side', ''))
+    if side is not None:
+      # a block that names a side gets the narrow band beside the face, and shares that band's spot
+      spot = ('top-right', 'bottom-left')[side]
       entry['vars'] = dict(entry['vars'], **POPOVER_SIDES[side])
       if kind == 'popover/voice-card':
         # no width setting: the website card is 432 px at scale 1, already the band's width
         entry['vars'].pop('width')
+    else:
+      # the template's own default is Mac's spot for it, so svt leaves x and width alone
+      spot = 'top-right' if kind in TOP_RIGHT else 'bottom-left'
+    begin = max(begin, free[spot])
     seconds = entry['planned']
     # stop before the section ends, or before a full-frame graphic would cover it
     stop = min([length] + [start for start, _ in full if start > begin + 0.5])
@@ -505,11 +524,7 @@ def schedule(beat, length):
       begin = min(begin, max(0.0, stop - seconds))
       entry['vars'] = dict(entry['vars'], seconds=round(seconds, 2))
     entry['offset'] = begin
-    end = begin + seconds + 0.2
-    if kind.startswith('lower-third/'):
-      lower_free = end
-    else:
-      sides_free[side] = end
+    free[spot] = begin + seconds + 0.2
 
 
 # the waveform card starts this long before its [PLAY] clip, so it is in before the voice; the

@@ -1,6 +1,6 @@
 import unittest
 
-from svt.graphics import POPOVER_SIDES, TEXTURES, schedule, spec, time_cues, video_texture
+from svt.graphics import TEXTURES, schedule, spec, time_cues, video_texture
 
 VIDEO = {'title': 'The whole kit in one take'}
 
@@ -92,15 +92,27 @@ class ScheduleTest(unittest.TestCase):
                          self.entry('lower-third/glass-card', 1.0),
                          self.entry('lower-third/glass-card', 2.0),
                          self.entry('popover/tip-warning', 4.0),
-                         self.entry('popover/quote-card', 4.0),
+                         self.entry('popover/terminal-oneliner', 4.0),
                          self.entry('popover/link-card', 5.0)]}
-    schedule(beat, 30.0)
-    chapter, name, topic, tip, quote, link = beat['graphics']
+    schedule(beat, 40.0)
+    chapter, name, tag, tip, terminal, link = beat['graphics']
     self.assertEqual(name['offset'], 3.3)          # after the chapter card
-    self.assertGreaterEqual(topic['offset'], name['offset'] + 5.0)
-    self.assertEqual(tip['vars']['x'], POPOVER_SIDES[0]['x'])
-    self.assertEqual(quote['vars']['x'], POPOVER_SIDES[1]['x'])
+    # bottom-left cards take turns: the name, the tag, the tip, then the link
+    self.assertGreaterEqual(tag['offset'], name['offset'] + 5.0)
+    self.assertGreaterEqual(tip['offset'], tag['offset'] + 5.0)
     self.assertGreaterEqual(link['offset'], tip['offset'] + 5.0)
+    # the terminal sits top-right, so it doesn't wait for them
+    self.assertEqual(terminal['offset'], 4.0)
+    # each keeps the template's own spot (Mac's), so svt sets no position
+    self.assertNotIn('x', tip['vars'])
+    self.assertNotIn('x', terminal['vars'])
+
+  def test_a_full_quote_holds_the_cards_back(self):
+    beat = {'graphics': [self.entry('popover/quote-card', 1.0, 4.0), self.entry('popover/tip-warning', 2.0)]}
+    schedule(beat, 30.0)
+    quote, tip = beat['graphics']
+    self.assertEqual(quote['offset'], 1.0)
+    self.assertGreaterEqual(tip['offset'], 5.0)
 
   def test_nothing_runs_past_its_section(self):
     beat = {'graphics': [self.entry('popover/terminal-oneliner', 9.0)]}

@@ -6,12 +6,12 @@ also a `[CUE · ...]` line in the script, so it shows up on the placeholder card
 
 | Script | Length | Shoots | Tests |
 |---|---|---|---|
-| [Every graphic, take two](every-graphic-take-two.md) | ~3:15 | face cam, one sitting | every 16:9 template after Mac's design review (2026-12-08): no topic lower third, no transitions |
-| [Every graphic, take two, standing up](every-graphic-take-two-vertical.md) | ~1:40 | 9:16, face cam and terminal | every 9:16 template after Mac's design review |
+| [Every graphic, take two](every-graphic-take-two.md) | ~4:30 | face cam, one sitting | every 16:9 template after Mac's design review (2026-12-08), each with its own callout line |
+| [Every graphic, take two, standing up](every-graphic-take-two-vertical.md) | ~2:30 | 9:16, face cam and terminal | every 9:16 template after Mac's design review, each with its own callout line |
 | [Every graphic, one video](everything.md) | ~3:30 | face cam, one sitting | every 16:9 template in the gallery |
 | [Every graphic, one short](everything-vertical.md) | ~1:40 | 9:16, face cam and terminal | every 9:16 template: headline, progress bar, all three caption styles, all four layouts, centered cards, follow nudge |
 | [The whole kit in one take](kit-sampler.md) | ~2:00 | face cam, one sitting | nearly everything: start here |
-| [Three checks before I ship a demo](ship-ready-demos.md) | ~2:00 | face cam, a little terminal | intro, name and link lower thirds, chapter cards, transitions, tip, stat and quote pop-overs, end screen |
+| [Three checks before I ship a demo](ship-ready-demos.md) | ~2:00 | face cam, a little terminal | intro, name and link lower thirds, chapter cards, tip, stat and quote pop-overs, end screen |
 | [Time any API call with curl](curl-timing.md) | ~1:40 | terminal, a little face cam | terminal intro, one-liner and docs pop-overs, word-board B-roll, big number, before and after, warning |
 | [One curl flag](one-curl-flag.md) | ~0:35 | 9:16, face cam and terminal | captions, progress bar, code card, vertical lower third, follow nudge |
 

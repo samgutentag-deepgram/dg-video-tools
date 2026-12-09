@@ -11,7 +11,6 @@ Graphics this script calls for, in order:
 | Where | Graphic | What goes in it |
 |---|---|---|
 | The whole short | captions + progress bar | |
-| Hook | lower third (vertical): topic | "curl -w" |
 | The flag | code card | the curl line below |
 | End | follow nudge | |
 
@@ -24,7 +23,6 @@ Graphics this script calls for, in order:
 **Prompter:**
 
 > want to know how slow an api call really is? one curl flag.
-> [CUE · lower third, vertical: topic]
 
 ## [B] The flag · 0:05-0:25 · 39 words
 

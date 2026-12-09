@@ -10,4 +10,4 @@ it's dash w, for write out.
 that number is time to first byte, in seconds. it's when your user stops waiting on a blank screen. run it a few times, because the first call always pays for the handshake.
 
 [0:25 · to camera]
-that's it, just one flag. follow for more small ones like this.
+that's it, one flag. try it on the slowest endpoint you have.

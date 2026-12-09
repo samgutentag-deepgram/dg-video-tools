@@ -52,7 +52,7 @@ part four is numbers. a stat counts up, like the twenty templates in this video.
 [2:08 · pop-over: "templates in this video"]
 a big number takes over the whole screen.
 
-[2:11 · big number: "take, start to finish"]
+[2:11 · big number: "start to finish."]
 and a before and after shows when something got better.
 
 [2:31 · chapter card: "Odds and ends"]

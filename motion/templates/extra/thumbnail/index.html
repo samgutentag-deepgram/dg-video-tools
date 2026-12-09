@@ -4,7 +4,7 @@
   {"id": "hero", "type": "string", "label": "Word or phrase in the headline set in the accent color (one line of it); empty for all white, as the design review draws it", "default": ""},
   {"id": "tag", "type": "string", "label": "Small mono tag above the headline, empty to hide", "default": ""},
   {"id": "photo", "type": "string", "label": "Cutout photo (transparent PNG) at the bottom of the text side, empty for none", "default": ""},
-  {"id": "logo", "type": "string", "label": "Logo file in the bottom corner (dark version = off-white wordmark), empty for none. The design review shows none: a DevRel thumbnail system with the logo is still in design", "default": ""},
+  {"id": "logo", "type": "string", "label": "Logo file (dark version = off-white wordmark), empty for none. Centered layout: above the headline where the intro has it (frame 01); left or right: the bottom corner. On by default: Mac asked for the Deepgram logo on DevRel thumbnails", "default": "assets/logo/deepgram-logo-2026-dark.svg"},
   {"id": "layout", "type": "string", "label": "Headline alignment: center (the design review), left or right", "default": "center"},
   {"id": "texture", "type": "string", "label": "Voice Texture: a to d with pink, teal, amber, green or rose (c-pink, the fuchsia the design review leads with), or an old felt name", "default": "c-pink"},
   {"id": "shape", "type": "string", "label": "Paper shape bleeding off both edges, multiplied onto the texture: column-01 (the design review), another shape by name (column-03, rock-b9 ...), auto to pick by prop_seed, empty for none", "default": "column-01"},
@@ -31,6 +31,8 @@
   #ph { bottom: 0; height: 640px; }
   #ph img { height: 100%; display: block; }
   #logo { bottom: 44px; left: 64px; width: 192px; }
+  /* the intro's wordmark (frame 01: 288 wide at 816,201 on 1920), scaled to the 1280 thumbnail */
+  .C #logo { bottom: auto; left: 544px; top: 134px; width: 192px; }
   .L #headline { align-items: flex-start; text-align: left; left: 64px; }
   .R #headline { align-items: flex-end; text-align: right; right: 64px; }
   .L #ph { right: 40px; } .R #ph, .C #ph { left: 40px; }

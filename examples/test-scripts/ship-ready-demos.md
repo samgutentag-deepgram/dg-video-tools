@@ -2,7 +2,7 @@
 
 ~2:00 · face cam first, a little screen · any day, no demo audio
 For: graphics test. Exercises the talking-head kit: intro, name and link lower thirds, chapter
-cards, three pop-overs, a transition between chapters, the end screen.
+cards, three pop-overs, the end screen.
 Nothing here depends on a product. Swap the examples for your own if they come easier.
 
 Graphics this script calls for, in order:
@@ -12,7 +12,6 @@ Graphics this script calls for, in order:
 | Cold open, after the first line | intro bumper | title "Three checks before I ship a demo", kicker "Field notes" |
 | What this is, first line | lower third: name | Sam Gutentag / Developer Advocate, Deepgram |
 | Each check | chapter card | 01 Fresh clone, 02 Cold start, 03 Bad input |
-| Between checks | transition | any |
 | Check 1 | pop-over: tip | "Clone into /tmp, not your home folder." |
 | Check 2 | pop-over: stat | 9 s, "first run on a fresh laptop" |
 | Check 3 | pop-over: quote | "A demo is a promise that it works for them too." |
@@ -61,7 +60,6 @@ Graphics this script calls for, in order:
 
 **Spoken:**
 
-> [CUE · transition]
 > [CUE · chapter card: 02 Cold start]
 > check two. time the first run from nothing, with no warm cache and no server already up. on my
 > laptop this one took nine seconds the first time.
@@ -76,7 +74,6 @@ Graphics this script calls for, in order:
 
 **Spoken:**
 
-> [CUE · transition]
 > [CUE · chapter card: 03 Bad input]
 > check three. give it something wrong. an empty string, a missing key, a file that isn't
 > there. the error someone sees should tell them what to do next, not just that it broke.

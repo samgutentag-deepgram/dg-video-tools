@@ -12,9 +12,8 @@ Graphics this script calls for, in order:
 | Where | Graphic |
 |---|---|
 | Cold open | intro bumper (any of the five) |
-| Hello | lower third: name, then lower third: topic |
+| Hello | lower third: name |
 | Each part | chapter card: 01 Labels, 02 Callouts, 03 Numbers |
-| Between parts | transition (a different one each time) |
 | Labels | lower third: link, lower third: terminal tag |
 | Callouts | pop-overs: tip, warning, quote, link card, docs callout, terminal one-liner |
 | Numbers | pop-over: stat, big number, before and after |
@@ -42,7 +41,6 @@ Graphics this script calls for, in order:
 > [CUE · lower third: name]
 > I make developer videos, and I just rebuilt all of my on screen graphics, so this one is
 > about the graphics themselves.
-> [CUE · lower third: topic, "The new graphics kit"]
 
 ## [B] Labels · 0:20-0:42 · 38 words
 
@@ -63,7 +61,6 @@ Graphics this script calls for, in order:
 
 **Spoken:**
 
-> [CUE · transition]
 > [CUE · chapter card: 02 Callouts]
 > part two, callouts. these pop up beside me for a few seconds. a tip is for the thing I wish
 > someone had told me sooner.
@@ -84,7 +81,6 @@ Graphics this script calls for, in order:
 
 **Spoken:**
 
-> [CUE · transition]
 > [CUE · chapter card: 03 Numbers]
 > part three, numbers. a stat counts up, like the thirty one graphics in this kit.
 > [CUE · pop-over: stat, 31, "graphics in the kit"]

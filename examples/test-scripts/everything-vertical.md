@@ -16,7 +16,7 @@ Graphics this script calls for, in order:
 |---|---|
 | The whole short | glass pill headline at the top, progress bar with four chapters |
 | Hook | captions: outline (over a face) |
-| Hello | lower third (vertical): name, then topic |
+| Hello | lower third (vertical): name |
 | Each part | chapter card (vertical): 01 Cards, 02 Screens, 03 Voices |
 | Cards | pop-overs, centered: tip, warning, quote, stat, terminal one-liner, link card, docs callout; showcase: quote |
 | Screens | layouts: face on top with screen below, screen fills the frame, screen on top with face below; captions: glass; code card; showcase: screenshot, then video clip |
@@ -50,7 +50,6 @@ video").
 > [CUE · lower third, vertical: name]
 > the title stays up top, the captions sit low on my chest, and the thin bar under the title
 > shows how far in you are.
-> [CUE · lower third, vertical: topic, "Every graphic, standing up"]
 
 ## [B] Cards · 0:18-0:52 · 66 words
 

@@ -76,3 +76,25 @@ weight by eye. Work Sans is a wider face, so a title runs about 15% longer than 
 - Glass Bowl of Hygieia ("Artifacts / Subject"), exported from Figma into
   `brand-official/08-figma-assets/artifacts/subject-bowl-glass.png`, cut to `brand/official/shapes/bowl-glass.png`.
 - Icons: `motion/templates/assets/icons/*.svg`, inlined in `K.ICONS`.
+
+## Second pass (2026-12-09)
+
+Mac's guidance overrides any earlier decision in this kit. This pass brings the rest of it in:
+
+- **Card spots.** svt no longer moves cards into narrow bands beside the face. Each card keeps
+  Mac's spot (the template default): bottom-left for lower thirds, tip and warning, link, docs,
+  the quote card and before and after; top-right for the terminal, the stat and the voice card.
+  Cards that share a spot take turns. A cue block's `side` still asks for the old band.
+- **Quotes.** `pop-over: quote` is the review card with a quote eyebrow (frame 12), and
+  `showcase: quote` is the full-frame quote over dimmed footage (frame 13).
+- **Voice card timeline bar** is on by default (Mac's note on frame 16).
+- **Thumbnail** carries the Deepgram wordmark where the intro has it, from Mac's comment that
+  DevRel thumbnails should include the logo.
+- **Scripts.** The topic lower third and the transitions are out of every example script. The two
+  "take two" scripts give each graphic its own callout line.
+
+Two places still differ from the Figma, for hard reasons:
+
+- Headlines are Work Sans Medium, not Perfektta: Perfektta isn't licensed for this kit.
+- Cards keep a smoked off-black layer under the white 5% glass: an alpha render has nothing behind
+  it to blur, so the Figma glass alone would read as clear.

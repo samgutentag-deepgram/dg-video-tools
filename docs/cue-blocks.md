@@ -53,8 +53,10 @@ When it plays:
 
 ## Placement: `side`
 
-Pop-overs and before and after sit in the clear band beside your face. svt picks a free side,
-right first. `side` picks it for you:
+Without `side`, every card sits where Mac's design review puts it: bottom-left for lower thirds,
+tip and warning, link, docs, the quote card and before and after; top-right for the terminal, the
+stat and the voice card. Cards that share a spot take turns. `side` moves a pop-over or a before
+and after to the narrow band beside your face instead:
 
 | You write | It goes to |
 |---|---|
@@ -372,7 +374,7 @@ what the builder offers; any value the template accepts works in a block.
 | `descriptor` | Descriptor | words on screen | Accent line in mono caps: the first word shows at full white, the rest at 50% (Singaporean clear & professional) |
 | `color` | (empty) | (empty), fuchsia, off_white, off_black, brass, bakelite and 7 more | Tile color, empty for the voice color from Figma (brand name or hex) |
 | `avatar` | (empty) | text | Avatar image, empty for the official one for the voice |
-| `timeline` | 0 | 1 = a thin timeline bar beside the play button that fills while the card holds, 0 = the play button alone, as in the review | 1 = a thin timeline bar beside the play button that fills while the card holds; 0 = the play button alone, as in the review |
+| `timeline` | 1 | 1 = a thin timeline bar beside the play button that fills while the card holds (the frame 16 note in the design review), 0 = the play button alone | 1 = a thin timeline bar beside the play button that fills while the card holds (the frame 16 note in the design review); 0 = the play button alone |
 | `scale` | 1 | 1 = the website card, 0 = off | Card size (1 = the website card, 432 wide) |
 | `x` | 1422 | number, 0 to 1920 in the builder | 16:9 only: left edge, px |
 | `y` | 55 | number, 0 to 1080 in the builder | 16:9 only: top edge, px |
@@ -539,7 +541,7 @@ what the builder offers; any value the template accepts works in a block.
 | `hero` | (empty) | words on screen | Word or phrase in the headline set in the accent color (one line of it); empty for all white, as the design review draws it |
 | `tag` | (empty) | words on screen | Small mono tag above the headline, empty to hide |
 | `photo` | (empty) | text | Cutout photo (transparent PNG) at the bottom of the text side, empty for none |
-| `logo` | (empty) | text | Logo file in the bottom corner (dark version = off-white wordmark), empty for none. The design review shows none: a DevRel thumbnail system with the logo is still in design |
+| `logo` | assets/logo/deepgram-logo-2026-dark.svg | text | Logo file (dark version = off-white wordmark), empty for none. Centered layout: above the headline where the intro has it (frame 01); left or right: the bottom corner. On by default: Mac asked for the Deepgram logo on DevRel thumbnails |
 | `layout` | center | center, left, right | Headline alignment: center (the design review), left or right |
 | `texture` | c-pink | a-pink, a-teal, a-amber, a-green, a-rose, b-pink and 14 more | Voice Texture: a to d with pink, teal, amber, green or rose (c-pink, the fuchsia the design review leads with), or an old felt name |
 | `shape` | column-01 | an official prop name (Props tab), auto, or auto:<pool> | Paper shape bleeding off both edges, multiplied onto the texture: column-01 (the design review), another shape by name (column-03, rock-b9 ...), auto to pick by prop_seed, empty for none |
@@ -557,7 +559,7 @@ what the builder offers; any value the template accepts works in a block.
 | `descriptor` | Flux text-to-speech | words on screen | Accent line in mono caps: the first word shows at full white, the rest at 50% (British warm narrator) |
 | `color` | (empty) | (empty), fuchsia, off_white, off_black, brass, bakelite and 7 more | Tile color, empty for the voice color from Figma (brand name or hex) |
 | `avatar` | (empty) | text | Avatar image, empty for the official one for the voice |
-| `timeline` | 0 | 1 = a thin timeline bar beside the play button that fills while the card holds, 0 = the play button alone, as in the review | 1 = a thin timeline bar beside the play button that fills while the card holds; 0 = the play button alone, as in the review |
+| `timeline` | 1 | 1 = a thin timeline bar beside the play button that fills while the card holds (the frame 16 note in the design review), 0 = the play button alone | 1 = a thin timeline bar beside the play button that fills while the card holds (the frame 16 note in the design review); 0 = the play button alone |
 | `scale` | 1 | 1 = the website card, 0 = off | Card size (1 = the website card, 432 wide) |
 | `x` | 1422 | number, 0 to 1920 in the builder | 16:9 only: left edge, px |
 | `y` | 55 | number, 0 to 1080 in the builder | 16:9 only: top edge, px |

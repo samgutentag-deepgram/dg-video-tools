@@ -531,7 +531,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `descriptor` | Descriptor | Accent line in mono caps: the first word shows at full white, the rest at 50% (Singaporean clear & professional) |
 | `color` |  | Tile color, empty for the voice color from Figma (brand name or hex) |
 | `avatar` |  | Avatar image, empty for the official one for the voice |
-| `timeline` | 0 | 1 = a thin timeline bar beside the play button that fills while the card holds; 0 = the play button alone, as in the review |
+| `timeline` | 1 | 1 = a thin timeline bar beside the play button that fills while the card holds (the frame 16 note in the design review); 0 = the play button alone |
 | `scale` | 1 | Card size (1 = the website card, 432 wide) |
 | `x` | 1422 | 16:9 only: left edge, px |
 | `y` | 55 | 16:9 only: top edge, px |
@@ -774,7 +774,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `hero` |  | Word or phrase in the headline set in the accent color (one line of it); empty for all white, as the design review draws it |
 | `tag` |  | Small mono tag above the headline, empty to hide |
 | `photo` |  | Cutout photo (transparent PNG) at the bottom of the text side, empty for none |
-| `logo` |  | Logo file in the bottom corner (dark version = off-white wordmark), empty for none. The design review shows none: a DevRel thumbnail system with the logo is still in design |
+| `logo` | assets/logo/deepgram-logo-2026-dark.svg | Logo file (dark version = off-white wordmark), empty for none. Centered layout: above the headline where the intro has it (frame 01); left or right: the bottom corner. On by default: Mac asked for the Deepgram logo on DevRel thumbnails |
 | `layout` | center | Headline alignment: center (the design review), left or right |
 | `texture` | c-pink | Voice Texture: a to d with pink, teal, amber, green or rose (c-pink, the fuchsia the design review leads with), or an old felt name |
 | `shape` | column-01 | Paper shape bleeding off both edges, multiplied onto the texture: column-01 (the design review), another shape by name (column-03, rock-b9 ...), auto to pick by prop_seed, empty for none |
@@ -799,7 +799,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `descriptor` | Flux text-to-speech | Accent line in mono caps: the first word shows at full white, the rest at 50% (British warm narrator) |
 | `color` |  | Tile color, empty for the voice color from Figma (brand name or hex) |
 | `avatar` |  | Avatar image, empty for the official one for the voice |
-| `timeline` | 0 | 1 = a thin timeline bar beside the play button that fills while the card holds; 0 = the play button alone, as in the review |
+| `timeline` | 1 | 1 = a thin timeline bar beside the play button that fills while the card holds (the frame 16 note in the design review); 0 = the play button alone |
 | `scale` | 1 | Card size (1 = the website card, 432 wide) |
 | `x` | 1422 | 16:9 only: left edge, px |
 | `y` | 55 | 16:9 only: top edge, px |
