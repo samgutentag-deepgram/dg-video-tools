@@ -19,9 +19,8 @@ OUT_ROOT = TEMPLATES.parent / 'renders' / 'templates'
 
 CATEGORIES = [
     ('bumpers', 'Bumpers', 'The pieces that open and close a video or a chapter: title-card (your episode title on a Voice Texture, then the logo animation), the outro card and end screen, chapter cards, and thumbnails.'),
-    ('lower-third', 'Lower thirds', 'Name and title, with an optional social handle row (the site logo and the handle), and the topic tag. A link is the callout; a command is the terminal one-liner.'),
     ('fullscreen', 'Full screens', 'Graphics that take the whole frame: the quote (*marked* words in pink), big text, and the showcase frame for a screenshot or a clip quoted from another video.'),
-    ('popover', 'Pop-overs', 'Cards over the talking head: the callout card, bottom-left (a title, the message, an optional link row, and a pink highlight for warnings); the terminal one-liner for a command or one line of code; the square number card, top-right; the voice card; and the waveform card, with optional word-by-word captions.'),
+    ('popover', 'Pop-overs', 'Cards over the talking head: the lower third (name and title, with an optional social handle row, or a tag), bottom-left; the callout card, bottom-left (a title, the message, an optional link row, and a pink highlight for warnings); the terminal one-liner for a command or one line of code; the square number card, top-right; the voice card; and the waveform card, with optional word-by-word captions.'),
     ('extra', 'Flows', 'Steps in a stack or a row (a row of two is before and after), the flowchart with its lit path, comparison columns, the handoff chip, and the caption styles.'),
 ]
 # Stills from svt itself (placeholder cards, shorts frames): any PNG or JPG dropped in renders/templates/stills/
@@ -32,7 +31,7 @@ STILLS = ('stills', 'Stills', 'Frames from svt: placeholder cards, shorts looks,
 TABS = {'extra/waveform': 'popover', 'popover/quote-card': 'fullscreen', 'extra/big-text': 'fullscreen', 'extra/showcase': 'fullscreen',
         'extra/chapter-card': 'bumpers', 'extra/thumbnail': 'bumpers'}
 # whole folders shown under another tab
-FOLDER_TABS = {'intro': 'bumpers', 'outro': 'bumpers'}
+FOLDER_TABS = {'intro': 'bumpers', 'outro': 'bumpers', 'lower-third': 'popover'}
 
 
 def tab_for(key):
@@ -224,7 +223,7 @@ def main():
   nav a.on {{ background: {configurator.BRAND_COLORS["fuchsia"]}; border-color: {configurator.BRAND_COLORS["fuchsia"]}; color: {configurator.BRAND_COLORS["off_black"]}; font-weight: 600; }}
   section {{ display: none; }} section.on {{ display: block; }}
   .card.still img {{ display: block; width: 100%; }}
-  body {{ max-width: 1600px; margin: 0 auto; padding: 24px 32px 64px; background: var(--bg); color: var(--fg); font: 16px/1.5 Georgia, serif; }}
+  body {{ max-width: 2200px; margin: 0 auto; padding: 24px 32px 64px; background: var(--bg); color: var(--fg); font: 16px/1.5 Georgia, serif; }}
   h1, h2, h3, nav, .tag, .count, summary, .files {{ font-family: -apple-system, system-ui, sans-serif; }}
   h1 {{ margin: 0 0 4px; }} h2 {{ margin: 20px 0 4px; border-bottom: 2px solid {configurator.BRAND_COLORS["fuchsia"]}; padding-bottom: 6px; }}
   .count {{ font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 8px; }}
@@ -253,6 +252,11 @@ def main():
   @media (max-width: 640px) {{ body {{ padding: 16px; }} .grid {{ grid-template-columns: 1fr; }} .grid.ref, .grid.ref.props {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
   @media print {{ #theme-toggle, video {{ display: none; }} }}
 {MODAL_CSS}
+  /* the gallery's grid: two wide columns, not fixed-width stills */
+  section .row {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }}
+  section .row figure {{ width: auto; }}
+  section .row figcaption {{ font-size: 14px; }}
+  @media (max-width: 800px) {{ section .row {{ grid-template-columns: 1fr; }} }}
 {"" if PUBLIC else configurator.CSS + MODAL_BUILDER_CSS}
 </style></head>
 <body>
