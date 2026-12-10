@@ -628,7 +628,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `texture` |  | Voice Texture backdrop (d-pink etc.); empty to sit over footage |
 | `grain` | 0.35 | Grain strength 0 to 1 (only with a texture backdrop) |
 
-**`extra/showcase`** (16:9 `index.html`, 9:16 `vertical.html`). Showcase, 16:9: a full-screen insert for a screenshot, an inset video or a longer quote, on a color into off-white gradient. The picture sits in a plain rounded frame; the label is above it and the caption below, in mono caps, never on the picture.
+**`extra/showcase`** (16:9 `index.html`, 9:16 `vertical.html`). Showcase, 16:9: a full-screen insert for a screenshot or an inset video, on a color into off-white gradient. The picture sits in a plain rounded frame; the label is above it and the caption below, in mono caps, never on the picture.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
@@ -636,13 +636,11 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 |---|---|---|
 | `label` | Label | one short line |
 | `caption` | Caption | one line; shrinks to fit |
-| `quote` | Quote | one or two sentences |
-| `attribution` | Attribution | a name and a few words |
 | `background` | gradient | a short line |
 
 | Variable | Default | What it does |
 |---|---|---|
-| `mode` | auto | What the frame holds: auto (from the media file: image or video), image, video, or quote. With no media and no mode, it shows an empty Media placeholder |
+| `mode` | auto | What the frame holds: auto (from the media file: image or video), image or video. With no media and no mode, it shows an empty Media placeholder |
 | `media` |  | Screenshot or inset video: a file path (absolute paths are linked in by render.py), empty for the placeholder |
 | `media_start` | 0 | Inset video: start this far into the clip, seconds |
 | `media_audio` | 0 | Inset video: 1 keeps its sound, 0 mutes it |
@@ -651,8 +649,6 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `aspect` | 16:9 | Media box shape, like 16:9, 4:3, 1:1 or 9:16 (fits inside the design frame, 1522x856 in 16:9) |
 | `label` | Label | Mono caps line above the frame, empty to hide |
 | `caption` | Caption | Mono caps line under the frame, empty to hide |
-| `quote` | Quote | Quote mode: the quote (wraps and shrinks to fit; curly quotes are added) |
-| `attribution` | Attribution | Quote mode: who said it, set like the caption, empty to hide |
 | `background` | gradient | gradient (the design: color into off-white) or blur (the talking head from backdrop, blurred and darkened) |
 | `color` | purple | Gradient color, solid to 55 percent: purple, blue, a brand name or a hex |
 | `backdrop` |  | Blur background only: the talking-head clip (or a still) to blur; empty renders a smoked layer over footage |
@@ -711,12 +707,12 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `prop_seed` | 1 | Which shape auto picks: any whole number, the same number always gives the same shape |
 | `seconds` | 0.5 | Length (a still: keep it short) |
 
-**`extra/waveform`** (16:9 `index.html`, 9:16 `vertical.html`). A real waveform of the clip as a sound visualizer card: 20 glass bars, low and centered, filling white as the clip plays. captions = 1 adds a caption line under the bars from a Deepgram transcript, each word turning white as it is spoken.
+**`extra/waveform`** (16:9 `index.html`, 9:16 `vertical.html`). A real waveform of the clip as a sound visualizer card: 20 glass bars, low and centered, filling white as the clip plays. captions = 1 adds a caption line under the bars from a Deepgram transcript, the spoken word in pink, then white once said.
 
 | Variable | Default | What it does |
 |---|---|---|
 | `data` | media/sample.json | Waveform data from tools/waveform.py peaks |
-| `captions` | 0 | 1 = captions under the bars, each word turning white as it is spoken; 0 = the waveform only |
+| `captions` | 0 | 1 = captions under the bars, the spoken word in pink, then white once said; 0 = the waveform only |
 | `words` | media/sample.transcript.json | Captions: transcript from tools/transcript.py (Deepgram word timings) |
 | `audio` | media/sample.mp3 | Audio to carry in the MOV, empty for silent |
 | `bars` | 20 | Number of bars across the whole clip |
