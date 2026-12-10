@@ -179,28 +179,21 @@ def main():
     recs = [json.loads(p.read_text()) for p in sorted(OUT_ROOT.glob('*/*.json'))]
     sections = []
     total = 0
+    # one still per template, 16:9; a still opens the modal: live and editable here, read-only on
+    # the public copy (the builder needs the brand files, which stay off the web)
+    wide, models = build_models(recs)
     for key, title, blurb in CATEGORIES:
-        items = [r for r in recs if tab_of(r) == key]
-        styles = sorted({r['style'] for r in items})
-        built = sorted(p.parent.name for p in TEMPLATES.glob('*/*/index.html')
+        cells = still_cells(wide, models, key)
+        total += len(cells)
+        built = sorted(f'{p.parent.parent.name}/{p.parent.name}' for p in TEMPLATES.glob('*/*/index.html')
                        if p.parent.parent.name != 'retired' and tab_for(f'{p.parent.parent.name}/{p.parent.name}') == key)
-        missing = [s for s in built if s not in styles]
-        total += len(items)
-        # one row per template style, so every variant of a lower third (16:9, 9:16, topic, link) sits together
-        by_style = {}
-        for r in sorted(items, key=lambda r: (r['style'], r['height'] > r['width'], r['name'])):
-            by_style.setdefault(r['style'], []).append(r)
-        body = ''.join(f'<h3 class="style">{esc(st)} <span class="count">{len(rs)}</span>{style_button(f"{key}/{st}")}</h3>'
-                       f'<div class="grid">{"".join(card(r) for r in rs)}</div>' for st, rs in by_style.items())
-        if not items:
-            body = '<p class="empty">Not rendered yet.</p>'
-        note = (f'<p class="empty">Built but not rendered: '
-                + ' '.join(f'{esc(m)}{style_button(f"{key}/{m}")}' for m in missing) + '</p>') if missing else ''
+        missing = [b.split('/')[1] for b in built if b not in models]
+        note = f'<p class="empty">No 16:9 still yet: {esc(", ".join(missing))}</p>' if missing else ''
+        body = f'<div class="row">{"".join(cells)}</div>' if cells else '<p class="empty">Not rendered yet.</p>'
         sections.append(f'''
 <section id="{key}">
-  <h2>{esc(title)} <span class="count">{len(styles)} styles, {len(items)} renders</span></h2>
+  <h2>{esc(title)} <span class="count">{len(cells)} templates</span></h2>
   <p class="blurb">{esc(blurb)}</p>
-  {'' if PUBLIC else configurator.slot(key)}
   {note}
   {body}
 </section>''')
@@ -216,7 +209,8 @@ def main():
         sections.append(f'<section id="{key}"><h2>{esc(title)}</h2><p class="blurb">{esc(blurb)}</p>{body}</section>')
     tabs = CATEGORIES + ([STILLS] if stills else []) + [(k, t, b) for k, t, b, _ in refs]
     nav = ''.join(f'<a href="#{k}">{esc(t)}</a>' for k, t, _ in tabs)
-    cfg_builder, cfg_script = ('', '') if PUBLIC else configurator.script(recs, tab_for)
+    _, cfg_script = ('', '') if PUBLIC else configurator.script(recs, tab_for)
+    data = json.dumps(models).replace('</', '<\\/')
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Motion templates</title>
@@ -258,18 +252,26 @@ def main():
   @media (max-width: 1100px) {{ .grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
   @media (max-width: 640px) {{ body {{ padding: 16px; }} .grid {{ grid-template-columns: 1fr; }} .grid.ref, .grid.ref.props {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
   @media print {{ #theme-toggle, video {{ display: none; }} }}
-{"" if PUBLIC else configurator.CSS}
+{MODAL_CSS}
+{"" if PUBLIC else configurator.CSS + MODAL_BUILDER_CSS}
 </style></head>
 <body>
 <button id="theme-toggle" type="button">Toggle theme</button>
 <h1>Motion templates</h1>
-<p class="blurb">{total} renders. Templates with transparency show over a dark and a light test background, side by side;
-templates that fill the frame show once, at full size.
-Edit words, colors, logo, music and timing with <code>--variables</code>; see <code>motion/templates/README.md</code>.
-{'' if PUBLIC else 'Each tab starts with a cue block builder: a live preview, the settings, and the block to paste into a script. <strong>Cue block</strong> on any render loads it there.'}</p>
+<p class="blurb">{total} templates, one 16:9 still each, on a gray stand-in for the footage. Click a still for
+{'a sample with every detail on, boxed and labeled, and every setting it takes' if PUBLIC else 'a live preview you can edit, a sample with every detail on, boxed and labeled, and the cue block to paste into a script'}.
+Every still on one page: <a href="all.html">all.html</a>. Render from the command line with <code>--variables</code>; see <code>motion/templates/README.md</code>.</p>
 <nav>{nav}</nav>
 {''.join(sections)}
-{cfg_builder}
+<dialog id="modal" aria-labelledby="m-title">
+  <div class="head"><div><h3 id="m-title"></h3><p id="m-desc"></p></div><button class="close" type="button">Close</button></div>
+  <div class="mbody" id="m-body">{'' if PUBLIC else BUILDER_IN_MODAL}</div>
+</dialog>
+<script>
+const MODELS = {data}
+{MODAL_JS}
+{MODAL_OPEN_PUBLIC if PUBLIC else MODAL_OPEN_LIVE}
+</script>
 {cfg_script}
 <script>
   // one tab at a time: the hash picks the section, and only its videos play
@@ -303,6 +305,83 @@ Edit words, colors, logo, music and timing with <code>--variables</code>; see <c
     overview(recs)
 
 
+# the builder, laid out like the overview modal: live preview left, the loaded sample right, the
+# settings (details, then size, place and timing) and the cue block under both. Same ids as
+# configurator.BUILDER, so its script drives it
+BUILDER_IN_MODAL = """
+<div id="builder" class="builder in-modal">
+  <div class="b-head">
+    <select id="b-template" aria-label="Template" hidden></select>
+    <label class="b-style">Start from <select id="b-preset" aria-label="Style"></select></label>
+    <span id="b-comps"></span>
+    <span class="b-note" id="b-about"></span>
+  </div>
+  <div class="cols">
+    <div class="b-left">
+      <h4>Live preview</h4>
+      <p class="b-missing" id="b-missing" hidden></p>
+      <div class="b-stage" id="b-stage"><iframe id="b-frame" title="Live preview" tabindex="-1"></iframe></div>
+      <div class="b-transport">
+        <button type="button" id="b-play">Pause</button>
+        <input type="range" id="b-scrub" min="0" max="1000" value="0" aria-label="Scrub">
+        <span id="b-time">0.0 s</span>
+      </div>
+      <p class="b-note" id="b-drag"></p>
+    </div>
+    <div id="m-loaded"></div>
+  </div>
+  <h4>Settings</h4>
+  <div class="b-tools"><label><input type="checkbox" id="b-help"> Show descriptions</label>
+    <span class="b-note">Hover a field name for what it does. Changes show in the live preview.</span></div>
+  <div class="b-form" id="b-form"></div>
+  <h4>Cue block</h4>
+  <div class="b-actions">
+    <button type="button" id="b-copy" class="primary">Copy block</button>
+    <button type="button" id="b-reset">Reset all</button>
+    <label><input type="checkbox" id="b-every"> Every field</label>
+  </div>
+  <pre id="b-block"></pre>
+  <p class="b-note">Paste it into script.md on its own lines, right after the line it goes with. Fields left at
+  the template default stay out of the block.</p>
+</div>"""
+
+MODAL_BUILDER_CSS = """
+  .builder.in-modal { border: 0; padding: 0; margin: 0; background: none; }
+  .builder.in-modal .b-left { position: static; }
+  .builder.in-modal .b-head { margin: 12px 0 0; }
+"""
+
+MODAL_OPEN_LIVE = """
+function openModal(key, values) {
+  const m = MODELS[key]
+  document.getElementById('m-title').textContent = key
+  document.getElementById('m-desc').textContent = m.description
+  document.getElementById('m-loaded').replaceChildren(loadedColumn(m))
+  modal.showModal()
+  modal.scrollTop = 0
+  window.cueBuilder.load(key, values)
+}
+modal.addEventListener('close', () => window.cueBuilder.stop())
+"""
+
+MODAL_OPEN_PUBLIC = """
+function openModal(key) {
+  const m = MODELS[key]
+  document.getElementById('m-title').textContent = key
+  document.getElementById('m-desc').textContent = m.description
+  const body = document.getElementById('m-body')
+  body.replaceChildren()
+  const cols = mk('div', { className: 'cols' }), left = mk('div')
+  left.append(mk('h4', null, 'Default'))
+  const g1 = mk('div', { className: 'stack' }); m.samples.forEach(s => g1.append(shot(s))); left.append(g1)
+  cols.append(left, loadedColumn(m))
+  body.append(cols, ...settingsTables(m))
+  modal.showModal()
+  modal.scrollTop = 0
+}
+"""
+
+
 def current_variables(key, fallback):
     """The settings the template declares now (its index.html), not the copy saved with an older
     render, so a removed setting leaves the modal without a re-render."""
@@ -320,13 +399,7 @@ def current_variables(key, fallback):
         return fallback
 
 
-# settings that size, place or time a graphic; the modal lists them after the details
-SIZING = re.compile(r'^(x|y|width|height|top|bottom|center_y|scale|size|max_chars|bars|bar_width|min_height|max_height'
-                    r'|words_per_chunk|aspect|blur|dim|shade|grain|wobble|entrance|decimals|from)$|seconds|_start$|offset|volume|fade')
-
-
-def setting_group(var_id):
-    return 'sizing' if SIZING.search(var_id) else 'details'
+setting_group = configurator.setting_group
 
 
 def overview(recs):
@@ -334,13 +407,33 @@ def overview(recs):
     its modal: the template's loaded sample, every detail on and boxed (options.json, rendered by
     tools/render_options.py), and every setting it takes, details first. 9:16 is left out for now: those get built from the 16:9 set when
     vertical videos start."""
-    def still(path):
-        # ?v= is the file's time, so a re-render shows up on a plain reload, not a cached copy
-        stamp = int(path.stat().st_mtime) if path.exists() else 0
-        return f'{path.relative_to(OUT_ROOT).as_posix()}?v={stamp}'
+    wide, models = build_models(recs)
+    rows = []
+    for key, title, _ in CATEGORIES:
+        cells = still_cells(wide, models, key)
+        if cells:
+            rows.append(f'<h2>{esc(title)} <span>{len(cells)}</span></h2><div class="row">{"".join(cells)}</div>')
+    data = json.dumps(models).replace('</', '<\\/')
+    page = OVERVIEW_PAGE.format(rows=''.join(rows), data=data, modal_css=MODAL_CSS, modal_js=MODAL_JS)
+    out = OUT_ROOT / 'all.html'
+    out.write_text(page)
+    stale = OUT_ROOT / 'all-vertical.html'
+    if stale.exists():
+        stale.unlink()
+    print(f'overview: {len(rows)} groups -> {out}')
 
+
+def still(path):
+    # ?v= is the file's time, so a re-render shows up on a plain reload, not a cached copy
+    stamp = int(path.stat().st_mtime) if path.exists() else 0
+    return f'{path.relative_to(OUT_ROOT).as_posix()}?v={stamp}'
+
+
+def build_models(recs):
+    """(16:9 renders, {key: modal model}): each template's samples, loaded sample with its boxes,
+    and current settings, details first."""
     wide = [r for r in recs if r['height'] <= r['width']]
-    models, rows = {}, []
+    models = {}
     for r in wide:
         key = f"{r['category']}/{r['style']}"
         m = models.setdefault(key, {'key': key, 'description': r.get('description', ''), 'samples': [],
@@ -360,138 +453,147 @@ def overview(recs):
     for m in models.values():
         for x in m['samples']:
             x.pop('path', None)
-    for key, title, _ in CATEGORIES:
-        items = sorted([r for r in wide if tab_of(r) == key], key=lambda r: (r['style'], r['name']))
-        if not items:
-            continue
-        cells = []
-        for r in items:
-            # the plain frame (transparent where the footage goes, so it sits on a gray stand-in);
-            # the -check still doubles it over dark and light, which reads as two versions here
-            k = f"{r['category']}/{r['style']}"
-            n = len((models[k]['loaded'] or {}).get('marks', []))
-            more = f' <i>{n} details</i>' if n else ''
-            cells.append(f'<figure><button type="button" data-key="{esc(k)}" aria-label="{esc(k)}: options and settings">'
-                         f'<img src="{esc(still(OUT_ROOT / r["category"] / (r["name"] + ".png")))}" alt="" loading="lazy"></button>'
-                         f'<figcaption><b>{esc(r["style"])}</b> {esc(r["name"])}{more}</figcaption></figure>')
-        rows.append(f'<h2>{esc(title)} <span>{len(items)}</span></h2><div class="row">{"".join(cells)}</div>')
-    data = json.dumps(models).replace('</', '<\\/')
-    page = f'''<!doctype html><html><head><meta charset="utf-8"><title>Every default layout</title>
+    return wide, models
+
+
+def still_cells(wide, models, tab):
+    """The still buttons for one tab: the plain frame, on a gray stand-in for the footage."""
+    cells = []
+    for r in sorted([r for r in wide if tab_of(r) == tab], key=lambda r: (r['style'], r['name'])):
+        k = f"{r['category']}/{r['style']}"
+        n = len((models[k]['loaded'] or {}).get('marks', []))
+        more = f' <i>{n} details</i>' if n else ''
+        values = esc(json.dumps(configurator.render_values({**r, 'variables': models[k]['variables']})))
+        cells.append(f'<figure><button type="button" data-key="{esc(k)}" data-values="{values}" aria-label="{esc(k)}: options and settings">'
+                     f'<img src="{esc(still(OUT_ROOT / r["category"] / (r["name"] + ".png")))}" alt="" loading="lazy"></button>'
+                     f'<figcaption><b>{esc(r["style"])}</b> {esc(r["name"])}{more}</figcaption></figure>')
+    return cells
+
+
+# the still grid and the modal, shared by all.html and the gallery (index.html)
+MODAL_CSS = """
+  .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+  .row figure, .stack figure { margin: 0; width: 400px; }
+  figure button { all: unset; display: block; width: 100%; cursor: pointer; border-radius: 6px; }
+  figure button:focus-visible { outline: 3px solid #1a6fd1; outline-offset: 2px; }
+  figure button:hover img { box-shadow: 0 0 0 3px #1a6fd1; }
+  .row img, .shot img { width: 100%; display: block; border-radius: 6px; background: #5a5a5a; }
+  .row figcaption { font: 12px system-ui; margin-top: 5px; color: var(--muted, #444); }
+  .row figcaption i { font-style: normal; color: #1a6fd1; margin-left: 6px; }
+  dialog#modal { width: 94vw; max-width: 1360px; max-height: 92vh; border: 0; border-radius: 10px; padding: 0;
+                 background: var(--bg, #f4f3f1); color: var(--fg, #1a1a1a); font: 15px/1.4 system-ui, sans-serif; }
+  dialog#modal::backdrop { background: rgba(0,0,0,0.6); }
+  #modal .head { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+           padding: 16px 24px; background: var(--bg, #f4f3f1); border-bottom: 1px solid var(--line, #ddd); z-index: 3; }
+  #modal .head h3 { margin: 0; font-size: 18px; } #modal .head p { margin: 2px 0 0; color: var(--muted, #555); font-size: 13px; }
+  #modal .close { font: 600 14px system-ui; padding: 8px 14px; border: 1px solid var(--line, #bbb); border-radius: 6px;
+                  background: var(--card, #fff); color: inherit; cursor: pointer; }
+  #modal .mbody { padding: 8px 24px 24px; }
+  #modal h4 { font-size: 14px; margin: 18px 0 8px; }
+  #modal .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .stack { display: grid; gap: 14px; } .stack figure, .loaded figure { width: auto; margin: 0; }
+  .shot { position: relative; }
+  /* each detail of the loaded sample: a dashed blue box with a numbered badge, named in the legend */
+  .box { position: absolute; border: 2px dashed #1a6fd1; border-radius: 4px; box-sizing: border-box; pointer-events: none; }
+  .box span, .legend b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 50%;
+               background: #1a6fd1; color: #fff; font: 700 11px/1 system-ui; padding: 0 3px; box-sizing: border-box; }
+  .box span { position: absolute; left: -10px; top: -10px; }
+  .legend { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  @media (max-width: 900px) { #modal .cols { grid-template-columns: 1fr; } }
+  #modal table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  #modal th, #modal td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--line, #ddd); }
+  #modal th { font-weight: 600; background: var(--code, #ebe9e5); }
+  #modal td code { font: 12px ui-monospace, monospace; } #modal td.def { color: var(--muted, #555); max-width: 220px; overflow-wrap: anywhere; }
+"""
+
+MODAL_JS = """
+const modal = document.getElementById('modal')
+const mk = (tag, attrs, text) => { const e = document.createElement(tag); Object.assign(e, attrs || {}); if (text != null) e.textContent = text; return e }
+function shot(s) {
+  const f = mk('figure'), wrap = mk('div', { className: 'shot' })
+  wrap.append(mk('img', { src: s.src, alt: s.label, loading: 'lazy' }))
+  const legend = mk('ol', { className: 'legend' })
+  ;(s.marks || []).forEach((m, i) => {
+    const [x, y, w, h] = m.box
+    const b = mk('div', { className: 'box' })
+    Object.assign(b.style, { left: x + '%', top: y + '%', width: w + '%', height: h + '%' })
+    b.append(mk('span', null, String(i + 1)))
+    wrap.append(b)
+    const li = mk('li'); li.append(mk('b', null, String(i + 1)), mk('code', null, m.label)); legend.append(li)
+  })
+  f.append(wrap)
+  if (s.marks && s.marks.length) f.append(legend)
+  else f.append(mk('figcaption', null, s.label))
+  return f
+}
+function loadedColumn(m) {
+  const box = mk('div', { className: 'loaded' })
+  box.append(mk('h4', null, 'Everything on (each detail boxed)'))
+  if (m.loaded) box.append(shot(m.loaded))
+  else box.append(mk('p', null, 'No loaded sample yet: add it to options.json and run tools/render_options.py.'))
+  return box
+}
+function settingsTables(m) {
+  const out = []
+  ;[['details', 'Details'], ['sizing', 'Size, place and timing']].forEach(([group, title]) => {
+    const vars = m.variables.filter(v => v.group === group)
+    if (!vars.length) return
+    out.push(mk('h4', null, title + ' (' + vars.length + ')'))
+    const t = mk('table'), head = mk('tr')
+    ;['Setting', 'Default', 'What it does'].forEach(h => head.append(mk('th', null, h)))
+    t.append(head)
+    vars.forEach(v => {
+      const tr = mk('tr'), name = mk('td'), def = mk('td', { className: 'def' })
+      name.append(mk('code', null, v.id))
+      def.append(mk('code', null, v.default === '' || v.default == null ? '(empty)' : String(v.default)))
+      tr.append(name, def, mk('td', null, v.label || ''))
+      t.append(tr)
+    })
+    out.push(t)
+  })
+  return out
+}
+document.querySelectorAll('figure button[data-key]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.key, JSON.parse(b.dataset.values || '{}'))))
+modal.querySelector('.close').addEventListener('click', () => modal.close())
+modal.addEventListener('click', e => { if (e.target === modal) modal.close() })
+"""
+
+OVERVIEW_PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>Every default layout</title>
 <style>
   body {{ margin: 24px; font: 15px/1.4 system-ui, sans-serif; background: #f4f3f1; color: #1a1a1a; }}
   h1 {{ font-size: 22px; margin: 0 0 4px; }} p.sub {{ margin: 0 0 20px; color: #555; }}
   h2 {{ font-size: 16px; margin: 28px 0 10px; }} h2 span {{ color: #888; font-weight: 400; }}
-  .row {{ display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }}
-  figure {{ margin: 0; width: 400px; }}
-  figure button {{ all: unset; display: block; width: 100%; cursor: pointer; border-radius: 6px; }}
-  figure button:focus-visible {{ outline: 3px solid #1a6fd1; outline-offset: 2px; }}
-  figure button:hover img {{ box-shadow: 0 0 0 3px #1a6fd1; }}
-  img {{ width: 100%; display: block; border-radius: 6px; background: #5a5a5a; }}
-  figcaption {{ font-size: 12px; margin-top: 5px; color: #444; }} figcaption b {{ color: #1a1a1a; }}
-  figcaption i {{ font-style: normal; color: #1a6fd1; margin-left: 6px; }}
-  dialog {{ width: 94vw; max-width: 1280px; max-height: 92vh; border: 0; border-radius: 10px; padding: 0; background: #f4f3f1; }}
-  dialog::backdrop {{ background: rgba(0,0,0,0.6); }}
-  .head {{ position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px;
-           padding: 16px 24px; background: #f4f3f1; border-bottom: 1px solid #ddd; z-index: 1; }}
-  .head h3 {{ margin: 0; font-size: 18px; }} .head p {{ margin: 2px 0 0; color: #555; font-size: 13px; }}
-  .close {{ font: 600 14px system-ui; padding: 8px 14px; border: 1px solid #bbb; border-radius: 6px; background: #fff; cursor: pointer; }}
-  .body {{ padding: 8px 24px 24px; }}
-  .body h4 {{ font-size: 14px; margin: 18px 0 8px; }}
-  .cols {{ display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; align-items: start; }}
-  .stack {{ display: grid; gap: 14px; }}
-  .grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }}
-  .grid figure, .stack figure {{ width: auto; }}
-  .shot {{ position: relative; }}
-  /* each detail of the loaded sample: a dashed blue box with a numbered badge, named in the legend */
-  .box {{ position: absolute; border: 2px dashed #1a6fd1; border-radius: 4px; box-sizing: border-box; pointer-events: none; }}
-  .box span, .legend b {{ display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 50%;
-               background: #1a6fd1; color: #fff; font: 700 11px/1 system-ui; padding: 0 3px; box-sizing: border-box; }}
-  .box span {{ position: absolute; left: -10px; top: -10px; }}
-  .loaded figure {{ width: auto; }}
-  .legend {{ list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }}
-  .legend li {{ display: flex; align-items: center; gap: 6px; }}
-  @media (max-width: 900px) {{ .cols {{ grid-template-columns: 1fr; }} }}
-  table {{ border-collapse: collapse; width: 100%; font-size: 13px; }}
-  th, td {{ text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid #ddd; }}
-  th {{ font-weight: 600; background: #ebe9e5; }}
-  td code {{ font: 12px ui-monospace, monospace; }} td.def {{ color: #555; max-width: 220px; overflow-wrap: anywhere; }}
+{modal_css}
 </style></head><body>
 <h1>Every default layout</h1>
-<p class="sub">One 16:9 still per template, as svt renders it by default. Click a still for a sample with every detail on, boxed and labeled, and every setting it takes; the full gallery is <a href="index.html">index.html</a>.</p>
-{"".join(rows)}
+<p class="sub">One 16:9 still per template, as svt renders it by default. Click a still for a sample with every detail on, boxed and labeled, and every setting it takes; the gallery, where each one is live, is <a href="index.html">index.html</a>.</p>
+{rows}
 <dialog id="modal" aria-labelledby="m-title">
   <div class="head"><div><h3 id="m-title"></h3><p id="m-desc"></p></div><button class="close" type="button">Close</button></div>
-  <div class="body" id="m-body"></div>
+  <div class="mbody" id="m-body"></div>
 </dialog>
 <script>
 const MODELS = {data}
-const modal = document.getElementById('modal')
-const el = (tag, attrs, text) => {{ const e = document.createElement(tag); Object.assign(e, attrs || {{}}); if (text != null) e.textContent = text; return e }}
-function shot(s) {{
-  const f = el('figure'), wrap = el('div', {{ className: 'shot' }})
-  wrap.append(el('img', {{ src: s.src, alt: s.label, loading: 'lazy' }}))
-  const legend = el('ol', {{ className: 'legend' }})
-  ;(s.marks || []).forEach((mk, i) => {{
-    const [x, y, w, h] = mk.box
-    const b = el('div', {{ className: 'box' }})
-    Object.assign(b.style, {{ left: x + '%', top: y + '%', width: w + '%', height: h + '%' }})
-    b.append(el('span', null, String(i + 1)))
-    wrap.append(b)
-    const li = el('li'); li.append(el('b', null, String(i + 1)), el('code', null, mk.label)); legend.append(li)
-  }})
-  f.append(wrap)
-  if (s.marks && s.marks.length) f.append(legend)
-  else f.append(el('figcaption', null, s.label))
-  return f
-}}
-function open(key) {{
+{modal_js}
+function openModal(key) {{
   const m = MODELS[key]
   document.getElementById('m-title').textContent = key
   document.getElementById('m-desc').textContent = m.description
   const body = document.getElementById('m-body')
   body.replaceChildren()
-  // default on the left, everything on (boxed and labeled) on the right, the settings under both:
-  // details first, then size, place and timing
-  const cols = el('div', {{ className: 'cols' }}), left = el('div'), right = el('div')
-  left.append(el('h4', null, 'Default' + (m.samples.length > 1 ? ' and gallery samples' : '')))
-  const g1 = el('div', {{ className: 'stack' }}); m.samples.forEach(s => g1.append(shot(s))); left.append(g1)
-  right.append(el('h4', null, 'Everything on (each detail boxed)'))
-  if (m.loaded) {{ const box = el('div', {{ className: 'loaded' }}); box.append(shot(m.loaded)); right.append(box) }}
-  else right.append(el('p', null, 'No loaded sample yet: add it to options.json and run tools/render_options.py.'))
-  cols.append(left, right)
-  body.append(cols)
-  ;[['details', 'Details'], ['sizing', 'Size, place and timing']].forEach(([group, title]) => {{
-  const vars = m.variables.filter(v => v.group === group)
-  if (!vars.length) return
-  body.append(el('h4', null, title + ' (' + vars.length + ')'))
-  const t = el('table'), head = el('tr')
-  ;['Setting', 'Default', 'What it does'].forEach(h => head.append(el('th', null, h)))
-  t.append(head)
-  vars.forEach(v => {{
-    const tr = el('tr'), name = el('td'), def = el('td', {{ className: 'def' }})
-    name.append(el('code', null, v.id))
-    const d = v.default === '' || v.default == null ? '(empty)' : String(v.default)
-    def.append(el('code', null, d))
-    tr.append(name, def, el('td', null, v.label || ''))
-    t.append(tr)
-  }})
-  body.append(t)
-  }})
+  // default on the left, everything on (boxed and labeled) on the right, the settings under both
+  const cols = mk('div', {{ className: 'cols' }}), left = mk('div')
+  left.append(mk('h4', null, 'Default'))
+  const g1 = mk('div', {{ className: 'stack' }}); m.samples.forEach(s => g1.append(shot(s))); left.append(g1)
+  cols.append(left, loadedColumn(m))
+  body.append(cols, ...settingsTables(m))
   modal.showModal()
   modal.scrollTop = 0
 }}
-document.querySelectorAll('figure button[data-key]').forEach(b => b.addEventListener('click', () => open(b.dataset.key)))
-modal.querySelector('.close').addEventListener('click', () => modal.close())
-modal.addEventListener('click', e => {{ if (e.target === modal) modal.close() }})
 </script>
 </body></html>
-'''
-    out = OUT_ROOT / 'all.html'
-    out.write_text(page)
-    stale = OUT_ROOT / 'all-vertical.html'
-    if stale.exists():
-        stale.unlink()
-    print(f'overview: {len(rows)} groups -> {out}')
+"""
 
 
 PUBLIC, OUT = False, None

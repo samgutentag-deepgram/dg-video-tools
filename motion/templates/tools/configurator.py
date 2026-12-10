@@ -152,6 +152,15 @@ def only(label):
     return ''
 
 
+# settings that size, place or time a graphic; forms and lists show them after the details
+SIZING = re.compile(r'^(x|y|cx|cy|width|height|top|bottom|center_y|scale|size|max_chars|bars|bar_width|min_height|max_height'
+                    r'|words_per_chunk|aspect|blur|dim|shade|grain|wobble|entrance|decimals|from)$|seconds|_start$|offset|volume|fade')
+
+
+def setting_group(var_id):
+    return 'sizing' if SIZING.search(var_id) else 'details'
+
+
 def defs():
     """{'category/type': {category, type, variables, slots, sided, compositions, fills}} for every template."""
     out = {}
@@ -175,7 +184,8 @@ def defs():
                 'category': category, 'type': folder.name,
                 'variables': [{'id': v['id'], 'type': v.get('type', 'string'), 'default': v.get('default', ''),
                                'label': v.get('label', ''), 'control': control(v, slots, props),
-                               'group': group(v['id'], slots), 'only': only(v.get('label', ''))} for v in variables],
+                               'group': group(v['id'], slots), 'only': only(v.get('label', '')),
+                               'split': setting_group(v['id'])} for v in variables],
                 'slots': slots,
                 'sided': name.startswith(cueblock.SIDED),
                 'compositions': comps,
@@ -257,8 +267,7 @@ CSS = '''
   .b-head .b-note, .b-tools .b-note { margin: 0; }
   .b-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
   .b-left { position: sticky; top: 64px; }
-  .b-stage { position: relative; width: 100%; overflow: hidden; border-radius: 8px;
-             background: linear-gradient(90deg, #2b2e35 0 50%, #e8e5df 50% 100%); }
+  .b-stage { position: relative; width: 100%; overflow: hidden; border-radius: 8px; background: #5a5a5a; }
   .b-stage.drag { cursor: move; }
   .b-missing { margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid @@fuchsia@@; font-size: 14px; }
   .b-missing code { font-size: 13px; }
@@ -304,8 +313,10 @@ UI = r'''
   const builder = $('builder'), formEl = $('b-form'), blockEl = $('b-block'), everyEl = $('b-every')
   const frame = $('b-frame'), stage = $('b-stage'), scrub = $('b-scrub'), playBtn = $('b-play')
   const htmlCache = {}
-  const GROUPS = ['Text', 'Position and size', 'Look', 'Timing', 'More']
-  const openGroups = new Set(['Text', 'Position and size', 'Look'])
+  // details first, then size, place and timing (configurator.setting_group sorts them)
+  const GROUPS = ['Details', 'Size, place and timing']
+  const SPLIT = { details: 'Details', sizing: 'Size, place and timing' }
+  const openGroups = new Set(GROUPS)
   let cur = null, tl = null, playing = true, timer = null, token = 0, scale = 1
   const el = (tag, attrs = {}, kids = []) => {
     const n = document.createElement(tag)
@@ -440,7 +451,8 @@ UI = r'''
     tl = t
     frame.contentDocument.querySelectorAll('audio, video').forEach(m => { m.muted = true })
     tl.eventCallback('onComplete', () => setTimeout(() => { if (tl === t && playing) t.play(0) }, 700))
-    tl.seek(Math.min(at, tl.duration()))
+    // seek with events on: the text sweep paints its mask in onUpdate, which a plain seek skips
+    tl.seek(Math.min(at, tl.duration()), false)
     if (playing) tl.play(); else tl.pause()
   }
 
@@ -452,7 +464,7 @@ UI = r'''
     }
     requestAnimationFrame(tick)
   }
-  scrub.addEventListener('input', () => { if (tl) { tl.pause(); tl.seek(scrub.value / 1000 * tl.duration()); if (playing) tl.play() } })
+  scrub.addEventListener('input', () => { if (tl) { tl.pause(); tl.seek(scrub.value / 1000 * tl.duration(), false); if (playing) tl.play() } })
   playBtn.addEventListener('click', () => {
     playing = !playing
     playBtn.textContent = playing ? 'Pause' : 'Play'
@@ -523,19 +535,19 @@ UI = r'''
     const groups = Object.fromEntries(GROUPS.map(g => [g, []]))
     for (const v of def.variables) {
       const value = v.id in start ? start[v.id] : v.default
-      groups[v.group].push(field(v, value, v.group === 'Text' || v.control.kind === 'textarea'))
+      groups[SPLIT[v.split]].push(field(v, value, v.group === 'Text' || v.control.kind === 'textarea'))
     }
     if (def.sided) {
       const sel = el('select', { name: '_side' }, SIDE_WORDS.map(w => el('option', { value: w }, w || 'svt picks (right first)')))
       sel.value = start._side || ''
       const tip = 'Screen right or left is as the viewer sees it. My right is your right hand, which shows on screen left. Shorts center every card.'
-      groups['Position and size'].unshift(el('label', { class: 'field', hidden: shape() === '9:16' ? '' : false },
+      groups['Size, place and timing'].unshift(el('label', { class: 'field', hidden: shape() === '9:16' ? '' : false },
         [el('span', {}, [el('code', { title: tip }, 'side')]), sel, el('small', { class: 'desc' }, tip)]))
     }
     const atTip = 'Seconds after the line before the block. 0 lands it right there.'
     const at = el('div', { class: 'range' }, [el('input', { type: 'range', min: 0, max: 5, step: 0.1, value: start._at || 0, 'data-pair': '_at' }),
       el('input', { type: 'number', name: '_at', step: '0.1', value: start._at || 0 })])
-    groups.Timing.unshift(el('label', { class: 'field' }, [el('span', {}, [el('code', { title: atTip }, 'at')]), at,
+    groups['Size, place and timing'].push(el('label', { class: 'field' }, [el('span', {}, [el('code', { title: atTip }, 'at')]), at,
       el('small', { class: 'desc' }, atTip)]))
     formEl.replaceChildren(...GROUPS.filter(g => groups[g].some(f => !f.hidden)).map(g => {
       const d = el('details', { open: openGroups.has(g) ? '' : false, 'data-group': g },
@@ -597,7 +609,13 @@ UI = r'''
 
   // one builder, moved to the top of whichever tab is open
   const remembered = {}
+  // the gallery's modal hosts the builder itself: it calls load when a still opens and stop when it closes
+  window.cueBuilder = {
+    load,
+    stop () { token++; if (tl) tl.pause(); tl = null; frame.removeAttribute('srcdoc') }
+  }
   function place () {
+    if (!document.querySelector('.builder-slot')) return
     const id = (location.hash || '').slice(1) || document.querySelector('section')?.id
     const target = document.querySelector(`.builder-slot[data-category="${id}"]`)
     if (!target) { builder.hidden = true; if (tl) tl.pause(); return }
@@ -612,6 +630,7 @@ UI = r'''
     else $('b-template').value = cur.key
   }
   addEventListener('hashchange', () => {
+    if (!document.querySelector('.builder-slot')) return
     if (cur) remembered[DEFS[cur.key].tab] = { key: cur.key, values: readFormAll(), comp: cur.comp.file, preset: $('b-preset').value }
     place()
   })
