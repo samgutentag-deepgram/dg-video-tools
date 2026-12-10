@@ -1,151 +1,553 @@
 {
   "_about": "One loaded sample per template for the overview page's modal: vars turns every detail on (on top of the template's first sample in previews.json), and each feature names the setting it boxes and the value that turns it off. tools/render_options.py renders the loaded still and one still per feature with that feature off; the difference between the two is the feature's box.",
   "intro/title-card": {
-    "vars": {"kicker": "Episode 03", "wordmark": 1, "columns": 1},
+    "vars": {
+      "kicker": "Episode 03",
+      "wordmark": 1,
+      "columns": 1
+    },
     "features": [
-      {"label": "title", "off": {"title": " "}},
-      {"label": "kicker", "off": {"kicker": ""}},
-      {"label": "wordmark", "off": {"wordmark": 0}},
-      {"label": "columns", "off": {"columns": 0}}
+      {
+        "label": "title",
+        "off": {
+          "title": " "
+        }
+      },
+      {
+        "label": "kicker",
+        "off": {
+          "kicker": ""
+        }
+      },
+      {
+        "label": "wordmark",
+        "off": {
+          "wordmark": 0
+        }
+      },
+      {
+        "label": "columns",
+        "off": {
+          "columns": 0
+        }
+      }
     ]
   },
   "outro/brand-card": {
     "still": 8,
-    "vars": {"guides": 1},
+    "vars": {
+      "guides": 1
+    },
     "features": [
-      {"label": "headline", "off": {"headline": " "}},
-      {"label": "name", "off": {"name": " "}},
-      {"label": "role", "off": {"role": " "}},
-      {"label": "links", "off": {"links": " "}},
-      {"label": "next_label", "off": {"next_label": ""}},
-      {"label": "guides", "off": {"guides": 0}}
+      {
+        "label": "headline",
+        "off": {
+          "headline": " "
+        }
+      },
+      {
+        "label": "name",
+        "off": {
+          "name": " "
+        }
+      },
+      {
+        "label": "role",
+        "off": {
+          "role": " "
+        }
+      },
+      {
+        "label": "links",
+        "off": {
+          "links": " "
+        }
+      },
+      {
+        "label": "next_label",
+        "off": {
+          "next_label": ""
+        }
+      },
+      {
+        "label": "guides",
+        "off": {
+          "guides": 0
+        }
+      }
     ]
   },
   "lower-third/lower-third": {
-    "vars": {"company": "Deepgram"},
+    "vars": {
+      "company": "Deepgram"
+    },
     "features": [
-      {"label": "name", "off": {"name": " "}},
-      {"label": "title", "off": {"title": ""}},
-      {"label": "company", "off": {"company": ""}},
-      {"label": "site", "off": {"site": "none"}},
-      {"label": "handle", "off": {"handle": "", "site": "none"}}
+      {
+        "label": "name",
+        "off": {
+          "name": " "
+        }
+      },
+      {
+        "label": "title",
+        "off": {
+          "title": ""
+        }
+      },
+      {
+        "label": "company",
+        "off": {
+          "company": ""
+        }
+      },
+      {
+        "label": "site",
+        "off": {
+          "site": "none"
+        }
+      },
+      {
+        "label": "handle",
+        "off": {
+          "handle": "",
+          "site": "none"
+        }
+      }
     ]
   },
   "popover/callout": {
-    "vars": {"title": "Heads up", "url": "developers.deepgram.com/docs/tts-websocket", "highlight": 1},
+    "vars": {
+      "title": "Heads up",
+      "url": "developers.deepgram.com/docs/tts-websocket",
+      "highlight": 1
+    },
     "features": [
-      {"label": "title", "off": {"title": ""}},
-      {"label": "message", "off": {"message": " "}},
-      {"label": "url", "off": {"url": ""}},
-      {"label": "highlight", "off": {"highlight": 0}}
+      {
+        "label": "title",
+        "off": {
+          "title": ""
+        }
+      },
+      {
+        "label": "message",
+        "off": {
+          "message": " "
+        }
+      },
+      {
+        "label": "url",
+        "off": {
+          "url": ""
+        }
+      },
+      {
+        "label": "highlight",
+        "off": {
+          "highlight": 0
+        }
+      }
     ]
   },
   "popover/terminal-oneliner": {
     "features": [
-      {"label": "window_title", "off": {"window_title": ""}},
-      {"label": "chip", "off": {"chip": ""}},
-      {"label": "prompt", "off": {"prompt": ""}},
-      {"label": "command", "off": {"command": " "}},
-      {"label": "output", "off": {"output": ""}}
+      {
+        "label": "window_title",
+        "off": {
+          "window_title": ""
+        }
+      },
+      {
+        "label": "chip",
+        "off": {
+          "chip": ""
+        }
+      },
+      {
+        "label": "prompt",
+        "off": {
+          "prompt": ""
+        }
+      },
+      {
+        "label": "command",
+        "off": {
+          "command": " "
+        }
+      },
+      {
+        "label": "output",
+        "off": {
+          "output": ""
+        }
+      }
     ]
   },
   "popover/stat-count": {
-    "vars": {"prefix": "~"},
+    "vars": {
+      "prefix": "~"
+    },
     "features": [
-      {"label": "prefix", "off": {"prefix": ""}},
-      {"label": "value", "off": {"value": 1}},
-      {"label": "suffix", "off": {"suffix": ""}},
-      {"label": "label", "off": {"label": " "}},
-      {"label": "source", "off": {"source": ""}}
+      {
+        "label": "prefix",
+        "off": {
+          "prefix": ""
+        }
+      },
+      {
+        "label": "value",
+        "off": {
+          "value": 1
+        }
+      },
+      {
+        "label": "suffix",
+        "off": {
+          "suffix": ""
+        }
+      },
+      {
+        "label": "label",
+        "off": {
+          "label": " "
+        }
+      },
+      {
+        "label": "source",
+        "off": {
+          "source": ""
+        }
+      }
     ]
   },
   "popover/voice-card": {
-    "vars": {"name": "Kai", "timeline": 1},
+    "vars": {
+      "name": "Kai",
+      "timeline": 1
+    },
     "features": [
-      {"label": "name", "off": {"name": "K"}},
-      {"label": "descriptor", "off": {"descriptor": " "}},
-      {"label": "timeline", "off": {"timeline": 0}}
+      {
+        "label": "name",
+        "off": {
+          "name": "K"
+        }
+      },
+      {
+        "label": "descriptor",
+        "off": {
+          "descriptor": " "
+        }
+      },
+      {
+        "label": "timeline",
+        "off": {
+          "timeline": 0
+        }
+      }
     ]
   },
   "extra/waveform": {
     "still": 3.0,
-    "vars": {"captions": 1},
+    "vars": {
+      "captions": 1
+    },
     "features": [
-      {"label": "captions", "off": {"captions": 0}}
+      {
+        "label": "captions",
+        "off": {
+          "captions": 0
+        }
+      }
     ]
   },
   "popover/quote-card": {
     "features": [
-      {"label": "quote", "off": {"quote": " "}},
-      {"label": "accent (*marked* words)", "off": {"accent": "off_white"}},
-      {"label": "attribution", "off": {"attribution": ""}}
+      {
+        "label": "quote",
+        "off": {
+          "quote": " "
+        }
+      },
+      {
+        "label": "accent (*marked* words)",
+        "off": {
+          "accent": "off_white"
+        }
+      },
+      {
+        "label": "attribution",
+        "off": {
+          "attribution": ""
+        }
+      }
     ]
   },
   "extra/big-text": {
-    "vars": {"source": "source: claims table, row 7", "rocks": 1},
+    "vars": {
+      "source": "source: claims table, row 7",
+      "rocks": 1
+    },
     "features": [
-      {"label": "value", "off": {"value": " "}},
-      {"label": "suffix", "off": {"suffix": ""}},
-      {"label": "label", "off": {"label": " "}},
-      {"label": "source", "off": {"source": ""}},
-      {"label": "rocks", "off": {"rocks": 0}}
+      {
+        "label": "value",
+        "off": {
+          "value": " "
+        }
+      },
+      {
+        "label": "suffix",
+        "off": {
+          "suffix": ""
+        }
+      },
+      {
+        "label": "label",
+        "off": {
+          "label": " "
+        }
+      },
+      {
+        "label": "source",
+        "off": {
+          "source": ""
+        }
+      },
+      {
+        "label": "rocks",
+        "off": {
+          "rocks": 0
+        }
+      }
     ]
   },
   "extra/showcase": {
-    "vars": {"progress": 1},
+    "vars": {
+      "progress": 1
+    },
     "features": [
-      {"label": "label", "off": {"label": ""}},
-      {"label": "media", "off": {"media": ""}},
-      {"label": "progress", "off": {"progress": 0}},
-      {"label": "caption", "off": {"caption": ""}}
+      {
+        "label": "label",
+        "off": {
+          "label": ""
+        }
+      },
+      {
+        "label": "media",
+        "off": {
+          "media": ""
+        }
+      },
+      {
+        "label": "progress",
+        "off": {
+          "progress": 0
+        }
+      },
+      {
+        "label": "caption",
+        "off": {
+          "caption": ""
+        }
+      }
     ]
   },
   "extra/chapter-card": {
     "features": [
-      {"label": "label", "off": {"label": ""}},
-      {"label": "number", "off": {"number": ""}},
-      {"label": "title", "off": {"title": " "}}
+      {
+        "label": "label",
+        "off": {
+          "label": ""
+        }
+      },
+      {
+        "label": "number",
+        "off": {
+          "number": ""
+        }
+      },
+      {
+        "label": "title",
+        "off": {
+          "title": " "
+        }
+      }
     ]
   },
   "extra/steps": {
-    "vars": {"notes": "one take|word timings|cut list|mp4 and mov"},
+    "vars": {
+      "notes": "one take|word timings|cut list|mp4 and mov"
+    },
     "features": [
-      {"label": "eyebrow", "off": {"eyebrow": ""}},
-      {"label": "steps", "off": {"steps": " | | | "}},
-      {"label": "notes", "off": {"notes": ""}},
-      {"label": "accent (last eyebrow, arrows)", "off": {"accent": "off_white"}}
+      {
+        "label": "eyebrow",
+        "off": {
+          "eyebrow": ""
+        }
+      },
+      {
+        "label": "steps",
+        "off": {
+          "steps": " | | | "
+        }
+      },
+      {
+        "label": "notes",
+        "off": {
+          "notes": ""
+        }
+      },
+      {
+        "label": "accent (last eyebrow, arrows)",
+        "off": {
+          "accent": "off_white"
+        }
+      }
     ]
   },
   "extra/flowchart": {
     "features": [
-      {"label": "problem_eyebrow", "off": {"problem_eyebrow": ""}},
-      {"label": "left_eyebrow", "off": {"left_eyebrow": ""}},
-      {"label": "right_eyebrow", "off": {"right_eyebrow": ""}},
-      {"label": "results", "off": {"left_result": "", "right_result": ""}},
-      {"label": "path (lit cells)", "off": {"path": ""}}
+      {
+        "label": "problem_eyebrow",
+        "off": {
+          "problem_eyebrow": ""
+        }
+      },
+      {
+        "label": "left_eyebrow",
+        "off": {
+          "left_eyebrow": ""
+        }
+      },
+      {
+        "label": "right_eyebrow",
+        "off": {
+          "right_eyebrow": ""
+        }
+      },
+      {
+        "label": "results",
+        "off": {
+          "left_result": "",
+          "right_result": ""
+        }
+      },
+      {
+        "label": "path (lit cells)",
+        "off": {
+          "path": ""
+        }
+      }
     ]
   },
   "extra/comparison": {
-    "vars": {"eyebrow": "Two ways to cut a video", "pick": "right"},
+    "vars": {
+      "eyebrow": "Two ways to cut a video",
+      "pick": "right"
+    },
     "features": [
-      {"label": "eyebrow", "off": {"eyebrow": ""}},
-      {"label": "left_title, left_items", "off": {"left_title": " ", "left_items": " | | "}},
-      {"label": "right_title, right_items", "off": {"right_title": " ", "right_items": " | | "}},
-      {"label": "pick", "off": {"pick": "none"}}
+      {
+        "label": "eyebrow",
+        "off": {
+          "eyebrow": ""
+        }
+      },
+      {
+        "label": "left_title, left_items",
+        "off": {
+          "left_title": " ",
+          "left_items": " | | "
+        }
+      },
+      {
+        "label": "right_title, right_items",
+        "off": {
+          "right_title": " ",
+          "right_items": " | | "
+        }
+      },
+      {
+        "label": "pick",
+        "off": {
+          "pick": "none"
+        }
+      }
     ]
   },
   "extra/thumbnail": {
     "features": [
-      {"label": "logo", "off": {"logo": ""}},
-      {"label": "tag", "off": {"tag": ""}},
-      {"label": "headline", "off": {"headline": " "}},
-      {"label": "shape", "off": {"shape": ""}}
+      {
+        "label": "logo",
+        "off": {
+          "logo": ""
+        }
+      },
+      {
+        "label": "tag",
+        "off": {
+          "tag": ""
+        }
+      },
+      {
+        "label": "headline",
+        "off": {
+          "headline": " "
+        }
+      },
+      {
+        "label": "shape",
+        "off": {
+          "shape": ""
+        }
+      }
     ]
   },
   "extra/caption-styles": {
     "features": [
-      {"label": "text", "off": {"text": " "}},
-      {"label": "active (the word being said)", "off": {"active": "off_white"}}
+      {
+        "label": "text",
+        "off": {
+          "text": " "
+        }
+      },
+      {
+        "label": "active (the word being said)",
+        "off": {
+          "active": "off_white"
+        }
+      }
+    ]
+  },
+  "extra/handoff-chip": {
+    "features": [
+      {
+        "label": "source_label",
+        "off": {
+          "source_label": ""
+        }
+      },
+      {
+        "label": "source_value",
+        "off": {
+          "source_value": " "
+        }
+      },
+      {
+        "label": "chip",
+        "off": {
+          "chip": ""
+        }
+      },
+      {
+        "label": "targets",
+        "off": {
+          "targets": " | "
+        }
+      },
+      {
+        "label": "notes",
+        "off": {
+          "notes": ""
+        }
+      }
     ]
   }
 }

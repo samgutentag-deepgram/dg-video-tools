@@ -123,5 +123,10 @@
       "label": "Quoting another video",
       "caption": "Speak 2026 intro"
     }
+  },
+  {
+    "template": "extra/handoff-chip",
+    "still": 2.2,
+    "vars": {}
   }
 ]
