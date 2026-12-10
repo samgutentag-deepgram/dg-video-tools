@@ -39,14 +39,6 @@
     }
   },
   {
-    "template": "lower-third/lower-third/vertical.html",
-    "vars": {
-      "name": "Sam Gutentag",
-      "title": "Developer Advocate",
-      "company": "Deepgram"
-    }
-  },
-  {
     "template": "popover/stat-count",
     "vars": {
       "value": 186,
@@ -57,27 +49,11 @@
     }
   },
   {
-    "template": "popover/stat-count/vertical.html",
-    "vars": {
-      "value": 186,
-      "suffix": "ms",
-      "label": "to the first byte of audio",
-      "source": "source: claims table, row 3"
-    }
-  },
-  {
     "template": "popover/quote-card",
     "vars": {
       "quote": "The first byte of audio is the *only latency* your user hears.",
       "attribution": "Sam Gutentag, building a voice agent",
       "prop_seed": 3
-    }
-  },
-  {
-    "template": "popover/quote-card/vertical.html",
-    "vars": {
-      "quote": "The first byte of audio is the *only latency* your user hears.",
-      "attribution": "Sam Gutentag, building a voice agent"
     }
   },
   {
@@ -91,15 +67,6 @@
     }
   },
   {
-    "template": "popover/terminal-oneliner/vertical.html",
-    "vars": {
-      "command": "pip install deepgram-sdk",
-      "output": "Successfully installed deepgram-sdk",
-      "window_title": "zsh",
-      "chip": "copy this"
-    }
-  },
-  {
     "template": "popover/callout",
     "vars": {
       "message": "Send Close when you are done so the socket shuts down cleanly.",
@@ -107,19 +74,7 @@
     }
   },
   {
-    "template": "popover/callout/vertical.html",
-    "vars": {
-      "message": "Send Close when you are done so the socket shuts down cleanly."
-    }
-  },
-  {
     "template": "popover/voice-card",
-    "vars": {
-      "descriptor": "Singaporean clear & professional"
-    }
-  },
-  {
-    "template": "popover/voice-card/vertical.html",
     "vars": {
       "descriptor": "Singaporean clear & professional"
     }
@@ -138,21 +93,7 @@
     }
   },
   {
-    "name": "waveform-vertical",
-    "template": "extra/waveform/vertical.html",
-    "still": 3.0,
-    "vars": {}
-  },
-  {
     "template": "extra/chapter-card",
-    "vars": {
-      "number": "02",
-      "label": "Chapter",
-      "title": "Flush,\nthen listen"
-    }
-  },
-  {
-    "template": "extra/chapter-card/vertical.html",
     "vars": {
       "number": "02",
       "label": "Chapter",
@@ -224,16 +165,6 @@
       "media": "/Users/samgutentag/VideoContent/brand-official/02-speak-intro-bumper/Deepgram_IntroBumper_Clean.mp4",
       "label": "Quoting another video",
       "caption": "Speak 2026 intro"
-    }
-  },
-  {
-    "template": "extra/showcase/vertical.html",
-    "name": "showcase-vertical",
-    "still": 3,
-    "vars": {
-      "media": "samples/waveform-lab.jpg",
-      "label": "Waveform lab",
-      "caption": "localhost:8790"
     }
   }
 ]

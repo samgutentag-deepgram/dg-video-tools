@@ -313,41 +313,45 @@ Edit words, colors, logo, music and timing with <code>--variables</code>; see <c
 
 
 def overview(recs):
-    """The quick look at the whole set: a still of every default layout, grouped by tab, no video
-    and no settings. all.html holds the 16:9 layouts and all-vertical.html the 9:16 ones."""
-    pages = [('all.html', '16:9', 'Every 16:9 layout', lambda r: r['height'] <= r['width'], 400),
-             ('all-vertical.html', '9:16', 'Every 9:16 layout', lambda r: r['height'] > r['width'], 240)]
-    for name, shape, heading, keep, width in pages:
-        rows = []
-        for key, title, _ in CATEGORIES:
-            items = sorted([r for r in recs if tab_of(r) == key and keep(r)], key=lambda r: (r['style'], r['name']))
-            if not items:
-                continue
+    """all.html: a still of every default 16:9 layout, grouped by tab, no video and no settings,
+    the quick look at the whole set. 9:16 is left out for now: those get built from the 16:9 set
+    when vertical videos start."""
+    rows = []
+    for key, title, _ in CATEGORIES:
+        items = sorted([r for r in recs if tab_of(r) == key and r['height'] <= r['width']], key=lambda r: (r['style'], r['name']))
+        if not items:
+            continue
+        cells = []
+        for r in items:
             # the plain frame (transparent where the footage goes, so it sits on a gray stand-in);
-            # the -check still doubles it over dark and light, which reads as two versions here
-            cells = [f'<figure><img src="{esc(r["category"])}/{esc(r["name"])}.png" alt="" loading="lazy">'
-                     f'<figcaption><b>{esc(r["style"])}</b> {esc(r["name"])}</figcaption></figure>' for r in items]
-            rows.append(f'<h2>{esc(title)} <span>{len(items)}</span></h2><div class="row">{"".join(cells)}</div>')
-        other = next(p for p in pages if p[0] != name)
-        page = f'''<!doctype html><html><head><meta charset="utf-8"><title>{heading}</title>
+            # the -check still doubles it over dark and light, which reads as two versions here.
+            # ?v= is the file's time, so a re-render shows up on a plain reload, not a cached copy
+            png = OUT_ROOT / r['category'] / f"{r['name']}.png"
+            stamp = int(png.stat().st_mtime) if png.exists() else 0
+            cells.append(f'<figure><img src="{esc(r["category"])}/{esc(r["name"])}.png?v={stamp}" alt="" loading="lazy">'
+                         f'<figcaption><b>{esc(r["style"])}</b> {esc(r["name"])}</figcaption></figure>')
+        rows.append(f'<h2>{esc(title)} <span>{len(items)}</span></h2><div class="row">{"".join(cells)}</div>')
+    page = f'''<!doctype html><html><head><meta charset="utf-8"><title>Every default layout</title>
 <style>
   body {{ margin: 24px; font: 15px/1.4 system-ui, sans-serif; background: #f4f3f1; color: #1a1a1a; }}
   h1 {{ font-size: 22px; margin: 0 0 4px; }} p.sub {{ margin: 0 0 20px; color: #555; }}
   h2 {{ font-size: 16px; margin: 28px 0 10px; }} h2 span {{ color: #888; font-weight: 400; }}
   .row {{ display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }}
-  figure {{ margin: 0; width: {width}px; }}
+  figure {{ margin: 0; width: 400px; }}
   img {{ width: 100%; display: block; border-radius: 6px; background: #5a5a5a; }}
   figcaption {{ font-size: 12px; margin-top: 5px; color: #444; }} figcaption b {{ color: #1a1a1a; }}
 </style></head><body>
-<h1>{heading}</h1>
-<p class="sub">One still per template, as svt renders it by default. Colors, titles and toggles are settings.
-The {other[1]} layouts are on <a href="{other[0]}">{other[0]}</a>; the full gallery is <a href="index.html">index.html</a>.</p>
+<h1>Every default layout</h1>
+<p class="sub">One 16:9 still per template, as svt renders it by default. Colors, titles and toggles are settings; the full gallery is <a href="index.html">index.html</a>.</p>
 {"".join(rows)}
 </body></html>
 '''
-        out = OUT_ROOT / name
-        out.write_text(page)
-        print(f'overview {shape}: {len(rows)} groups -> {out}')
+    out = OUT_ROOT / 'all.html'
+    out.write_text(page)
+    stale = OUT_ROOT / 'all-vertical.html'
+    if stale.exists():
+        stale.unlink()
+    print(f'overview: {len(rows)} groups -> {out}')
 
 
 PUBLIC, OUT = False, None
