@@ -1,6 +1,6 @@
 // Waveform card, Mac's Sound Visualizer (design review 2026-12-04): a glass card of bars for the
 // whole clip, played bars white 80%, the rest white 5% glass. captions = 1 adds a caption line under
-// the bars from a Deepgram transcript, each word turning white as it is spoken (the old
+// the bars from a Deepgram transcript, the spoken word in pink, then white once said (the old
 // waveform-captions template, folded in 2026-12-09). Everything runs off the timeline clock so
 // every frame is the same on every render. Data: tools/waveform.py peaks and tools/transcript.py.
 

@@ -8,13 +8,15 @@
   background: rgba(255,255,255,0.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16); }
 .wf-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(255,255,255,0.8); }
 
-/* the caption: Work Sans Medium, centered, one line at a time; spoken words white, the rest white 70%.
+/* the caption: Work Sans Medium, centered, one line at a time; the word being spoken in Deepgram pink,
+   words already said white, the rest white 70%.
    Colors are static here, not dg-transcript's custom properties: runtime custom properties do not
    reach rendered frames. */
 .wf-cap { margin-top: 50px; height: 72px; }
 .wf-cap .dgt { height: 100%; font-family: var(--sans); font-weight: 500; line-height: 1.2; }
 .wf-cap .dgt .dgt-line { white-space: nowrap; }
 .wf-cap .dgt .dgt-w { color: rgba(255,255,255,0.7); }
-.wf-cap .dgt .dgt-w.said, .wf-cap .dgt .dgt-w.now { color: white; }
+.wf-cap .dgt .dgt-w.said { color: white; }
+.wf-cap .dgt .dgt-w.now { color: var(--dg-fuchsia); }
 /* every frame is seeked, so nothing may ease on the wall clock */
 .wf-cap .dgt-line, .wf-cap .dgt-w { transition: none !important; }

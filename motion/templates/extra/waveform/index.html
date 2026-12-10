@@ -1,7 +1,7 @@
 <!doctype html>
 <html data-composition-variables='[
   {"id": "data", "type": "string", "label": "Waveform data from tools/waveform.py peaks", "default": "media/sample.json"},
-  {"id": "captions", "type": "number", "label": "1 = captions under the bars, each word turning white as it is spoken; 0 = the waveform only", "default": 0},
+  {"id": "captions", "type": "number", "label": "1 = captions under the bars, the spoken word in pink, then white once said; 0 = the waveform only", "default": 0},
   {"id": "words", "type": "string", "label": "Captions: transcript from tools/transcript.py (Deepgram word timings)", "default": "media/sample.transcript.json"},
   {"id": "audio", "type": "string", "label": "Audio to carry in the MOV, empty for silent", "default": "media/sample.mp3"},
   {"id": "bars", "type": "number", "label": "Number of bars across the whole clip", "default": 20},
@@ -19,7 +19,7 @@
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="A real waveform of the clip as a sound visualizer card: 20 glass bars, low and centered, filling white as the clip plays. captions = 1 adds a caption line under the bars from a Deepgram transcript, each word turning white as it is spoken.">
+<meta name="description" content="A real waveform of the clip as a sound visualizer card: 20 glass bars, low and centered, filling white as the clip plays. captions = 1 adds a caption line under the bars from a Deepgram transcript, the spoken word in pink, then white once said.">
 <meta name="still" content="5.0">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">
