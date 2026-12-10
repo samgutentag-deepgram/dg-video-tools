@@ -70,7 +70,9 @@ async function snapshot (page, template, vars, still) {
       const cs = getComputedStyle(el)
       // text is boxed by its glyphs, not its full-width row; a card with a fill keeps its own box
       let r = el.getBoundingClientRect()
-      const filled = cs.backgroundImage !== 'none' || !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor)
+      // a visible border frames the element the same way a fill does (the outro's dashed guides)
+      const framed = ['Top', 'Right', 'Bottom', 'Left'].some(s => cs['border' + s + 'Style'] !== 'none' && parseFloat(cs['border' + s + 'Width']) > 0)
+      const filled = framed || cs.backgroundImage !== 'none' || !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor)
       if (!filled && el.textContent.trim() && !el.querySelector('img, svg, video, canvas')) {
         const range = document.createRange()
         range.selectNodeContents(el)
