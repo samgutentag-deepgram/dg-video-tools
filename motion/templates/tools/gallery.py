@@ -322,8 +322,9 @@ def overview(recs):
             continue
         cells = []
         for r in items:
-            still = OUT_ROOT / r['category'] / f"{r['name']}-check.png"
-            src = f"{r['category']}/{r['name']}-check.png" if still.exists() else f"{r['category']}/{r['name']}.png"
+            # the plain frame (transparent where the footage goes, so it sits on a gray stand-in);
+            # the -check still doubles it over dark and light, which reads as two versions here
+            src = f"{r['category']}/{r['name']}.png"
             tall = ' tall' if r['height'] > r['width'] else ''
             cells.append(f'<figure class="{tall.strip()}"><img src="{esc(src)}" alt="" loading="lazy">'
                          f'<figcaption><b>{esc(r["style"])}</b> {esc(r["name"])}</figcaption></figure>')
@@ -334,8 +335,8 @@ def overview(recs):
   h1 {{ font-size: 22px; margin: 0 0 4px; }} p.sub {{ margin: 0 0 20px; color: #555; }}
   h2 {{ font-size: 16px; margin: 28px 0 10px; }} h2 span {{ color: #888; font-weight: 400; }}
   .row {{ display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }}
-  figure {{ margin: 0; width: 360px; }} figure.tall {{ width: 152px; }}
-  img {{ width: 100%; display: block; border-radius: 6px; background: #222; }}
+  figure {{ margin: 0; width: 400px; }} figure.tall {{ width: 170px; }}
+  img {{ width: 100%; display: block; border-radius: 6px; background: #5a5a5a; }}
   figcaption {{ font-size: 12px; margin-top: 5px; color: #444; }} figcaption b {{ color: #1a1a1a; }}
 </style></head><body>
 <h1>Every default layout</h1>
