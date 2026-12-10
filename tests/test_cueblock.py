@@ -45,16 +45,18 @@ class ParseTest(unittest.TestCase):
   def test_the_agreed_example(self):
     fields = cueblock.decode(script.parse(SCRIPT)[0]['parts'][1]['text'])
     template, variables = block_spec(fields, VIDEO, 0)
-    self.assertEqual(template, 'lower-third/speak-band')
+    # speak-band is retired: the block lands on the glass lower third, its texture dropped
+    self.assertEqual(template, 'lower-third/lower-third')
     self.assertEqual(variables['name'], 'Every graphic, one video')
-    self.assertEqual(variables['texture'], 'amber')
+    self.assertNotIn('texture', variables)
 
   def test_typos_stop_the_plan_with_the_line_number(self):
-    bad = SCRIPT.replace('color: amber', 'colour: amber')
+    # a live template, since a retired one's block is moved over field by field
+    bad = SCRIPT.replace('message: "Name your takes."', 'mesage: "Name your takes."')
     with self.assertRaises(SystemExit) as caught:
       script.parse(bad)
-    self.assertIn('line 10', str(caught.exception))
-    self.assertIn('no field "colour"', str(caught.exception))
+    self.assertIn('line 16', str(caught.exception))
+    self.assertIn('no field "mesage"', str(caught.exception))
 
   def test_unclosed_block(self):
     with self.assertRaises(SystemExit):
@@ -85,9 +87,12 @@ headline: ""
     _, _, place = cueblock.resolve(block('lower-third', 'side: right'))
     self.assertIn('ignored', place)
 
-  def test_a_lower_third_is_the_glass_card_unless_it_names_speak_band(self):
+  def test_a_lower_third_is_the_glass_card_and_speak_band_folds_into_it(self):
     self.assertEqual(cueblock.resolve(block('lower-third', 'kind: tag'))[0], 'lower-third/lower-third')
-    self.assertEqual(cueblock.resolve(block('lower-third', 'type: speak-band'))[0], 'lower-third/speak-band')
+    template, variables, _ = cueblock.resolve(block('lower-third', 'type: speak-band\nname: Ada\ntexture: amber'))
+    self.assertEqual(template, 'lower-third/lower-third')
+    self.assertEqual(variables['name'], 'Ada')
+    self.assertNotIn('texture', variables)
 
   def test_errors(self):
     for category, body in [('popover', 'type: confetti'), ('popover', 'message: hi'),

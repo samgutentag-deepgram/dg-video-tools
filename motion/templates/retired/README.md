@@ -6,7 +6,7 @@ be undone with `git mv`; they are not rendered, not in previews.json and not in 
 
 | Retired | Replaced by |
 |---|---|
-| lower-third/glass-bar, glass-terminal-tag, paper-label, paper-stack, photo-circle, waveform-chip | lower-third/speak-band (the Figma lower third) |
+| lower-third/glass-bar, glass-terminal-tag, paper-label, paper-stack, photo-circle, waveform-chip | lower-third/lower-third (by way of speak-band, itself retired 2026-12-09) |
 | intro/glass-terminal, paper-wave, stone-shapes, type-stack | intro/title-card (was glass-title) |
 | transition/paper-sheets, glass-sweep, waveform-rise, felt-iris | transition/felt-wipe and transition/stone-fall |
 | extra/voice-pill (2026-12-09) | popover/voice-card (it had become the same card) |
@@ -19,3 +19,4 @@ be undone with `git mv`; they are not rendered, not in previews.json and not in 
 
 Their `assets` links point one level too shallow from here; move a template back to its category
 before rendering it.
+| lower-third/speak-band (2026-12-09) | lower-third/lower-third (Speak event only; the name, title and company carry over) |

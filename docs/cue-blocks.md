@@ -38,7 +38,7 @@ When it plays:
   `transition` or `extra`. The category is a folder in `motion/templates/`.
 - `type` names the template in that folder, like `type: callout`. `intro` defaults to
   `title-card`, `outro` to `brand-card` and `lower-third` to `lower-third` (the card from Mac's design review;
-  `speak-band` is the Speak event's own lower third, by name). A `transition` with no
+  an old `speak-band` block lands on it). A `transition` with no
   type takes turns between `felt-wipe` and `stone-fall`, like the one-line cue does.
 - Every other line is `field: value`, and the fields are the template's own (the full list is at
   the end of this page). Leave a field out and it uses the template default, or the value svt
@@ -79,7 +79,7 @@ leaves them out:
 |---|---|
 | `intro` `title-card` | the video title; music and the logo sting off |
 | `outro` `brand-card` | the presenter's name, role and links; music off |
-| `lower-third` `lower-third` and `speak-band` | the presenter's name, title and company |
+| `lower-third` `lower-third` | the presenter's name, title and company |
 | `extra` `thumbnail` | the video title (no photo: RULES 12) |
 | `extra` `waveform` | the data, length and position from the `[PLAY]` clip after the block |
 
@@ -284,22 +284,6 @@ what the builder offers; any value the template accepts works in a block.
 | `x` | 0 | number, 0 to 1920 in the builder | 16:9 only: card left edge, px; 0 = the Figma spot for the kind (95 name, 73 tag) |
 | `y` | 1000 | number, 0 to 1080 in the builder | Card bottom edge, px; a taller card grows upward |
 | `width` | 0 | number, 0 to 1920 in the builder | Card width, px; 0 = the Figma width for the kind (16:9: 803 name, 605 tag). Longer text wraps to two lines, then shrinks |
-| `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
-
-**`type: speak-band`** (16:9 and 9:16). Left out, svt fills name, title and company with the presenter.
-
-| Field | Default | Takes | What it does |
-|---|---|---|---|
-| `name` | Name | words on screen | Name |
-| `title` | Title | words on screen | Job title (mono caps), empty to hide |
-| `company` | Company | words on screen | Company, after the dot; empty to hide |
-| `texture` | d-pink | a-pink, a-teal, a-amber, a-green, a-rose, b-pink and 14 more | Band fill: an official Voice Texture, a to d with pink, teal, amber, green or rose (d-pink); old felt names work too |
-| `slab` | soundbar-stone | an official prop name (Props tab), auto, or auto:<pool> | Prop the band top edge cuts off: an official prop by name (soundbar-stone, block-copper ...), a path, auto to pick a sound bar by prop_seed, empty for none |
-| `globe` | globe-aluminium | an official prop name (Props tab), auto, or auto:<pool> | Prop sitting on the band top edge: an official prop by name (globe-aluminium, globe-copper ...), a path, auto to pick a globe by prop_seed, empty for none |
-| `rock` | 1 | an official prop name (Props tab), auto, or auto:<pool>, 1, 0 | Paper shape at the right end, multiplied over the fill: 1 = the Figma rock, a paper shape or prop by name (rock-a6, column-02 ...), auto to pick a rock by prop_seed, 0 for none |
-| `y` | 1080 | number, 0 to 1080 in the builder | Band bottom edge, px (16:9 default 1080, the frame bottom) |
-| `prop_seed` | 1 | number, 0 to 999 in the builder | Which props auto picks: any whole number, the same number always gives the same props |
-| `width` | 0 | number, 0 to 1920 in the builder | Widest the name and title may run, px; 0 = up to the props. Longer text shrinks, then wraps onto a second line and the band grows |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
 
 ### Pop-overs (`cue popover`)

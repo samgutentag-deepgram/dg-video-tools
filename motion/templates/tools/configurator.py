@@ -27,7 +27,6 @@ SVT_FILLS = {
     'intro/title-card': 'Left out, svt fills title with the video title and turns music and the logo sting off.',
     'outro/brand-card': 'Left out, svt fills headline, name, role, links and next_label with the presenter, and turns music off.',
     'lower-third/lower-third': 'Left out, svt fills name, title and company with the presenter.',
-    'lower-third/speak-band': 'Left out, svt fills name, title and company with the presenter.',
     'extra/thumbnail': 'Left out, svt fills headline with the video title and leaves photo empty (no cutout of you in a video, RULES 12).',
     'extra/waveform': 'svt fills data, seconds and lead_seconds (and words, with captions on) from the [PLAY] clip after the block.',
 }
@@ -194,7 +193,11 @@ def render_values(rec):
         values = json.loads(match.group(1))
     except json.JSONDecodeError:
         return {}
-    return values if isinstance(values, dict) else {}
+    if not isinstance(values, dict):
+        return {}
+    # settings a template has since dropped (prop, prop_seed ...) stay out of the block
+    known = {v['id'] for v in rec.get('variables') or []}
+    return {k: v for k, v in values.items() if not known or k in known}
 
 
 def slot(category):

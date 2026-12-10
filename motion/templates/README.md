@@ -90,13 +90,13 @@ keeps its default:
 
 ```
 cd motion
-npx hyperframes render templates/lower-third/speak-band --format mov --fps 30000/1001 \
+npx hyperframes render templates/lower-third/lower-third --format mov --fps 30000/1001 \
   -o renders/templates/lower-third/my-name.mov \
   --variables '{"name":"Sam Gutentag","title":"Developer Advocate","company":"Deepgram","seconds":6}'
 ```
 
 - **Text slots** default to their own names, so a render with no text shows which slot is which
-  (speak-band says Name and Title • Company; quote-card says Quote and Attribution). Each
+  (quote-card says Quote and Attribution). Each
   template's slots are listed in the catalog below; the gallery has a `<style>-slots` preview of each.
 - **Wrapping**: text wraps at word boundaries with balanced lines (never one lonely word on the last
   line), shrinks only when the wrapped block is too tall, and stops shrinking at a readable floor;
@@ -134,8 +134,8 @@ Name the template and fill its slots in plain words. Claude turns it into one `r
 
 | You say | Claude runs |
 |---|---|
-| Make a speak band lower third, name John Smith, title Head Yapper, company Deepgram | `python3 motion/templates/tools/render.py lower-third/speak-band --name john-smith --vars '{"name":"John Smith","title":"Head Yapper","company":"Deepgram"}'` |
-| Same, vertical, for a short | `python3 motion/templates/tools/render.py lower-third/speak-band/vertical.html --name john-smith-vertical --vars '{"name":"John Smith","title":"Head Yapper","company":"Deepgram"}'` |
+| Make a lower third, name John Smith, title Head Yapper, company Deepgram | `python3 motion/templates/tools/render.py lower-third/lower-third --name john-smith --vars '{"name":"John Smith","title":"Head Yapper","company":"Deepgram"}'` |
+| Same, vertical, for a short | `python3 motion/templates/tools/render.py lower-third/lower-third/vertical.html --name john-smith-vertical --vars '{"name":"John Smith","title":"Head Yapper","company":"Deepgram"}'` |
 | A quote card, quote "Latency is a feature", by Ada Lovelace, narrow on the right | `python3 motion/templates/tools/render.py popover/quote-card --name ada --vars '{"quote":"Latency is a feature","attribution":"Ada Lovelace","width":460,"x":1360}'` |
 | A title card, "Stream TTS in 10 lines", episode 3, teal | `python3 motion/templates/tools/render.py intro/title-card --name ep3 --vars '{"title":"Stream TTS in 10 lines","kicker":"Episode 03","texture":"b-teal"}'` |
 | A stone-fall transition with copper props on amber | `python3 motion/templates/tools/render.py transition/stone-fall --name copper-cut --vars '{"shapes":"copper","texture":"a-amber"}'` |
@@ -170,8 +170,8 @@ PNG still, and a check PNG with the safe area drawn in):
 
 ```
 python3 motion/templates/tools/render.py intro/title-card
-python3 motion/templates/tools/render.py lower-third/speak-band/vertical.html
-python3 motion/templates/tools/render.py outro/brand-card --name brand-card-centered \
+python3 motion/templates/tools/render.py lower-third/lower-third --name sam --vars '{"handle":"x:@samgutentag"}'
+python3 motion/templates/tools/render.py outro/brand-card --name outro-centered \
   --vars '{"centered":1}'
 ```
 
@@ -319,31 +319,6 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `x` | 0 | 16:9 only: card left edge, px; 0 = the Figma spot for the kind (95 name, 73 tag) |
 | `y` | 1000 | Card bottom edge, px; a taller card grows upward |
 | `width` | 0 | Card width, px; 0 = the Figma width for the kind (16:9: 803 name, 605 tag). Longer text wraps to two lines, then shrinks |
-| `seconds` | 5 | On screen, seconds |
-
-**`lower-third/speak-band`** (16:9 `index.html`, 9:16 `vertical.html`). Speak 2026 lower third (Figma: Speak26_Lower thirds direction): a full-width band of Voice Texture rises from the bottom edge, a stone sound bar and a chrome globe break its top edge, the name in Work Sans over a mono caps title and company. Built to Mac's Figma spec.
-
-Text slots (the default text is the slot name, so a render with no text shows which is which):
-
-| Slot | Shows by default | How much fits |
-|---|---|---|
-| `name` | Name | a name; shrinks, then wraps to 2 lines |
-| `title` | Title | a job title; shrinks, then wraps to 2 lines |
-| `company` | Company | one or two words |
-| `rock` | 1 | a short line |
-
-| Variable | Default | What it does |
-|---|---|---|
-| `name` | Name | Name |
-| `title` | Title | Job title (mono caps), empty to hide |
-| `company` | Company | Company, after the dot; empty to hide |
-| `texture` | d-pink | Band fill: an official Voice Texture, a to d with pink, teal, amber, green or rose (d-pink); old felt names work too |
-| `slab` | soundbar-stone | Prop the band top edge cuts off: an official prop by name (soundbar-stone, block-copper ...), a path, auto to pick a sound bar by prop_seed, empty for none |
-| `globe` | globe-aluminium | Prop sitting on the band top edge: an official prop by name (globe-aluminium, globe-copper ...), a path, auto to pick a globe by prop_seed, empty for none |
-| `rock` | 1 | Paper shape at the right end, multiplied over the fill: 1 = the Figma rock, a paper shape or prop by name (rock-a6, column-02 ...), auto to pick a rock by prop_seed, 0 for none |
-| `y` | 1080 | Band bottom edge, px (16:9 default 1080, the frame bottom) |
-| `prop_seed` | 1 | Which props auto picks: any whole number, the same number always gives the same props |
-| `width` | 0 | Widest the name and title may run, px; 0 = up to the props. Longer text shrinks, then wraps onto a second line and the band grows |
 | `seconds` | 5 | On screen, seconds |
 
 ### Pop-overs

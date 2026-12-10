@@ -195,8 +195,7 @@ def spec(cue, video, sequence):
   if low.startswith('lower third'):
     what = kind.split(':', 1)[1].strip() if ':' in kind else ''
     value = quoted[0] if quoted else ''
-    # the glass card (Mac's design review); speak-band is the Speak event's own treatment, by name
-    # in a cue block (type: speak-band)
+    # the glass card from Mac's design review
     if what == 'name':
       return LOWER_THIRD, {'kind': 'name', **settings.band(_who(video)), **_handle(_who(video))}
     if what == 'topic':
@@ -354,8 +353,6 @@ def _block_fills(template, video):
     return {'headline': video['title'], 'photo': ''}
   if template == LOWER_THIRD:
     return {**settings.band(_who(video)), **_handle(_who(video))}
-  if template == 'lower-third/speak-band':
-    return settings.band(_who(video))
   return {}
 
 
@@ -407,7 +404,7 @@ POPOVER_SIDES = ({'x': 1920 - 96 - POPOVER_WIDTH, 'width': POPOVER_WIDTH},
 SIDE_OVERLAYS = ('popover/', 'extra/steps')
 # Templates that take prop_seed: auto props, picked per graphic. Mac's design review dropped the
 # props from the cards and the outro; only these two still carry them.
-PROPPED = ('lower-third/speak-band', 'transition/stone-fall')
+PROPPED = ('transition/stone-fall',)
 # Graphics that fill the frame: nothing that needs Sam's face sits over them.
 FULL_FRAME = ('extra/chapter-card', 'extra/big-text', 'extra/flowchart', 'extra/comparison', 'transition/', 'extra/showcase', 'extra/thumbnail',
               OFFICIAL_INTRO)

@@ -51,6 +51,8 @@ def card(rec):
     vert = rec['height'] > rec['width']
     # older renders have no 'single'; they were all made side by side
     shown = 'full frame' if rec.get('single') else 'over dark and light'
+    # the template's settings as they are now, not as they were when this render was made
+    rec = {**rec, 'variables': current_variables(f"{rec['category']}/{rec['style']}", rec['variables'])}
     vars_rows = ''.join(
         f'<tr><td><code>{esc(v["id"])}</code></td><td>{esc(v.get("default", ""))}</td></tr>'
         for v in rec['variables'])
@@ -154,7 +156,6 @@ def reference():
         print('gallery: no Pillow, so no Colors and Props tabs (python3 -m pip install pillow)')
         return []
     tex_dir = TEMPLATES.parent.parent / 'brand' / 'textures'
-    shapes_dir = TEMPLATES.parent.parent / 'brand' / 'official' / 'shapes'
     out = []
     cards = []
     for i in REF_TEXTURES:
@@ -170,22 +171,6 @@ def reference():
                          + (f'<p class="files">old name: {esc(alias)}</p>' if alias else '') + '</div></article>')
     if cards:
         out.append(('colors', 'Colors', 'Every official Voice Texture. Pass the name as texture, like texture d-pink. Images a to d, five colorways each. The old felt names still work and map to the one shown.', f'<div class="grid ref">{"".join(cards)}</div>'))
-    if shapes_dir.is_dir():
-        groups = {}
-        for src in sorted(shapes_dir.glob('*.png')):
-            n = src.stem
-            g = ('globe' if n.startswith('globe') else 'block' if n.startswith('block') else 'soundbar' if n.startswith('soundbar')
-                 else 'column' if n.startswith('column') else 'rock' if n.startswith('rock') else 'subject')
-            thumb(src, OUT_ROOT / 'reference' / 'props' / f'{n}.png', 320)
-            groups.setdefault(g, []).append(n)
-        body = ''
-        for g in ('globe', 'block', 'soundbar', 'subject', 'column', 'rock'):
-            if g not in groups:
-                continue
-            body += (f'<h3 class="style">{g} <span class="count">auto:{g}</span></h3><div class="grid ref props">'
-                     + ''.join(f'<article class="card still"><div class="chk"><img src="reference/props/{esc(n)}.png" alt="" loading="lazy"></div>'
-                               f'<div class="body"><h3><code>{esc(n)}</code></h3></div></article>' for n in groups[g]) + '</div>')
-        out.append(('props', 'Props', 'Every official prop. Pass a name as prop (pop-overs), shape (thumbnail), slab or globe (speak-band), or in a comma list as shapes (stone-fall, the outro props look). auto picks one by prop_seed; auto:globe picks a globe. Sets for shapes: stones, copper, glass, warm, objects, columns, mixed.', body))
     return out
 
 

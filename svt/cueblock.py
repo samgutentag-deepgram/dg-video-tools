@@ -136,7 +136,7 @@ RENAMED = {'popover/tip-warning': 'popover/callout', 'extra/kinetic-number': 'ex
            'extra/voice-pill': 'popover/voice-card', 'popover/link-card': 'popover/callout',
            'lower-third/glass-card': 'lower-third/lower-third', 'popover/docs-callout': 'popover/callout',
            'extra/before-after': 'extra/steps', 'extra/waveform-captions': 'extra/waveform',
-           'lower-third/follow-nudge': 'lower-third/lower-third'}
+           'lower-third/follow-nudge': 'lower-third/lower-third', 'lower-third/speak-band': 'lower-third/lower-third'}
 
 
 def template_name(fields):
@@ -176,6 +176,10 @@ def _retired_fields(template, fields):
     # the follow nudge folded into the lower third: the name card with its handle row
     fields = {'category': 'lower-third', 'type': 'lower-third', 'kind': 'name',
               **{k: fields[k] for k in ('handle', 'side', 'at', 'seconds', 'accent') if k in fields}}
+  if old == 'lower-third/speak-band':
+    # the Speak event's lower third is retired: the same name, title and company on the glass card
+    fields = {'category': 'lower-third', 'type': 'lower-third', 'kind': 'name',
+              **keep('name', 'text', 'title', 'company', 'side', 'at', 'seconds', 'width')}
   if old == 'extra/waveform-captions':
     # the captions are a toggle on the one waveform card now
     fields = {**fields, 'type': 'waveform', 'captions': '1'}
