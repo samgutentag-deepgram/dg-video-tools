@@ -111,18 +111,6 @@
     "still": 5
   },
   {
-    "name": "steps-before-after",
-    "template": "extra/steps",
-    "vars": {
-      "direction": "horizontal",
-      "labels": "Before|After",
-      "steps": "Wait for the whole file|Play as it streams",
-      "notes": "speak(text) then play(mp3)|send_flush() and listen",
-      "top": 600,
-      "bottom": 960
-    }
-  },
-  {
     "template": "extra/flowchart",
     "still": 5.5,
     "vars": {
