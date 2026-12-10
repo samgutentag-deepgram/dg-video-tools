@@ -249,21 +249,16 @@ what the builder offers; any value the template accepts works in a block.
 
 | Field | Default | Takes | What it does |
 |---|---|---|---|
-| `look` | plain | text | Retired: the design review drops the props, so plain and props render the same. Kept so old settings still render |
 | `headline` | Headline | words on screen | Headline, one line per \n |
 | `name` | Name | words on screen | Name |
 | `role` | Role | words on screen | Role |
 | `links` | Link one\nLink two | words on screen | Link lines, one per \n (mono caps) |
 | `next_label` | Next label | words on screen | End screen: mono eyebrow over where YouTube puts its end-screen videos, empty to hide |
-| `shapes` | auto,auto,auto | text | Retired: the design review drops the props. Kept so old settings still render |
 | `centered` | 0 | 1 = the short centered sign-off that ends on the logo animation, 0 = off | 0 = the end screen (type at the left, the right side left clear for YouTube end-screen videos, logo bottom left), 1 = the short centered sign-off that ends on the logo animation |
-| `es_props` | 0 | number, 0 to 10 in the builder | Retired: the design review drops the props. Kept so old settings still render |
-| `prop` | (empty) | an official prop name (Props tab), auto, or auto:<pool> | Retired: same as shapes. Kept so old settings still render |
 | `guides` | 0 | 1 = draw where the end-screen videos go, 0 = off | 1 = draw where the end-screen videos go, dashed (placement check only, never for a real render) |
 | `text_seconds` | 3 | number, 0 to 30 in the builder | Centered: how long the text holds before the logo, seconds |
 | `logo_seconds` | 3 | number, 0 to 30 in the builder | Centered: how much of the logo animation to play, seconds (0 = no logo) |
 | `logo_sting` | 0 | 1 = the logo animation sound under the logo, 0 = silent (default: our generated bumpers are picture only) | 1 = the logo animation sound under the logo, 0 = silent (default: our generated bumpers are picture only) |
-| `prop_seed` | 1 | number, 0 to 999 in the builder | Retired with the props. Kept so old settings still render |
 | `wobble` | 0 | 1 = strong, 0 = off | How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong |
 | `seconds` | 20 | number, 0 to 40 in the builder | End screen only: length, seconds |
 | `texture` | c-pink | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture: a to d with pink, teal, amber, green or rose (c-pink: the design review ends on fuchsia), or an old felt name; empty for transparent |
@@ -326,8 +321,6 @@ what the builder offers; any value the template accepts works in a block.
 | `kind_color` | (empty) | (empty), fuchsia, off_white, off_black, brass, bakelite and 7 more | Title color, empty for the accent |
 | `width` | 827 | number, 0 to 1920 in the builder | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
-| `prop` | (empty) | an official prop name (Props tab), auto, or auto:<pool> | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
-| `prop_seed` | 1 | number, 0 to 999 in the builder | Which prop auto picks: any whole number, the same number always gives the same prop |
 
 **`type: quote-card`** (16:9 and 9:16). Takes `side`.
 
@@ -338,7 +331,6 @@ what the builder offers; any value the template accepts works in a block.
 | `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Color of the *marked* words (brand name or hex) |
 | `center_y` | 731 | number, 0 to 1920 in the builder | 9:16 only: center of the quote, px |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
-| `prop_seed` | 1 | number, 0 to 999 in the builder | Not used: cards carry no props since the design review (svt still sends it) |
 
 **`type: stat-count`** (16:9 and 9:16). Takes `side`.
 
@@ -357,7 +349,6 @@ what the builder offers; any value the template accepts works in a block.
 | `count_seconds` | 1.2 | number, 0 to 30 in the builder | Count time, seconds |
 | `width` | 425 | number, 0 to 1920 in the builder | 16:9 only: card width, px (the review card is 425) |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
-| `prop_seed` | 1 | number, 0 to 999 in the builder | Not used: cards carry no props since the design review (svt still sends it) |
 
 **`type: terminal-oneliner`** (16:9 and 9:16). Takes `side`.
 
@@ -376,8 +367,6 @@ what the builder offers; any value the template accepts works in a block.
 | `ok_color` | (empty) | (empty), fuchsia, off_white, off_black, brass, bakelite and 7 more | Result line color, empty for off-white 70% |
 | `width` | 387 | number, 0 to 1920 in the builder | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; a long command wraps at its spaces |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
-| `prop` | (empty) | an official prop name (Props tab), auto, or auto:<pool> | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
-| `prop_seed` | 1 | number, 0 to 999 in the builder | Which prop auto picks: any whole number, the same number always gives the same prop |
 
 **`type: voice-card`** (16:9 and 9:16). Takes `side`.
 

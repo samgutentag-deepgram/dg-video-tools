@@ -1,0 +1,80 @@
+{
+  "_about": "Option samples for the overview page's modal: for each template, a few renders that show what its settings do. Each one starts from that template's first sample in previews.json and changes only the vars listed. Render with tools/render_options.py.",
+  "intro/title-card": [
+    {"label": "texture: d-pink", "vars": {"texture": "d-pink"}},
+    {"label": "texture: a-amber", "vars": {"texture": "a-amber"}},
+    {"label": "no kicker, wordmark off", "vars": {"kicker": "", "wordmark": 0}}
+  ],
+  "outro/brand-card": [
+    {"label": "centered: 1", "vars": {"centered": 1}, "still": 1.8},
+    {"label": "texture: b-teal", "vars": {"texture": "b-teal"}},
+    {"label": "guides: 1 (placement check)", "vars": {"guides": 1}}
+  ],
+  "lower-third/lower-third": [
+    {"label": "no handle", "vars": {"handle": ""}},
+    {"label": "site: github", "vars": {"site": "github", "handle": "samgutentag"}},
+    {"label": "kind: tag", "vars": {"kind": "tag", "name": "Every graphic, one video", "title": "This video", "handle": ""}},
+    {"label": "accent: teal", "vars": {"accent": "teal"}}
+  ],
+  "popover/callout": [
+    {"label": "highlight: 1", "vars": {"title": "Heads up", "highlight": 1, "message": "Never ship your API key in client code."}},
+    {"label": "with url", "vars": {"title": "Deepgram docs", "message": "Streaming TTS over WebSockets", "url": "developers.deepgram.com/docs/tts-websocket"}},
+    {"label": "a quote, title as source", "vars": {"title": "Sam Gutentag", "message": "“Name your takes before you shoot them.”"}},
+    {"label": "no title", "vars": {"title": ""}}
+  ],
+  "popover/terminal-oneliner": [
+    {"label": "no output, no chip", "vars": {"output": "", "chip": ""}},
+    {"label": "a long command", "vars": {"command": "npx @deepgram/cli listen --model nova-3 --smart-format", "output": ""}}
+  ],
+  "popover/stat-count": [
+    {"label": "from: counts down", "vars": {"value": 12, "from": 40, "suffix": "s", "label": "from upload to first word"}},
+    {"label": "prefix and decimals", "vars": {"value": 4.3, "prefix": "$", "suffix": "", "decimals": 2, "label": "per hour of audio"}}
+  ],
+  "popover/voice-card": [
+    {"label": "another voice", "vars": {"voice": "hannah", "descriptor": "Clear, confident, energetic"}},
+    {"label": "timeline: 0", "vars": {"timeline": 0}}
+  ],
+  "extra/waveform": [
+    {"label": "captions: 1", "vars": {"captions": 1}},
+    {"label": "bars: 40, thinner", "vars": {"bars": 40, "bar_width": 10}}
+  ],
+  "extra/big-text": [
+    {"label": "texture: b-teal", "vars": {"texture": "b-teal"}},
+    {"label": "words, no suffix", "vars": {"value": "One take", "suffix": "", "label": "start to finish"}}
+  ],
+  "popover/quote-card": [
+    {"label": "accent: teal", "vars": {"accent": "teal"}},
+    {"label": "no attribution", "vars": {"attribution": ""}}
+  ],
+  "extra/showcase": [
+    {"label": "a screenshot", "vars": {"media": "samples/waveform-lab.jpg", "label": "Waveform lab", "caption": "Every waveform style on one page"}},
+    {"label": "progress: 0 (no bar)", "vars": {"progress": 0}}
+  ],
+  "extra/chapter-card": [
+    {"label": "texture: b-teal", "vars": {"texture": "b-teal"}},
+    {"label": "one-line title", "vars": {"title": "Advice"}}
+  ],
+  "extra/steps": [
+    {"label": "direction: horizontal", "vars": {"direction": "horizontal", "top": 600, "bottom": 960}},
+    {"label": "two steps, labels Before|After", "vars": {"direction": "horizontal", "steps": "Wait for the whole file|Play as it streams", "labels": "Before|After", "top": 600, "bottom": 960}},
+    {"label": "x: -1, centered", "vars": {"x": -1}},
+    {"label": "with notes", "vars": {"notes": "one take|word timings||mp4 and mov"}}
+  ],
+  "extra/flowchart": [
+    {"label": "path: empty (all lit)", "vars": {"path": ""}},
+    {"label": "path: problem,right,right_result", "vars": {"path": "problem,right,right_result"}},
+    {"label": "no results", "vars": {"path": "", "left_result": "", "right_result": ""}}
+  ],
+  "extra/comparison": [
+    {"label": "pick: right", "vars": {"pick": "right"}},
+    {"label": "with eyebrow", "vars": {"eyebrow": "Before svt vs after"}}
+  ],
+  "extra/thumbnail": [
+    {"label": "layout: left", "vars": {"layout": "left"}},
+    {"label": "texture: b-teal", "vars": {"texture": "b-teal"}}
+  ],
+  "extra/caption-styles": [
+    {"label": "style: outline", "vars": {"style": "outline"}},
+    {"label": "style: glass", "vars": {"style": "glass"}}
+  ]
+}

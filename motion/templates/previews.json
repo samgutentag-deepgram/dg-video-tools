@@ -46,16 +46,14 @@
       "value": 186,
       "suffix": "ms",
       "label": "to the first byte of audio",
-      "source": "source: claims table, row 3",
-      "prop_seed": 2
+      "source": "source: claims table, row 3"
     }
   },
   {
     "template": "popover/quote-card",
     "vars": {
       "quote": "The first byte of audio is the *only latency* your user hears.",
-      "attribution": "Sam Gutentag, building a voice agent",
-      "prop_seed": 3
+      "attribution": "Sam Gutentag, building a voice agent"
     }
   },
   {
@@ -64,15 +62,13 @@
       "command": "pip install deepgram-sdk",
       "output": "Successfully installed deepgram-sdk",
       "window_title": "zsh",
-      "chip": "copy this",
-      "prop_seed": 5
+      "chip": "copy this"
     }
   },
   {
     "template": "popover/callout",
     "vars": {
-      "message": "Send Close when you are done so the socket shuts down cleanly.",
-      "prop_seed": 6
+      "message": "Send Close when you are done so the socket shuts down cleanly."
     }
   },
   {

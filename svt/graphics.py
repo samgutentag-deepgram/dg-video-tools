@@ -405,8 +405,9 @@ POPOVER_SIDES = ({'x': 1920 - 96 - POPOVER_WIDTH, 'width': POPOVER_WIDTH},
                  {'x': 96, 'width': POPOVER_WIDTH})
 # Overlays that take a side band: pop-overs, and steps stacked top to bottom.
 SIDE_OVERLAYS = ('popover/', 'extra/steps')
-# Templates that take prop_seed: auto props, picked per graphic.
-PROPPED = ('popover/', 'lower-third/speak-band', 'outro/brand-card', 'transition/stone-fall')
+# Templates that take prop_seed: auto props, picked per graphic. Mac's design review dropped the
+# props from the cards and the outro; only these two still carry them.
+PROPPED = ('lower-third/speak-band', 'transition/stone-fall')
 # Graphics that fill the frame: nothing that needs Sam's face sits over them.
 FULL_FRAME = ('extra/chapter-card', 'extra/big-text', 'extra/flowchart', 'extra/comparison', 'transition/', 'extra/showcase', 'extra/thumbnail',
               OFFICIAL_INTRO)

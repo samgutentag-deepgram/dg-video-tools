@@ -129,6 +129,9 @@ def parse_body(category, lines):
 
 
 # templates renamed or folded into another (2026-12-09): a block naming the old one still works
+# prop settings the design review removed from the cards and the outro (2026-12-09)
+RETIRED_PROPS = {'prop', 'prop_seed', 'shapes', 'es_props', 'look'}
+
 RENAMED = {'popover/tip-warning': 'popover/callout', 'extra/kinetic-number': 'extra/big-text',
            'extra/voice-pill': 'popover/voice-card', 'popover/link-card': 'popover/callout',
            'lower-third/glass-card': 'lower-third/lower-third', 'popover/docs-callout': 'popover/callout',
@@ -284,6 +287,9 @@ def resolve(fields):
         target = slots[0]
       elif key == 'color' and 'texture' in by_id:
         target = 'texture'
+      elif key in RETIRED_PROPS:
+        # the props Mac's design review dropped: an old block that still sets one builds without it
+        continue
       else:
         raise BlockError(f'{template} has no field "{key}" (fields: {", ".join(by_id)})')
     if target in out:

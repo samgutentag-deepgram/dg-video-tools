@@ -69,8 +69,6 @@ function build(v) {
 
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
-  // an official prop behind the corner, only when v.prop names one (Mac: no props behind cards)
-  K.cornerProp(card, v, tl)
   tl.fromTo(card, { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.7, ease: K.EASE.out }, 0)
   K.sweep(tl, ['#eyebrow', '#body', '#row'].filter(s => K.$(s)), 0.2)
   tl.to(card, { opacity: 0, duration: 0.4, ease: K.EASE.in }, T - 0.45)

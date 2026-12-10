@@ -274,21 +274,16 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 
 | Variable | Default | What it does |
 |---|---|---|
-| `look` | plain | Retired: the design review drops the props, so plain and props render the same. Kept so old settings still render |
 | `headline` | Headline | Headline, one line per \n |
 | `name` | Name | Name |
 | `role` | Role | Role |
 | `links` | Link one\nLink two | Link lines, one per \n (mono caps) |
 | `next_label` | Next label | End screen: mono eyebrow over where YouTube puts its end-screen videos, empty to hide |
-| `shapes` | auto,auto,auto | Retired: the design review drops the props. Kept so old settings still render |
 | `centered` | 0 | 0 = the end screen (type at the left, the right side left clear for YouTube end-screen videos, logo bottom left), 1 = the short centered sign-off that ends on the logo animation |
-| `es_props` | 0 | Retired: the design review drops the props. Kept so old settings still render |
-| `prop` |  | Retired: same as shapes. Kept so old settings still render |
 | `guides` | 0 | 1 = draw where the end-screen videos go, dashed (placement check only, never for a real render) |
 | `text_seconds` | 3 | Centered: how long the text holds before the logo, seconds |
 | `logo_seconds` | 3 | Centered: how much of the logo animation to play, seconds (0 = no logo) |
 | `logo_sting` | 0 | 1 = the logo animation sound under the logo, 0 = silent (default: our generated bumpers are picture only) |
-| `prop_seed` | 1 | Retired with the props. Kept so old settings still render |
 | `wobble` | 0 | How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong |
 | `seconds` | 20 | End screen only: length, seconds |
 | `texture` | c-pink | Voice Texture: a to d with pink, teal, amber, green or rose (c-pink: the design review ends on fuchsia), or an old felt name; empty for transparent |
@@ -378,8 +373,6 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `kind_color` |  | Title color, empty for the accent |
 | `width` | 827 | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
 | `seconds` | 5 | On screen, seconds |
-| `prop` |  | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
-| `prop_seed` | 1 | Which prop auto picks: any whole number, the same number always gives the same prop |
 
 **`popover/quote-card`** (16:9 `index.html`, 9:16 `vertical.html`). The full-frame quote from Mac's design review: the footage dims under a black layer at 75%, the quote sweeps in centered at 154 px with curly quotes, the attribution follows as - source. Words wrapped in *asterisks* are set in Deepgram pink. A short quote on a card is popover/callout, with the quote marks in the message.
 
@@ -397,7 +390,6 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `accent` | fuchsia | Color of the *marked* words (brand name or hex) |
 | `center_y` | 731 | 9:16 only: center of the quote, px |
 | `seconds` | 5 | On screen, seconds |
-| `prop_seed` | 1 | Not used: cards carry no props since the design review (svt still sends it) |
 
 **`popover/stat-count`** (16:9 `index.html`, 9:16 `vertical.html`). Stat on the square review card, from Mac's design review: a big centered number counts up (or down, from a higher from value), the label sweeps in under it. Top-right by default.
 
@@ -425,7 +417,6 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `count_seconds` | 1.2 | Count time, seconds |
 | `width` | 425 | 16:9 only: card width, px (the review card is 425) |
 | `seconds` | 5 | On screen, seconds |
-| `prop_seed` | 1 | Not used: cards carry no props since the design review (svt still sends it) |
 
 **`popover/terminal-oneliner`** (16:9 `index.html`, 9:16 `vertical.html`). Terminal one-liner on the design review glass card: the window title as a mono eyebrow in the accent, the command typed in Azeret Mono 40, wrapped at its spaces. An optional result line and chip.
 
@@ -454,8 +445,6 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `ok_color` |  | Result line color, empty for off-white 70% |
 | `width` | 387 | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; a long command wraps at its spaces |
 | `seconds` | 5 | On screen, seconds |
-| `prop` |  | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
-| `prop_seed` | 1 | Which prop auto picks: any whole number, the same number always gives the same prop |
 
 **`popover/voice-card`** (16:9 `index.html`, 9:16 `vertical.html`). The deepgram.com voice agent card, from Mac's design review: the official avatar on a tile in the voice color, the name, a mono accent line and a white play button, top-right. An optional timeline bar beside the play button. 17 voices have official avatars; any other voice gets an official artifact picked by its name. The timeline bar fills over the played clip.
 

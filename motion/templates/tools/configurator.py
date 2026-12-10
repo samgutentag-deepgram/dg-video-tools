@@ -600,16 +600,16 @@ UI = r'''
     if (!target) { builder.hidden = true; if (tl) tl.pause(); return }
     builder.hidden = false
     target.append(builder)
-    const keys = Object.keys(DEFS).filter(k => DEFS[k].category === id)
+    const keys = Object.keys(DEFS).filter(k => DEFS[k].tab === id)
     $('b-template').replaceChildren(...keys.map(k => el('option', { value: k }, DEFS[k].type)))
-    if (!cur || DEFS[cur.key].category !== id) {
+    if (!cur || DEFS[cur.key].tab !== id) {
       const r = remembered[id]
       if (r) { load(r.key, r.values, r.comp); $('b-preset').value = r.preset } else load(keys[0])
     }
     else $('b-template').value = cur.key
   }
   addEventListener('hashchange', () => {
-    if (cur) remembered[DEFS[cur.key].category] = { key: cur.key, values: readFormAll(), comp: cur.comp.file, preset: $('b-preset').value }
+    if (cur) remembered[DEFS[cur.key].tab] = { key: cur.key, values: readFormAll(), comp: cur.comp.file, preset: $('b-preset').value }
     place()
   })
   document.addEventListener('click', e => {
@@ -656,10 +656,14 @@ def presets(recs=None):
     return {k: sorted(v, key=lambda x: x['label']) for k, v in out.items()}
 
 
-def script(recs=None):
+def script(recs=None, tab=None):
     """The builder markup and script: the shared block writer, the data, the gallery's renders as
-    styles to start from, and the form."""
-    data = json.dumps(defs(), ensure_ascii=False).replace('</', '<\\/')
+    styles to start from, and the form. tab(key) names the gallery tab a template shows under,
+    when that isn't its folder."""
+    found = defs()
+    for key, d in found.items():
+        d['tab'] = tab(key) if tab else d['category']
+    data = json.dumps(found, ensure_ascii=False).replace('</', '<\\/')
     styles = json.dumps(presets(recs), ensure_ascii=False).replace('</', '<\\/')
     return BUILDER, f'''<script>
 (() => {{

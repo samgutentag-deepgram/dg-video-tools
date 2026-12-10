@@ -17,23 +17,29 @@ TEMPLATES = HERE.parent
 OUT_ROOT = TEMPLATES.parent / 'renders' / 'templates'
 
 CATEGORIES = [
-    ('intro', 'Intro bumpers', 'title-card: your episode title on a Voice Texture, then the logo animation. The texture is a setting.'),
-    ('outro', 'Outro bumpers', 'The short outro card, and the end screen that holds 20 s with two boxes for the YouTube end-screen videos.'),
+    ('bumpers', 'Bumpers', 'The pieces that open and close a video or a chapter: title-card (your episode title on a Voice Texture, then the logo animation), the outro card and end screen, chapter cards, and thumbnails.'),
     ('lower-third', 'Lower thirds', 'Name and title, with an optional social handle row (the site logo and the handle), and the topic tag. A link is the callout; a command is the terminal one-liner.'),
     ('fullscreen', 'Full screens', 'Graphics that take the whole frame: the quote (*marked* words in pink), big text, and the showcase frame for a screenshot or a clip quoted from another video.'),
     ('popover', 'Pop-overs', 'Cards over the talking head: the callout card, bottom-left (a title, the message, an optional link row, and a pink highlight for warnings); the terminal one-liner for a command or one line of code; the square number card, top-right; the voice card; and the waveform card, with optional word-by-word captions.'),
-    ('extra', 'Extras', 'Chapter cards, flows (steps in a stack or a row, where a row of two is before and after; the flowchart with its lit path; comparison columns), caption styles, thumbnails.'),
+    ('extra', 'Flows', 'Steps in a stack or a row (a row of two is before and after), the flowchart with its lit path, comparison columns, the handoff chip, and the caption styles.'),
 ]
 # Stills from svt itself (placeholder cards, shorts frames): any PNG or JPG dropped in renders/templates/stills/
 STILLS = ('stills', 'Stills', 'Frames from svt: placeholder cards, shorts looks, test sheets. Drop PNGs in motion/renders/templates/stills/.')
 
 
 # templates shown in a tab other than their folder's
-TABS = {'extra/waveform': 'popover', 'popover/quote-card': 'fullscreen', 'extra/big-text': 'fullscreen', 'extra/showcase': 'fullscreen'}
+TABS = {'extra/waveform': 'popover', 'popover/quote-card': 'fullscreen', 'extra/big-text': 'fullscreen', 'extra/showcase': 'fullscreen',
+        'extra/chapter-card': 'bumpers', 'extra/thumbnail': 'bumpers'}
+# whole folders shown under another tab
+FOLDER_TABS = {'intro': 'bumpers', 'outro': 'bumpers'}
+
+
+def tab_for(key):
+    return TABS.get(key) or FOLDER_TABS.get(key.split('/')[0], key.split('/')[0])
 
 
 def tab_of(rec):
-    return TABS.get(f"{rec['category']}/{rec['style']}", rec['category'])
+    return tab_for(f"{rec['category']}/{rec['style']}")
 
 
 def esc(s):
@@ -190,9 +196,8 @@ def main():
     for key, title, blurb in CATEGORIES:
         items = [r for r in recs if tab_of(r) == key]
         styles = sorted({r['style'] for r in items})
-        built = sorted(p.parent.name for p in (TEMPLATES / key).glob('*/index.html')
-                       if TABS.get(f'{key}/{p.parent.name}', key) == key)
-        built += [t.split('/')[1] for t, k in TABS.items() if k == key]
+        built = sorted(p.parent.name for p in TEMPLATES.glob('*/*/index.html')
+                       if p.parent.parent.name != 'retired' and tab_for(f'{p.parent.parent.name}/{p.parent.name}') == key)
         missing = [s for s in built if s not in styles]
         total += len(items)
         # one row per template style, so every variant of a lower third (16:9, 9:16, topic, link) sits together
@@ -225,7 +230,7 @@ def main():
         sections.append(f'<section id="{key}"><h2>{esc(title)}</h2><p class="blurb">{esc(blurb)}</p>{body}</section>')
     tabs = CATEGORIES + ([STILLS] if stills else []) + [(k, t, b) for k, t, b, _ in refs]
     nav = ''.join(f'<a href="#{k}">{esc(t)}</a>' for k, t, _ in tabs)
-    cfg_builder, cfg_script = ('', '') if PUBLIC else configurator.script(recs)
+    cfg_builder, cfg_script = ('', '') if PUBLIC else configurator.script(recs, tab_for)
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Motion templates</title>
@@ -312,25 +317,92 @@ Edit words, colors, logo, music and timing with <code>--variables</code>; see <c
     overview(recs)
 
 
+def current_variables(key, fallback):
+    """The settings the template declares now (its index.html), not the copy saved with an older
+    render, so a removed setting leaves the modal without a re-render."""
+    page = TEMPLATES / key / 'index.html'
+    if not page.exists():
+        return fallback
+    text = page.read_text()
+    start = text.find("data-composition-variables='")
+    if start < 0:
+        return fallback
+    start += len("data-composition-variables='")
+    try:
+        return json.loads(text[start:text.index("'", start)])
+    except ValueError:
+        return fallback
+
+
+def changed_box(base, option):
+    """Where an option still differs from its template's default still, as [x, y, w, h] in percent
+    of the frame, so the modal can box it; None when nothing changed or a still is missing. Rows and
+    columns need a few changed pixels to count, so texture grain alone doesn't stretch the box."""
+    if not (base.exists() and option.exists()):
+        return None
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(Image.open(base).convert('RGBA'), dtype=np.int16)
+    b = np.asarray(Image.open(option).convert('RGBA'), dtype=np.int16)
+    if a.shape != b.shape:
+        return None
+    hit = np.abs(a - b).max(axis=2) > 40
+    rows, cols = np.where(hit.sum(axis=1) > 3)[0], np.where(hit.sum(axis=0) > 3)[0]
+    if not len(rows) or not len(cols):
+        return None
+    h, w = hit.shape
+    pad = 12
+    x0, x1 = max(0, cols[0] - pad), min(w, cols[-1] + pad)
+    y0, y1 = max(0, rows[0] - pad), min(h, rows[-1] + pad)
+    return [round(100 * x0 / w, 2), round(100 * y0 / h, 2), round(100 * (x1 - x0) / w, 2), round(100 * (y1 - y0) / h, 2)]
+
+
 def overview(recs):
-    """all.html: a still of every default 16:9 layout, grouped by tab, no video and no settings,
-    the quick look at the whole set. 9:16 is left out for now: those get built from the 16:9 set
-    when vertical videos start."""
-    rows = []
+    """all.html: a still of every default 16:9 layout, grouped by tab, no video. Click a still for
+    its modal: the template's option samples (options.json, rendered by tools/render_options.py)
+    and every setting it takes. 9:16 is left out for now: those get built from the 16:9 set when
+    vertical videos start."""
+    def still(path):
+        # ?v= is the file's time, so a re-render shows up on a plain reload, not a cached copy
+        stamp = int(path.stat().st_mtime) if path.exists() else 0
+        return f'{path.relative_to(OUT_ROOT).as_posix()}?v={stamp}'
+
+    wide = [r for r in recs if r['height'] <= r['width']]
+    models, rows = {}, []
+    for r in wide:
+        key = f"{r['category']}/{r['style']}"
+        m = models.setdefault(key, {'key': key, 'description': r.get('description', ''), 'samples': [],
+                                    'variables': current_variables(key, r.get('variables', [])), 'options': []})
+        m['samples'].append({'label': r['name'], 'src': still(OUT_ROOT / r['category'] / f"{r['name']}.png"),
+                             'path': OUT_ROOT / r['category'] / f"{r['name']}.png"})
+    for key, m in models.items():
+        category, style = key.split('/')
+        for meta in sorted((OUT_ROOT / category / 'options').glob(f'{style}--*.json'),
+                           key=lambda p: int(p.stem.rsplit('--', 1)[1])):
+            opt = json.loads(meta.read_text())
+            # options start from the template's first sample, so that's what each one is compared to
+            base = next((x['path'] for x in m['samples'] if x['label'] == style), m['samples'][0]['path'])
+            m['options'].append({'label': opt['label'], 'src': still(meta.with_suffix('.png')),
+                                 'box': changed_box(base, meta.with_suffix('.png'))})
+    for m in models.values():
+        for x in m['samples']:
+            x.pop('path', None)
     for key, title, _ in CATEGORIES:
-        items = sorted([r for r in recs if tab_of(r) == key and r['height'] <= r['width']], key=lambda r: (r['style'], r['name']))
+        items = sorted([r for r in wide if tab_of(r) == key], key=lambda r: (r['style'], r['name']))
         if not items:
             continue
         cells = []
         for r in items:
             # the plain frame (transparent where the footage goes, so it sits on a gray stand-in);
-            # the -check still doubles it over dark and light, which reads as two versions here.
-            # ?v= is the file's time, so a re-render shows up on a plain reload, not a cached copy
-            png = OUT_ROOT / r['category'] / f"{r['name']}.png"
-            stamp = int(png.stat().st_mtime) if png.exists() else 0
-            cells.append(f'<figure><img src="{esc(r["category"])}/{esc(r["name"])}.png?v={stamp}" alt="" loading="lazy">'
-                         f'<figcaption><b>{esc(r["style"])}</b> {esc(r["name"])}</figcaption></figure>')
+            # the -check still doubles it over dark and light, which reads as two versions here
+            k = f"{r['category']}/{r['style']}"
+            n = len(models[k]['options'])
+            more = f' <i>{n} options</i>' if n else ''
+            cells.append(f'<figure><button type="button" data-key="{esc(k)}" aria-label="{esc(k)}: options and settings">'
+                         f'<img src="{esc(still(OUT_ROOT / r["category"] / (r["name"] + ".png")))}" alt="" loading="lazy"></button>'
+                         f'<figcaption><b>{esc(r["style"])}</b> {esc(r["name"])}{more}</figcaption></figure>')
         rows.append(f'<h2>{esc(title)} <span>{len(items)}</span></h2><div class="row">{"".join(cells)}</div>')
+    data = json.dumps(models).replace('</', '<\\/')
     page = f'''<!doctype html><html><head><meta charset="utf-8"><title>Every default layout</title>
 <style>
   body {{ margin: 24px; font: 15px/1.4 system-ui, sans-serif; background: #f4f3f1; color: #1a1a1a; }}
@@ -338,12 +410,97 @@ def overview(recs):
   h2 {{ font-size: 16px; margin: 28px 0 10px; }} h2 span {{ color: #888; font-weight: 400; }}
   .row {{ display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }}
   figure {{ margin: 0; width: 400px; }}
+  figure button {{ all: unset; display: block; width: 100%; cursor: pointer; border-radius: 6px; }}
+  figure button:focus-visible {{ outline: 3px solid #1a6fd1; outline-offset: 2px; }}
+  figure button:hover img {{ box-shadow: 0 0 0 3px #1a6fd1; }}
   img {{ width: 100%; display: block; border-radius: 6px; background: #5a5a5a; }}
   figcaption {{ font-size: 12px; margin-top: 5px; color: #444; }} figcaption b {{ color: #1a1a1a; }}
+  figcaption i {{ font-style: normal; color: #1a6fd1; margin-left: 6px; }}
+  dialog {{ width: 94vw; max-width: 1280px; max-height: 92vh; border: 0; border-radius: 10px; padding: 0; background: #f4f3f1; }}
+  dialog::backdrop {{ background: rgba(0,0,0,0.6); }}
+  .head {{ position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+           padding: 16px 24px; background: #f4f3f1; border-bottom: 1px solid #ddd; z-index: 1; }}
+  .head h3 {{ margin: 0; font-size: 18px; }} .head p {{ margin: 2px 0 0; color: #555; font-size: 13px; }}
+  .close {{ font: 600 14px system-ui; padding: 8px 14px; border: 1px solid #bbb; border-radius: 6px; background: #fff; cursor: pointer; }}
+  .body {{ padding: 8px 24px 24px; }}
+  .body h4 {{ font-size: 14px; margin: 18px 0 8px; }}
+  .cols {{ display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; align-items: start; }}
+  .stack {{ display: grid; gap: 14px; }}
+  .grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }}
+  .grid figure, .stack figure {{ width: auto; }}
+  .shot {{ position: relative; }}
+  /* what an option changes: a dashed blue box with its label, found by comparing the stills */
+  .box {{ position: absolute; border: 3px dashed #1a6fd1; border-radius: 4px; box-sizing: border-box; pointer-events: none; }}
+  .box span {{ position: absolute; left: -3px; bottom: 100%; margin-bottom: 2px; background: #1a6fd1; color: #fff;
+               font: 600 11px/1.3 system-ui; padding: 2px 6px; border-radius: 3px; white-space: nowrap; }}
+  .box.low span {{ bottom: auto; top: 100%; margin: 2px 0 0; }}
+  .box.whole span {{ bottom: auto; top: 4px; left: 4px; }}
+  @media (max-width: 900px) {{ .cols {{ grid-template-columns: 1fr; }} }}
+  table {{ border-collapse: collapse; width: 100%; font-size: 13px; }}
+  th, td {{ text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid #ddd; }}
+  th {{ font-weight: 600; background: #ebe9e5; }}
+  td code {{ font: 12px ui-monospace, monospace; }} td.def {{ color: #555; max-width: 220px; overflow-wrap: anywhere; }}
 </style></head><body>
 <h1>Every default layout</h1>
-<p class="sub">One 16:9 still per template, as svt renders it by default. Colors, titles and toggles are settings; the full gallery is <a href="index.html">index.html</a>.</p>
+<p class="sub">One 16:9 still per template, as svt renders it by default. Click a still for its option samples and every setting it takes; the full gallery is <a href="index.html">index.html</a>.</p>
 {"".join(rows)}
+<dialog id="modal" aria-labelledby="m-title">
+  <div class="head"><div><h3 id="m-title"></h3><p id="m-desc"></p></div><button class="close" type="button">Close</button></div>
+  <div class="body" id="m-body"></div>
+</dialog>
+<script>
+const MODELS = {data}
+const modal = document.getElementById('modal')
+const el = (tag, attrs, text) => {{ const e = document.createElement(tag); Object.assign(e, attrs || {{}}); if (text != null) e.textContent = text; return e }}
+function shot(s) {{
+  const f = el('figure'), wrap = el('div', {{ className: 'shot' }})
+  wrap.append(el('img', {{ src: s.src, alt: s.label, loading: 'lazy' }}))
+  if (s.box) {{
+    const [x, y, w, h] = s.box
+    const b = el('div', {{ className: 'box' + (w > 92 && h > 92 ? ' whole' : y < 8 ? ' low' : '') }})
+    Object.assign(b.style, {{ left: x + '%', top: y + '%', width: w + '%', height: h + '%' }})
+    b.append(el('span', null, s.label))
+    wrap.append(b)
+  }}
+  f.append(wrap, el('figcaption', null, s.label))
+  return f
+}}
+function open(key) {{
+  const m = MODELS[key]
+  document.getElementById('m-title').textContent = key
+  document.getElementById('m-desc').textContent = m.description
+  const body = document.getElementById('m-body')
+  body.replaceChildren()
+  // default on the left, options on the right, the settings full width under both
+  const cols = el('div', {{ className: 'cols' }}), left = el('div'), right = el('div')
+  left.append(el('h4', null, 'Default' + (m.samples.length > 1 ? ' and gallery samples' : '')))
+  const g1 = el('div', {{ className: 'stack' }}); m.samples.forEach(s => g1.append(shot(s))); left.append(g1)
+  right.append(el('h4', null, m.options.length ? 'Options (boxed: what each one changes)' : 'Options'))
+  if (m.options.length) {{
+    const g2 = el('div', {{ className: 'grid' }}); m.options.forEach(s => g2.append(shot(s))); right.append(g2)
+  }} else right.append(el('p', null, 'No option samples yet.'))
+  cols.append(left, right)
+  body.append(cols)
+  body.append(el('h4', null, 'Settings (' + m.variables.length + ')'))
+  const t = el('table'), head = el('tr')
+  ;['Setting', 'Default', 'What it does'].forEach(h => head.append(el('th', null, h)))
+  t.append(head)
+  m.variables.forEach(v => {{
+    const tr = el('tr'), name = el('td'), def = el('td', {{ className: 'def' }})
+    name.append(el('code', null, v.id))
+    const d = v.default === '' || v.default == null ? '(empty)' : String(v.default)
+    def.append(el('code', null, d))
+    tr.append(name, def, el('td', null, v.label || ''))
+    t.append(tr)
+  }})
+  body.append(t)
+  modal.showModal()
+  modal.scrollTop = 0
+}}
+document.querySelectorAll('figure button[data-key]').forEach(b => b.addEventListener('click', () => open(b.dataset.key)))
+modal.querySelector('.close').addEventListener('click', () => modal.close())
+modal.addEventListener('click', e => {{ if (e.target === modal) modal.close() }})
+</script>
 </body></html>
 '''
     out = OUT_ROOT / 'all.html'
