@@ -18,19 +18,6 @@
     }
   },
   {
-    "template": "outro/brand-card",
-    "name": "brand-card-centered",
-    "vars": {
-      "headline": "Thanks for\nwatching",
-      "name": "Sam Gutentag",
-      "role": "Developer Advocate, Deepgram",
-      "links": "developers.deepgram.com\n@samgutentag",
-      "next_label": "Watch next",
-      "centered": 1
-    },
-    "still": 1.8
-  },
-  {
     "template": "lower-third/lower-third",
     "vars": {
       "name": "Sam Gutentag",
