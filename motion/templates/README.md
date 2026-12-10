@@ -300,30 +300,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 
 ### Lower thirds
 
-**`lower-third/follow-nudge`** (16:9 `index.html`). Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a pill in the official name-pill glass (or the darker card glass) lifts in at the bottom right with a Voice Texture avatar, the handle in Work Sans and a bell that swings once.
-
-Text slots (the default text is the slot name, so a render with no text shows which is which):
-
-| Slot | Shows by default | How much fits |
-|---|---|---|
-| `handle` | @handle | a short line |
-| `line` | Line | a short line |
-| `initials` | IN | a short line |
-
-| Variable | Default | What it does |
-|---|---|---|
-| `handle` | @handle | Handle |
-| `line` | Line | Line under the handle |
-| `initials` | IN | Initials in the circle (when there is no photo) |
-| `photo` |  | Headshot image path, empty for initials |
-| `look` | pill | pill (the official name-pill glass) or card (the official card glass, darker, for busy footage). Old names: paper = pill, glass = card |
-| `texture` | d-pink | Voice Texture behind the initials: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name |
-| `accent` | fuchsia | Bell dot color |
-| `right` | 192 | Gap from the right edge, px |
-| `bottom` | 140 | Gap from the bottom edge, px |
-| `seconds` | 5 | On screen, seconds |
-
-**`lower-third/lower-third`** (16:9 `index.html`, 9:16 `vertical.html`). Glass card lower third (Mac's design review): one glass card bottom-left, for a name and title or a tag (an eyebrow over a headline, as This video). The text sweeps in left to right. No props, no shadows. Links are popover/callout; commands are popover/terminal-oneliner.
+**`lower-third/lower-third`** (16:9 `index.html`, 9:16 `vertical.html`). Glass card lower third (Mac's design review): one glass card bottom-left, for a name and title (with an optional social handle row) or a tag (an eyebrow over a headline, as This video). The text sweeps in left to right. No props, no shadows. Links are popover/callout; commands are popover/terminal-oneliner.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
@@ -332,6 +309,8 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `name` | Name | a name or a tag headline; wraps to 2 lines, then shrinks |
 | `title` | Title | a job title or an eyebrow; one short line |
 | `company` | Company | one or two words |
+| `handle` | (empty) | a short line |
+| `site` | x | a short line |
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -339,6 +318,8 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `name` | Name | The name (name) or the headline (tag) |
 | `title` | Title | Job title (name) or the eyebrow (tag); empty to hide |
 | `company` | Company | Company, after the title with a comma (name only); empty to hide |
+| `handle` |  | Name only: a social handle on its own row under the title, after the site logo (@samgutentag); empty to hide |
+| `site` | x | x, github, youtube, linkedin or discord: the logo before the handle; none for no logo |
 | `accent` | fuchsia | Accent color for the name and the eyebrow (brand name or hex) |
 | `x` | 0 | 16:9 only: card left edge, px; 0 = the Figma spot for the kind (95 name, 73 tag) |
 | `y` | 1000 | Card bottom edge, px; a taller card grows upward |

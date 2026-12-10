@@ -19,7 +19,7 @@ OUT_ROOT = TEMPLATES.parent / 'renders' / 'templates'
 CATEGORIES = [
     ('intro', 'Intro bumpers', 'title-card: your episode title on a Voice Texture, then the logo animation. The texture is a setting.'),
     ('outro', 'Outro bumpers', 'The short outro card, and the end screen that holds 20 s with two boxes for the YouTube end-screen videos.'),
-    ('lower-third', 'Lower thirds', 'Name and title (16:9 and 9:16), and the follow nudge, for a personal channel. A link is the link card; a command is the terminal one-liner.'),
+    ('lower-third', 'Lower thirds', 'Name and title, with an optional social handle row (the site logo and the handle), and the topic tag. A link is the callout; a command is the terminal one-liner.'),
     ('fullscreen', 'Full screens', 'Graphics that take the whole frame: the quote (*marked* words in pink), big text, and the showcase frame for a screenshot or a clip quoted from another video.'),
     ('popover', 'Pop-overs', 'Cards over the talking head: the callout card, bottom-left (a title, the message, an optional link row, and a pink highlight for warnings); the terminal one-liner for a command or one line of code; the square number card, top-right; the voice card; and the waveform card, with optional word-by-word captions.'),
     ('extra', 'Extras', 'Chapter cards, flows (steps in a stack or a row, where a row of two is before and after; the flowchart with its lit path; comparison columns), caption styles, thumbnails.'),

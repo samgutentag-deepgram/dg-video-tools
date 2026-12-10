@@ -7,13 +7,10 @@ The follow nudge gets its own track so it can be switched off before the final r
 in the middle of the frame, one at a time.
 """
 import pathlib
-import subprocess
 
 from . import graphics
 from .graphics import TEMPLATES, render_one, spec
 
-# clear of the captions (y about 1150) and the app buttons at the bottom
-NUDGE = {'right': 96, 'bottom': 330}
 # cues build_short draws itself, or that only steer it
 DRAWN_BY_SHORTS = ('headline', 'progress bar', 'captions', 'layout', 'code card', 'follow nudge')
 # a card's top edge: just under the chin, on the chest, so it never covers the face. Below
@@ -140,21 +137,16 @@ def _space_cards(entries, length, fps):
 
 
 def follow_nudge(short, spans, fps, out_dir):
-  """The follow nudge is drawn at 16:9: render it, then cut its corner into a 9:16 frame."""
+  """The follow nudge: the 9:16 lower third with its handle row (the old nudge card is retired)."""
   follow = short.get('follow')
   if not follow:
     return None, None
   beat, start, end, cursor = spans[-1]
   seconds = float(max(3.0, min(5.0, (end - start) / fps)))
-  variables = {'handle': follow.get('handle', ''), 'line': follow.get('line', ''),
-               'initials': follow.get('initials', ''), 'look': 'pill', 'seconds': round(seconds, 2), **NUDGE}
-  wide, _ = render_one('lower-third/follow-nudge', variables, out_dir)
-  tall = wide.with_name(wide.stem + '-9x16.mov')
-  if not tall.is_file():
-    # the right 1080 px of the 16:9 frame, at the bottom of a 1080 x 1920 transparent frame
-    subprocess.run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', str(wide), '-vf',
-                    'crop=1080:1080:840:0,pad=1080:1920:0:840:black@0', '-c:v', 'prores_ks', '-profile:v', '4444',
-                    '-pix_fmt', 'yuva444p10le', '-an', str(tall)], check=True)
+  handle = graphics._handle({'handle': follow.get('handle', '')})
+  variables = {'kind': 'name', 'name': follow.get('name') or follow.get('handle', ''),
+               'title': follow.get('line', ''), 'company': '', **handle, 'seconds': round(seconds, 2)}
+  tall, _ = render_one('lower-third/lower-third/vertical.html', variables, out_dir)
   return tall, cursor + (end - start) - round(seconds * fps)
 
 

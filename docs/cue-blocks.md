@@ -172,8 +172,10 @@ doesn't render as a template (shorts-only cues like `headline` and `captions`) a
 
 One template per job, so there is one obvious pick:
 
-- **A name:** the lower third (`lower third: name`). A topic tag (`lower third: topic`) is its
-  second kind.
+- **A name:** the lower third (`lower third: name`): the name, the title, and an optional row
+  with a site logo and your handle (`handle`, `site`: x, github, youtube, linkedin or discord).
+  svt fills the handle from the presenter's `handle` setting; write `github:samgutentag` there for
+  another site's logo. A topic tag (`lower third: topic`) is its second kind.
 - **A command or one line of code:** the terminal one-liner.
 - **Advice, a quote or a link:** the callout card, bottom-left. It has an optional `title` (Tip,
   Heads up, Docs, a site), the message, and an optional `url`, shown whole in large mono caps.
@@ -202,6 +204,7 @@ Retired, and what they became (the old cue still works and builds the new templa
 | `lower third: link` (the lower-third link kind) | the callout card, with `url` |
 | `pop-over: link card` (`popover/link-card`) | the callout card, with `url` |
 | `pop-over: docs callout` (`popover/docs-callout`) | the callout card titled Docs, with `url` |
+| the follow nudge (`lower-third/follow-nudge`) | the lower third's handle row |
 | `waveform with captions` (`extra/waveform-captions`) | the waveform card, `captions: 1` |
 | `before and after` (`extra/before-after`) | steps in a row, `labels: Before\|After` |
 | the callout's `kind` and `label` | `title`, and `highlight: 1` for a warning |
@@ -272,21 +275,6 @@ what the builder offers; any value the template accepts works in a block.
 
 ### Lower thirds (`cue lower-third`)
 
-**`type: follow-nudge`** (16:9).
-
-| Field | Default | Takes | What it does |
-|---|---|---|---|
-| `handle` | @handle | words on screen | Handle |
-| `line` | Line | words on screen | Line under the handle |
-| `initials` | IN | words on screen | Initials in the circle (when there is no photo) |
-| `photo` | (empty) | text | Headshot image path, empty for initials |
-| `look` | pill | pill, card | pill (the official name-pill glass) or card (the official card glass, darker, for busy footage). Old names: paper = pill, glass = card |
-| `texture` | d-pink | a-pink, a-teal, a-amber, a-green, a-rose, b-pink and 14 more | Voice Texture behind the initials: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name |
-| `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Bell dot color |
-| `right` | 192 | number, 0 to 1920 in the builder | Gap from the right edge, px |
-| `bottom` | 140 | number, 0 to 1080 in the builder | Gap from the bottom edge, px |
-| `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
-
 **`type: lower-third`** (16:9 and 9:16). Left out, svt fills name, title and company with the presenter.
 
 | Field | Default | Takes | What it does |
@@ -295,6 +283,8 @@ what the builder offers; any value the template accepts works in a block.
 | `name` | Name | words on screen | The name (name) or the headline (tag) |
 | `title` | Title | words on screen | Job title (name) or the eyebrow (tag); empty to hide |
 | `company` | Company | words on screen | Company, after the title with a comma (name only); empty to hide |
+| `handle` | (empty) | words on screen | Name only: a social handle on its own row under the title, after the site logo (@samgutentag); empty to hide |
+| `site` | x | words on screen | x, github, youtube, linkedin or discord: the logo before the handle; none for no logo |
 | `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Accent color for the name and the eyebrow (brand name or hex) |
 | `x` | 0 | number, 0 to 1920 in the builder | 16:9 only: card left edge, px; 0 = the Figma spot for the kind (95 name, 73 tag) |
 | `y` | 1000 | number, 0 to 1080 in the builder | Card bottom edge, px; a taller card grows upward |

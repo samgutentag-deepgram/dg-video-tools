@@ -34,8 +34,10 @@
     "template": "lower-third/lower-third",
     "vars": {
       "name": "Sam Gutentag",
-      "title": "Developer Advocate",
-      "company": "Deepgram"
+      "title": "Senior Developer Advocate",
+      "company": "",
+      "handle": "@samgutentag",
+      "site": "x"
     }
   },
   {
@@ -98,14 +100,6 @@
       "number": "02",
       "label": "Chapter",
       "title": "Flush,\nthen listen"
-    }
-  },
-  {
-    "template": "lower-third/follow-nudge",
-    "vars": {
-      "handle": "@samgutentag",
-      "line": "Subscribe for the next build",
-      "initials": "SG"
     }
   },
   {

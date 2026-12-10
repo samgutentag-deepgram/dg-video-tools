@@ -46,6 +46,18 @@ def _site(url):
   return re.sub(r'^www\.', '', host)
 
 
+def _handle(who):
+  """The name lower third's handle row, from the presenter's handle: "@samgutentag" shows with the
+  X logo, "github:samgutentag" with another site's (the follow nudge, folded in 2026-12-09)."""
+  handle = str(who.get('handle') or '').strip()
+  if not handle:
+    return {'handle': ''}
+  site, _, rest = handle.partition(':')
+  if rest and site.lower() in ('x', 'github', 'youtube', 'linkedin', 'discord'):
+    return {'handle': rest.strip(), 'site': site.lower()}
+  return {'handle': handle, 'site': 'x'}
+
+
 def _breadcrumb(url):
   path = re.sub(r'^https?://', '', url).split('/')[1:]
   words = [p.replace('-', ' ').capitalize() for p in path if p]
@@ -186,7 +198,7 @@ def spec(cue, video, sequence):
     # the glass card (Mac's design review); speak-band is the Speak event's own treatment, by name
     # in a cue block (type: speak-band)
     if what == 'name':
-      return LOWER_THIRD, {'kind': 'name', **settings.band(_who(video))}
+      return LOWER_THIRD, {'kind': 'name', **settings.band(_who(video)), **_handle(_who(video))}
     if what == 'topic':
       return LOWER_THIRD, {'kind': 'tag', 'name': value or video['title'], 'title': 'This video', 'company': ''}
     if what == 'link':
@@ -340,7 +352,9 @@ def _block_fills(template, video):
   if template == 'extra/thumbnail':
     # never the cutout of Sam: in a video it reads as a fake green screen
     return {'headline': video['title'], 'photo': ''}
-  if template in (LOWER_THIRD, 'lower-third/speak-band'):
+  if template == LOWER_THIRD:
+    return {**settings.band(_who(video)), **_handle(_who(video))}
+  if template == 'lower-third/speak-band':
     return settings.band(_who(video))
   return {}
 

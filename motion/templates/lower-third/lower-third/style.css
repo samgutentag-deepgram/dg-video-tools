@@ -12,4 +12,11 @@
 .k-tag { padding-bottom: 53px; }
 .k-tag #head { margin-top: 35px; }
 .v #sub { font-size: 48px; }
+/* the handle row: the site's logo at cap height and the handle in the title's type, under the title */
+#handle { display: flex; align-items: center; gap: 18px; margin-top: 36px; color: var(--off-white); }
+#handle .text { font: 500 45px/1.1 var(--sans); white-space: nowrap; text-box: trim-both cap alphabetic; }
+#handle .logo { display: flex; flex: none; }
+#handle .logo svg, #handle .logo img { height: 40px; width: auto; display: block; }
+#handle .logo svg { width: 40px; fill: currentColor; }
+.v #handle .text { font-size: 48px; }
 .v #label { font-size: 48px; }

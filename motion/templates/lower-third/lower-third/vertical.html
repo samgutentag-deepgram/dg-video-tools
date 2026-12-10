@@ -4,6 +4,8 @@
   {"id": "name", "type": "string", "label": "The name (name) or the headline (tag)", "default": "Name"},
   {"id": "title", "type": "string", "label": "Job title (name) or the eyebrow (tag); empty to hide", "default": "Title"},
   {"id": "company", "type": "string", "label": "Company, after the title with a comma (name only); empty to hide", "default": "Company"},
+  {"id": "handle", "type": "string", "label": "Name only: a social handle on its own row under the title, after the site logo (@samgutentag); empty to hide", "default": ""},
+  {"id": "site", "type": "string", "label": "x, github, youtube, linkedin or discord: the logo before the handle; none for no logo", "default": "x"},
   {"id": "accent", "type": "string", "label": "Accent color for the name and the eyebrow (brand name or hex)", "default": "fuchsia"},
   {"id": "x", "type": "number", "label": "16:9 only: card left edge, px; 0 = the Figma spot for the kind (95 name, 73 tag)", "default": 0},
   {"id": "y", "type": "number", "label": "Card bottom edge, px; a taller card grows upward. 9:16 default 1560, in the lower third of the frame (some apps draw their buttons over the bottom of it); 1248 keeps it clear of all app buttons", "default": 1560},
@@ -12,7 +14,7 @@
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Glass card lower third (Mac's design review): one glass card bottom-left, for a name and title or a tag (an eyebrow over a headline, as This video). The text sweeps in left to right. No props, no shadows. Links are popover/callout; commands are popover/terminal-oneliner.">
+<meta name="description" content="Glass card lower third (Mac's design review): one glass card bottom-left, for a name and title (with an optional social handle row) or a tag (an eyebrow over a headline, as This video). The text sweeps in left to right. No props, no shadows. Links are popover/callout; commands are popover/terminal-oneliner.">
 <meta name="still" content="2.0">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">
