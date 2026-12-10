@@ -10,7 +10,9 @@ be undone with `git mv`; they are not rendered, not in previews.json and not in 
 | intro/glass-terminal, paper-wave, stone-shapes, type-stack | intro/title-card (was glass-title) |
 | transition/paper-sheets, glass-sweep, waveform-rise, felt-iris | transition/felt-wipe and transition/stone-fall |
 | extra/voice-pill (2026-12-09) | popover/voice-card (it had become the same card) |
-| popover/link-card (2026-12-09) | popover/callout, kind link (the link is an optional row) |
+| popover/link-card (2026-12-09) | popover/callout (the link is an optional row) |
+| popover/docs-callout (2026-12-09) | popover/callout titled Docs, with the page as its link |
+| extra/before-after (2026-12-09) | extra/steps, two steps in a row (direction horizontal, labels Before and After) |
 | extra/shorts-progress (2026-12-09) | nothing: shorts no longer get a progress bar |
 
 Their `assets` links point one level too shallow from here; move a template back to its category

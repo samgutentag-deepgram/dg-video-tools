@@ -19,20 +19,19 @@
   },
   {
     "template": "outro/brand-card",
-    "name": "brand-card-endscreen",
-    "still": 8,
+    "name": "brand-card-centered",
     "vars": {
-      "endscreen": 1,
-      "guides": 1,
-      "headline": "Next: build\\na voice agent",
+      "headline": "Thanks for\nwatching",
       "name": "Sam Gutentag",
       "role": "Developer Advocate, Deepgram",
       "links": "developers.deepgram.com\n@samgutentag",
-      "next_label": "Watch next"
-    }
+      "next_label": "Watch next",
+      "centered": 1
+    },
+    "still": 1.8
   },
   {
-    "template": "lower-third/glass-card",
+    "template": "lower-third/lower-third",
     "vars": {
       "name": "Sam Gutentag",
       "title": "Developer Advocate",
@@ -40,7 +39,7 @@
     }
   },
   {
-    "template": "lower-third/glass-card/vertical.html",
+    "template": "lower-third/lower-third/vertical.html",
     "vars": {
       "name": "Sam Gutentag",
       "title": "Developer Advocate",
@@ -114,54 +113,6 @@
     }
   },
   {
-    "template": "popover/callout",
-    "name": "callout-warning",
-    "vars": {
-      "kind": "warning",
-      "message": "Never ship your API key in client code."
-    }
-  },
-  {
-    "template": "popover/callout",
-    "name": "callout-quote",
-    "vars": {
-      "kind": "quote",
-      "message": "Name your takes before you shoot them.",
-      "label": "Sam Gutentag"
-    }
-  },
-  {
-    "template": "popover/callout",
-    "name": "callout-link",
-    "vars": {
-      "kind": "link",
-      "label": "Deepgram docs",
-      "message": "Streaming TTS over WebSockets",
-      "url": "developers.deepgram.com/docs/tts-websocket"
-    }
-  },
-  {
-    "template": "popover/docs-callout",
-    "vars": {
-      "breadcrumb": "Docs / Text-to-speech / Streaming",
-      "heading": "Flush to hear it now",
-      "excerpt": "Send a Flush message to get audio for the text buffered so far.",
-      "highlight": "Send a Flush message",
-      "url": "developers.deepgram.com/docs/tts-websocket",
-      "prop_seed": 7
-    }
-  },
-  {
-    "template": "popover/docs-callout/vertical.html",
-    "vars": {
-      "breadcrumb": "Docs / Text-to-speech / Streaming",
-      "heading": "Flush to hear it now",
-      "excerpt": "Send a Flush message to get audio for the text buffered so far.",
-      "highlight": "Send a Flush message",
-      "url": "developers.deepgram.com/docs/tts-websocket"
-    }
-  },
-  {
     "template": "popover/voice-card",
     "vars": {
       "descriptor": "Singaporean clear & professional"
@@ -206,24 +157,27 @@
     }
   },
   {
-    "template": "extra/before-after",
-    "still": 2.6,
-    "vars": {
-      "before_label": "Before",
-      "before_value": "Wait for the whole file",
-      "before_note": "speak(text) then play(mp3)",
-      "after_label": "After",
-      "after_value": "Play as it streams",
-      "after_note": "send_flush() and listen"
-    }
-  },
-  {
     "template": "extra/steps",
     "still": 5
   },
   {
+    "name": "steps-before-after",
+    "template": "extra/steps",
+    "vars": {
+      "direction": "horizontal",
+      "labels": "Before|After",
+      "steps": "Wait for the whole file|Play as it streams",
+      "notes": "speak(text) then play(mp3)|send_flush() and listen",
+      "top": 600,
+      "bottom": 960
+    }
+  },
+  {
     "template": "extra/flowchart",
-    "still": 5.5
+    "still": 5.5,
+    "vars": {
+      "path": "problem,left"
+    }
   },
   {
     "template": "extra/comparison",
@@ -261,15 +215,6 @@
       "media": "samples/waveform-lab.jpg",
       "label": "Waveform lab",
       "caption": "localhost:8790"
-    }
-  },
-  {
-    "template": "extra/showcase",
-    "name": "showcase-screenshot",
-    "vars": {
-      "media": "samples/waveform-lab.jpg",
-      "label": "Waveform lab",
-      "caption": "Every waveform style on one page"
     }
   }
 ]

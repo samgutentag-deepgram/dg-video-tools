@@ -5,14 +5,14 @@
   {"id": "name", "type": "string", "label": "Name", "default": "Name"},
   {"id": "role", "type": "string", "label": "Role", "default": "Role"},
   {"id": "links", "type": "string", "label": "Link lines, one per \\n (mono caps)", "default": "Link one\nLink two"},
-  {"id": "next_label", "type": "string", "label": "End screen: mono eyebrow over the video boxes, empty to hide", "default": "Next label"},
+  {"id": "next_label", "type": "string", "label": "End screen: mono eyebrow over where YouTube puts its end-screen videos, empty to hide", "default": "Next label"},
   {"id": "shapes", "type": "string", "label": "Retired: the design review drops the props. Kept so old settings still render", "default": "auto,auto,auto"},
-  {"id": "endscreen", "type": "number", "label": "1 = end-screen layout (type at the left, two video boxes at the right, logo bottom left), 0 = short outro", "default": 0},
+  {"id": "centered", "type": "number", "label": "0 = the end screen (type at the left, the right side left clear for YouTube end-screen videos, logo bottom left), 1 = the short centered sign-off that ends on the logo animation", "default": 0},
   {"id": "es_props", "type": "number", "label": "Retired: the design review drops the props. Kept so old settings still render", "default": 0},
   {"id": "prop", "type": "string", "label": "Retired: same as shapes. Kept so old settings still render", "default": ""},
-  {"id": "guides", "type": "number", "label": "1 = draw the end-screen boxes (placement check only)", "default": 0},
-  {"id": "text_seconds", "type": "number", "label": "Short outro: how long the text holds before the logo, seconds", "default": 3},
-  {"id": "logo_seconds", "type": "number", "label": "Short outro: how much of the logo animation to play, seconds (0 = no logo)", "default": 3},
+  {"id": "guides", "type": "number", "label": "1 = draw where the end-screen videos go, dashed (placement check only, never for a real render)", "default": 0},
+  {"id": "text_seconds", "type": "number", "label": "Centered: how long the text holds before the logo, seconds", "default": 3},
+  {"id": "logo_seconds", "type": "number", "label": "Centered: how much of the logo animation to play, seconds (0 = no logo)", "default": 3},
   {"id": "logo_sting", "type": "number", "label": "1 = the logo animation sound under the logo, 0 = silent (default: our generated bumpers are picture only)", "default": 0},
   {"id": "prop_seed", "type": "number", "label": "Retired with the props. Kept so old settings still render", "default": 1},
   {"id": "wobble", "type": "number", "label": "How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong", "default": 0},
@@ -26,8 +26,8 @@
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Sign-off on the fuchsia Voice Texture, no drop shadows. End-screen mode is Mac's design review layout: Thanks for watching, name, role and links at the left, the wordmark bottom left, and two off-black boxes at the right where YouTube's end-screen videos go, under a WATCH NEXT eyebrow; it holds 20 s. The short outro centers the same type, then plays Mac's logo animation large in the center. Picture only by default (no music, no sting).">
-<meta name="still" content="1.8">
+<meta name="description" content="The outro on the fuchsia Voice Texture. Default is the end screen from Mac's design review: Thanks for watching, the name block and links at the left, the wordmark bottom left, and the right side left clear for YouTube end-screen videos (no boxes drawn), 20 s. centered = 1 is the short sign-off, centered, ending on the logo animation.">
+<meta name="still" content="8">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
   #root { width: 1920px; height: 1080px; }
@@ -64,7 +64,7 @@
 <script src="assets/gsap.min.js"></script>
 <script src="assets/kit.js"></script>
 <script>
-// Where YouTube's end-screen videos go, as the design review draws them (Figma frame 35): two 16:9
+// Where YouTube end-screen videos go, as the design review draws them (Figma frame 35): two 16:9
 // boxes at the right. They replace K.ENDSCREEN's videoA/videoB for this layout, and the subscribe
 // circle is left out because the wordmark sits in that corner now.
 const SLOTS = {
@@ -74,7 +74,8 @@ const SLOTS = {
 
 K.ready(() => {
   const v = K.vars()
-  const es = Number(v.endscreen) === 1
+  // the end screen is the default; centered is the short sign-off (endscreen is the old name, inverted)
+  const es = v.endscreen !== undefined ? Number(v.endscreen) === 1 : Number(v.centered) !== 1
   if (es) K.root.classList.add('es')
   const card = K.$('#card')
   K.text('#name', v.name)
@@ -108,14 +109,8 @@ K.ready(() => {
       K.root.insertBefore(label, card)
       slots.push(label)
     }
-    for (const [x, y, w, h] of Object.values(SLOTS)) {
-      const d = document.createElement('div')
-      d.className = 'slot'
-      d.setAttribute('data-bg', 'off_black')
-      Object.assign(d.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' })
-      K.root.insertBefore(d, card)
-      slots.push(d)
-    }
+    // no boxes drawn where the end-screen videos go: YouTube's elements change over time, and an
+    // empty box that the platform doesn't fill reads as broken. guides draws them for a check.
     // the links go before they would run into the wordmark
     const links = K.$('#links')
     if (links && card.offsetTop + who.offsetTop + who.offsetHeight > 921 - 40) links.remove()

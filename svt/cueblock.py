@@ -24,7 +24,7 @@ import re
 TEMPLATES = pathlib.Path(__file__).resolve().parent.parent / 'motion' / 'templates'
 CATEGORIES = ('intro', 'outro', 'lower-third', 'popover', 'transition', 'extra')
 # the template a category uses when the block has no type
-DEFAULT_TYPE = {'intro': 'title-card', 'outro': 'brand-card', 'lower-third': 'glass-card'}
+DEFAULT_TYPE = {'intro': 'title-card', 'outro': 'brand-card', 'lower-third': 'lower-third'}
 FENCE = re.compile(r'^```\s*cue\s+(?P<category>[a-z-]+)\s*$', re.I)
 KEY = re.compile(r'^(?P<key>[a-z_][a-z0-9_ -]*?)\s*:\s?(?P<value>.*)$', re.I)
 MARK = ' block '
@@ -36,13 +36,13 @@ SIDES = {'right': 'right', 'screen right': 'right', 'left': 'left', 'screen left
          'my right': 'left', 'my left': 'right', 'centered': 'centered', 'center': 'centered',
          'centre': 'centered', 'auto': '', '': ''}
 # templates that take a side band in 16:9 (svt/graphics.py SIDE_OVERLAYS)
-SIDED = ('popover/', 'extra/before-after')
+SIDED = ('popover/', 'extra/steps')
 # how a block reads in the shot list, Resolve markers and the shoot sheet: the words a one-line
 # cue starts with, so code that looks at those words treats both forms alike
 SHORTHAND = {'intro/title-card': 'intro', 'intro/official': 'intro: official bumper', 'outro/': 'outro',
              'lower-third/': 'lower third', 'popover/': 'pop-over', 'transition/': 'transition',
              'extra/chapter-card': 'chapter card', 'extra/big-text': 'big text',
-             'extra/before-after': 'before and after', 'extra/steps': 'steps', 'extra/flowchart': 'flowchart', 'extra/comparison': 'comparison', 'extra/showcase': 'showcase',
+             'extra/steps': 'steps', 'extra/flowchart': 'flowchart', 'extra/comparison': 'comparison', 'extra/showcase': 'showcase',
              'extra/thumbnail': 'thumbnail',
              'extra/waveform-captions': 'waveform with captions', 'extra/waveform': 'waveform'}
 # string variables that are settings, not words on screen (the same list as tools/catalog.py)
@@ -130,7 +130,9 @@ def parse_body(category, lines):
 
 # templates renamed or folded into another (2026-12-09): a block naming the old one still works
 RENAMED = {'popover/tip-warning': 'popover/callout', 'extra/kinetic-number': 'extra/big-text',
-           'extra/voice-pill': 'popover/voice-card', 'popover/link-card': 'popover/callout'}
+           'extra/voice-pill': 'popover/voice-card', 'popover/link-card': 'popover/callout',
+           'lower-third/glass-card': 'lower-third/lower-third', 'popover/docs-callout': 'popover/callout',
+           'extra/before-after': 'extra/steps'}
 
 
 def template_name(fields):
@@ -143,27 +145,53 @@ def _retired_fields(template, fields):
   """A block written for a retired template or layout, moved onto the one that replaced it."""
   fields = dict(fields)
   old = f'{fields["category"]}/{fields.get("type", "")}'
+  keep = lambda *keys: {k: fields[k] for k in keys if k in fields}
   if old == 'extra/voice-pill':
     fields['category'], fields['type'] = 'popover', 'voice-card'
     if 'label' in fields:
       fields['name'] = fields.pop('label')
   if old == 'popover/link-card':
-    # the link card folded into the callout: its title is the message, its site the eyebrow
-    fields = {'category': 'popover', 'type': 'callout', 'kind': 'link', 'url': fields.get('url', ''),
-              'message': fields.get('title') or fields.get('url', ''), 'label': fields.get('site', ''),
-              **{k: fields[k] for k in ('side', 'at', 'seconds', 'x', 'y', 'width', 'bottom', 'accent') if k in fields}}
+    # the link card folded into the callout: its title is the message, its site the title
+    fields = {'category': 'popover', 'type': 'callout', 'url': fields.get('url', ''),
+              'message': fields.get('title') or fields.get('url', ''), 'title': fields.get('site', ''),
+              **keep('side', 'at', 'seconds', 'x', 'y', 'width', 'bottom', 'accent')}
+  if old == 'popover/docs-callout':
+    # the docs callout is retired: the callout titled Docs, its heading the message, its url the link
+    fields = {'category': 'popover', 'type': 'callout', 'title': 'Docs', 'url': fields.get('url', ''),
+              'message': fields.get('heading') or fields.get('url', ''),
+              **keep('side', 'at', 'seconds', 'x', 'y', 'width', 'bottom', 'accent')}
+  if old == 'extra/before-after':
+    # before and after folded into steps: two steps in a row, labeled with the old eyebrows
+    pair = lambda a, b: f'{fields.get(a, "")}|{fields.get(b, "")}'
+    fields = {'category': 'extra', 'type': 'steps', 'direction': 'horizontal',
+              'steps': pair('before_value', 'after_value'),
+              'labels': f'{fields.get("before_label") or "Before"}|{fields.get("after_label") or "After"}',
+              'notes': pair('before_note', 'after_note').strip('|') and pair('before_note', 'after_note'),
+              **keep('side', 'at', 'seconds', 'accent')}
   if template == 'popover/quote-card' and fields.get('layout', '').strip().lower() == 'card':
-    # the quote on a card is the callout card, kind quote
-    fields = {'category': 'popover', 'type': 'callout', 'kind': 'quote', 'message': fields.get('quote', ''),
-              'label': fields.get('eyebrow') or fields.get('attribution', ''),
-              **{k: fields[k] for k in ('side', 'at', 'seconds') if k in fields}}
+    # the quote on a card is the callout card, the quote marks in its message
+    fields = {'category': 'popover', 'type': 'callout', 'message': f'\u201c{fields.get("quote", "")}\u201d',
+              'title': fields.get('eyebrow') or fields.get('attribution', ''), **keep('side', 'at', 'seconds')}
   elif template == 'popover/quote-card':
     for key in ('layout', 'eyebrow', 'x', 'y', 'width', 'top_y'):
       fields.pop(key, None)
-  if template == 'lower-third/glass-card' and fields.get('kind', '').strip().lower() == 'link':
-    # the lower-third link is retired: the link card pop-over
-    fields = {'category': 'popover', 'type': 'callout', 'kind': 'link', 'url': fields.get('name', ''),
-              'message': fields.get('name', ''), **{k: fields[k] for k in ('at', 'seconds') if k in fields}}
+  if template == 'lower-third/lower-third' and fields.get('kind', '').strip().lower() == 'link':
+    # the lower-third link is retired: the callout card with its link row
+    fields = {'category': 'popover', 'type': 'callout', 'url': fields.get('name', ''),
+              'message': fields.get('name', ''), 'title': '', **keep('at', 'seconds')}
+  if template_name(fields) == 'popover/callout' and ('kind' in fields or 'label' in fields):
+    # the callout lost its kinds: the label (or the kind's word) is the title, a warning the highlight
+    kind = fields.pop('kind', '').strip().lower()
+    label = fields.pop('label', '')
+    words = {'tip': 'Tip', 'warning': 'Heads up', 'note': 'Note', 'quote': '', 'link': ''}
+    fields.setdefault('title', label or words.get(kind, ''))
+    if kind == 'warning':
+      fields['highlight'] = '1'
+    if kind == 'quote' and fields.get('message') and not fields['message'].startswith(('"', '\u201c')):
+      fields['message'] = f'\u201c{fields["message"]}\u201d'
+  if template_name(fields) == 'outro/brand-card' and 'endscreen' in fields:
+    # endscreen became the default; centered is the old full card
+    fields['centered'] = '0' if str(fields.pop('endscreen')).strip() in ('1', 'true', 'yes') else '1'
   return template_name(fields), fields
 
 
@@ -254,7 +282,7 @@ def resolve(fields):
       raise BlockError(f'{template}: {key} sets {target} twice')
     out[target] = _number(key, value) if by_id[target].get('type') == 'number' else value
   if placement['side'] and not template.startswith(SIDED):
-    placement['ignored'] = f'side is only used by pop-overs and before and after, not {template}'
+    placement['ignored'] = f'side is only used by pop-overs and steps, not {template}'
   return template, out, placement
 
 

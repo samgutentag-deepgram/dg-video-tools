@@ -1,4 +1,4 @@
-/* glass-card lower third, measured from Mac's design review Figma (frames 03, 06 and 27).
+/* lower third (the glass card), measured from Mac's design review Figma (frames 03, 06 and 27).
    The card itself is .dg-card in kit.css. Figma trims text boxes to cap height and baseline, so the
    paddings and gaps below are between caps, the way Figma measures them. */
 #card { position: absolute; }

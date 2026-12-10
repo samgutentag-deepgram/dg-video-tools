@@ -1,8 +1,7 @@
 // Callout card, from Mac's design review (frames 10 to 12): the review's glass card (.dg-card) with
-// a mono eyebrow (TIP, HEADS UP, NOTE, QUOTE, LINK) in the accent over the message as an 80 px
-// headline, and an optional link row under it (the link card folded in, 2026-12-09).
-// kind = tip, warning, note, quote or link. A warning is filled solid in Deepgram pink with a warning
-// triangle before its eyebrow, so it reads without color; use it sparingly. A quote gets curly quotes.
+// an optional mono title in the accent over the message as an 80 px headline, and an optional link
+// row under it (the link card folded in, 2026-12-09). highlight = 1 fills the card solid in Deepgram
+// pink with a warning triangle before the title, so it reads without color; use it sparingly.
 // The card fades in, the text sweeps in left to right. Shared by index.html (16:9) and vertical.html (9:16).
 
 // Words as no-wrap spans, so a line only breaks at a space, never at a hyphen
@@ -29,15 +28,16 @@ function placeCard(card, v) {
 
 function build(v) {
   if (K.vertical) K.root.classList.add('v')
-  const LABELS = { tip: 'Tip', warning: 'Heads up', note: 'Note', quote: 'Quote', link: 'Link' }
-  const kind = LABELS[String(v.kind).toLowerCase()] ? String(v.kind).toLowerCase() : 'tip'
-  const label = v.label || LABELS[kind]
-  if (kind === 'warning') K.root.classList.add('warn')
+  // old scripts still pass kind and label: warning meant the pink card, label the title
+  const kind = String(v.kind || '').toLowerCase()
+  const hl = Number(v.highlight) === 1 || kind === 'warning'
+  const title = String(v.label || v.title || '').trim()
+  if (hl) K.root.classList.add('warn')
   K.root.insertAdjacentHTML('afterbegin', `
     <div id="card" class="dg-card">
-      <div id="eyebrow" class="dg-eyebrow" ${kind === 'warning' ? '' : `data-c="${v.kind_color ? 'kind_color' : 'accent'}"`}></div>
+      <div id="eyebrow" class="dg-eyebrow" ${hl ? '' : `data-c="${v.kind_color ? 'kind_color' : 'accent'}"`}></div>
       <div id="body" class="dg-title"></div>
-      <div id="row" class="dg-link"><span id="url" ${kind === 'warning' ? '' : 'data-c="accent"'}></span></div>
+      <div id="row" class="dg-link"><span id="url" ${hl ? '' : 'data-c="accent"'}></span></div>
     </div>`)
   const card = K.$('#card')
   card.style.width = (K.vertical ? 895 : Number(v.width)) + 'px'
@@ -49,11 +49,12 @@ function build(v) {
     K.oneLine(card, '#url', 22)
   } else K.$('#row').remove()
   const w = card.offsetWidth
-  K.text('#eyebrow', label)
-  if (kind === 'warning') K.$('#eyebrow').insertAdjacentHTML('afterbegin',
+  if (title || hl) K.text('#eyebrow', title)
+  else K.$('#eyebrow').remove()
+  if (hl) K.$('#eyebrow').insertAdjacentHTML('afterbegin',
     '<svg class="mark" viewBox="0 0 24 22"><path d="M12 1 23 21H1Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 8v6M12 16.6v1.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>')
   const message = String(v.message == null ? '' : v.message).trim()
-  words(K.$('#body'), kind === 'quote' ? `\u201C${message.replace(/^["\u201C]+|["\u201D]+$/g, '')}\u201D` : message)
+  words(K.$('#body'), message)
   // Work Sans runs wider than Figma's Perfektta, so a message Figma sets on two lines would wrap to
   // three: shrink a little to keep two lines, and only past that floor take a third line (four in 9:16)
   const body = K.$('#body')

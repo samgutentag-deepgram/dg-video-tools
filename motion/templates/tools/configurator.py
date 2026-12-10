@@ -26,7 +26,7 @@ BRAND_COLORS = kit_palette()   # the brand kit's colors, for the builder's own c
 SVT_FILLS = {
     'intro/title-card': 'Left out, svt fills title with the video title and turns music and the logo sting off.',
     'outro/brand-card': 'Left out, svt fills headline, name, role, links and next_label with the presenter, and turns music off.',
-    'lower-third/glass-card': 'Left out, svt fills name, title and company with the presenter.',
+    'lower-third/lower-third': 'Left out, svt fills name, title and company with the presenter.',
     'lower-third/speak-band': 'Left out, svt fills name, title and company with the presenter.',
     'extra/thumbnail': 'Left out, svt fills headline with the video title and leaves photo empty (no cutout of you in a video, RULES 12).',
     'extra/waveform': 'svt fills data, seconds and lead_seconds from the [PLAY] clip after the block; the card sits top right.',

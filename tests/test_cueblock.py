@@ -86,7 +86,7 @@ headline: ""
     self.assertIn('ignored', place)
 
   def test_a_lower_third_is_the_glass_card_unless_it_names_speak_band(self):
-    self.assertEqual(cueblock.resolve(block('lower-third', 'kind: tag'))[0], 'lower-third/glass-card')
+    self.assertEqual(cueblock.resolve(block('lower-third', 'kind: tag'))[0], 'lower-third/lower-third')
     self.assertEqual(cueblock.resolve(block('lower-third', 'type: speak-band'))[0], 'lower-third/speak-band')
 
   def test_errors(self):

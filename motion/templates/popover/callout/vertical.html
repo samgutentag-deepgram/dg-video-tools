@@ -7,11 +7,11 @@
   {"id": "bottom", "type": "number", "label": "16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead", "default": 1000},
   {"id": "center_y", "type": "number", "label": "9:16 only: card center, px (between headline and captions)", "default": 731},
   {"id": "top_y", "type": "number", "label": "9:16 only: card top edge, px; 0 centers the card on center_y instead", "default": 0},
-  {"id": "kind", "type": "string", "label": "tip, warning, note, quote or link. warning fills the card in Deepgram pink with a warning mark; keep it rare", "default": "tip"},
-  {"id": "label", "type": "string", "label": "Label, empty for the kind default (Tip, Heads up, Note, Quote, Link); for a quote, who said it; for a link, the site", "default": ""},
+  {"id": "title", "type": "string", "label": "Title over the message in mono caps (Tip, Heads up, Docs, a site name ...). Empty for none", "default": "Tip"},
+  {"id": "highlight", "type": "number", "label": "1 = pink highlight; 0 = glass card. The highlight fills the card in Deepgram pink with a warning mark before the title, so keep it rare", "default": 0},
   {"id": "message", "type": "string", "label": "The message", "default": "Message"},
   {"id": "url", "type": "string", "label": "Optional link, shown whole in large mono caps under the message; the card widens for it. Empty for none", "default": ""},
-  {"id": "kind_color", "type": "string", "label": "Eyebrow color, empty for the accent", "default": ""},
+  {"id": "kind_color", "type": "string", "label": "Title color, empty for the accent", "default": ""},
   {"id": "width", "type": "number", "label": "16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit", "default": 827},
   {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5},
   {"id": "prop", "type": "string", "label": "Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards)", "default": ""},
@@ -19,7 +19,7 @@
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Callout card on the design review glass, bottom-left: a mono eyebrow (Tip, Heads up, Note, Quote, Link) over the message as an 80 px headline, and an optional link under it in large mono caps that is never cut off. kind = tip, warning, note, quote or link. A warning is filled in Deepgram pink with a warning mark, for the rare thing that must not be missed.">
+<meta name="description" content="Callout card on the design review glass, bottom-left: an optional mono title over the message as an 80 px headline, and an optional link under it in large mono caps. highlight fills the card in Deepgram pink with a warning mark. For a quote, put the quote marks in the message">
 <meta name="still" content="2.0">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">

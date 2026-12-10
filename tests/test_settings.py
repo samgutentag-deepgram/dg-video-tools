@@ -51,7 +51,7 @@ class SettingsTest(unittest.TestCase):
   def test_graphics_fill_the_presenter_from_settings(self):
     self.init(name='Ada')
     template, variables = graphics.spec({'text': 'lower third: name'}, {'title': 'T'}, 0)
-    self.assertEqual(template, 'lower-third/glass-card')
+    self.assertEqual(template, 'lower-third/lower-third')
     self.assertEqual(variables['name'], 'Ada')
 
   def test_environment_wins_over_the_file(self):

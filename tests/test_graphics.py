@@ -43,34 +43,37 @@ class SpecTest(unittest.TestCase):
     got, _ = spec({'type': 'cue', 'text': 'intro: official bumper'}, VIDEO, 0)
     self.assertTrue(got.endswith('Deepgram_IntroBumper_Clean.mov'))
     self.check('intro: title card, "Barge-in, handled"', 'intro/title-card', title='Barge-in, handled')
-    self.check('lower third: name', 'lower-third/glass-card', kind='name')
-    self.check('lower third: link, "github.com/samgutentag"', 'popover/callout', kind='link', url='github.com/samgutentag')
+    self.check('lower third: name', 'lower-third/lower-third', kind='name')
+    self.check('lower third: link, "github.com/samgutentag"', 'popover/callout', title='github.com', url='github.com/samgutentag')
     self.check('chapter card: 02 Callouts', 'extra/chapter-card', number='02', title='Callouts')
-    self.check('pop-over: tip, "Name your takes."', 'popover/callout', kind='tip', message='Name your takes.')
+    self.check('pop-over: tip, "Name your takes."', 'popover/callout', title='Tip', highlight=0, message='Name your takes.')
+    self.check('pop-over: warning, "Mind the gap."', 'popover/callout', title='Heads up', highlight=1)
     self.check('pop-over: stat, 31, "graphics in the kit"', 'popover/stat-count', value=31, label='graphics in the kit')
     self.check('pop-over: stat, 9 s', 'popover/stat-count', value=9, suffix='s')
     self.check('big number, 62', 'extra/big-text', value='62')
     self.check('big number, 1, "take, start to finish"', 'extra/big-text', value='1', label='take, start to finish')
     self.check('pop-over: voice card, kai', 'popover/voice-card', voice='kai')
     self.check('voice pill, colin, "Colin"', 'popover/voice-card', voice='colin', name='Colin')
-    self.check('before and after: cold, warm', 'extra/before-after', before_value='cold', after_value='warm')
+    self.check('before and after: cold, warm', 'extra/steps', direction='horizontal', steps='cold|warm',
+               labels='Before|After')
     self.check('steps: "record", "cut", "ship", "post", "extra"', 'extra/steps', steps='record|cut|ship|post')
     self.check('flowchart: "slow", "stream", "batch", "ws", "rest"', 'extra/flowchart', problem='slow', left='stream',
                right='batch', left_result='ws', right_result='rest')
     self.check('comparison: "Before: a | b", "After: c|d"', 'extra/comparison', left_title='Before', left_items='a|b',
                right_title='After', right_items='c|d')
-    self.check('pop-over: quote, "line", "Sam"', 'popover/callout', kind='quote', message='line', label='Sam')
-    self.check('lower third: link, "deepgram.com/docs"', 'popover/callout', kind='link', url='deepgram.com/docs')
+    self.check('pop-over: quote, "line", "Sam"', 'popover/callout', message='\u201cline\u201d', title='Sam')
+    self.check('lower third: link, "deepgram.com/docs"', 'popover/callout', url='deepgram.com/docs')
     self.check('lower third: terminal tag, "pip install deepgram-sdk"', 'popover/terminal-oneliner',
                command='pip install deepgram-sdk')
     self.check('voice pill, kai', 'popover/voice-card', voice='kai')
     self.check('big text, "one take"', 'extra/big-text', value='one take')
-    self.check('outro, end-screen mode', 'outro/brand-card', endscreen=1, music='')
+    self.check('outro, end-screen mode', 'outro/brand-card', centered=0, music='')
+    self.check('outro, centered', 'outro/brand-card', centered=1)
     self.check('pop-over: link card, "https://github.com/samgutentag/svt", "svt", "Script to Resolve"',
-               'popover/callout', kind='link', label='github.com', message='svt',
+               'popover/callout', title='github.com', message='svt',
                url='https://github.com/samgutentag/svt')
     self.check('pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush", "Send Flush.", "Flush"',
-               'popover/docs-callout', heading='Flush', highlight='Flush', breadcrumb='Docs / Docs / Tts websocket')
+               'popover/callout', title='Docs', message='Flush', url='https://developers.deepgram.com/docs/tts-websocket')
 
   def test_transitions_alternate(self):
     first, _ = spec({'type': 'cue', 'text': 'transition'}, VIDEO, 0)
@@ -98,8 +101,8 @@ class ScheduleTest(unittest.TestCase):
 
   def test_overlays_keep_off_the_face_and_each_other(self):
     beat = {'graphics': [self.entry('extra/chapter-card', 0.0, 3.0),
-                         self.entry('lower-third/glass-card', 1.0),
-                         self.entry('lower-third/glass-card', 2.0),
+                         self.entry('lower-third/lower-third', 1.0),
+                         self.entry('lower-third/lower-third', 2.0),
                          self.entry('popover/callout', 4.0),
                          self.entry('popover/terminal-oneliner', 4.0),
                          self.entry('popover/callout', 5.0)]}

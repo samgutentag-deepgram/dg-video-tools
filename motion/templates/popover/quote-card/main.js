@@ -1,7 +1,7 @@
 // quote-card: the full-frame quote from Mac's design review (frame 13, 2026-12-04). A black layer at
 // 75% over the footage, the quote centered in big display type with curly quotes, "- source" under
 // it, each line sweeping in left to right. Wrap words in *asterisks* to set them in the accent
-// (Deepgram pink by default). The short quote on a card is popover/callout with kind quote.
+// (Deepgram pink by default). The short quote on a card is popover/callout, the quote marks in its message.
 
 // curly quotes around the text, replacing any straight or curly ones it already has at the ends
 function curly(text) {

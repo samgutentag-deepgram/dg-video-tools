@@ -6,7 +6,7 @@ words you say decide when it plays; the block decides what plays and how it look
 ````markdown
 > hi, I'm Sam. I make developer videos at Deepgram.
 ```cue lower-third
-type: glass-card
+type: lower-third
 kind: tag
 title: This video
 text: Every graphic, one video
@@ -37,7 +37,7 @@ When it plays:
 - The first line is ` ```cue ` and a category: `intro`, `outro`, `lower-third`, `popover`,
   `transition` or `extra`. The category is a folder in `motion/templates/`.
 - `type` names the template in that folder, like `type: callout`. `intro` defaults to
-  `title-card`, `outro` to `brand-card` and `lower-third` to `glass-card` (the card from Mac's design review;
+  `title-card`, `outro` to `brand-card` and `lower-third` to `lower-third` (the card from Mac's design review;
   `speak-band` is the Speak event's own lower third, by name). A `transition` with no
   type takes turns between `felt-wipe` and `stone-fall`, like the one-line cue does.
 - Every other line is `field: value`, and the fields are the template's own (the full list is at
@@ -54,9 +54,9 @@ When it plays:
 ## Placement: `side`
 
 Without `side`, every card sits where Mac's design review puts it: bottom-left for lower thirds,
-tip and warning, link, docs, the quote card and before and after; top-right for the terminal, the
-stat and the voice card. Cards that share a spot take turns. `side` moves a pop-over or a before
-and after to the narrow band beside your face instead:
+the callout; top-right for the terminal, the stat and the voice card. Cards that share a spot
+take turns. `side` moves a pop-over, or steps (stacked top to bottom), to the narrow band beside
+your face instead:
 
 | You write | It goes to |
 |---|---|
@@ -79,7 +79,7 @@ leaves them out:
 |---|---|
 | `intro` `title-card` | the video title; music and the logo sting off |
 | `outro` `brand-card` | the presenter's name, role and links; music off |
-| `lower-third` `glass-card` and `speak-band` | the presenter's name, title and company |
+| `lower-third` `lower-third` and `speak-band` | the presenter's name, title and company |
 | `extra` `thumbnail` | the video title (no photo: RULES 12) |
 | `extra` `waveform` and `waveform-captions` | the data, length and position from the `[PLAY]` clip after the block |
 
@@ -149,17 +149,20 @@ doesn't render as a template (shorts-only cues like `headline` and `captions`) a
 |---|---|
 | `intro bumper` | `cue intro` |
 | `intro: official bumper` | `cue intro`, `type: official` |
-| `outro, end-screen mode` | `cue outro`, `endscreen: 1`, `seconds: 12` |
+| `outro` | `cue outro` (the end screen) |
+| `outro, centered` | `cue outro`, `centered: 1`, `seconds: 6` |
 | `lower third: name` | `cue lower-third` |
 | `lower third: topic, "..."` | `cue lower-third`, `name: ...`, `title: This video`, `company: ""` |
 | `chapter card: 02 Advice` | `cue extra`, `type: chapter-card`, `number: 02`, `label: Chapter`, `title: Advice` |
-| `pop-over: tip, "..."` (also `warning`, `note`) | `cue popover`, `type: callout`, `kind: tip`, `message: ...` |
-| `pop-over: quote, "...", "who"` | `cue popover`, `type: callout`, `kind: quote`, `message: ...`, `label: who` |
+| `pop-over: tip, "..."` (also `note`) | `cue popover`, `type: callout`, `title: Tip`, `message: ...` |
+| `pop-over: warning, "..."` | `cue popover`, `type: callout`, `title: Heads up`, `highlight: 1`, `message: ...` |
+| `pop-over: docs callout, "url", "heading"` | `cue popover`, `type: callout`, `title: Docs`, `url: ...`, `message: heading` |
+| `pop-over: quote, "...", "who"` | `cue popover`, `type: callout`, `message: "..."` (with the quote marks), `title: who` |
 | `showcase: quote, "...", "who"` | `cue popover`, `type: quote-card`, `quote: ...`, `attribution: who` (wrap words in `*asterisks*` for pink) |
 | `pop-over: voice card, kai` | `cue popover`, `type: voice-card`, `voice: kai` |
 | `pop-over: stat, 20, "..."` | `cue popover`, `type: stat-count`, `value: 20`, `label: ...` |
 | `transition` | `cue transition` |
-| `before and after, centered: "a", "b"` | `cue extra`, `type: before-after`, `side: centered`, `before_value: a`, `after_value: b` |
+| `before and after: "a", "b"` | `cue extra`, `type: steps`, `direction: horizontal`, `steps: a\|b`, `labels: Before\|After` |
 | `steps: "a", "b", "c"` (two to four) | `cue extra`, `type: steps`, `steps: a\|b\|c` |
 | `flowchart: "problem", "a", "b", "a result", "b result"` | `cue extra`, `type: flowchart`, `problem: ...`, `left: ...`, `right: ...` |
 | `comparison: "Before: x \| y", "After: z \| w"` | `cue extra`, `type: comparison`, `left_title: Before`, `left_items: x\|y`, ... |
@@ -171,30 +174,37 @@ One template per job, so there is one obvious pick:
 
 - **A name:** the lower third (`lower third: name`). A topic tag (`lower third: topic`) is its
   second kind.
-- **A command or one line of code:** the terminal one-liner. **A docs page:** the docs callout,
-  with its breadcrumb (set `breadcrumb`, or svt makes one from the URL).
-- **Advice or a link:** the callout card, bottom-left, `kind` tip, note, warning, quote or link.
-  Any kind takes an optional `url`, shown whole in large mono caps. A warning is filled in
-  Deepgram pink with a warning mark, so keep it for the one thing that must not be missed.
+- **A command or one line of code:** the terminal one-liner.
+- **Advice, a quote or a link:** the callout card, bottom-left. It has an optional `title` (Tip,
+  Heads up, Docs, a site), the message, and an optional `url`, shown whole in large mono caps.
+  `highlight: 1` fills it in Deepgram pink with a warning mark, so keep that for the one thing
+  that must not be missed. A quote is just quote marks in the message.
+- **The outro:** the end screen by default (space for YouTube's end-screen videos, which YouTube
+  draws itself). `centered: 1` is the full centered card.
 - **A voice:** the voice card. Followed by a `[PLAY]`, it holds for the clip and its bar fills
   over exactly the clip. A voice with no official avatar gets an official artifact, picked by its
   name.
 - **A number:** the stat, a square card top-right (counts up, or down with `from`).
 - **Full screens:** big text (any words), the quote (`*marked*` words in pink), and the showcase
   frame for a screenshot or a clip quoted from another video, with a progress bar.
-- **A flow:** steps (2 to 4, top to bottom), the flowchart (a problem branching to two options),
-  comparison columns, and before and after.
+- **A flow:** steps (2 to 4, top to bottom, or `direction: horizontal` for a row; before and after
+  is two steps in a row with `labels: Before|After`), the flowchart (a problem branching to two
+  options; `path` lights the cells you are on), and comparison columns.
 
 Retired, and what they became (the old cue still works and builds the new template):
 
 | Old | Now |
 |---|---|
 | `lower third: terminal tag` | the terminal one-liner |
-| `lower third: link` (the lower-third link kind) | the callout card, kind link |
-| `pop-over: link card` (`popover/link-card`) | the callout card, kind link, with `url` |
+| `lower third: link` (the lower-third link kind) | the callout card, with `url` |
+| `pop-over: link card` (`popover/link-card`) | the callout card, with `url` |
+| `pop-over: docs callout` (`popover/docs-callout`) | the callout card titled Docs, with `url` |
+| `before and after` (`extra/before-after`) | steps in a row, `labels: Before\|After` |
+| the callout's `kind` and `label` | `title`, and `highlight: 1` for a warning |
+| the outro's `endscreen` | the default; `centered: 1` for the old full card |
 | `voice pill` (`extra/voice-pill`) | the voice card |
 | `popover/tip-warning` | `popover/callout` |
-| the quote card's `layout: card` | `popover/callout`, `kind: quote` |
+| the quote card's `layout: card` | `popover/callout`, the quote marks in the message |
 | `big number` (`extra/kinetic-number`) | `big text` (`extra/big-text`) |
 
 ## Every template and field
@@ -237,14 +247,14 @@ what the builder offers; any value the template accepts works in a block.
 | `name` | Name | words on screen | Name |
 | `role` | Role | words on screen | Role |
 | `links` | Link one\nLink two | words on screen | Link lines, one per \n (mono caps) |
-| `next_label` | Next label | words on screen | End screen: mono eyebrow over the video boxes, empty to hide |
+| `next_label` | Next label | words on screen | End screen: mono eyebrow over where YouTube puts its end-screen videos, empty to hide |
 | `shapes` | auto,auto,auto | text | Retired: the design review drops the props. Kept so old settings still render |
-| `endscreen` | 0 | 1 = end-screen layout (type at the left, 0 = off | 1 = end-screen layout (type at the left, two video boxes at the right, logo bottom left), 0 = short outro |
+| `centered` | 0 | 1 = the short centered sign-off that ends on the logo animation, 0 = off | 0 = the end screen (type at the left, the right side left clear for YouTube end-screen videos, logo bottom left), 1 = the short centered sign-off that ends on the logo animation |
 | `es_props` | 0 | number, 0 to 10 in the builder | Retired: the design review drops the props. Kept so old settings still render |
 | `prop` | (empty) | an official prop name (Props tab), auto, or auto:<pool> | Retired: same as shapes. Kept so old settings still render |
-| `guides` | 0 | 1 = draw the end-screen boxes (placement check only), 0 = off | 1 = draw the end-screen boxes (placement check only) |
-| `text_seconds` | 3 | number, 0 to 30 in the builder | Short outro: how long the text holds before the logo, seconds |
-| `logo_seconds` | 3 | number, 0 to 30 in the builder | Short outro: how much of the logo animation to play, seconds (0 = no logo) |
+| `guides` | 0 | 1 = draw where the end-screen videos go, 0 = off | 1 = draw where the end-screen videos go, dashed (placement check only, never for a real render) |
+| `text_seconds` | 3 | number, 0 to 30 in the builder | Centered: how long the text holds before the logo, seconds |
+| `logo_seconds` | 3 | number, 0 to 30 in the builder | Centered: how much of the logo animation to play, seconds (0 = no logo) |
 | `logo_sting` | 0 | 1 = the logo animation sound under the logo, 0 = silent (default: our generated bumpers are picture only) | 1 = the logo animation sound under the logo, 0 = silent (default: our generated bumpers are picture only) |
 | `prop_seed` | 1 | number, 0 to 999 in the builder | Retired with the props. Kept so old settings still render |
 | `wobble` | 0 | 1 = strong, 0 = off | How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong |
@@ -273,11 +283,11 @@ what the builder offers; any value the template accepts works in a block.
 | `bottom` | 140 | number, 0 to 1080 in the builder | Gap from the bottom edge, px |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
 
-**`type: glass-card`** (16:9 and 9:16). Left out, svt fills name, title and company with the presenter.
+**`type: lower-third`** (16:9 and 9:16). Left out, svt fills name, title and company with the presenter.
 
 | Field | Default | Takes | What it does |
 |---|---|---|---|
-| `kind` | name | name, tag | name (name over title and company) or tag (an eyebrow over a headline, as This video). A link is popover/link-card |
+| `kind` | name | name, tag | name (name over title and company) or tag (an eyebrow over a headline, as This video). A link is popover/callout |
 | `name` | Name | words on screen | The name (name) or the headline (tag) |
 | `title` | Title | words on screen | Job title (name) or the eyebrow (tag); empty to hide |
 | `company` | Company | words on screen | Company, after the title with a comma (name only); empty to hide |
@@ -315,32 +325,12 @@ what the builder offers; any value the template accepts works in a block.
 | `y` | 718 | number, 0 to 1080 in the builder | 16:9 only: top edge, px, used when bottom is 0 |
 | `bottom` | 1000 | number, 0 to 1080 in the builder | 16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead |
 | `center_y` | 731 | number, 0 to 1920 in the builder | 9:16 only: card center, px (between headline and captions) |
-| `kind` | tip | tip, warning, note, quote, link | tip, warning, note, quote or link. warning fills the card in Deepgram pink with a warning mark; keep it rare |
-| `label` | (empty) | words on screen | Label, empty for the kind default (Tip, Heads up, Note, Quote, Link); for a quote, who said it; for a link, the site |
+| `title` | Tip | words on screen | Title over the message in mono caps (Tip, Heads up, Docs, a site name ...). Empty for none |
+| `highlight` | 0 | 1 = pink highlight, 0 = glass card | 1 = pink highlight; 0 = glass card. The highlight fills the card in Deepgram pink with a warning mark before the title, so keep it rare |
 | `message` | Message | words on screen | The message |
 | `url` | (empty) | words on screen | Optional link, shown whole in large mono caps under the message; the card widens for it. Empty for none |
-| `kind_color` | (empty) | (empty), fuchsia, off_white, off_black, brass, bakelite and 7 more | Eyebrow color, empty for the accent |
+| `kind_color` | (empty) | (empty), fuchsia, off_white, off_black, brass, bakelite and 7 more | Title color, empty for the accent |
 | `width` | 827 | number, 0 to 1920 in the builder | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
-| `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
-| `prop` | (empty) | an official prop name (Props tab), auto, or auto:<pool> | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
-| `prop_seed` | 1 | number, 0 to 999 in the builder | Which prop auto picks: any whole number, the same number always gives the same prop |
-
-**`type: docs-callout`** (16:9 and 9:16). Takes `side`.
-
-| Field | Default | Takes | What it does |
-|---|---|---|---|
-| `look` | glass | text | Material: glass, the official card glass (paper is retired and falls back to glass) |
-| `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Accent color, used sparingly (brand name or hex) |
-| `x` | 64 | number, 0 to 1920 in the builder | 16:9 only: left edge, px |
-| `y` | 487 | number, 0 to 1080 in the builder | 16:9 only: top edge, px, used when bottom is 0 |
-| `bottom` | 1000 | number, 0 to 1080 in the builder | 16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead |
-| `center_y` | 731 | number, 0 to 1920 in the builder | 9:16 only: card center, px (between headline and captions) |
-| `breadcrumb` | Breadcrumb / Path | words on screen | Breadcrumb, parts split by /, shown as the eyebrow in off-white |
-| `heading` | Heading | words on screen | Heading |
-| `excerpt` | Excerpt with a highlight inside it | words on screen | One to three lines from the page |
-| `highlight` | highlight | text | Phrase in the excerpt to set in white (no marker bar in the design review), empty for none |
-| `url` | url | words on screen | Page URL, in mono caps; empty to hide |
-| `width` | 650 | number, 0 to 1920 in the builder | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
 | `prop` | (empty) | an official prop name (Props tab), auto, or auto:<pool> | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
 | `prop_seed` | 1 | number, 0 to 999 in the builder | Which prop auto picks: any whole number, the same number always gives the same prop |
@@ -440,25 +430,6 @@ what the builder offers; any value the template accepts works in a block.
 
 ### Extras (`cue extra`)
 
-**`type: before-after`** (16:9). Takes `side`.
-
-| Field | Default | Takes | What it does |
-|---|---|---|---|
-| `before_label` | Before label | words on screen | Before eyebrow (white 70%) |
-| `before_value` | Before value | words on screen | Before title (\n for a line break) |
-| `before_note` | Before note | words on screen | Before note under the title, empty to hide |
-| `after_label` | After label | words on screen | After eyebrow (in the accent) |
-| `after_value` | After value | words on screen | After title (\n for a line break) |
-| `after_note` | After note | words on screen | After note under the title, empty to hide |
-| `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | After eyebrow and arrow color (brand name or hex) |
-| `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
-| `width` | 0 | number, 0 to 1920 in the builder | Width of the whole piece, px; 0 = the review layout (two 491 px cards, 1552 across). Under 900 the cards stack, before above after, so the piece fits a side band beside a face (svt uses 440) |
-| `x` | 193 | number, 0 to 1920 in the builder | Left edge, px; -1 = centered (the side bands start at 96 and 1384) |
-| `y` | -1 | number, -1 to 1080 in the builder | Top edge, px; -1 = placed by bottom |
-| `bottom` | 923 | number, 0 to 1080 in the builder | With y -1: bottom edge, px (923 puts the review layout at y 728; svt uses 960 to sit above the player controls); 0 = centered |
-| `texture` | (empty) | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture backdrop: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty to sit over footage |
-| `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (0 = off; only with a texture backdrop) |
-
 **`type: big-text`** (16:9).
 
 | Field | Default | Takes | What it does |
@@ -532,7 +503,8 @@ what the builder offers; any value the template accepts works in a block.
 | `right_eyebrow` | Can wait | words on screen | Eyebrow over the right option; empty to hide |
 | `right_result` | REST API | words on screen | Where the right option ends up; empty for no third row |
 | `result_eyebrow` | Use | words on screen | Eyebrow over each result card; empty to hide |
-| `pick` | none | words on screen | none, left or right: the picked branch stays bright and the other dims to 70% |
+| `path` | (empty) | words on screen | The cells to light, comma separated, from problem, left, right, left_result and right_result (problem,left for where you are now). Lit cells get an accent outline and the rest dim to 70%; empty lights everything |
+| `pick` | none | words on screen | Shortcut for a whole branch: left or right lights the problem and that side, none for no pick. path wins when both are set |
 | `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Arrow and eyebrow color (brand name or hex) |
 | `shade` | 0.75 | number, 0 to 1 in the builder | Black layer over the footage, 0 to 1 (0.75 is the quote card dimming; 0 for none) |
 | `seconds` | 7 | number, 0 to 30 in the builder | On screen, seconds |
@@ -576,18 +548,20 @@ what the builder offers; any value the template accepts works in a block.
 | `dim` | 0.55 | number, 0 to 1 in the builder | Blur background: smoked layer strength 0 to 1 when there is no backdrop |
 | `seconds` | 8 | number, 0 to 30 in the builder | On screen, seconds (fade in and out included) |
 
-**`type: steps`** (16:9).
+**`type: steps`** (16:9). Takes `side`.
 
 | Field | Default | Takes | What it does |
 |---|---|---|---|
-| `steps` | Record\|Transcribe\|Cut\|Export | words on screen | Two to four steps, separated by \|, top to bottom (\n inside a step for a line break). More than four keeps the first four |
+| `direction` | vertical | vertical, horizontal | vertical or horizontal: a stack top to bottom with down arrows, or a row left to right with right arrows (before and after is two steps in a row) |
+| `steps` | Record\|Transcribe\|Cut\|Export | words on screen | Two to four steps, separated by \|, in order (\n inside a step for a line break). More than four keeps the first four |
 | `notes` | (empty) | words on screen | A note under each step, separated by \| in the same order; empty to hide |
 | `eyebrow` | Step {n} | words on screen | Eyebrow over each card; {n} is the step number. Empty to hide |
+| `labels` | (empty) | words on screen | Eyebrows card by card, separated by \| (Before\|After); a blank one falls back to eyebrow |
 | `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Last eyebrow and arrow color (brand name or hex) |
 | `seconds` | 6 | number, 0 to 30 in the builder | On screen, seconds |
-| `width` | 600 | number, 0 to 1920 in the builder | Card width, px |
-| `x` | 96 | number, 0 to 1920 in the builder | Left edge, px; -1 = centered |
-| `top` | 64 | number, 0 to 192 in the builder | Top of the area the stack is centered in, px |
+| `width` | 600 | number, 0 to 1920 in the builder | Card width, px; a horizontal row narrows its cards to fit the frame |
+| `x` | 96 | number, 0 to 1920 in the builder | Vertical only: left edge, px; -1 = centered. A horizontal row is always centered |
+| `top` | 64 | number, 0 to 192 in the builder | Top of the area the cards are centered in, px |
 | `bottom` | 960 | number, 0 to 1080 in the builder | Bottom of that area, px (960 keeps it above the player controls) |
 
 **`type: thumbnail`** (16:9). Left out, svt fills headline with the video title and leaves photo empty (no cutout of you in a video, RULES 12).

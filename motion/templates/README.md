@@ -100,7 +100,7 @@ npx hyperframes render templates/lower-third/speak-band --format mov --fps 30000
   template's slots are listed in the catalog below; the gallery has a `<style>-slots` preview of each.
 - **Wrapping**: text wraps at word boundaries with balanced lines (never one lonely word on the last
   line), shrinks only when the wrapped block is too tall, and stops shrinking at a readable floor;
-  past that the card grows. Pop-overs and before-after take `width`: 440 to 600 makes a narrow
+  past that the card grows. Pop-overs take `width`: 440 to 600 makes a narrow
   version for the side band beside a face when a 4K talking head is cropped in.
 - **Colors** (`texture`): any of the 20 official Voice Textures, `a` to `d` with `pink`, `teal`,
   `amber`, `green` or `rose`, like `b-teal`. The gallery's Colors tab shows all 20. Old felt names
@@ -171,8 +171,8 @@ PNG still, and a check PNG with the safe area drawn in):
 ```
 python3 motion/templates/tools/render.py intro/title-card
 python3 motion/templates/tools/render.py lower-third/speak-band/vertical.html
-python3 motion/templates/tools/render.py outro/brand-card --name brand-card-endscreen \
-  --vars '{"endscreen":1,"seconds":20}' --still 8
+python3 motion/templates/tools/render.py outro/brand-card --name brand-card-centered \
+  --vars '{"centered":1}'
 ```
 
 Everything in `previews.json`, then the gallery (about 20 minutes):
@@ -194,7 +194,7 @@ preview MP4 for a quick motion check.
    so the cut underneath is hidden.
 4. **Intros and outros** bring their music on the MOV's audio. Unlink and delete it to use the
    picture only, or keep it on A2 `Music`.
-5. **End screens**: put the `endscreen` render on the last 20 s of the video. Render once with
+5. **End screens**: the outro's default is the end screen; put it on the last 20 s of the video. Render once with
    `"guides":1` to see where the YouTube elements go, then render the final with `"guides":0`. In
    YouTube Studio, place two video elements over the right column and the subscribe element in
    the circle, bottom left (boxes in `assets/kit.js`, `ENDSCREEN`).
@@ -260,7 +260,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 
 ### Outro bumpers
 
-**`outro/brand-card`** (16:9 `index.html`). Sign-off on the fuchsia Voice Texture, no drop shadows. End-screen mode is Mac's design review layout: Thanks for watching, name, role and links at the left, the wordmark bottom left, and two off-black boxes at the right where YouTube's end-screen videos go, under a WATCH NEXT eyebrow; it holds 20 s. The short outro centers the same type, then plays Mac's logo animation large in the center. Picture only by default (no music, no sting).
+**`outro/brand-card`** (16:9 `index.html`). The outro on the fuchsia Voice Texture. Default is the end screen from Mac's design review: Thanks for watching, the name block and links at the left, the wordmark bottom left, and the right side left clear for YouTube end-screen videos (no boxes drawn), 20 s. centered = 1 is the short sign-off, centered, ending on the logo animation.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
@@ -279,14 +279,14 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `name` | Name | Name |
 | `role` | Role | Role |
 | `links` | Link one\nLink two | Link lines, one per \n (mono caps) |
-| `next_label` | Next label | End screen: mono eyebrow over the video boxes, empty to hide |
+| `next_label` | Next label | End screen: mono eyebrow over where YouTube puts its end-screen videos, empty to hide |
 | `shapes` | auto,auto,auto | Retired: the design review drops the props. Kept so old settings still render |
-| `endscreen` | 0 | 1 = end-screen layout (type at the left, two video boxes at the right, logo bottom left), 0 = short outro |
+| `centered` | 0 | 0 = the end screen (type at the left, the right side left clear for YouTube end-screen videos, logo bottom left), 1 = the short centered sign-off that ends on the logo animation |
 | `es_props` | 0 | Retired: the design review drops the props. Kept so old settings still render |
 | `prop` |  | Retired: same as shapes. Kept so old settings still render |
-| `guides` | 0 | 1 = draw the end-screen boxes (placement check only) |
-| `text_seconds` | 3 | Short outro: how long the text holds before the logo, seconds |
-| `logo_seconds` | 3 | Short outro: how much of the logo animation to play, seconds (0 = no logo) |
+| `guides` | 0 | 1 = draw where the end-screen videos go, dashed (placement check only, never for a real render) |
+| `text_seconds` | 3 | Centered: how long the text holds before the logo, seconds |
+| `logo_seconds` | 3 | Centered: how much of the logo animation to play, seconds (0 = no logo) |
 | `logo_sting` | 0 | 1 = the logo animation sound under the logo, 0 = silent (default: our generated bumpers are picture only) |
 | `prop_seed` | 1 | Retired with the props. Kept so old settings still render |
 | `wobble` | 0 | How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong |
@@ -323,7 +323,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `bottom` | 140 | Gap from the bottom edge, px |
 | `seconds` | 5 | On screen, seconds |
 
-**`lower-third/glass-card`** (16:9 `index.html`, 9:16 `vertical.html`). Glass card lower third (Mac's design review): one glass card bottom-left, for a name and title or a tag (an eyebrow over a headline, as This video). The text sweeps in left to right. No props, no shadows. Links are popover/link-card; commands are popover/terminal-oneliner.
+**`lower-third/lower-third`** (16:9 `index.html`, 9:16 `vertical.html`). Glass card lower third (Mac's design review): one glass card bottom-left, for a name and title or a tag (an eyebrow over a headline, as This video). The text sweeps in left to right. No props, no shadows. Links are popover/callout; commands are popover/terminal-oneliner.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
@@ -335,7 +335,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 
 | Variable | Default | What it does |
 |---|---|---|
-| `kind` | name | name (name over title and company) or tag (an eyebrow over a headline, as This video). A link is popover/link-card |
+| `kind` | name | name (name over title and company) or tag (an eyebrow over a headline, as This video). A link is popover/callout |
 | `name` | Name | The name (name) or the headline (tag) |
 | `title` | Title | Job title (name) or the eyebrow (tag); empty to hide |
 | `company` | Company | Company, after the title with a comma (name only); empty to hide |
@@ -372,13 +372,13 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 
 ### Pop-overs
 
-**`popover/callout`** (16:9 `index.html`, 9:16 `vertical.html`). Callout card on the design review glass, bottom-left: a mono eyebrow (Tip, Heads up, Note, Quote, Link) over the message as an 80 px headline, and an optional link under it in large mono caps that is never cut off. kind = tip, warning, note, quote or link. A warning is filled in Deepgram pink with a warning mark, for the rare thing that must not be missed.
+**`popover/callout`** (16:9 `index.html`, 9:16 `vertical.html`). Callout card on the design review glass, bottom-left: an optional mono title over the message as an 80 px headline, and an optional link under it in large mono caps. highlight fills the card in Deepgram pink with a warning mark. For a quote, put the quote marks in the message
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
 | Slot | Shows by default | How much fits |
 |---|---|---|
-| `label` | (empty) | one short line |
+| `title` | Tip | a few words; wraps to 3 balanced lines, then shrinks |
 | `message` | Message | one or two sentences |
 | `url` | (empty) | a URL; shrinks to fit |
 
@@ -390,46 +390,17 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `y` | 718 | 16:9 only: top edge, px, used when bottom is 0 |
 | `bottom` | 1000 | 16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead |
 | `center_y` | 731 | 9:16 only: card center, px (between headline and captions) |
-| `kind` | tip | tip, warning, note, quote or link. warning fills the card in Deepgram pink with a warning mark; keep it rare |
-| `label` |  | Label, empty for the kind default (Tip, Heads up, Note, Quote, Link); for a quote, who said it; for a link, the site |
+| `title` | Tip | Title over the message in mono caps (Tip, Heads up, Docs, a site name ...). Empty for none |
+| `highlight` | 0 | 1 = pink highlight; 0 = glass card. The highlight fills the card in Deepgram pink with a warning mark before the title, so keep it rare |
 | `message` | Message | The message |
 | `url` |  | Optional link, shown whole in large mono caps under the message; the card widens for it. Empty for none |
-| `kind_color` |  | Eyebrow color, empty for the accent |
+| `kind_color` |  | Title color, empty for the accent |
 | `width` | 827 | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
 | `seconds` | 5 | On screen, seconds |
 | `prop` |  | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
 | `prop_seed` | 1 | Which prop auto picks: any whole number, the same number always gives the same prop |
 
-**`popover/docs-callout`** (16:9 `index.html`, 9:16 `vertical.html`). Docs callout on the design review glass card: the breadcrumb as an off-white mono eyebrow, the heading as an 80 px headline, the excerpt, then the URL in mono caps, swept in left to right.
-
-Text slots (the default text is the slot name, so a render with no text shows which is which):
-
-| Slot | Shows by default | How much fits |
-|---|---|---|
-| `breadcrumb` | Breadcrumb / Path | parts split by / |
-| `heading` | Heading | a short line |
-| `excerpt` | Excerpt with a highlight inside it | one or two sentences |
-| `url` | url | a URL; shrinks to fit |
-
-| Variable | Default | What it does |
-|---|---|---|
-| `look` | glass | Material: glass, the official card glass (paper is retired and falls back to glass) |
-| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
-| `x` | 64 | 16:9 only: left edge, px |
-| `y` | 487 | 16:9 only: top edge, px, used when bottom is 0 |
-| `bottom` | 1000 | 16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead |
-| `center_y` | 731 | 9:16 only: card center, px (between headline and captions) |
-| `breadcrumb` | Breadcrumb / Path | Breadcrumb, parts split by /, shown as the eyebrow in off-white |
-| `heading` | Heading | Heading |
-| `excerpt` | Excerpt with a highlight inside it | One to three lines from the page |
-| `highlight` | highlight | Phrase in the excerpt to set in white (no marker bar in the design review), empty for none |
-| `url` | url | Page URL, in mono caps; empty to hide |
-| `width` | 650 | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
-| `seconds` | 5 | On screen, seconds |
-| `prop` |  | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
-| `prop_seed` | 1 | Which prop auto picks: any whole number, the same number always gives the same prop |
-
-**`popover/quote-card`** (16:9 `index.html`, 9:16 `vertical.html`). The full-frame quote from Mac's design review: the footage dims under a black layer at 75%, the quote sweeps in centered at 154 px with curly quotes, the attribution follows as - source. Words wrapped in *asterisks* are set in Deepgram pink. A short quote on a card is popover/callout, kind quote.
+**`popover/quote-card`** (16:9 `index.html`, 9:16 `vertical.html`). The full-frame quote from Mac's design review: the footage dims under a black layer at 75%, the quote sweeps in centered at 154 px with curly quotes, the attribution follows as - source. Words wrapped in *asterisks* are set in Deepgram pink. A short quote on a card is popover/callout, with the quote marks in the message.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
@@ -557,36 +528,6 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 
 ### Extras
 
-**`extra/before-after`** (16:9 `index.html`). Before and after, from Mac's design review: two review cards with a fuchsia arrow between them. The before card sweeps in dimmed to white 70%, the arrow draws left to right, then the after card sweeps in with a fuchsia eyebrow. Transparent over footage, or on a Voice Texture.
-
-Text slots (the default text is the slot name, so a render with no text shows which is which):
-
-| Slot | Shows by default | How much fits |
-|---|---|---|
-| `before_label` | Before label | a short line |
-| `before_value` | Before value | a few words |
-| `before_note` | Before note | a short line |
-| `after_label` | After label | a short line |
-| `after_value` | After value | a few words |
-| `after_note` | After note | a short line |
-
-| Variable | Default | What it does |
-|---|---|---|
-| `before_label` | Before label | Before eyebrow (white 70%) |
-| `before_value` | Before value | Before title (\n for a line break) |
-| `before_note` | Before note | Before note under the title, empty to hide |
-| `after_label` | After label | After eyebrow (in the accent) |
-| `after_value` | After value | After title (\n for a line break) |
-| `after_note` | After note | After note under the title, empty to hide |
-| `accent` | fuchsia | After eyebrow and arrow color (brand name or hex) |
-| `seconds` | 5 | On screen, seconds |
-| `width` | 0 | Width of the whole piece, px; 0 = the review layout (two 491 px cards, 1552 across). Under 900 the cards stack, before above after, so the piece fits a side band beside a face (svt uses 440) |
-| `x` | 193 | Left edge, px; -1 = centered (the side bands start at 96 and 1384) |
-| `y` | -1 | Top edge, px; -1 = placed by bottom |
-| `bottom` | 923 | With y -1: bottom edge, px (923 puts the review layout at y 728; svt uses 960 to sit above the player controls); 0 = centered |
-| `texture` |  | Voice Texture backdrop: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty to sit over footage |
-| `grain` | 0.35 | Grain strength 0 to 1 (0 = off; only with a texture backdrop) |
-
 **`extra/big-text`** (16:9 `index.html`). Callout on a Voice Texture, full frame 16:9, as the design review draws it: the value and its label set as one 190 px centered line on d-pink, sweeping in left to right, with two paper rocks multiplied in at the edges. The number layout keeps the older huge number with a rule and the label under it.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
@@ -681,7 +622,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `top` | 64 | Top of the area the columns are centered in, px |
 | `bottom` | 960 | Bottom of that area, px (960 keeps it above the player controls) |
 
-**`extra/flowchart`** (16:9 `index.html`). Flowchart: a decision tree in the steps card style. A problem card at the top splits with fuchsia arrows into two option cards, each with an optional result card under it. Full frame over the footage dimmed 75%. pick = left or right keeps one branch bright and dims the other. The cards sweep in top to bottom as the arrows draw.
+**`extra/flowchart`** (16:9 `index.html`). Flowchart: a decision tree in the steps card style. A problem card at the top splits with fuchsia arrows into two option cards, each with an optional result card under it. Full frame over the footage dimmed 75%. path lights the cells you are on (an accent outline) and dims the rest; pick = left or right is a shortcut for a whole branch. The cards sweep in top to bottom as the arrows draw.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
@@ -696,6 +637,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `right_eyebrow` | Can wait | a short line |
 | `right_result` | REST API | a short line |
 | `result_eyebrow` | Use | a short line |
+| `path` | (empty) | a short line |
 | `pick` | none | a short line |
 
 | Variable | Default | What it does |
@@ -709,7 +651,8 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `right_eyebrow` | Can wait | Eyebrow over the right option; empty to hide |
 | `right_result` | REST API | Where the right option ends up; empty for no third row |
 | `result_eyebrow` | Use | Eyebrow over each result card; empty to hide |
-| `pick` | none | none, left or right: the picked branch stays bright and the other dims to 70% |
+| `path` |  | The cells to light, comma separated, from problem, left, right, left_result and right_result (problem,left for where you are now). Lit cells get an accent outline and the rest dim to 70%; empty lights everything |
+| `pick` | none | Shortcut for a whole branch: left or right lights the problem and that side, none for no pick. path wins when both are set |
 | `accent` | fuchsia | Arrow and eyebrow color (brand name or hex) |
 | `shade` | 0.75 | Black layer over the footage, 0 to 1 (0.75 is the quote card dimming; 0 for none) |
 | `seconds` | 7 | On screen, seconds |
@@ -773,7 +716,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `dim` | 0.55 | Blur background: smoked layer strength 0 to 1 when there is no backdrop |
 | `seconds` | 8 | On screen, seconds (fade in and out included) |
 
-**`extra/steps`** (16:9 `index.html`). Steps: two to four review cards stacked top to bottom with a fuchsia arrow between each, the before and after style for a short flow. Each card sweeps in after the arrow that points to it; earlier steps sit at white 70% and the last one in full.
+**`extra/steps`** (16:9 `index.html`). Steps: two to four review cards with a fuchsia arrow between each, stacked top to bottom or in a row left to right (two in a row is before and after). Each card sweeps in after the arrow that points to it; earlier steps sit at white 70% and the last one in full.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
@@ -782,17 +725,20 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `steps` | Record\|Transcribe\|Cut\|Export | a short line |
 | `notes` | (empty) | a short line |
 | `eyebrow` | Step {n} | a short line |
+| `labels` | (empty) | section names split by | |
 
 | Variable | Default | What it does |
 |---|---|---|
-| `steps` | Record\|Transcribe\|Cut\|Export | Two to four steps, separated by \|, top to bottom (\n inside a step for a line break). More than four keeps the first four |
+| `direction` | vertical | vertical or horizontal: a stack top to bottom with down arrows, or a row left to right with right arrows (before and after is two steps in a row) |
+| `steps` | Record\|Transcribe\|Cut\|Export | Two to four steps, separated by \|, in order (\n inside a step for a line break). More than four keeps the first four |
 | `notes` |  | A note under each step, separated by \| in the same order; empty to hide |
 | `eyebrow` | Step {n} | Eyebrow over each card; {n} is the step number. Empty to hide |
+| `labels` |  | Eyebrows card by card, separated by \| (Before\|After); a blank one falls back to eyebrow |
 | `accent` | fuchsia | Last eyebrow and arrow color (brand name or hex) |
 | `seconds` | 6 | On screen, seconds |
-| `width` | 600 | Card width, px |
-| `x` | 96 | Left edge, px; -1 = centered |
-| `top` | 64 | Top of the area the stack is centered in, px |
+| `width` | 600 | Card width, px; a horizontal row narrows its cards to fit the frame |
+| `x` | 96 | Vertical only: left edge, px; -1 = centered. A horizontal row is always centered |
+| `top` | 64 | Top of the area the cards are centered in, px |
 | `bottom` | 960 | Bottom of that area, px (960 keeps it above the player controls) |
 
 **`extra/thumbnail`** (1280x720 `index.html`). YouTube thumbnail still (1280x720), the same look as the intro title card without the wordmark: the fuchsia Voice Texture, two paper columns bleeding off the left and right edges, and the headline centered in white Work Sans.

@@ -55,7 +55,7 @@ type: title-card
 > hi, I'm Sam.
 ```cue lower-third
 # was: [CUE · lower third: name]
-type: glass-card
+type: lower-third
 ```
 > I make developer videos at Deepgram, and this one exists to test my own graphics kit.
 
@@ -94,8 +94,7 @@ chip: ""
 ```cue popover
 # was: [CUE · pop-over: link card, "https://github.com/samgutentag/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out"]
 type: callout
-kind: link
-label: github.com
+title: github.com
 message: sam-video-tools
 url: https://github.com/samgutentag/sam-video-tools
 ```
@@ -116,11 +115,9 @@ title: Advice
 > part two is advice. when the docs say it better than I can, I put the page up.
 ```cue popover
 # was: [CUE · pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush to hear it now", "Send a Flush message to get audio for the text buffered so far.", "Send a Flush message"]
-type: docs-callout
-breadcrumb: Docs / Docs / Tts websocket
-heading: Flush to hear it now
-excerpt: Send a Flush message to get audio for the text buffered so far.
-highlight: Send a Flush message
+type: callout
+title: Docs
+message: Flush to hear it now
 url: https://developers.deepgram.com/docs/tts-websocket
 ```
 > a tip is for the thing I wish someone had told me sooner.
@@ -133,15 +130,16 @@ message: Name your takes before you shoot them.
 ```cue popover
 # was: [CUE · pop-over: warning, "Never record over your only take."]
 type: callout
-kind: warning
+title: Heads up
+highlight: 1
 message: Never record over your only take.
 ```
 > and a quote is for a line worth saying twice.
 ```cue popover
 # was: [CUE · pop-over: quote, "Make it work, then make it pretty."]
 type: callout
-kind: quote
-message: Make it work, then make it pretty.
+title: ""
+message: “Make it work, then make it pretty.”
 ```
 > and when a screenshot or a longer quote needs the whole screen, I step back behind it.
 ```cue popover
@@ -220,13 +218,11 @@ label: start to finish.
 > and a before and after shows when something got better.
 ```cue extra
 # was: [CUE · before and after: "cut by hand", "cut by svt"]
-type: before-after
-before_label: Before
-before_value: cut by hand
-before_note: ""
-after_label: After
-after_value: cut by svt
-after_note: ""
+type: steps
+direction: horizontal
+steps: cut by hand|cut by svt
+labels: Before|After
+top: 600
 ```
 
 ## [B] Odds and ends · 2:31-2:58 · 74 words
@@ -246,8 +242,7 @@ title: Odds and ends
 ```cue popover
 # was: [CUE · lower third: link, "github.com/samgutentag"]
 type: callout
-kind: link
-label: github.com
+title: github.com
 message: github.com/samgutentag
 url: github.com/samgutentag
 ```
@@ -280,14 +275,12 @@ type: waveform
 > a before and after can take the middle of the screen too.
 ```cue extra
 # was: [CUE · before and after, centered: "three takes", "one take"]
-type: before-after
+type: steps
 side: centered
-before_label: Before
-before_value: three takes
-before_note: ""
-after_label: After
-after_value: one take
-after_note: ""
+direction: horizontal
+steps: three takes|one take
+labels: Before|After
+top: 600
 ```
 > this is the thumbnail for this video.
 ```cue extra
@@ -323,6 +316,5 @@ type: official
 ```cue outro
 # was: [CUE · outro, end-screen mode]
 type: brand-card
-endscreen: 1
 seconds: 12
 ```

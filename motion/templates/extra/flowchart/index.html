@@ -9,7 +9,8 @@
   {"id": "right_eyebrow", "type": "string", "label": "Eyebrow over the right option; empty to hide", "default": "Can wait"},
   {"id": "right_result", "type": "string", "label": "Where the right option ends up; empty for no third row", "default": "REST API"},
   {"id": "result_eyebrow", "type": "string", "label": "Eyebrow over each result card; empty to hide", "default": "Use"},
-  {"id": "pick", "type": "string", "label": "none, left or right: the picked branch stays bright and the other dims to 70%", "default": "none"},
+  {"id": "path", "type": "string", "label": "The cells to light, comma separated, from problem, left, right, left_result and right_result (problem,left for where you are now). Lit cells get an accent outline and the rest dim to 70%; empty lights everything", "default": ""},
+  {"id": "pick", "type": "string", "label": "Shortcut for a whole branch: left or right lights the problem and that side, none for no pick. path wins when both are set", "default": "none"},
   {"id": "accent", "type": "string", "label": "Arrow and eyebrow color (brand name or hex)", "default": "fuchsia"},
   {"id": "shade", "type": "number", "label": "Black layer over the footage, 0 to 1 (0.75 is the quote card dimming; 0 for none)", "default": 0.75},
   {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 7},
@@ -18,7 +19,7 @@
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Flowchart: a decision tree in the steps card style. A problem card at the top splits with fuchsia arrows into two option cards, each with an optional result card under it. Full frame over the footage dimmed 75%. pick = left or right keeps one branch bright and dims the other. The cards sweep in top to bottom as the arrows draw.">
+<meta name="description" content="Flowchart: a decision tree in the steps card style. A problem card at the top splits with fuchsia arrows into two option cards, each with an optional result card under it. Full frame over the footage dimmed 75%. path lights the cells you are on (an accent outline) and dims the rest; pick = left or right is a shortcut for a whole branch. The cards sweep in top to bottom as the arrows draw.">
 <meta name="still" content="5.5">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
@@ -44,12 +45,20 @@ K.ready(() => {
   const v = K.vars()
   const txt = s => String(s || '').trim().replace(/\\n/g, '\n')
   const pick = String(v.pick || 'none').trim().toLowerCase()
+  // which cells are lit: path names them, pick is a whole branch, neither lights everything
+  const CELLS = ['problem', 'left', 'right', 'left_result', 'right_result']
+  let path = String(v.path || '').split(',').map(p => p.trim().toLowerCase().replace(/[\s-]+/g, '_')).filter(p => CELLS.includes(p))
+  if (!path.length && (pick === 'left' || pick === 'right')) path = ['problem', pick, pick + '_result']
+  const lit = id => !path.length || path.includes(id)
+  const color = K.color(v.accent)
   const W = 620, GAP_X = 120, GAP_Y = 96, inner = W - 72
 
-  function card(text, brow, side) {
+  function card(text, brow, id) {
     const c = document.createElement('div')
-    c.className = 'card dg-card' + ((pick === 'left' || pick === 'right') && side && side !== pick ? ' dim' : '')
+    c.className = 'card dg-card' + (lit(id) ? '' : ' dim')
     c.style.width = W + 'px'
+    // a lit cell on a path gets an accent outline, so it reads without the dimming
+    if (path.length && lit(id)) c.style.boxShadow = `0 0 0 5px ${color}`
     if (brow) {
       const e = document.createElement('div')
       e.className = 'dg-eyebrow'
@@ -64,11 +73,11 @@ K.ready(() => {
     K.root.appendChild(c)
     return c
   }
-  const top = card(txt(v.problem), txt(v.problem_eyebrow), '')
+  const top = card(txt(v.problem), txt(v.problem_eyebrow), 'problem')
   const opts = [card(txt(v.left), txt(v.left_eyebrow), 'left'), card(txt(v.right), txt(v.right_eyebrow), 'right')]
   const hasResults = txt(v.left_result) || txt(v.right_result)
-  const results = hasResults ? [card(txt(v.left_result), txt(v.result_eyebrow), 'left'),
-                                card(txt(v.right_result), txt(v.result_eyebrow), 'right')] : []
+  const results = hasResults ? [card(txt(v.left_result), txt(v.result_eyebrow), 'left_result'),
+                                card(txt(v.right_result), txt(v.result_eyebrow), 'right_result')] : []
   const cards = [top, ...opts, ...results]
   for (const c of cards) if (!c.querySelector('.dg-title').textContent) c.querySelector('.dg-title').innerHTML = '&nbsp;'
 
@@ -94,29 +103,29 @@ K.ready(() => {
   // arrows: an elbow from the problem down to each option, a straight drop from each option to its
   // result. 5 px in the accent, an open head, drawn like a pen stroke
   const ns = 'http://www.w3.org/2000/svg'
-  const color = K.color(v.accent)
   const svg = document.createElementNS(ns, 'svg')
   svg.setAttribute('class', 'arrow')
   svg.setAttribute('width', 1920); svg.setAttribute('height', 1080)
   K.root.appendChild(svg)
   const rowY = r => y0 + r * (h + GAP_Y)
-  function arrow(points, side) {
+  // an arrow is lit when both its ends are
+  function arrow(points, from, to) {
     const d = 'M' + points.map(p => p.join(' ')).join(' L')
     let len = 0
     for (let i = 1; i < points.length; i++) len += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1])
     const [ex, ey] = points[points.length - 1]
     const g = document.createElementNS(ns, 'g')
-    if ((pick === 'left' || pick === 'right') && side !== pick) g.setAttribute('opacity', '0.45')
+    if (!(lit(from) && lit(to))) g.setAttribute('opacity', '0.45')
     g.innerHTML = `<path class="shaft" d="${d}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:${len}"/>` +
       `<path class="head" d="M${ex - 12} ${ey - 12} L${ex} ${ey} L${ex + 12} ${ey - 12}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
     svg.appendChild(g)
     return { g, len }
   }
   const y1 = rowY(0) + h + 12, yMid = rowY(0) + h + GAP_Y / 2, y2 = rowY(1) - 12
-  const branch = [arrow([[cx, y1], [cx, yMid], [lx, yMid], [lx, y2]], 'left'),
-                  arrow([[cx, y1], [cx, yMid], [rx, yMid], [rx, y2]], 'right')]
-  const drops = results.length ? [arrow([[lx, rowY(1) + h + 12], [lx, rowY(2) - 12]], 'left'),
-                                  arrow([[rx, rowY(1) + h + 12], [rx, rowY(2) - 12]], 'right')] : []
+  const branch = [arrow([[cx, y1], [cx, yMid], [lx, yMid], [lx, y2]], 'problem', 'left'),
+                  arrow([[cx, y1], [cx, yMid], [rx, yMid], [rx, y2]], 'problem', 'right')]
+  const drops = results.length ? [arrow([[lx, rowY(1) + h + 12], [lx, rowY(2) - 12]], 'left', 'left_result'),
+                                  arrow([[rx, rowY(1) + h + 12], [rx, rowY(2) - 12]], 'right', 'right_result')] : []
 
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })

@@ -184,7 +184,7 @@ The rest of this page is detail for when you need it.
 ```cue popover
 type: callout
 side: my right
-kind: tip
+title: Tip
 message: Name your takes before you shoot them.
 ```
 ````

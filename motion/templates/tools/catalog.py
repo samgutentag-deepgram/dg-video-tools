@@ -41,8 +41,8 @@ LENGTH = {
 
 
 SPECIAL = {('speak-band', 'title'): 'a job title; shrinks, then wraps to 2 lines',
-           ('glass-card', 'name'): 'a name or a tag headline; wraps to 2 lines, then shrinks',
-           ('glass-card', 'title'): 'a job title or an eyebrow; one short line',
+           ('lower-third', 'name'): 'a name or a tag headline; wraps to 2 lines, then shrinks',
+           ('lower-third', 'title'): 'a job title or an eyebrow; one short line',
            ('chapter-card', 'number'): '1 to 3 characters',
            ('thumbnail', 'headline'): 'a few words; break lines with \\\\n'}
 

@@ -468,7 +468,7 @@ python3 -m svt migrate --rename-resolve</code></pre>
 ```cue popover
 type: callout
 side: my right
-kind: tip
+title: Tip
 message: Name your takes before you shoot them.
 ```</code></pre>
 <ul>
@@ -500,13 +500,14 @@ screen: must Claude Code building a demo, start to first run
 <ul>
   <li><strong>A name:</strong> the lower third (<code>lower third: name</code>), or its topic tag for the video's subject.</li>
   <li><strong>A command or one line of code:</strong> the terminal one-liner. It widens so the command stays on one line.</li>
-  <li><strong>Advice or a link:</strong> the callout card, bottom-left. Its <code>kind</code> is tip, note, warning, quote or link, and any kind takes an optional <code>url</code>, shown whole in large mono caps. A warning is filled in Deepgram pink with a warning mark, so save it for the one thing that must not be missed. <strong>A docs page:</strong> the docs callout, with its breadcrumb (set <code>breadcrumb</code>, or svt builds it from the URL).</li>
+  <li><strong>Advice, a quote or a link:</strong> the callout card, bottom-left: an optional <code>title</code> (Tip, Heads up, Docs, a site), the message, and an optional <code>url</code>, shown whole in large mono caps. <code>highlight: 1</code> fills it in Deepgram pink with a warning mark, so save it for the one thing that must not be missed. For a quote, put the quote marks in the message.</li>
+  <li><strong>The outro:</strong> the end screen by default, with the right side clear for the videos YouTube adds there itself. <code>centered: 1</code> is the short centered sign-off.</li>
   <li><strong>A voice:</strong> the voice card. Put the <code>[PLAY]</code> right after it and the card holds for the clip, its bar filling over exactly the clip's length. A voice with no official avatar shows an official artifact, the same one every time.</li>
   <li><strong>A number:</strong> the stat, a square card top-right, which counts up, or down from <code>from</code>.</li>
-  <li><strong>A flow:</strong> steps (two to four cards, top to bottom), the flowchart (a problem branching to two options, each with an optional result; <code>pick</code> dims the branch you didn't take), comparison columns (two bulleted lists side by side), and before and after.</li>
+  <li><strong>A flow:</strong> steps (two to four cards, top to bottom, or in a row with <code>direction: horizontal</code>; before and after is two steps in a row labeled Before and After), the flowchart (a problem branching to two options, each with an optional result; <code>path</code> lights the cells you are on, like <code>problem,left</code>, and dims the rest), and comparison columns (two bulleted lists side by side).</li>
   <li><strong>Full screens:</strong> big text (any words), the quote, where words wrapped in <code>*asterisks*</code> turn pink, and the showcase frame, which holds a screenshot or a clip quoted from another video, with a progress bar under the clip.</li>
 </ul>
-<p>Retired on 2026-12-09: the terminal tag (now the terminal one-liner), the lower-third link and the link card (now the callout card, kind link), the voice pill (now the voice card), <code>tip-warning</code> (now <code>callout</code>), the quote card's card layout (now <code>callout</code>, kind quote) and <code>big number</code> (now <code>big text</code>). Scripts that use the old names still build, and get the new template. <a href="cue-blocks.md"><code>docs/cue-blocks.md</code></a> has the cue for each.</p>
+<p>Retired on 2026-12-09: the terminal tag (now the terminal one-liner), the lower-third link, the link card and the docs callout (now the callout card with a <code>url</code>), the voice pill (now the voice card), <code>tip-warning</code> (now <code>callout</code>, where <code>kind</code> became <code>title</code> and a warning became <code>highlight: 1</code>), the quote card's card layout (now <code>callout</code>), before and after (now steps in a row), <code>glass-card</code> (now <code>lower-third</code>) and <code>big number</code> (now <code>big text</code>). Scripts that use the old names still build, and get the new template. <a href="cue-blocks.md"><code>docs/cue-blocks.md</code></a> has the cue for each.</p>
 
 <h3>Steering graphics after the shoot</h3>
 <p>There's no separate notes file: the cue blocks are your editor's notes. After you watch the cut, edit a graphic's block and assemble again. If you pointed with your right hand when you said the line, <code>side: my right</code> puts the graphic on that side, so you point at it. If it lands too early, <code>at: +0.5</code> holds it half a second. The rules in <code>docs/RULES.md</code> are the default, and what you write in a block wins for that graphic. For emphasis in a short, add the phrase to that piece's <code>punch = [...]</code>.</p>

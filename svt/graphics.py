@@ -30,7 +30,7 @@ OFFICIAL_INTRO = 'file:' + str(pathlib.Path(__file__).resolve().parent.parent / 
 SHOWCASE_SECONDS = 5.0
 TRANSITIONS = ('transition/felt-wipe', 'transition/stone-fall')
 # every lower third cue: name, topic, link and terminal tag are kinds of the one glass card
-LOWER_THIRD = 'lower-third/glass-card'
+LOWER_THIRD = 'lower-third/lower-third'
 
 
 def _tokens(text):
@@ -170,8 +170,10 @@ def spec(cue, video, sequence):
     return 'intro/title-card', {'title': quoted[0] if quoted else video['title'], 'kicker': '', 'music': '',
                                 'logo_sting': 0}
   if low.startswith('outro'):
-    return 'outro/brand-card', {**settings.outro(_who(video)), 'endscreen': 1 if 'end-screen' in low or 'end screen' in low else 0,
-                                'music': '', 'seconds': 12 if 'short' not in low else 6}
+    # the end screen is the default; outro, centered (or short) is the centered sign-off
+    centered = 1 if ('centered' in low or 'short' in low) else 0
+    return 'outro/brand-card', {**settings.outro(_who(video)), 'centered': centered,
+                                'music': '', 'seconds': 12 if not centered else 6}
   if low.startswith('transition'):
     return TRANSITIONS[sequence % len(TRANSITIONS)], {}
   if low.startswith('chapter card'):
@@ -189,7 +191,7 @@ def spec(cue, video, sequence):
       return LOWER_THIRD, {'kind': 'tag', 'name': value or video['title'], 'title': 'This video', 'company': ''}
     if what == 'link':
       # the lower-third link is retired: a link is the callout card with its link row
-      return 'popover/callout', {'kind': 'link', 'url': value, 'label': _site(value),
+      return 'popover/callout', {'title': _site(value), 'url': value,
                                  'message': quoted[1] if len(quoted) > 1 else value}
     if what == 'terminal tag':
       # retired: a command to run is the terminal one-liner
@@ -199,26 +201,30 @@ def spec(cue, video, sequence):
   if low.startswith('pop-over') or low.startswith('popover'):
     what = kind.split(':', 1)[1].strip() if ':' in kind else ''
     value = quoted[0] if quoted else ''
-    if what in ('tip', 'warning', 'note'):
-      return 'popover/callout', {'kind': what, 'message': value or ('Careful' if what == 'warning' else what.title())}
+    if what in ('tip', 'warning', 'note', 'callout'):
+      # one callout card: the cue word is its title, and a warning is the pink highlight
+      title = {'warning': 'Heads up', 'callout': ''}.get(what, what.title())
+      return 'popover/callout', {'title': title, 'highlight': 1 if what == 'warning' else 0,
+                                 'message': value or ('Careful' if what == 'warning' else what.title())}
     if what == 'quote':
-      # pop-over: quote, "the line", "optional source": the callout card, kind quote, bottom-left
-      return 'popover/callout', {'kind': 'quote', 'message': value,
-                                 'label': quoted[1] if len(quoted) > 1 else ''}
+      # pop-over: quote, "the line", "optional source": the callout card with the quote marks in
+      # the message and the source as its title
+      line = value.strip().strip('"\u201c\u201d')
+      return 'popover/callout', {'title': quoted[1] if len(quoted) > 1 else '', 'message': f'\u201c{line}\u201d'}
     if what == 'link card':
       # pop-over: link card, "url", "title": the callout card with its link row (the link card
       # folded into the callout, 2026-12-09; a description has nowhere to go and is dropped)
       if not quoted:
         return None, 'link card needs a url, like link card, "developers.deepgram.com", "Title"'
       url, title = (quoted + ['', ''])[:2]
-      return 'popover/callout', {'kind': 'link', 'url': url, 'label': _site(url), 'message': title or url}
+      return 'popover/callout', {'title': _site(url), 'url': url, 'message': title or url}
     if what in ('docs callout', 'docs link'):
-      # pop-over: docs callout, "url", "heading", "excerpt", "the words to highlight"
+      # pop-over: docs callout, "url", "heading": retired 2026-12-09, now the callout card titled
+      # Docs with the page as its link (the excerpt has nowhere to go and is dropped)
       if not quoted:
-        return 'popover/docs-callout', {}
-      url, heading, excerpt, highlight = (quoted + ['', '', '', ''])[:4]
-      return 'popover/docs-callout', {'url': url, 'heading': heading, 'excerpt': excerpt,
-                                      'highlight': highlight, 'breadcrumb': _breadcrumb(url)}
+        return None, 'docs callout needs a url, like docs callout, "developers.deepgram.com/docs/tts", "Heading"'
+      url, heading = (quoted + ['', ''])[:2]
+      return 'popover/callout', {'title': 'Docs', 'url': url, 'message': heading or _breadcrumb(url)}
     if what == 'terminal one-liner':
       return 'popover/terminal-oneliner', {'command': value, 'output': '', 'window_title': 'zsh', 'prompt': '$',
                                            'chip': ''}
@@ -287,12 +293,13 @@ def spec(cue, video, sequence):
     pair = quoted if len(quoted) >= 2 else _plain_list(text.split(':', 1)[1] if ':' in text else '')
     if len(pair) < 2:
       return None, 'before and after needs two values'
-    variables = {'before_label': 'Before', 'after_label': 'After', 'before_value': pair[0],
-                 'after_value': pair[1], 'before_note': '', 'after_note': ''}
+    # two steps in a row, labeled Before and After (before and after folded into steps, 2026-12-09)
+    variables = {'direction': 'horizontal', 'steps': f'{pair[0]}|{pair[1]}', 'labels': 'Before|After',
+                 'notes': '', 'top': BEFORE_AFTER_TOP, 'bottom': PLAYER_CONTROLS_TOP}
     if 'centered' in low:
-      # x and y -1: the template centers it across, and schedule leaves it there
-      variables.update(x=-1, y=-1, bottom=PLAYER_CONTROLS_TOP)
-    return 'extra/before-after', variables
+      # x -1: centered across, and schedule leaves it there
+      variables['x'] = -1
+    return 'extra/steps', variables
   if low.startswith('flowchart'):
     # flowchart: "problem", "left option", "right option", "left result", "right result"
     # (the results are optional): a decision tree, full frame
@@ -352,8 +359,8 @@ def block_spec(fields, video, sequence):
     if variables.get(key):
       variables[key] = str(_media_path(variables[key]))
   if place['side'] == 'centered' and template.startswith(cueblock.SIDED):
-    if template == 'extra/before-after':
-      variables.update(x=-1, y=-1, bottom=PLAYER_CONTROLS_TOP)
+    if template == 'extra/steps':
+      variables.update(x=-1, direction='horizontal')
     else:
       width = variables.get('width') or POPOVER_WIDTH
       variables.update(x=round((1920 - width) / 2), width=width)
@@ -375,12 +382,14 @@ def placement(cue):
 # action-safe edge is 96 px. A cue block with side: left or right puts its card in the clear band
 # on that side; without one, a card keeps Mac's spot for it (see schedule).
 POPOVER_WIDTH = 440
-# the top of YouTube's player controls on a 1080 px frame: a centered before-and-after sits on it
+# the top of YouTube's player controls on a 1080 px frame: a before-and-after row sits on it
 PLAYER_CONTROLS_TOP = 960
+# and the top of the lower band that row is centered in, so it sits under the face like Mac's review
+BEFORE_AFTER_TOP = 600
 POPOVER_SIDES = ({'x': 1920 - 96 - POPOVER_WIDTH, 'width': POPOVER_WIDTH},
                  {'x': 96, 'width': POPOVER_WIDTH})
-# Overlays that take a side band: pop-overs, and before-after in its stacked side layout.
-SIDE_OVERLAYS = ('popover/', 'extra/before-after')
+# Overlays that take a side band: pop-overs, and steps stacked top to bottom.
+SIDE_OVERLAYS = ('popover/', 'extra/steps')
 # Templates that take prop_seed: auto props, picked per graphic.
 PROPPED = ('popover/', 'lower-third/speak-band', 'outro/brand-card', 'transition/stone-fall')
 # Graphics that fill the frame: nothing that needs Sam's face sits over them.
@@ -403,7 +412,7 @@ BUMPERS = {'intro/title-card': 'opener', OFFICIAL_INTRO: 'opener', 'outro/brand-
 
 
 # Templates rendered with their sample text: the cue names the graphic but not its words.
-NEEDS_TEXT = {'popover/docs-callout'}
+NEEDS_TEXT = set()
 
 
 def _composition(template):
@@ -545,6 +554,9 @@ def schedule(beat, length):
       # a block that names a side gets the narrow band beside the face, and shares that band's spot
       spot = ('top-right', 'bottom-left')[side]
       entry['vars'] = dict(entry['vars'], **POPOVER_SIDES[side])
+      if kind == 'extra/steps':
+        # a row does not fit the band: the steps stack instead
+        entry['vars']['direction'] = 'vertical'
       if kind == 'popover/voice-card':
         # no width setting: the website card is 432 px at scale 1, already the band's width
         entry['vars'].pop('width')

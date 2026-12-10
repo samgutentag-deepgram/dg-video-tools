@@ -1,18 +1,20 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id": "steps", "type": "string", "label": "Two to four steps, separated by |, top to bottom (\\n inside a step for a line break). More than four keeps the first four", "default": "Record|Transcribe|Cut|Export"},
+  {"id": "direction", "type": "string", "label": "vertical or horizontal: a stack top to bottom with down arrows, or a row left to right with right arrows (before and after is two steps in a row)", "default": "vertical"},
+  {"id": "steps", "type": "string", "label": "Two to four steps, separated by |, in order (\\n inside a step for a line break). More than four keeps the first four", "default": "Record|Transcribe|Cut|Export"},
   {"id": "notes", "type": "string", "label": "A note under each step, separated by | in the same order; empty to hide", "default": ""},
   {"id": "eyebrow", "type": "string", "label": "Eyebrow over each card; {n} is the step number. Empty to hide", "default": "Step {n}"},
+  {"id": "labels", "type": "string", "label": "Eyebrows card by card, separated by | (Before|After); a blank one falls back to eyebrow", "default": ""},
   {"id": "accent", "type": "string", "label": "Last eyebrow and arrow color (brand name or hex)", "default": "fuchsia"},
   {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 6},
-  {"id": "width", "type": "number", "label": "Card width, px", "default": 600},
-  {"id": "x", "type": "number", "label": "Left edge, px; -1 = centered", "default": 96},
-  {"id": "top", "type": "number", "label": "Top of the area the stack is centered in, px", "default": 64},
+  {"id": "width", "type": "number", "label": "Card width, px; a horizontal row narrows its cards to fit the frame", "default": 600},
+  {"id": "x", "type": "number", "label": "Vertical only: left edge, px; -1 = centered. A horizontal row is always centered", "default": 96},
+  {"id": "top", "type": "number", "label": "Top of the area the cards are centered in, px", "default": 64},
   {"id": "bottom", "type": "number", "label": "Bottom of that area, px (960 keeps it above the player controls)", "default": 960}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Steps: two to four review cards stacked top to bottom with a fuchsia arrow between each, the before and after style for a short flow. Each card sweeps in after the arrow that points to it; earlier steps sit at white 70% and the last one in full.">
+<meta name="description" content="Steps: two to four review cards with a fuchsia arrow between each, stacked top to bottom or in a row left to right (two in a row is before and after). Each card sweeps in after the arrow that points to it; earlier steps sit at white 70% and the last one in full.">
 <meta name="still" content="5">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
@@ -39,14 +41,17 @@ K.ready(() => {
   const split = s => String(s || '').split('|').map(t => t.trim().replace(/\\n/g, '\n'))
   const steps = split(v.steps).filter(Boolean).slice(0, 4)
   const notes = split(v.notes)
+  const labels = split(v.labels)
   const n = steps.length
-  const cardW = Number(v.width) || 600
+  const across = String(v.direction).trim().toLowerCase() === 'horizontal'
+  const gap = across ? 112 : 56
+  const cardW = across ? Math.min(Number(v.width) || 600, Math.floor((1728 - gap * (n - 1)) / n)) : (Number(v.width) || 600)
   const inner = cardW - 72
   const cards = steps.map((text, i) => {
     const c = document.createElement('div')
     c.className = 'card dg-card ' + (i === n - 1 ? 'last' : 'past')
     c.style.width = cardW + 'px'
-    const brow = String(v.eyebrow || '').replace('{n}', i + 1)
+    const brow = labels[i] || String(v.eyebrow || '').replace('{n}', i + 1)
     if (brow) {
       const e = document.createElement('div')
       e.className = 'dg-eyebrow'
@@ -69,7 +74,6 @@ K.ready(() => {
   })
   // one title size for every card, smaller as the stack gets taller so four cards still fit
   const top = Number(v.top) || 64, bottom = Number(v.bottom) || 960
-  const gap = 56
   let size = Math.min(64, ...cards.map(c => {
     const el = c.querySelector('.dg-title')
     el.style.whiteSpace = el.textContent.includes('\n') ? 'pre' : 'nowrap'
@@ -78,27 +82,37 @@ K.ready(() => {
   const apply = s => cards.forEach(c => { c.querySelector('.dg-title').style.fontSize = s + 'px' })
   apply(size)
   for (const c of cards) c.querySelectorAll('.dg-eyebrow, .note').forEach(e => K.fit(e, inner, 0, 14))
-  const stackH = () => cards.reduce((h, c) => h + c.offsetHeight, 0) + gap * (n - 1)
+  const stackH = () => across ? Math.max(...cards.map(c => c.offsetHeight))
+    : cards.reduce((h, c) => h + c.offsetHeight, 0) + gap * (n - 1)
   while (stackH() > bottom - top && size > 32) { size *= 0.94; apply(size) }
   K.theme(v)
   // every card the same height, the stack centered in the area
   const h = Math.max(...cards.map(c => c.offsetHeight))
   cards.forEach(c => { c.style.height = h + 'px' })
-  const total = h * n + gap * (n - 1)
-  const x0 = Number(v.x) >= 0 ? Number(v.x) : Math.round(960 - cardW / 2)
+  const total = across ? h : h * n + gap * (n - 1)
+  const rowW = cardW * n + gap * (n - 1)
+  const x0 = across ? Math.round(960 - rowW / 2) : Number(v.x) >= 0 ? Number(v.x) : Math.round(960 - cardW / 2)
   const y0 = Math.round(top + (bottom - top - total) / 2)
-  cards.forEach((c, i) => Object.assign(c.style, { left: x0 + 'px', top: (y0 + i * (h + gap)) + 'px' }))
+  const at = i => across ? { x: x0 + i * (cardW + gap), y: y0 } : { x: x0, y: y0 + i * (h + gap) }
+  cards.forEach((c, i) => Object.assign(c.style, { left: at(i).x + 'px', top: at(i).y + 'px' }))
 
-  // a down arrow in the gap under each card but the last: 5 px in the accent, a line and an open head
+  // an arrow in the gap after each card but the last: 5 px in the accent, a line and an open head,
+  // pointing down in a stack and right in a row (drawn pointing down, then turned)
   const ns = 'http://www.w3.org/2000/svg'
   const color = K.color(v.accent)
   const arrows = cards.slice(0, -1).map((c, i) => {
-    const cx = x0 + cardW / 2, ya = y0 + i * (h + gap) + h + 10, yb = ya + gap - 20
+    const len = gap - 20 - (across ? 8 : 0)
     const svg = document.createElementNS(ns, 'svg')
     svg.setAttribute('class', 'arrow')
-    svg.setAttribute('width', 40); svg.setAttribute('height', yb - ya + 20)
-    Object.assign(svg.style, { left: (cx - 20) + 'px', top: (ya - 10) + 'px' })
-    const len = yb - ya
+    svg.setAttribute('width', 40); svg.setAttribute('height', len + 20)
+    if (across) {
+      // centered in the gap between two cards, at the row's middle, turned to point right
+      const cx = at(i).x + cardW + gap / 2, cy = y0 + h / 2
+      Object.assign(svg.style, { left: (cx - 20) + 'px', top: (cy - (len + 20) / 2) + 'px', transform: 'rotate(-90deg)' })
+    } else {
+      const cx = x0 + cardW / 2, ya = at(i).y + h + 10
+      Object.assign(svg.style, { left: (cx - 20) + 'px', top: (ya - 10) + 'px' })
+    }
     svg.innerHTML = `<path class="shaft" d="M20 10 L20 ${len + 10}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" style="stroke-dasharray:${len}"/>` +
       `<path class="head" d="M8 ${len - 2} L20 ${len + 10} L32 ${len - 2}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
     K.root.appendChild(svg)

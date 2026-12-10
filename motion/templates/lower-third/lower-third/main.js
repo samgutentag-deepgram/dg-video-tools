@@ -1,11 +1,11 @@
-// glass-card lower third, from Mac's design review (DevRel video asset review Figma, 2026-12-04):
+// lower third (the glass card), from Mac's design review (DevRel video asset review Figma, 2026-12-04):
 // one glass card bottom-left for the two lower thirds svt makes. The card fades in, then its text
 // sweeps in left to right; everything fades out together. Shared by index.html (16:9) and vertical.html (9:16).
 //
 //   kind name (frame 03): the name 80 px in the accent, then title and company in Work Sans Medium 45
 //   kind tag  (frame 06): an eyebrow (THIS VIDEO) over a headline at 80 px
 //
-// The link kind (frame 27) is retired: a link is popover/link-card. A command to run is
+// The link kind (frame 27) is retired: a link is popover/callout. A command to run is
 // popover/terminal-oneliner.
 //
 // Figma trims each text box to cap height and baseline, so its paddings and gaps are measured
