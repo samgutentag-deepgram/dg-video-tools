@@ -1,7 +1,0 @@
-/* tip-warning, measured from Mac's design review Figma (frames 10 to 12). The card, eyebrow and
-   headline are .dg-card, .dg-eyebrow and .dg-title in kit.css. Figma trims the message to cap height
-   and baseline; its bottom padding reads 35 from the descender, about 53 from the baseline. */
-#card { padding-bottom: 53px; }
-#card .w { white-space: nowrap; }
-#body { margin-top: 35px; text-box: trim-both cap alphabetic; }
-.v #body { font-size: 88px; }

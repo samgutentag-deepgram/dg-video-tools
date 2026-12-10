@@ -73,13 +73,13 @@ label: Chapter
 title: Commands
 ```
 > part one is commands. when I want you to type something, it shows up low on the screen
-```cue lower-third
+```cue popover
 # was: [CUE · lower third: terminal tag, "pip install deepgram-sdk"]
-type: glass-card
-kind: tag
-name: pip install deepgram-sdk
-title: Run this
-company: ""
+type: terminal-oneliner
+command: pip install deepgram-sdk
+output: ""
+window_title: zsh
+chip: ""
 ```
 > or as a little terminal with what it prints.
 ```cue popover
@@ -126,23 +126,22 @@ url: https://developers.deepgram.com/docs/tts-websocket
 > a tip is for the thing I wish someone had told me sooner.
 ```cue popover
 # was: [CUE · pop-over: tip, "Name your takes before you shoot them."]
-type: tip-warning
-kind: tip
+type: callout
 message: Name your takes before you shoot them.
 ```
 > a warning is for the thing that will bite you.
 ```cue popover
 # was: [CUE · pop-over: warning, "Never record over your only take."]
-type: tip-warning
+type: callout
+kind: warning
 message: Never record over your only take.
 ```
 > and a quote is for a line worth saying twice.
 ```cue popover
 # was: [CUE · pop-over: quote, "Make it work, then make it pretty."]
-type: quote-card
-layout: card
-quote: Make it work, then make it pretty.
-attribution: ""
+type: callout
+kind: quote
+message: Make it work, then make it pretty.
 ```
 > and when a screenshot or a longer quote needs the whole screen, I step back behind it.
 ```cue popover
@@ -174,10 +173,12 @@ descriptor: Flux text-to-speech
 ```
 > [PLAY · Kai reads one line]
 > while a voice plays, a small label says whose it is.
-```cue extra
+```cue popover
 # was: [CUE · voice pill, colin, "Colin"]
-type: voice-pill
-label: Colin
+type: voice-card
+voice: colin
+name: Colin
+descriptor: Flux text-to-speech
 ```
 > [PLAY · Colin reads one line]
 > and for a short clip, the waveform carries the captions.
@@ -211,7 +212,7 @@ label: templates in this video
 > a big number takes over the whole screen.
 ```cue extra
 # was: [CUE · big number, One take, "start to finish."]
-type: kinetic-number
+type: big-text
 value: One take
 suffix: ""
 label: start to finish.
@@ -242,13 +243,13 @@ label: Chapter
 title: Odds and ends
 ```
 > part five is the odds and ends. a link I want you to type goes low on the screen, like my GitHub.
-```cue lower-third
+```cue popover
 # was: [CUE · lower third: link, "github.com/samgutentag"]
-type: glass-card
-kind: link
-name: github.com/samgutentag
-title: Link below
-company: ""
+type: link-card
+url: github.com/samgutentag
+site: github.com
+title: github.com/samgutentag
+description: ""
 ```
 > a screenshot gets the whole screen, with a label and a caption.
 ```cue extra

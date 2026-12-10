@@ -41,9 +41,9 @@ SIDED = ('popover/', 'extra/before-after')
 # cue starts with, so code that looks at those words treats both forms alike
 SHORTHAND = {'intro/title-card': 'intro', 'intro/official': 'intro: official bumper', 'outro/': 'outro',
              'lower-third/': 'lower third', 'popover/': 'pop-over', 'transition/': 'transition',
-             'extra/chapter-card': 'chapter card', 'extra/kinetic-number': 'big number',
-             'extra/before-after': 'before and after', 'extra/steps': 'steps', 'extra/showcase': 'showcase',
-             'extra/thumbnail': 'thumbnail', 'extra/voice-pill': 'voice pill',
+             'extra/chapter-card': 'chapter card', 'extra/big-text': 'big text',
+             'extra/before-after': 'before and after', 'extra/steps': 'steps', 'extra/flowchart': 'flowchart', 'extra/comparison': 'comparison', 'extra/showcase': 'showcase',
+             'extra/thumbnail': 'thumbnail',
              'extra/waveform-captions': 'waveform with captions', 'extra/waveform': 'waveform'}
 # string variables that are settings, not words on screen (the same list as tools/catalog.py)
 NOT_TEXT = {'look', 'accent', 'texture', 'shapes', 'shape', 'prop', 'slab', 'globe', 'logo', 'music', 'photo', 'avatar',
@@ -128,9 +128,38 @@ def parse_body(category, lines):
   return fields
 
 
+# templates renamed or folded into another (2026-12-09): a block naming the old one still works
+RENAMED = {'popover/tip-warning': 'popover/callout', 'extra/kinetic-number': 'extra/big-text',
+           'extra/voice-pill': 'popover/voice-card'}
+
+
 def template_name(fields):
   kind = fields.get('type') or DEFAULT_TYPE.get(fields['category'], '')
-  return f'{fields["category"]}/{kind}' if kind else fields['category']
+  name = f'{fields["category"]}/{kind}' if kind else fields['category']
+  return RENAMED.get(name, name)
+
+
+def _retired_fields(template, fields):
+  """A block written for a retired template or layout, moved onto the one that replaced it."""
+  fields = dict(fields)
+  old = f'{fields["category"]}/{fields.get("type", "")}'
+  if old == 'extra/voice-pill':
+    fields['category'], fields['type'] = 'popover', 'voice-card'
+    if 'label' in fields:
+      fields['name'] = fields.pop('label')
+  if template == 'popover/quote-card' and fields.get('layout', '').strip().lower() == 'card':
+    # the quote on a card is the callout card, kind quote
+    fields = {'category': 'popover', 'type': 'callout', 'kind': 'quote', 'message': fields.get('quote', ''),
+              'label': fields.get('eyebrow') or fields.get('attribution', ''),
+              **{k: fields[k] for k in ('side', 'at', 'seconds') if k in fields}}
+  elif template == 'popover/quote-card':
+    for key in ('layout', 'eyebrow', 'x', 'y', 'width', 'top_y'):
+      fields.pop(key, None)
+  if template == 'lower-third/glass-card' and fields.get('kind', '').strip().lower() == 'link':
+    # the lower-third link is retired: the link card pop-over
+    fields = {'category': 'popover', 'type': 'link-card', 'url': fields.get('name', ''),
+              'title': fields.get('name', ''), **{k: fields[k] for k in ('at', 'seconds') if k in fields}}
+  return template_name(fields), fields
 
 
 def shorthand(template):
@@ -185,7 +214,7 @@ def resolve(fields):
   placement: {'side': 'right'|'left'|'centered'|'', 'at': seconds}. Raises BlockError when the
   template doesn't exist or a key isn't one of its variables. The official intro bumper is
   `cue intro` with `type: official` and returns template 'intro/official'."""
-  template = template_name(fields)
+  template, fields = _retired_fields(template_name(fields), fields)
   placement = {'side': '', 'at': 0.0}
   side = fields.get('side', '').strip().lower()
   if side not in SIDES:

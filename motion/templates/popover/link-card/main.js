@@ -1,6 +1,6 @@
 // link-card pop-over, from Mac's design review (frame 07, the left card): the review's glass card
 // (.dg-card) with an icon, the page title as an 80 px headline, a description in Work Sans 45, then
-// the link row: the URL in mono caps in the accent. The card fades in, the
+// the link row: the URL in mono caps in the accent, at 32 px, never cut off. The card fades in, the
 // rows sweep in left to right. Shared by index.html (16:9) and vertical.html (9:16).
 
 // Words as no-wrap spans, so a line only breaks at a space, never at a hyphen
@@ -46,8 +46,9 @@ function build(v) {
   const card = K.$('#card')
   card.style.width = (K.vertical ? 895 : Number(v.width)) + 'px'
   K.text('#url', v.url)
-  // the whole URL shows: the card widens for it rather than cutting it off
-  if (v.url) K.oneLine(card, '#url')
+  // the whole URL shows, large: the card widens for it (to half the frame and past it when it has
+  // to) rather than cutting it off; only past that does the URL shrink, then wrap
+  if (v.url) K.oneLine(card, '#url', 22)
   const inner = card.clientWidth - 90
   words(K.$('#title'), v.title)
   words(K.$('#desc'), v.description)

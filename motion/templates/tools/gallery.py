@@ -19,10 +19,10 @@ OUT_ROOT = TEMPLATES.parent / 'renders' / 'templates'
 CATEGORIES = [
     ('intro', 'Intro bumpers', 'title-card is the default intro: your episode title on a Voice Texture, then the logo animation. The two official Speak bumpers below were made for the Speak event; use them only when asked for by name (svt cue: intro: official bumper).'),
     ('outro', 'Outro bumpers', 'Short outros, plus end-screen versions that hold 20 s with clear boxes for the YouTube end-screen elements.'),
-    ('lower-third', 'Lower thirds', 'Name and title, plus topic or link variants. 16:9 and 9:16.'),
-    ('popover', 'Pop-overs', 'Callouts that are not code: stat, quote, link, terminal one-liner, tip or warning, docs pointer.'),
+    ('lower-third', 'Lower thirds', 'Name and title, or a topic tag. 16:9 and 9:16. A link is the link card; a command is the terminal one-liner.'),
+    ('popover', 'Pop-overs', 'Cards over the talking head: the callout card (tip, note, warning in pink, quote), stat (counts up or down), link card, docs callout, terminal one-liner, voice card, and the full-frame quote.'),
     ('transition', 'Transitions', 'Put the MOV on the track above the cut, centered on it. Each one fully covers the frame at its midpoint.'),
-    ('extra', 'Extras', 'Chapter cards, shorts progress bar, follow nudge, kinetic number, before and after, caption styles, thumbnails.'),
+    ('extra', 'Extras', 'Chapter cards, big text, flows (steps, flowchart, comparison columns, before and after), the showcase frame for screenshots and quoted clips, waveforms, caption styles, thumbnails, shorts progress bar, follow nudge.'),
 ]
 # Stills from svt itself (placeholder cards, shorts frames): any PNG or JPG dropped in renders/templates/stills/
 STILLS = ('stills', 'Stills', 'Frames from svt: placeholder cards, shorts looks, test sheets. Drop PNGs in motion/renders/templates/stills/.')

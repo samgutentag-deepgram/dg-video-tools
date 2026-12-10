@@ -21,17 +21,18 @@ function build(v) {
   K.text('#source', v.source)
   if (!v.label) K.$('#label').remove()
   if (!v.source) K.$('#source').remove()
-  // size the number for its final width so it never reflows while counting
-  K.text('#val', fmt(value))
+  // size the number for its widest value (the start when it counts down) so it never reflows
+  const from = Number(v.from) || 0
+  K.text('#val', fmt(Math.abs(from) > Math.abs(value) ? from : value))
   K.fit('#num', inner)
   if (v.label) K.fit('#label', inner, K.vertical ? 260 : 180, 24)
   if (v.source) K.fit('#source', inner, 0, 14)
-  K.text('#val', fmt(0))
+  K.text('#val', fmt(from))
   K.place(card, v)
 
   const T = Number(v.seconds)
   const cs = Number(v.count_seconds) || 1.2
-  const st = { n: 0 }
+  const st = { n: from }
   const val = K.$('#val')
   const tl = gsap.timeline({ paused: true })
   tl.fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 0)

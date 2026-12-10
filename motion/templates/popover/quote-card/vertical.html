@@ -1,21 +1,15 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id": "layout", "type": "string", "label": "Layout: full (the quote centered over the frame, footage dimmed under black 75%) or card (the review card with an eyebrow, bottom-left)", "default": "full"},
-  {"id": "quote", "type": "string", "label": "The quote (curly quotes are added)", "default": "Quote"},
-  {"id": "attribution", "type": "string", "label": "Who said it: full shows it under the quote after a dash; card uses it as the eyebrow", "default": "Attribution"},
-  {"id": "eyebrow", "type": "string", "label": "Card only: the eyebrow, empty for the attribution (or Quote when there is none)", "default": ""},
-  {"id": "accent", "type": "string", "label": "Card only: eyebrow color (brand name or hex)", "default": "fuchsia"},
-  {"id": "x", "type": "number", "label": "16:9 card only: left edge, px", "default": 73},
-  {"id": "y", "type": "number", "label": "16:9 card only: top edge, px; a taller card moves up so its bottom stays above y 1000", "default": 718},
-  {"id": "width", "type": "number", "label": "16:9 card only: card width, px", "default": 827},
-  {"id": "center_y", "type": "number", "label": "9:16 only: center of the quote (full) or the card (card), px", "default": 731},
-  {"id": "top_y", "type": "number", "label": "9:16 card only: card top edge, px; 0 centers the card on center_y instead", "default": 0},
+  {"id": "quote", "type": "string", "label": "The quote (curly quotes are added). Wrap words in *asterisks* to set them in the accent", "default": "Quote with a *key phrase*"},
+  {"id": "attribution", "type": "string", "label": "Who said it, under the quote after a dash; empty to hide", "default": "Attribution"},
+  {"id": "accent", "type": "string", "label": "Color of the *marked* words (brand name or hex)", "default": "fuchsia"},
+  {"id": "center_y", "type": "number", "label": "9:16 only: center of the quote, px", "default": 731},
   {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 5},
   {"id": "prop_seed", "type": "number", "label": "Not used: cards carry no props since the design review (svt still sends it)", "default": 1}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Quote, from Mac's design review. Full (default): the footage dims under a black layer at 75%, the quote sweeps in centered at 154 px with curly quotes, the attribution follows as - source. Card: the review card bottom-left with an eyebrow and the quote at 80 px.">
+<meta name="description" content="The full-frame quote from Mac's design review: the footage dims under a black layer at 75%, the quote sweeps in centered at 154 px with curly quotes, the attribution follows as - source. Words wrapped in *asterisks* are set in Deepgram pink. A short quote on a card is popover/callout, kind quote.">
 <meta name="still" content="2.6">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">

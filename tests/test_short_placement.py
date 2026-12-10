@@ -7,7 +7,7 @@ FPS = 30
 
 
 def tip(body, offset=1.0):
-  fields = cueblock.parse_body('popover', f'type: tip-warning\nmessage: "Name your takes."\n{body}'.strip().splitlines())
+  fields = cueblock.parse_body('popover', f'type: callout\nmessage: "Name your takes."\n{body}'.strip().splitlines())
   return {'type': 'cue', 'text': cueblock.encode(fields), 'offset': offset}
 
 

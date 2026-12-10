@@ -1,0 +1,117 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id": "left_title", "type": "string", "label": "Left column heading", "default": "Before"},
+  {"id": "left_items", "type": "string", "label": "Left column bullets, separated by |, two to six", "default": "Three takes|Cut by hand|An afternoon in the edit"},
+  {"id": "right_title", "type": "string", "label": "Right column heading", "default": "After"},
+  {"id": "right_items", "type": "string", "label": "Right column bullets, separated by |, two to six", "default": "One take|svt finds the cuts|Done before lunch"},
+  {"id": "eyebrow", "type": "string", "label": "Mono caps line above both columns; empty to hide", "default": ""},
+  {"id": "pick", "type": "string", "label": "none, left or right: the picked column keeps its accent and the other dims to 70%", "default": "none"},
+  {"id": "accent", "type": "string", "label": "Heading rule and bullet color (brand name or hex)", "default": "fuchsia"},
+  {"id": "shade", "type": "number", "label": "Black layer over the footage, 0 to 1 (0.75 is the quote card dimming; 0 for none)", "default": 0.75},
+  {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 7},
+  {"id": "top", "type": "number", "label": "Top of the area the columns are centered in, px", "default": 64},
+  {"id": "bottom", "type": "number", "label": "Bottom of that area, px (960 keeps it above the player controls)", "default": 960}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Comparison columns, full frame: two review cards side by side, each a heading over a bulleted list, over the footage dimmed 75%. Both columns read the same unless pick = left or right dims the other. The heading sweeps in, then the bullets one at a time, left column first.">
+<meta name="still" content="5.5">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  #shade { position: absolute; inset: 0; background: #000; }
+  .col { position: absolute; padding: 44px 48px 40px; }
+  .col .dg-title { padding-bottom: 26px; margin-bottom: 30px; border-bottom: 4px solid var(--rule); }
+  .item { display: flex; gap: 26px; align-items: baseline; font: 400 45px/1.15 var(--sans); color: var(--off-white); }
+  .item + .item { margin-top: 26px; }
+  .item .dot { flex: none; width: 14px; height: 14px; border-radius: 3px; background: var(--rule); transform: translateY(-6px); }
+  .col.dim { opacity: 0.7; }
+  #eyebrow { position: absolute; left: 0; width: 1920px; text-align: center; color: var(--off-white); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div id="shade"></div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+K.ready(() => {
+  const v = K.vars()
+  const split = s => String(s || '').split('|').map(t => t.trim()).filter(Boolean).slice(0, 6)
+  const pick = String(v.pick || 'none').trim().toLowerCase()
+  const W = 800, GAP = 80, inner = W - 96
+  const accent = K.color(v.accent)
+
+  function column(title, items, side) {
+    const c = document.createElement('div')
+    c.className = 'col dg-card' + ((pick === 'left' || pick === 'right') && side !== pick ? ' dim' : '')
+    c.style.width = W + 'px'
+    c.style.setProperty('--rule', (pick === 'left' || pick === 'right') && side !== pick ? 'rgba(255,255,255,0.5)' : accent)
+    const t = document.createElement('div')
+    t.className = 'dg-title'
+    t.textContent = title
+    c.appendChild(t)
+    for (const text of items) {
+      const row = document.createElement('div')
+      row.className = 'item'
+      row.innerHTML = '<span class="dot"></span><span class="txt"></span>'
+      row.querySelector('.txt').textContent = text
+      c.appendChild(row)
+    }
+    K.root.appendChild(c)
+    return c
+  }
+  const cols = [column(v.left_title, split(v.left_items), 'left'), column(v.right_title, split(v.right_items), 'right')]
+  const brow = String(v.eyebrow || '').trim()
+  let eyebrow = null
+  if (brow) {
+    eyebrow = document.createElement('div')
+    eyebrow.id = 'eyebrow'
+    eyebrow.className = 'dg-eyebrow'
+    eyebrow.textContent = brow
+    K.root.appendChild(eyebrow)
+  }
+
+  // headings to one size, bullets to one size, smaller until the taller column fits the area
+  const top = Number(v.top) || 64, bottom = Number(v.bottom) || 960
+  const heads = cols.map(c => c.querySelector('.dg-title'))
+  const hs = Math.min(80, ...heads.map(h => { h.style.whiteSpace = 'nowrap'; return K.fit(h, inner, 0, 40) }))
+  heads.forEach(h => { h.style.fontSize = hs + 'px' })
+  const items = cols.flatMap(c => Array.from(c.querySelectorAll('.item')))
+  let size = 45
+  const apply = s => items.forEach(i => { i.style.fontSize = s + 'px' })
+  const room = bottom - top - (eyebrow ? 70 : 0)
+  while (Math.max(...cols.map(c => c.offsetHeight)) > room && size > 26) { size *= 0.94; apply(size) }
+  K.theme(v)
+  const h = Math.max(...cols.map(c => c.offsetHeight))
+  cols.forEach(c => { c.style.height = h + 'px' })
+  const blockH = h + (eyebrow ? 70 : 0)
+  const y0 = Math.round(top + (bottom - top - blockH) / 2) + (eyebrow ? 70 : 0)
+  cols[0].style.left = (960 - GAP / 2 - W) + 'px'
+  cols[1].style.left = (960 + GAP / 2) + 'px'
+  cols.forEach(c => { c.style.top = y0 + 'px' })
+  if (eyebrow) eyebrow.style.top = (y0 - 70) + 'px'
+
+  const T = Number(v.seconds)
+  const tl = gsap.timeline({ paused: true })
+  const shade = Math.max(0, Math.min(1, Number(v.shade)))
+  tl.fromTo('#shade', { opacity: 0 }, { opacity: shade, duration: 0.5, ease: 'power1.out' }, 0)
+  if (eyebrow) K.sweep(tl, eyebrow, 0.15)
+  // each column fades in with its heading, then its bullets one at a time; the right column starts
+  // as the left one finishes, so the comparison reads left then right
+  const step = Math.min(0.35, Math.max(0.18, (T * 0.45) / Math.max(1, items.length + 2)))
+  let at = 0.25
+  cols.forEach(c => {
+    tl.fromTo(c, { opacity: 0 }, { opacity: c.classList.contains('dim') ? 0.7 : 1, duration: 0.45, ease: 'power1.out' }, at)
+    K.sweep(tl, c.querySelector('.dg-title'), at + 0.12)
+    at += 0.4
+    c.querySelectorAll('.item').forEach(i => { K.sweep(tl, i, at); at += step })
+    at += 0.1
+  })
+  tl.to([...cols, eyebrow, '#shade'].filter(Boolean), { opacity: 0, duration: 0.45, ease: K.EASE.in }, T - 0.55)
+  K.done(tl, T)
+})
+</script>
+</body>
+</html>

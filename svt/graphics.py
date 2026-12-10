@@ -129,6 +129,8 @@ def hold_seconds(part, plays, vertical=False):
     return 3.0
   if low.startswith('steps'):
     return 4.0
+  if low.startswith(('flowchart', 'comparison', 'compare')):
+    return 4.0
   if vertical and low.startswith(('pop-over', 'popover', 'code card')):
     # 9:16 cards sit over the face, so they get a beat of their own
     return 2.8
@@ -186,19 +188,23 @@ def spec(cue, video, sequence):
     if what == 'topic':
       return LOWER_THIRD, {'kind': 'tag', 'name': value or video['title'], 'title': 'This video', 'company': ''}
     if what == 'link':
-      return LOWER_THIRD, {'kind': 'link', 'name': value, 'title': 'Link below', 'company': ''}
+      # the lower-third link is retired: the link card pop-over says it with a title
+      return 'popover/link-card', {'url': value, 'site': _site(value), 'title': quoted[1] if len(quoted) > 1 else value,
+                                   'description': quoted[2] if len(quoted) > 2 else ''}
     if what == 'terminal tag':
-      return LOWER_THIRD, {'kind': 'tag', 'name': value, 'title': 'Run this', 'company': ''}
+      # retired: a command to run is the terminal one-liner
+      return 'popover/terminal-oneliner', {'command': value, 'output': '', 'window_title': 'zsh', 'prompt': '$',
+                                           'chip': ''}
     return None, f'no lower third style for "{what}"'
   if low.startswith('pop-over') or low.startswith('popover'):
     what = kind.split(':', 1)[1].strip() if ':' in kind else ''
     value = quoted[0] if quoted else ''
-    if what in ('tip', 'warning'):
-      return 'popover/tip-warning', {'kind': what, 'message': value or ('Tip' if what == 'tip' else 'Careful')}
+    if what in ('tip', 'warning', 'note'):
+      return 'popover/callout', {'kind': what, 'message': value or ('Careful' if what == 'warning' else what.title())}
     if what == 'quote':
-      # pop-over: quote, "the line", "optional source": the review card, bottom-left (frame 12)
-      return 'popover/quote-card', {'layout': 'card', 'quote': value,
-                                    'attribution': quoted[1] if len(quoted) > 1 else ''}
+      # pop-over: quote, "the line", "optional source": the callout card, kind quote, bottom-left
+      return 'popover/callout', {'kind': 'quote', 'message': value,
+                                 'label': quoted[1] if len(quoted) > 1 else ''}
     if what == 'link card':
       # pop-over: link card, "url", "title", "description"
       if not quoted:
@@ -233,14 +239,14 @@ def spec(cue, video, sequence):
                                     'label': value, 'source': ''}
     return None, f'no pop-over style for "{what}"'
   if low.startswith('voice pill'):
-    # voice pill, colin, "optional label"
+    # retired: voice pill, colin, "optional label" is the voice card now
     fields = _plain_list(rest)
     if not fields:
       return None, 'voice pill needs a voice name'
-    variables = {'voice': fields[0].lower()}
+    variables = {'voice': fields[0].lower(), 'descriptor': 'Flux text-to-speech'}
     if quoted:
-      variables['label'] = quoted[0]
-    return 'extra/voice-pill', variables
+      variables['name'] = quoted[0]
+    return 'popover/voice-card', variables
   if low.startswith('waveform'):
     # the clip it shows is the [PLAY] after it: render_all fills in its data and length
     return ('extra/waveform-captions' if 'caption' in low else 'extra/waveform'), {}
@@ -249,7 +255,7 @@ def spec(cue, video, sequence):
     if what == 'quote':
       # the full-frame quote over dimmed footage (Mac's design review, frame 13)
       quote, attribution = (quoted + ['', ''])[:2]
-      return 'popover/quote-card', {'layout': 'full', 'quote': quote, 'attribution': attribution,
+      return 'popover/quote-card', {'quote': quote, 'attribution': attribution,
                                     'seconds': SHOWCASE_SECONDS}
     if what in ('screenshot', 'image', 'video', 'clip'):
       if not quoted:
@@ -268,13 +274,14 @@ def spec(cue, video, sequence):
     return 'extra/thumbnail', {'headline': quoted[0] if quoted else video['title'],
                                'hero': hero.group(1) if hero else '', 'tag': '', 'seconds': 3.5,
                                'photo': ''}
-  if low.startswith('big number'):
+  if low.startswith('big number') or low.startswith('big text'):
+    # big text: any words, not only a number (big number is the older name)
     fields = _plain_list(rest)
     value = fields[0] if fields else ''
     if not value:
-      return None, 'big number needs a value'
+      return None, 'big text needs a value'
     label = quoted[0] if quoted else (fields[1] if len(fields) > 1 else '')
-    return 'extra/kinetic-number', {'value': value, 'suffix': '', 'label': label,
+    return 'extra/big-text', {'value': value, 'suffix': '', 'label': label,
                                     'source': ''}
   if low.startswith('before and after'):
     pair = quoted if len(quoted) >= 2 else _plain_list(text.split(':', 1)[1] if ':' in text else '')
@@ -286,6 +293,27 @@ def spec(cue, video, sequence):
       # x and y -1: the template centers it across, and schedule leaves it there
       variables.update(x=-1, y=-1, bottom=PLAYER_CONTROLS_TOP)
     return 'extra/before-after', variables
+  if low.startswith('flowchart'):
+    # flowchart: "problem", "left option", "right option", "left result", "right result"
+    # (the results are optional): a decision tree, full frame
+    parts = quoted if quoted else _plain_list(text.split(':', 1)[1] if ':' in text else '')
+    if len(parts) < 3:
+      return None, 'flowchart needs a problem and two options'
+    problem, left, right, left_result, right_result = (parts + ['', ''])[:5]
+    return 'extra/flowchart', {'problem': problem, 'left': left, 'right': right, 'left_result': left_result,
+                               'right_result': right_result, 'left_eyebrow': '', 'right_eyebrow': ''}
+  if low.startswith('comparison') or low.startswith('compare'):
+    # comparison: "Before: three takes | cut by hand", "After: one take | svt finds the cuts"
+    if len(quoted) < 2:
+      return None, 'comparison needs two quoted columns, like "Before: a | b", "After: c | d"'
+    cols = []
+    for column in quoted[:2]:
+      title, _, items = column.partition(':')
+      if not items.strip():
+        return None, f'comparison column "{column}" needs a title, a colon, then items split by |'
+      cols.append((title.strip(), '|'.join(i.strip() for i in items.split('|') if i.strip())))
+    return 'extra/comparison', {'left_title': cols[0][0], 'left_items': cols[0][1],
+                                'right_title': cols[1][0], 'right_items': cols[1][1]}
   if low.startswith('steps'):
     # steps: "record", "transcribe", "cut": two to four cards top to bottom, left side
     items = quoted if quoted else _plain_list(text.split(':', 1)[1] if ':' in text else '')
@@ -356,7 +384,7 @@ SIDE_OVERLAYS = ('popover/', 'extra/before-after')
 # Templates that take prop_seed: auto props, picked per graphic.
 PROPPED = ('popover/', 'lower-third/speak-band', 'outro/brand-card', 'transition/stone-fall')
 # Graphics that fill the frame: nothing that needs Sam's face sits over them.
-FULL_FRAME = ('extra/chapter-card', 'extra/kinetic-number', 'transition/', 'extra/showcase', 'extra/thumbnail',
+FULL_FRAME = ('extra/chapter-card', 'extra/big-text', 'extra/flowchart', 'extra/comparison', 'transition/', 'extra/showcase', 'extra/thumbnail',
               OFFICIAL_INTRO)
 # One felt texture for every full-frame graphic in a video, so a transition into a chapter
 # card doesn't snap between two colors. [video] texture in the shot list picks it; the default
@@ -490,7 +518,7 @@ SPOTS = ('bottom-left', 'top-right')
 def _full_frame(entry):
   """Full-frame graphics, and the quote in its full layout (the frame dimmed under the quote)."""
   if entry['template'] == 'popover/quote-card':
-    return entry['vars'].get('layout', 'full') != 'card'
+    return True
   return entry['template'].startswith(FULL_FRAME)
 
 
@@ -534,6 +562,9 @@ def schedule(beat, length):
     entry['offset'] = begin
     free[spot] = begin + seconds + 0.2
 
+
+# the voice card comes in this long before its [PLAY] clip, so it has settled when the voice starts
+VOICE_LEAD = 1.0
 
 # the waveform card starts this long before its [PLAY] clip, so it is in before the voice; the
 # template places it top right (Mac's design review) and starts the bars after lead_seconds
@@ -585,6 +616,17 @@ def render_all(plan, video, out_dir, fps, plays=None, source_at=None):
         if template.endswith('captions'):
           variables.update(words=str(words))
         cue = dict(cue, offset=max(0.0, play_at - WAVEFORM_LEAD))
+      if template == 'popover/voice-card':
+        # a [PLAY] after the card: the card comes in VOICE_LEAD before the clip and its timeline bar
+        # fills over exactly the clip's length
+        play = next((c for c in cues[index + 1:] if c['type'] == 'play'), None)
+        clip = plays.get(play['text']) if play else None
+        if clip:
+          length = probe(clip)['duration']
+          play_at = play['offset'] + 0.3
+          variables = dict(variables, clip_start=VOICE_LEAD, clip_seconds=round(length, 2),
+                           seconds=round(VOICE_LEAD + length + 0.8, 2))
+          cue = dict(cue, offset=max(0.0, play_at - VOICE_LEAD))
       if template == 'extra/showcase' and source_at:
         backdrop = source_at(beat, cue['offset'])
         if backdrop:

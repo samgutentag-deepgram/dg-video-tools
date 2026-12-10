@@ -129,6 +129,8 @@ function build(v) {
       vid.setAttribute('data-playback-start', String(Number(v.media_start) || 0))
       vid.style.objectFit = v.fit === 'cover' ? 'cover' : 'contain'
       frame.appendChild(vid)
+      // a player-style progress bar along the bottom of the clip: how far into it the viewer is
+      if (Number(v.progress) !== 0) frame.insertAdjacentHTML('beforeend', '<div id="bar"><div id="barfill"></div></div>')
     } else {
       frame.insertAdjacentHTML('beforeend', '<div class="ph">Media</div>')
     }
@@ -173,6 +175,11 @@ function build(v) {
     K.sweep(tl, quoteRows, 0.35, { stagger: 0.16 })
   } else {
     tl.fromTo(frame, { opacity: 0, y: 30, scale: 0.985 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: K.EASE.out }, 0.2)
+  }
+  if (K.$('#barfill')) {
+    const vid = frame.querySelector('video')
+    const start = Number(vid.getAttribute('data-start')), len = Number(vid.getAttribute('data-duration'))
+    tl.fromTo('#barfill', { scaleX: 0 }, { scaleX: 1, duration: len, ease: 'none' }, start)
   }
   const copy = [label, cap].filter(el => el.isConnected)
   if (copy.length) K.sweep(tl, copy, mode === 'quote' ? 0.35 + quoteRows.length * 0.16 : 0.5, { stagger: 0.15 })

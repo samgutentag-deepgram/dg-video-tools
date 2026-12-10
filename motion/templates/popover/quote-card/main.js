@@ -1,7 +1,7 @@
-// quote-card: two layouts from Mac's design review (2026-12-04).
-// full (frame 13): a black layer at 75% over the footage, the quote centered in big display type with
-// curly quotes, "- source" under it. card (frame 12's format): the review card bottom-left, an eyebrow
-// over the quote at 80 px. Both reveal with the left-to-right sweep.
+// quote-card: the full-frame quote from Mac's design review (frame 13, 2026-12-04). A black layer at
+// 75% over the footage, the quote centered in big display type with curly quotes, "- source" under
+// it, each line sweeping in left to right. Wrap words in *asterisks* to set them in the accent
+// (Deepgram pink by default). The short quote on a card is popover/callout with kind quote.
 
 // curly quotes around the text, replacing any straight or curly ones it already has at the ends
 function curly(text) {
@@ -9,39 +9,52 @@ function curly(text) {
   return t ? `“${t}”` : ''
 }
 
-// Break an element's text into its laid-out lines, one div per line, so each line can sweep in on
-// its own. Call after the element has its final width and font size.
-function lines(el) {
-  const paras = String(el.textContent).split('\n')
+// Words as spans; words inside *...* get the accent. Then group the spans into their laid-out
+// lines, one div per line, so each line can sweep in on its own. Call once the width and font
+// size are final.
+function lines(el, text) {
   el.textContent = ''
   const spans = []
-  paras.forEach((p, n) => {
+  let hot = false
+  text.split('\n').forEach((p, n) => {
     if (n) el.appendChild(document.createElement('br'))
     p.split(/\s+/).filter(Boolean).forEach((w, i) => {
       if (i) el.appendChild(document.createTextNode(' '))
+      const opens = /^[“"]?\*/.test(w)
+      if (opens) hot = true
+      const closes = /\*[”".,;:!?]*$/.test(w)
       const s = document.createElement('span')
-      s.textContent = w
+      s.textContent = w.replace(/\*/g, '')
+      if (hot) { s.className = 'hl'; s.dataset.c = 'accent' }
+      if (closes) hot = false
       el.appendChild(s)
       spans.push(s)
     })
   })
-  const rows = []
+  return spans
+}
+
+function rows(el, spans) {
+  const out = []
   spans.forEach(s => {
-    const r = rows[rows.length - 1]
-    if (r && Math.abs(r.top - s.offsetTop) < 4) r.words.push(s.textContent)
-    else rows.push({ top: s.offsetTop, words: [s.textContent] })
+    const r = out[out.length - 1]
+    if (r && Math.abs(r.top - s.offsetTop) < 4) r.words.push(s)
+    else out.push({ top: s.offsetTop, words: [s] })
   })
   el.textContent = ''
-  return rows.map(r => {
+  return out.map(r => {
     const ln = document.createElement('div')
     ln.className = 'ln'
-    ln.textContent = r.words.join(' ')
+    r.words.forEach((s, i) => { if (i) ln.appendChild(document.createTextNode(' ')); ln.appendChild(s) })
     el.appendChild(ln)
     return ln
   })
 }
 
-function full(v, tl, T) {
+function build(v) {
+  if (K.vertical) K.root.classList.add('v')
+  const T = Number(v.seconds)
+  const tl = gsap.timeline({ paused: true })
   K.root.insertAdjacentHTML('afterbegin', `
     <div id="shade"></div>
     <div id="block">
@@ -51,55 +64,24 @@ function full(v, tl, T) {
   const block = K.$('#block')
   const maxW = K.vertical ? 895 : 1600
   block.style.width = maxW + 'px'
-  K.text('#quote', curly(v.quote))
+  const quote = K.$('#quote')
+  const text = curly(v.quote)
+  // fit on the plain text, then lay the marked words over it
+  quote.textContent = text.replace(/\*/g, '')
   if (v.attribution) K.text('#attr', `- ${String(v.attribution).replace(/^[-–—\s]+/, '')}`)
   else K.$('#attr').remove()
   K.fit('#quote', maxW, K.vertical ? 900 : 640, K.vertical ? 56 : 80)
   if (v.attribution) K.fit('#attr', maxW, 0, 20)
-  const rows = lines(K.$('#quote'))
+  const lns = rows(quote, lines(quote, text))
+  K.theme(v)
   const h = block.offsetHeight
   const cy = K.vertical ? Number(v.center_y) : 540
   block.style.left = ((K.W - maxW) / 2) + 'px'
   block.style.top = Math.round(cy - h / 2) + 'px'
 
   tl.fromTo('#shade', { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 0)
-  K.sweep(tl, rows, 0.25, { stagger: 0.16 })
-  if (v.attribution) K.sweep(tl, '#attr', 0.45 + rows.length * 0.16)
+  K.sweep(tl, lns, 0.25, { stagger: 0.16 })
+  if (v.attribution) K.sweep(tl, '#attr', 0.45 + lns.length * 0.16)
   tl.to(['#block', '#shade'], { opacity: 0, duration: 0.45, ease: K.EASE.in }, T - 0.5)
-}
-
-function card(v, tl, T) {
-  K.root.insertAdjacentHTML('afterbegin', `
-    <div id="card" class="dg-card">
-      <div id="eyebrow" class="dg-eyebrow" data-c="accent"></div>
-      <div id="quote" class="dg-title"></div>
-    </div>`)
-  const el = K.$('#card')
-  el.style.width = (K.vertical ? 895 : Number(v.width) || 827) + 'px'
-  const inner = el.clientWidth - 90
-  K.text('#eyebrow', v.eyebrow || v.attribution || 'Quote')
-  K.text('#quote', curly(v.quote))
-  K.fit('#eyebrow', inner, 0, 14)
-  K.fit('#quote', inner, K.vertical ? 520 : 400, 40)
-  const rows = lines(K.$('#quote'))
-  K.theme(v)
-  if (K.vertical) K.place(el, v)
-  else {
-    // the review's cards sit bottom-left with their bottom edge near y 1000: a taller card moves up
-    el.style.left = Number(v.x) + 'px'
-    el.style.top = Math.min(Number(v.y), 1000 - el.offsetHeight) + 'px'
-  }
-  tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 0)
-  K.sweep(tl, '#eyebrow', 0.2)
-  K.sweep(tl, rows, 0.35, { stagger: 0.12 })
-  tl.to(el, { opacity: 0, duration: 0.4, ease: K.EASE.in }, T - 0.45)
-}
-
-function build(v) {
-  if (K.vertical) K.root.classList.add('v')
-  const T = Number(v.seconds)
-  const tl = gsap.timeline({ paused: true })
-  if (String(v.layout).trim().toLowerCase() === 'card') card(v, tl, T)
-  else full(v, tl, T)
   return tl
 }

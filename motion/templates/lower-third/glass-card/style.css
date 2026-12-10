@@ -11,13 +11,5 @@
    descender, about 53 from the baseline */
 .k-tag { padding-bottom: 53px; }
 .k-tag #head { margin-top: 35px; }
-/* link (frame 27): icon and label, then the link in white mono caps. Measured on the frame: 22 from
-   the row to the link's caps, 48 below its baseline */
-.k-link { padding-bottom: 48px; }
-#row { display: flex; align-items: center; gap: 20px; }
-#icon { width: 43px; height: 43px; flex: none; display: flex; align-items: center; color: var(--off-white); }
-#icon .dg-icon { width: 100%; }
-#label { font: 400 45px/1 var(--sans); text-box: trim-both cap alphabetic; }
-.k-link #url { margin-top: 22px; color: #FFFFFF; }
 .v #sub { font-size: 48px; }
 .v #label { font-size: 48px; }

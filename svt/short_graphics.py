@@ -96,8 +96,7 @@ def plan_graphics(short, plan, spans, length, video, fps, plays, source_at):
       variables = {k: v for k, v in variables.items() if k not in ('x', 'y', 'width', 'scale')}
       if template == 'extra/chapter-card' and video.get('texture'):
         variables['texture'] = video['texture']
-      # the voice pill is the voice card now, so it sits where every other card does
-      if template.startswith('popover/') or template == 'extra/voice-pill':
+      if template.startswith('popover/'):
         variables['top_y'] = CARD_TOP
       if template.startswith('extra/waveform'):
         clip = next((plays.get(c['text']) for c in cues[index + 1:] if c['type'] == 'play'), None)
@@ -116,7 +115,7 @@ def plan_graphics(short, plan, spans, length, video, fps, plays, source_at):
         backdrop = source_at(beat, cue['offset'])
         if backdrop:
           variables.update(backdrop=backdrop[0], backdrop_start=round(backdrop[1], 3))
-      kind = 'band' if template.startswith('lower-third/') else 'pill' if template == 'extra/voice-pill' else 'card'
+      kind = 'band' if template.startswith('lower-third/') else 'card'
       out.append([vertical, variables, frame, kind])
   _space_cards(out, length, fps)
   return out, sounds, skipped, notes

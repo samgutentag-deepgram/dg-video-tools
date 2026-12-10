@@ -1,5 +1,4 @@
-/* Mac's design review, frame 13 (layout full) and frame 12's card (layout card). The card itself is
-   .dg-card from kit.css. */
+/* Mac's design review, frame 13: the full-frame quote. */
 
 /* full: the black layer is part of the render, so the footage under it dims in the edit */
 #shade { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.75); }
@@ -9,6 +8,3 @@
 .v #block #quote { font-size: 104px; }
 .v #attr { margin-top: 48px; font-size: 36px; }
 
-/* card: Figma spaces eyebrow and title 35 apart, measured from the glyphs, which the line boxes already pad */
-#eyebrow { margin-bottom: 18px; }
-.v #card #quote { font-size: 88px; }

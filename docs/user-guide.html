@@ -466,7 +466,7 @@ python3 -m svt migrate --rename-resolve</code></pre>
 <p>A cue block is a fenced block that names a template and spells out its settings, one <code>field: value</code> per line. Put it on its own lines right after the line it goes with, inside the blockquote or outside it:</p>
 <pre><code>&gt; part two is advice. when the docs say it better than I can, I put the page up.
 ```cue popover
-type: tip-warning
+type: callout
 side: my right
 kind: tip
 message: Name your takes before you shoot them.
@@ -494,6 +494,20 @@ screen: must Claude Code building a demo, start to first run
 ```</code></pre>
 <p><code>svt plan</code> writes these as <code>shots</code> on the section in the shot list and adds the angle to the section's angles. If the video's <code>--angles</code> leaves that angle out, plan says so. On the shoot sheet, "What to record" lists the shots, with must or nice in bold. A section with no shots shows its cue line, as before. Notes that apply to a whole pass, like "hold each shot 5 seconds", still go in <code>source/sheet-notes.md</code>.</p>
 <p>The full format, with every template and every field it takes, is in <a href="cue-blocks.md"><code>docs/cue-blocks.md</code></a>. Its field reference is generated from the templates, so it is always the current list.</p>
+
+<h3>Which graphic for which job</h3>
+<p>The set has one template per job, so the pick is obvious. The gallery shows each one.</p>
+<ul>
+  <li><strong>A name:</strong> the lower third (<code>lower third: name</code>), or its topic tag for the video's subject.</li>
+  <li><strong>A command:</strong> the terminal one-liner. It widens so the command stays on one line.</li>
+  <li><strong>A link:</strong> the link card, with a title, a description and the URL in large mono caps, never cut off. <strong>A docs page:</strong> the docs callout, with its breadcrumb (set <code>breadcrumb</code>, or svt builds it from the URL).</li>
+  <li><strong>Advice:</strong> the callout card. Its <code>kind</code> is tip, note, warning or quote. A warning is filled in Deepgram pink with a warning mark, so save it for the one thing that must not be missed.</li>
+  <li><strong>A voice:</strong> the voice card. Put the <code>[PLAY]</code> right after it and the card holds for the clip, its bar filling over exactly the clip's length. A voice with no official avatar shows an official artifact, the same one every time.</li>
+  <li><strong>A number or a phrase:</strong> the stat, which counts up, or down from <code>from</code>; and big text, which takes any words, full screen.</li>
+  <li><strong>A flow:</strong> steps (two to four cards, top to bottom), the flowchart (a problem branching to two options, each with an optional result; <code>pick</code> dims the branch you didn't take), comparison columns (two bulleted lists side by side), and before and after.</li>
+  <li><strong>Someone else's words or video:</strong> the full-frame quote, where words wrapped in <code>*asterisks*</code> turn pink, and the showcase frame, which holds a screenshot or a clip quoted from another video, with a progress bar under the clip.</li>
+</ul>
+<p>Retired on 2026-12-09: the terminal tag (now the terminal one-liner), the lower-third link (now the link card), the voice pill (now the voice card), <code>tip-warning</code> (now <code>callout</code>), the quote card's card layout (now <code>callout</code>, kind quote) and <code>big number</code> (now <code>big text</code>). Scripts that use the old names still build, and get the new template. <a href="cue-blocks.md"><code>docs/cue-blocks.md</code></a> has the cue for each.</p>
 
 <h3>Steering graphics after the shoot</h3>
 <p>There's no separate notes file: the cue blocks are your editor's notes. After you watch the cut, edit a graphic's block and assemble again. If you pointed with your right hand when you said the line, <code>side: my right</code> puts the graphic on that side, so you point at it. If it lands too early, <code>at: +0.5</code> holds it half a second. The rules in <code>docs/RULES.md</code> are the default, and what you write in a block wins for that graphic. For emphasis in a short, add the phrase to that piece's <code>punch = [...]</code>.</p>
@@ -621,7 +635,7 @@ hero = 2          # the second word sits on a paper strip</code></pre>
 <p>The kit sampler's short is the "Three numbers" section. Write <code>source/03-shorts.toml</code>:</p>
 <pre><code>[[short]]
 id = "three-numbers"
-why = "stat, big number, before and after, in one breath"
+why = "stat, big text, before and after, in one breath"
 shape = "before/after"            # optional: problem/fix, claim/proof, before/after, myth/reality, question/answer
 
 [[short.piece]]

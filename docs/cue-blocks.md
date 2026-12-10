@@ -36,7 +36,7 @@ When it plays:
 
 - The first line is ` ```cue ` and a category: `intro`, `outro`, `lower-third`, `popover`,
   `transition` or `extra`. The category is a folder in `motion/templates/`.
-- `type` names the template in that folder, like `type: tip-warning`. `intro` defaults to
+- `type` names the template in that folder, like `type: callout`. `intro` defaults to
   `title-card`, `outro` to `brand-card` and `lower-third` to `glass-card` (the card from Mac's design review;
   `speak-band` is the Speak event's own lower third, by name). A `transition` with no
   type takes turns between `felt-wipe` and `stone-fall`, like the one-line cue does.
@@ -153,11 +153,47 @@ doesn't render as a template (shorts-only cues like `headline` and `captions`) a
 | `lower third: name` | `cue lower-third` |
 | `lower third: topic, "..."` | `cue lower-third`, `name: ...`, `title: This video`, `company: ""` |
 | `chapter card: 02 Advice` | `cue extra`, `type: chapter-card`, `number: 02`, `label: Chapter`, `title: Advice` |
-| `pop-over: tip, "..."` | `cue popover`, `type: tip-warning`, `kind: tip`, `message: ...` |
+| `pop-over: tip, "..."` (also `warning`, `note`) | `cue popover`, `type: callout`, `kind: tip`, `message: ...` |
+| `pop-over: quote, "...", "who"` | `cue popover`, `type: callout`, `kind: quote`, `message: ...`, `label: who` |
+| `showcase: quote, "...", "who"` | `cue popover`, `type: quote-card`, `quote: ...`, `attribution: who` (wrap words in `*asterisks*` for pink) |
+| `pop-over: voice card, kai` | `cue popover`, `type: voice-card`, `voice: kai` |
 | `pop-over: stat, 20, "..."` | `cue popover`, `type: stat-count`, `value: 20`, `label: ...` |
 | `transition` | `cue transition` |
 | `before and after, centered: "a", "b"` | `cue extra`, `type: before-after`, `side: centered`, `before_value: a`, `after_value: b` |
 | `steps: "a", "b", "c"` (two to four) | `cue extra`, `type: steps`, `steps: a\|b\|c` |
+| `flowchart: "problem", "a", "b", "a result", "b result"` | `cue extra`, `type: flowchart`, `problem: ...`, `left: ...`, `right: ...` |
+| `comparison: "Before: x \| y", "After: z \| w"` | `cue extra`, `type: comparison`, `left_title: Before`, `left_items: x\|y`, ... |
+| `big text, "One take", "start to finish."` | `cue extra`, `type: big-text`, `value: One take`, `label: ...` |
+
+## The set, after the 2026-12-09 review
+
+One template per job, so there is one obvious pick:
+
+- **A name:** the lower third (`lower third: name`). A topic tag (`lower third: topic`) is its
+  second kind.
+- **A command:** the terminal one-liner. **A link:** the link card. **A docs page:** the docs
+  callout, with its breadcrumb (set `breadcrumb`, or svt makes one from the URL).
+- **Advice:** the callout card, `kind` tip, note, warning or quote. A warning is filled in
+  Deepgram pink with a warning mark, so keep it for the one thing that must not be missed.
+- **A voice:** the voice card. Followed by a `[PLAY]`, it holds for the clip and its bar fills
+  over exactly the clip. A voice with no official avatar gets an official artifact, picked by its
+  name.
+- **A number or a phrase:** the stat (counts up, or down with `from`) and big text (any words).
+- **A flow:** steps (2 to 4, top to bottom), the flowchart (a problem branching to two options),
+  comparison columns, and before and after.
+- **Someone else's words or video:** the full-frame quote (`*marked*` words in pink), and the
+  showcase frame for a screenshot or a clip quoted from another video, with a progress bar.
+
+Retired, and what they became (the old cue still works and builds the new template):
+
+| Old | Now |
+|---|---|
+| `lower third: terminal tag` | the terminal one-liner |
+| `lower third: link` (the lower-third link kind) | the link card |
+| `voice pill` (`extra/voice-pill`) | the voice card |
+| `popover/tip-warning` | `popover/callout` |
+| the quote card's `layout: card` | `popover/callout`, `kind: quote` |
+| `big number` (`extra/kinetic-number`) | `big text` (`extra/big-text`) |
 
 ## Every template and field
 
@@ -224,15 +260,14 @@ what the builder offers; any value the template accepts works in a block.
 
 | Field | Default | Takes | What it does |
 |---|---|---|---|
-| `kind` | name | name, tag, link | name (name over title and company), tag (an eyebrow over a headline, as Run this), or link (an icon and a label over the link) |
-| `name` | Name | words on screen | The name (name), the headline or command (tag), or the link (link) |
-| `title` | Title | words on screen | Job title (name), the eyebrow (tag), or the label beside the icon (link); empty to hide |
+| `kind` | name | name, tag | name (name over title and company) or tag (an eyebrow over a headline, as This video). A link is popover/link-card |
+| `name` | Name | words on screen | The name (name) or the headline (tag) |
+| `title` | Title | words on screen | Job title (name) or the eyebrow (tag); empty to hide |
 | `company` | Company | words on screen | Company, after the title with a comma (name only); empty to hide |
-| `icon` | (empty) | text | link only: discord, link, arrow-outward, copy or play; empty picks from the link (discord for a Discord link, else link) |
 | `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Accent color for the name and the eyebrow (brand name or hex) |
-| `x` | 0 | number, 0 to 1920 in the builder | 16:9 only: card left edge, px; 0 = the Figma spot for the kind (95 name, 73 tag, 88 link) |
+| `x` | 0 | number, 0 to 1920 in the builder | 16:9 only: card left edge, px; 0 = the Figma spot for the kind (95 name, 73 tag) |
 | `y` | 1000 | number, 0 to 1080 in the builder | Card bottom edge, px; a taller card grows upward |
-| `width` | 0 | number, 0 to 1920 in the builder | Card width, px; 0 = the Figma width for the kind (16:9: 803 name, 605 tag, 547 link). Longer text wraps to two lines, then shrinks |
+| `width` | 0 | number, 0 to 1920 in the builder | Card width, px; 0 = the Figma width for the kind (16:9: 803 name, 605 tag). Longer text wraps to two lines, then shrinks |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
 
 **`type: speak-band`** (16:9 and 9:16). Left out, svt fills name, title and company with the presenter.
@@ -252,6 +287,25 @@ what the builder offers; any value the template accepts works in a block.
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
 
 ### Pop-overs (`cue popover`)
+
+**`type: callout`** (16:9 and 9:16). Takes `side`.
+
+| Field | Default | Takes | What it does |
+|---|---|---|---|
+| `look` | glass | text | Material: glass, the official card glass (paper is retired and falls back to glass) |
+| `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Accent color, used sparingly (brand name or hex) |
+| `x` | 73 | number, 0 to 1920 in the builder | 16:9 only: left edge, px |
+| `y` | 718 | number, 0 to 1080 in the builder | 16:9 only: top edge, px, used when bottom is 0 |
+| `bottom` | 1000 | number, 0 to 1080 in the builder | 16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead |
+| `center_y` | 731 | number, 0 to 1920 in the builder | 9:16 only: card center, px (between headline and captions) |
+| `kind` | tip | tip, warning, note, quote | tip, warning, note or quote. warning fills the card in Deepgram pink with a warning mark; keep it rare |
+| `label` | (empty) | words on screen | Label, empty for the kind default (Tip, Heads up, Note, Quote); for a quote, who said it |
+| `message` | Message | words on screen | The message |
+| `kind_color` | (empty) | (empty), fuchsia, off_white, off_black, brass, bakelite and 7 more | Eyebrow color, empty for the accent |
+| `width` | 827 | number, 0 to 1920 in the builder | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
+| `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
+| `prop` | (empty) | an official prop name (Props tab), auto, or auto:<pool> | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
+| `prop_seed` | 1 | number, 0 to 999 in the builder | Which prop auto picks: any whole number, the same number always gives the same prop |
 
 **`type: docs-callout`** (16:9 and 9:16). Takes `side`.
 
@@ -297,15 +351,10 @@ what the builder offers; any value the template accepts works in a block.
 
 | Field | Default | Takes | What it does |
 |---|---|---|---|
-| `layout` | full | full, card | Layout: full (the quote centered over the frame, footage dimmed under black 75%) or card (the review card with an eyebrow, bottom-left) |
-| `quote` | Quote | words on screen | The quote (curly quotes are added) |
-| `attribution` | Attribution | words on screen | Who said it: full shows it under the quote after a dash; card uses it as the eyebrow |
-| `eyebrow` | (empty) | words on screen | Card only: the eyebrow, empty for the attribution (or Quote when there is none) |
-| `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Card only: eyebrow color (brand name or hex) |
-| `x` | 73 | number, 0 to 1920 in the builder | 16:9 card only: left edge, px |
-| `y` | 718 | number, 0 to 1080 in the builder | 16:9 card only: top edge, px; a taller card moves up so its bottom stays above y 1000 |
-| `width` | 827 | number, 0 to 1920 in the builder | 16:9 card only: card width, px |
-| `center_y` | 731 | number, 0 to 1920 in the builder | 9:16 only: center of the quote (full) or the card (card), px |
+| `quote` | Quote with a *key phrase* | words on screen | The quote (curly quotes are added). Wrap words in *asterisks* to set them in the accent |
+| `attribution` | Attribution | words on screen | Who said it, under the quote after a dash; empty to hide |
+| `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Color of the *marked* words (brand name or hex) |
+| `center_y` | 731 | number, 0 to 1920 in the builder | 9:16 only: center of the quote, px |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
 | `prop_seed` | 1 | number, 0 to 999 in the builder | Not used: cards carry no props since the design review (svt still sends it) |
 
@@ -317,12 +366,13 @@ what the builder offers; any value the template accepts works in a block.
 | `y` | 80 | number, 0 to 1080 in the builder | 16:9 only: top edge, px |
 | `center_y` | 731 | number, 0 to 1920 in the builder | 9:16 only: card center, px (between headline and captions) |
 | `value` | 123 | number, 0 to 369 in the builder | The number |
+| `from` | 0 | number, 0 to 1 in the builder | Where the count starts: 0 counts up; above the number counts down (500 to 120) |
 | `prefix` | (empty) | words on screen | Before the number, like $ or ~ |
 | `suffix` | Suffix | words on screen | After the number, like ms or % |
 | `decimals` | 0 | number, 0 to 4 in the builder | Decimal places |
 | `label` | Label | words on screen | What the number is |
 | `source` | (empty) | words on screen | Where it comes from (claims table), in small mono under the label; empty to hide |
-| `count_seconds` | 1.2 | number, 0 to 30 in the builder | Count-up time, seconds |
+| `count_seconds` | 1.2 | number, 0 to 30 in the builder | Count time, seconds |
 | `width` | 425 | number, 0 to 1920 in the builder | 16:9 only: card width, px (the review card is 425) |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
 | `prop_seed` | 1 | number, 0 to 999 in the builder | Not used: cards carry no props since the design review (svt still sends it) |
@@ -347,25 +397,6 @@ what the builder offers; any value the template accepts works in a block.
 | `prop` | (empty) | an official prop name (Props tab), auto, or auto:<pool> | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
 | `prop_seed` | 1 | number, 0 to 999 in the builder | Which prop auto picks: any whole number, the same number always gives the same prop |
 
-**`type: tip-warning`** (16:9 and 9:16). Takes `side`.
-
-| Field | Default | Takes | What it does |
-|---|---|---|---|
-| `look` | glass | text | Material: glass, the official card glass (paper is retired and falls back to glass) |
-| `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Accent color, used sparingly (brand name or hex) |
-| `x` | 73 | number, 0 to 1920 in the builder | 16:9 only: left edge, px |
-| `y` | 718 | number, 0 to 1080 in the builder | 16:9 only: top edge, px, used when bottom is 0 |
-| `bottom` | 1000 | number, 0 to 1080 in the builder | 16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead |
-| `center_y` | 731 | number, 0 to 1920 in the builder | 9:16 only: card center, px (between headline and captions) |
-| `kind` | warning | tip, warning, note | tip, warning, or note |
-| `label` | (empty) | words on screen | Label, empty for the kind default (Tip, Heads up, Note) |
-| `message` | Message | words on screen | The message |
-| `kind_color` | (empty) | (empty), fuchsia, off_white, off_black, brass, bakelite and 7 more | Eyebrow color, empty for the accent |
-| `width` | 827 | number, 0 to 1920 in the builder | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
-| `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
-| `prop` | (empty) | an official prop name (Props tab), auto, or auto:<pool> | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
-| `prop_seed` | 1 | number, 0 to 999 in the builder | Which prop auto picks: any whole number, the same number always gives the same prop |
-
 **`type: voice-card`** (16:9 and 9:16). Takes `side`.
 
 | Field | Default | Takes | What it does |
@@ -374,8 +405,10 @@ what the builder offers; any value the template accepts works in a block.
 | `name` | (empty) | words on screen | Name on the card, empty for the voice name |
 | `descriptor` | Descriptor | words on screen | Accent line in mono caps: the first word shows at full white, the rest at 50% (Singaporean clear & professional) |
 | `color` | (empty) | (empty), fuchsia, off_white, off_black, brass, bakelite and 7 more | Tile color, empty for the voice color from Figma (brand name or hex) |
-| `avatar` | (empty) | text | Avatar image, empty for the official one for the voice |
-| `timeline` | 1 | 1 = a thin timeline bar beside the play button that fills while the card holds (the frame 16 note in the design review), 0 = the play button alone | 1 = a thin timeline bar beside the play button that fills while the card holds (the frame 16 note in the design review); 0 = the play button alone |
+| `avatar` | (empty) | text | Avatar image, empty for the official one for the voice (a voice with none gets an official artifact picked by its name) |
+| `timeline` | 1 | 1 = a thin timeline bar beside the play button that fills while the card holds, 0 = off | 1 = a thin timeline bar beside the play button that fills while the card holds, or over the clip when clip_seconds is set (the frame 16 note in the design review); 0 = the play button alone |
+| `clip_seconds` | 0 | number, 0 to 30 in the builder | Length of the voice clip it plays, seconds; the bar fills over exactly that. 0 = fill while the card holds (svt sets it from the [PLAY] after the cue) |
+| `clip_start` | 1 | number, 0 to 10 in the builder | When the clip starts, seconds into the card |
 | `scale` | 1 | 1 = the website card, 0 = off | Card size (1 = the website card, 432 wide) |
 | `x` | 1422 | number, 0 to 1920 in the builder | 16:9 only: left edge, px |
 | `y` | 55 | number, 0 to 1080 in the builder | 16:9 only: top edge, px |
@@ -428,6 +461,22 @@ what the builder offers; any value the template accepts works in a block.
 | `texture` | (empty) | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture backdrop: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty to sit over footage |
 | `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (0 = off; only with a texture backdrop) |
 
+**`type: big-text`** (16:9).
+
+| Field | Default | Takes | What it does |
+|---|---|---|---|
+| `value` | 123 | words on screen | The number or opening words, as shown (commas, dots, % and the like stay as typed) |
+| `suffix` | Suffix | words on screen | Right after the value (a unit like ms), empty for none |
+| `label` | Label | words on screen | The rest of the line: callout sets it after the value in one sentence, number sets it under the number |
+| `source` | (empty) | words on screen | Source (claims table), small mono line under the callout, empty to hide |
+| `layout` | callout | text | callout = value, suffix and label as one big centered line, the design review look (1 take, start to finish); number = the old huge number with a rule and the label under it |
+| `count` | 1 | 1 = the number counts up as it lifts in, 0 = it lifts in as is | number layout only: 1 = the number counts up as it lifts in, 0 = it lifts in as is |
+| `rocks` | 1 | 1 = two paper rocks at the top-right and bottom-left edges (80%, 0 = off | 1 = two paper rocks at the top-right and bottom-left edges (80%, multiply), 0 = the texture alone |
+| `accent` | off_white | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Source line color (brand name or hex) |
+| `seconds` | 4 | number, 0 to 30 in the builder | On screen, seconds |
+| `texture` | d-pink | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture: a to d with pink, teal, amber, green or rose (d-pink, the design review callout), or an old felt name, empty for transparent |
+| `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (0 = off) |
+
 **`type: caption-styles`** (9:16).
 
 | Field | Default | Takes | What it does |
@@ -455,6 +504,42 @@ what the builder offers; any value the template accepts works in a block.
 | `wobble` | 0.35 | number, 0 to 1 in the builder | How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong |
 | `fade_in` | 0 | number, 0 to 10 in the builder | Seconds the whole card fades in over what is under it, 0 for a cut. svt sets it when the card follows a transition |
 | `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (0 = off) |
+
+**`type: comparison`** (16:9).
+
+| Field | Default | Takes | What it does |
+|---|---|---|---|
+| `left_title` | Before | words on screen | Left column heading |
+| `left_items` | Three takes\|Cut by hand\|An afternoon in the edit | words on screen | Left column bullets, separated by \|, two to six |
+| `right_title` | After | words on screen | Right column heading |
+| `right_items` | One take\|svt finds the cuts\|Done before lunch | words on screen | Right column bullets, separated by \|, two to six |
+| `eyebrow` | (empty) | words on screen | Mono caps line above both columns; empty to hide |
+| `pick` | none | words on screen | none, left or right: the picked column keeps its accent and the other dims to 70% |
+| `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Heading rule and bullet color (brand name or hex) |
+| `shade` | 0.75 | number, 0 to 1 in the builder | Black layer over the footage, 0 to 1 (0.75 is the quote card dimming; 0 for none) |
+| `seconds` | 7 | number, 0 to 30 in the builder | On screen, seconds |
+| `top` | 64 | number, 0 to 192 in the builder | Top of the area the columns are centered in, px |
+| `bottom` | 960 | number, 0 to 1080 in the builder | Bottom of that area, px (960 keeps it above the player controls) |
+
+**`type: flowchart`** (16:9).
+
+| Field | Default | Takes | What it does |
+|---|---|---|---|
+| `problem` | Audio arrives in chunks | words on screen | The problem, in the top card (\n for a line break) |
+| `problem_eyebrow` | Problem | words on screen | Eyebrow over the problem; empty to hide |
+| `left` | Stream it | words on screen | The left branch: the first option |
+| `left_eyebrow` | Need it live | words on screen | Eyebrow over the left option, like the condition that leads there; empty to hide |
+| `left_result` | WebSocket API | words on screen | Where the left option ends up, in a card under it; empty for no third row |
+| `right` | Send the file | words on screen | The right branch: the second option |
+| `right_eyebrow` | Can wait | words on screen | Eyebrow over the right option; empty to hide |
+| `right_result` | REST API | words on screen | Where the right option ends up; empty for no third row |
+| `result_eyebrow` | Use | words on screen | Eyebrow over each result card; empty to hide |
+| `pick` | none | words on screen | none, left or right: the picked branch stays bright and the other dims to 70% |
+| `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Arrow and eyebrow color (brand name or hex) |
+| `shade` | 0.75 | number, 0 to 1 in the builder | Black layer over the footage, 0 to 1 (0.75 is the quote card dimming; 0 for none) |
+| `seconds` | 7 | number, 0 to 30 in the builder | On screen, seconds |
+| `top` | 64 | number, 0 to 192 in the builder | Top of the area the chart is centered in, px |
+| `bottom` | 960 | number, 0 to 1080 in the builder | Bottom of that area, px (960 keeps it above the player controls) |
 
 **`type: follow-nudge`** (16:9).
 
@@ -485,22 +570,6 @@ what the builder offers; any value the template accepts works in a block.
 | `texture` | (empty) | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture backdrop (d-pink etc.); empty to sit over footage |
 | `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (only with a texture backdrop) |
 
-**`type: kinetic-number`** (16:9).
-
-| Field | Default | Takes | What it does |
-|---|---|---|---|
-| `value` | 123 | words on screen | The number or opening words, as shown (commas, dots, % and the like stay as typed) |
-| `suffix` | Suffix | words on screen | Right after the value (a unit like ms), empty for none |
-| `label` | Label | words on screen | The rest of the line: callout sets it after the value in one sentence, number sets it under the number |
-| `source` | (empty) | words on screen | Source (claims table), small mono line under the callout, empty to hide |
-| `layout` | callout | text | callout = value, suffix and label as one big centered line, the design review look (1 take, start to finish); number = the old huge number with a rule and the label under it |
-| `count` | 1 | 1 = the number counts up as it lifts in, 0 = it lifts in as is | number layout only: 1 = the number counts up as it lifts in, 0 = it lifts in as is |
-| `rocks` | 1 | 1 = two paper rocks at the top-right and bottom-left edges (80%, 0 = off | 1 = two paper rocks at the top-right and bottom-left edges (80%, multiply), 0 = the texture alone |
-| `accent` | off_white | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Source line color (brand name or hex) |
-| `seconds` | 4 | number, 0 to 30 in the builder | On screen, seconds |
-| `texture` | d-pink | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture: a to d with pink, teal, amber, green or rose (d-pink, the design review callout), or an old felt name, empty for transparent |
-| `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (0 = off) |
-
 **`type: shorts-progress`** (9:16).
 
 | Field | Default | Takes | What it does |
@@ -520,6 +589,7 @@ what the builder offers; any value the template accepts works in a block.
 | `media` | (empty) | text | Screenshot or inset video: a file path (absolute paths are linked in by render.py), empty for the placeholder |
 | `media_start` | 0 | number, 0 to 30 in the builder | Inset video: start this far into the clip, seconds |
 | `media_audio` | 0 | number, 0 to 10 in the builder | Inset video: 1 keeps its sound, 0 mutes it |
+| `progress` | 1 | 1 = a thin progress bar along the bottom of the clip that fills as it plays, 0 = none | Inset video: 1 = a thin progress bar along the bottom of the clip that fills as it plays, 0 = none |
 | `fit` | contain | contain, cover | Media fit in its box: contain (whole picture, letterboxed) or cover (fill and crop) |
 | `aspect` | 16:9 | 16:9, 4:3, 1:1, 9:16 | Media box shape, like 16:9, 4:3, 1:1 or 9:16 (fits inside the design frame, 1522x856 in 16:9) |
 | `label` | Label | words on screen | Mono caps line above the frame, empty to hide |
@@ -564,22 +634,6 @@ what the builder offers; any value the template accepts works in a block.
 | `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (0 = off) |
 | `prop_seed` | 1 | number, 0 to 999 in the builder | Which shape auto picks: any whole number, the same number always gives the same shape |
 | `seconds` | 0.5 | number, 0 to 30 in the builder | Length (a still: keep it short) |
-
-**`type: voice-pill`** (16:9 and 9:16).
-
-| Field | Default | Takes | What it does |
-|---|---|---|---|
-| `voice` | colin | colin, alexis, haley, kai, meena, cole and 11 more | Voice: colin, alexis, haley, kai, meena, cole, gemma, hannah, miles, kit, sean, cliff, bree, sienna, brittany, brooke or heather (picks the avatar and tile color) |
-| `label` | (empty) | words on screen | Name on the card, empty for the voice name |
-| `descriptor` | Flux text-to-speech | words on screen | Accent line in mono caps: the first word shows at full white, the rest at 50% (British warm narrator) |
-| `color` | (empty) | (empty), fuchsia, off_white, off_black, brass, bakelite and 7 more | Tile color, empty for the voice color from Figma (brand name or hex) |
-| `avatar` | (empty) | text | Avatar image, empty for the official one for the voice |
-| `timeline` | 1 | 1 = a thin timeline bar beside the play button that fills while the card holds (the frame 16 note in the design review), 0 = the play button alone | 1 = a thin timeline bar beside the play button that fills while the card holds (the frame 16 note in the design review); 0 = the play button alone |
-| `scale` | 1 | 1 = the website card, 0 = off | Card size (1 = the website card, 432 wide) |
-| `x` | 1422 | number, 0 to 1920 in the builder | 16:9 only: left edge, px |
-| `y` | 55 | number, 0 to 1080 in the builder | 16:9 only: top edge, px |
-| `center_y` | 1150 | number, 0 to 1920 in the builder | 9:16 only: card center, px |
-| `seconds` | 4 | number, 0 to 30 in the builder | On screen, seconds |
 
 **`type: waveform`** (16:9 and 9:16). svt fills data, seconds and lead_seconds from the [PLAY] clip after the block; the card sits top right.
 

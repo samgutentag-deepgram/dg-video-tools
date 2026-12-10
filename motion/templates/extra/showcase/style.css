@@ -24,3 +24,6 @@
 /* quote mode: the quote card's type (154 px display, line height 1.0, -2%), centered in the color */
 #frame.quote { font-size: 154px; line-height: 1; letter-spacing: -0.02em; text-align: center; color: var(--off-white); }
 #frame.quote .ln { white-space: nowrap; }
+/* inset video: a thin player bar along the bottom edge of the clip, filling as it plays */
+#bar { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: rgba(26,26,26,0.55); }
+#barfill { height: 100%; transform-origin: 0 50%; background: var(--dg-fuchsia); }

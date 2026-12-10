@@ -300,27 +300,26 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 
 ### Lower thirds
 
-**`lower-third/glass-card`** (16:9 `index.html`, 9:16 `vertical.html`). Glass card lower third (Mac's design review): one glass card bottom-left, for a name and title, a Run this tag, or a Link below. The text sweeps in left to right. No props, no shadows.
+**`lower-third/glass-card`** (16:9 `index.html`, 9:16 `vertical.html`). Glass card lower third (Mac's design review): one glass card bottom-left, for a name and title or a tag (an eyebrow over a headline, as This video). The text sweeps in left to right. No props, no shadows. Links are popover/link-card; commands are popover/terminal-oneliner.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
 | Slot | Shows by default | How much fits |
 |---|---|---|
-| `name` | Name | a name, a command or a link; wraps to 2 lines, then shrinks |
-| `title` | Title | a job title, an eyebrow or a label; one short line |
+| `name` | Name | a name or a tag headline; wraps to 2 lines, then shrinks |
+| `title` | Title | a job title or an eyebrow; one short line |
 | `company` | Company | one or two words |
 
 | Variable | Default | What it does |
 |---|---|---|
-| `kind` | name | name (name over title and company), tag (an eyebrow over a headline, as Run this), or link (an icon and a label over the link) |
-| `name` | Name | The name (name), the headline or command (tag), or the link (link) |
-| `title` | Title | Job title (name), the eyebrow (tag), or the label beside the icon (link); empty to hide |
+| `kind` | name | name (name over title and company) or tag (an eyebrow over a headline, as This video). A link is popover/link-card |
+| `name` | Name | The name (name) or the headline (tag) |
+| `title` | Title | Job title (name) or the eyebrow (tag); empty to hide |
 | `company` | Company | Company, after the title with a comma (name only); empty to hide |
-| `icon` |  | link only: discord, link, arrow-outward, copy or play; empty picks from the link (discord for a Discord link, else link) |
 | `accent` | fuchsia | Accent color for the name and the eyebrow (brand name or hex) |
-| `x` | 0 | 16:9 only: card left edge, px; 0 = the Figma spot for the kind (95 name, 73 tag, 88 link) |
+| `x` | 0 | 16:9 only: card left edge, px; 0 = the Figma spot for the kind (95 name, 73 tag) |
 | `y` | 1000 | Card bottom edge, px; a taller card grows upward |
-| `width` | 0 | Card width, px; 0 = the Figma width for the kind (16:9: 803 name, 605 tag, 547 link). Longer text wraps to two lines, then shrinks |
+| `width` | 0 | Card width, px; 0 = the Figma width for the kind (16:9: 803 name, 605 tag). Longer text wraps to two lines, then shrinks |
 | `seconds` | 5 | On screen, seconds |
 
 **`lower-third/speak-band`** (16:9 `index.html`, 9:16 `vertical.html`). Speak 2026 lower third (Figma: Speak26_Lower thirds direction): a full-width band of Voice Texture rises from the bottom edge, a stone sound bar and a chrome globe break its top edge, the name in Work Sans over a mono caps title and company. Built to Mac's Figma spec.
@@ -349,6 +348,32 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `seconds` | 5 | On screen, seconds |
 
 ### Pop-overs
+
+**`popover/callout`** (16:9 `index.html`, 9:16 `vertical.html`). Callout card on the design review glass: a mono eyebrow (Tip, Heads up, Note, Quote) over the message as an 80 px headline, swept in left to right. kind = tip, warning, note or quote. A warning is filled in Deepgram pink with a warning mark, for the rare thing that must not be missed.
+
+Text slots (the default text is the slot name, so a render with no text shows which is which):
+
+| Slot | Shows by default | How much fits |
+|---|---|---|
+| `label` | (empty) | one short line |
+| `message` | Message | one or two sentences |
+
+| Variable | Default | What it does |
+|---|---|---|
+| `look` | glass | Material: glass, the official card glass (paper is retired and falls back to glass) |
+| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
+| `x` | 73 | 16:9 only: left edge, px |
+| `y` | 718 | 16:9 only: top edge, px, used when bottom is 0 |
+| `bottom` | 1000 | 16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead |
+| `center_y` | 731 | 9:16 only: card center, px (between headline and captions) |
+| `kind` | tip | tip, warning, note or quote. warning fills the card in Deepgram pink with a warning mark; keep it rare |
+| `label` |  | Label, empty for the kind default (Tip, Heads up, Note, Quote); for a quote, who said it |
+| `message` | Message | The message |
+| `kind_color` |  | Eyebrow color, empty for the accent |
+| `width` | 827 | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
+| `seconds` | 5 | On screen, seconds |
+| `prop` |  | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
+| `prop_seed` | 1 | Which prop auto picks: any whole number, the same number always gives the same prop |
 
 **`popover/docs-callout`** (16:9 `index.html`, 9:16 `vertical.html`). Docs callout on the design review glass card: the breadcrumb as an off-white mono eyebrow, the heading as an 80 px headline, the excerpt, then the URL in mono caps, swept in left to right.
 
@@ -408,31 +433,25 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `prop` |  | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
 | `prop_seed` | 1 | Which prop auto picks: any whole number, the same number always gives the same prop |
 
-**`popover/quote-card`** (16:9 `index.html`, 9:16 `vertical.html`). Quote, from Mac's design review. Full (default): the footage dims under a black layer at 75%, the quote sweeps in centered at 154 px with curly quotes, the attribution follows as - source. Card: the review card bottom-left with an eyebrow and the quote at 80 px.
+**`popover/quote-card`** (16:9 `index.html`, 9:16 `vertical.html`). The full-frame quote from Mac's design review: the footage dims under a black layer at 75%, the quote sweeps in centered at 154 px with curly quotes, the attribution follows as - source. Words wrapped in *asterisks* are set in Deepgram pink. A short quote on a card is popover/callout, kind quote.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
 | Slot | Shows by default | How much fits |
 |---|---|---|
-| `quote` | Quote | one or two sentences |
+| `quote` | Quote with a *key phrase* | one or two sentences |
 | `attribution` | Attribution | a name and a few words |
-| `eyebrow` | (empty) | a short line |
 
 | Variable | Default | What it does |
 |---|---|---|
-| `layout` | full | Layout: full (the quote centered over the frame, footage dimmed under black 75%) or card (the review card with an eyebrow, bottom-left) |
-| `quote` | Quote | The quote (curly quotes are added) |
-| `attribution` | Attribution | Who said it: full shows it under the quote after a dash; card uses it as the eyebrow |
-| `eyebrow` |  | Card only: the eyebrow, empty for the attribution (or Quote when there is none) |
-| `accent` | fuchsia | Card only: eyebrow color (brand name or hex) |
-| `x` | 73 | 16:9 card only: left edge, px |
-| `y` | 718 | 16:9 card only: top edge, px; a taller card moves up so its bottom stays above y 1000 |
-| `width` | 827 | 16:9 card only: card width, px |
-| `center_y` | 731 | 9:16 only: center of the quote (full) or the card (card), px |
+| `quote` | Quote with a *key phrase* | The quote (curly quotes are added). Wrap words in *asterisks* to set them in the accent |
+| `attribution` | Attribution | Who said it, under the quote after a dash; empty to hide |
+| `accent` | fuchsia | Color of the *marked* words (brand name or hex) |
+| `center_y` | 731 | 9:16 only: center of the quote, px |
 | `seconds` | 5 | On screen, seconds |
 | `prop_seed` | 1 | Not used: cards carry no props since the design review (svt still sends it) |
 
-**`popover/stat-count`** (16:9 `index.html`, 9:16 `vertical.html`). Stat on the review card, from Mac's design review: a big centered number counts up, the label sweeps in under it. Top-right by default.
+**`popover/stat-count`** (16:9 `index.html`, 9:16 `vertical.html`). Stat on the review card, from Mac's design review: a big centered number counts up (or down, from a higher from value), the label sweeps in under it. Top-right by default.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
@@ -449,12 +468,13 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `y` | 80 | 16:9 only: top edge, px |
 | `center_y` | 731 | 9:16 only: card center, px (between headline and captions) |
 | `value` | 123 | The number |
+| `from` | 0 | Where the count starts: 0 counts up; above the number counts down (500 to 120) |
 | `prefix` |  | Before the number, like $ or ~ |
 | `suffix` | Suffix | After the number, like ms or % |
 | `decimals` | 0 | Decimal places |
 | `label` | Label | What the number is |
 | `source` |  | Where it comes from (claims table), in small mono under the label; empty to hide |
-| `count_seconds` | 1.2 | Count-up time, seconds |
+| `count_seconds` | 1.2 | Count time, seconds |
 | `width` | 425 | 16:9 only: card width, px (the review card is 425) |
 | `seconds` | 5 | On screen, seconds |
 | `prop_seed` | 1 | Not used: cards carry no props since the design review (svt still sends it) |
@@ -489,33 +509,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `prop` |  | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
 | `prop_seed` | 1 | Which prop auto picks: any whole number, the same number always gives the same prop |
 
-**`popover/tip-warning`** (16:9 `index.html`, 9:16 `vertical.html`). Tip, warning or note on the design review glass card: a mono eyebrow (Tip, Heads up, Note) in the accent over the message as an 80 px headline, swept in left to right. kind = tip, warning, or note.
-
-Text slots (the default text is the slot name, so a render with no text shows which is which):
-
-| Slot | Shows by default | How much fits |
-|---|---|---|
-| `label` | (empty) | one short line |
-| `message` | Message | one or two sentences |
-
-| Variable | Default | What it does |
-|---|---|---|
-| `look` | glass | Material: glass, the official card glass (paper is retired and falls back to glass) |
-| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
-| `x` | 73 | 16:9 only: left edge, px |
-| `y` | 718 | 16:9 only: top edge, px, used when bottom is 0 |
-| `bottom` | 1000 | 16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead |
-| `center_y` | 731 | 9:16 only: card center, px (between headline and captions) |
-| `kind` | warning | tip, warning, or note |
-| `label` |  | Label, empty for the kind default (Tip, Heads up, Note) |
-| `message` | Message | The message |
-| `kind_color` |  | Eyebrow color, empty for the accent |
-| `width` | 827 | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
-| `seconds` | 5 | On screen, seconds |
-| `prop` |  | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
-| `prop_seed` | 1 | Which prop auto picks: any whole number, the same number always gives the same prop |
-
-**`popover/voice-card`** (16:9 `index.html`, 9:16 `vertical.html`). The deepgram.com voice agent card, from Mac's design review: the official avatar on a tile in the voice color, the name, a mono accent line and a white play button, top-right. An optional timeline bar beside the play button. 17 voices.
+**`popover/voice-card`** (16:9 `index.html`, 9:16 `vertical.html`). The deepgram.com voice agent card, from Mac's design review: the official avatar on a tile in the voice color, the name, a mono accent line and a white play button, top-right. An optional timeline bar beside the play button. 17 voices have official avatars; any other voice gets an official artifact picked by its name. The timeline bar fills over the played clip.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
@@ -530,8 +524,10 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `name` |  | Name on the card, empty for the voice name |
 | `descriptor` | Descriptor | Accent line in mono caps: the first word shows at full white, the rest at 50% (Singaporean clear & professional) |
 | `color` |  | Tile color, empty for the voice color from Figma (brand name or hex) |
-| `avatar` |  | Avatar image, empty for the official one for the voice |
-| `timeline` | 1 | 1 = a thin timeline bar beside the play button that fills while the card holds (the frame 16 note in the design review); 0 = the play button alone |
+| `avatar` |  | Avatar image, empty for the official one for the voice (a voice with none gets an official artifact picked by its name) |
+| `timeline` | 1 | 1 = a thin timeline bar beside the play button that fills while the card holds, or over the clip when clip_seconds is set (the frame 16 note in the design review); 0 = the play button alone |
+| `clip_seconds` | 0 | Length of the voice clip it plays, seconds; the bar fills over exactly that. 0 = fill while the card holds (svt sets it from the [PLAY] after the cue) |
+| `clip_start` | 1 | When the clip starts, seconds into the card |
 | `scale` | 1 | Card size (1 = the website card, 432 wide) |
 | `x` | 1422 | 16:9 only: left edge, px |
 | `y` | 55 | 16:9 only: top edge, px |
@@ -595,6 +591,31 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `texture` |  | Voice Texture backdrop: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name; empty to sit over footage |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off; only with a texture backdrop) |
 
+**`extra/big-text`** (16:9 `index.html`). Callout on a Voice Texture, full frame 16:9, as the design review draws it: the value and its label set as one 190 px centered line on d-pink, sweeping in left to right, with two paper rocks multiplied in at the edges. The number layout keeps the older huge number with a rule and the label under it.
+
+Text slots (the default text is the slot name, so a render with no text shows which is which):
+
+| Slot | Shows by default | How much fits |
+|---|---|---|
+| `value` | 123 | a number |
+| `suffix` | Suffix | a short line |
+| `label` | Label | one short line |
+| `source` | (empty) | a short line |
+
+| Variable | Default | What it does |
+|---|---|---|
+| `value` | 123 | The number or opening words, as shown (commas, dots, % and the like stay as typed) |
+| `suffix` | Suffix | Right after the value (a unit like ms), empty for none |
+| `label` | Label | The rest of the line: callout sets it after the value in one sentence, number sets it under the number |
+| `source` |  | Source (claims table), small mono line under the callout, empty to hide |
+| `layout` | callout | callout = value, suffix and label as one big centered line, the design review look (1 take, start to finish); number = the old huge number with a rule and the label under it |
+| `count` | 1 | number layout only: 1 = the number counts up as it lifts in, 0 = it lifts in as is |
+| `rocks` | 1 | 1 = two paper rocks at the top-right and bottom-left edges (80%, multiply), 0 = the texture alone |
+| `accent` | off_white | Source line color (brand name or hex) |
+| `seconds` | 4 | On screen, seconds |
+| `texture` | d-pink | Voice Texture: a to d with pink, teal, amber, green or rose (d-pink, the design review callout), or an old felt name, empty for transparent |
+| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
+
 **`extra/caption-styles`** (9:16 `index.html`). Brand captions for shorts (9:16), Work Sans, 2 to 4 words at a time, each chunk lifting in whole: outline (off-white with a dark outline, the active word in the accent color, the official tagline look), glass (the chunk on the official card glass, a marker glides under the active word) or pill (a pill in the official name-pill glass glides from word to word).
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
@@ -636,6 +657,68 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `wobble` | 0.35 | How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong |
 | `fade_in` | 0 | Seconds the whole card fades in over what is under it, 0 for a cut. svt sets it when the card follows a transition |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
+
+**`extra/comparison`** (16:9 `index.html`). Comparison columns, full frame: two review cards side by side, each a heading over a bulleted list, over the footage dimmed 75%. Both columns read the same unless pick = left or right dims the other. The heading sweeps in, then the bullets one at a time, left column first.
+
+Text slots (the default text is the slot name, so a render with no text shows which is which):
+
+| Slot | Shows by default | How much fits |
+|---|---|---|
+| `left_title` | Before | a short line |
+| `left_items` | Three takes\|Cut by hand\|An afternoon in the edit | a short line |
+| `right_title` | After | a short line |
+| `right_items` | One take\|svt finds the cuts\|Done before lunch | a short line |
+| `eyebrow` | (empty) | a short line |
+| `pick` | none | a short line |
+
+| Variable | Default | What it does |
+|---|---|---|
+| `left_title` | Before | Left column heading |
+| `left_items` | Three takes\|Cut by hand\|An afternoon in the edit | Left column bullets, separated by \|, two to six |
+| `right_title` | After | Right column heading |
+| `right_items` | One take\|svt finds the cuts\|Done before lunch | Right column bullets, separated by \|, two to six |
+| `eyebrow` |  | Mono caps line above both columns; empty to hide |
+| `pick` | none | none, left or right: the picked column keeps its accent and the other dims to 70% |
+| `accent` | fuchsia | Heading rule and bullet color (brand name or hex) |
+| `shade` | 0.75 | Black layer over the footage, 0 to 1 (0.75 is the quote card dimming; 0 for none) |
+| `seconds` | 7 | On screen, seconds |
+| `top` | 64 | Top of the area the columns are centered in, px |
+| `bottom` | 960 | Bottom of that area, px (960 keeps it above the player controls) |
+
+**`extra/flowchart`** (16:9 `index.html`). Flowchart: a decision tree in the steps card style. A problem card at the top splits with fuchsia arrows into two option cards, each with an optional result card under it. Full frame over the footage dimmed 75%. pick = left or right keeps one branch bright and dims the other. The cards sweep in top to bottom as the arrows draw.
+
+Text slots (the default text is the slot name, so a render with no text shows which is which):
+
+| Slot | Shows by default | How much fits |
+|---|---|---|
+| `problem` | Audio arrives in chunks | a short line |
+| `problem_eyebrow` | Problem | a short line |
+| `left` | Stream it | a short line |
+| `left_eyebrow` | Need it live | a short line |
+| `left_result` | WebSocket API | a short line |
+| `right` | Send the file | a short line |
+| `right_eyebrow` | Can wait | a short line |
+| `right_result` | REST API | a short line |
+| `result_eyebrow` | Use | a short line |
+| `pick` | none | a short line |
+
+| Variable | Default | What it does |
+|---|---|---|
+| `problem` | Audio arrives in chunks | The problem, in the top card (\n for a line break) |
+| `problem_eyebrow` | Problem | Eyebrow over the problem; empty to hide |
+| `left` | Stream it | The left branch: the first option |
+| `left_eyebrow` | Need it live | Eyebrow over the left option, like the condition that leads there; empty to hide |
+| `left_result` | WebSocket API | Where the left option ends up, in a card under it; empty for no third row |
+| `right` | Send the file | The right branch: the second option |
+| `right_eyebrow` | Can wait | Eyebrow over the right option; empty to hide |
+| `right_result` | REST API | Where the right option ends up; empty for no third row |
+| `result_eyebrow` | Use | Eyebrow over each result card; empty to hide |
+| `pick` | none | none, left or right: the picked branch stays bright and the other dims to 70% |
+| `accent` | fuchsia | Arrow and eyebrow color (brand name or hex) |
+| `shade` | 0.75 | Black layer over the footage, 0 to 1 (0.75 is the quote card dimming; 0 for none) |
+| `seconds` | 7 | On screen, seconds |
+| `top` | 64 | Top of the area the chart is centered in, px |
+| `bottom` | 960 | Bottom of that area, px (960 keeps it above the player controls) |
 
 **`extra/follow-nudge`** (16:9 `index.html`). Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a pill in the official name-pill glass (or the darker card glass) lifts in at the bottom right with a Voice Texture avatar, the handle in Work Sans and a bell that swings once.
 
@@ -684,31 +767,6 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `texture` |  | Voice Texture backdrop (d-pink etc.); empty to sit over footage |
 | `grain` | 0.35 | Grain strength 0 to 1 (only with a texture backdrop) |
 
-**`extra/kinetic-number`** (16:9 `index.html`). Callout on a Voice Texture, full frame 16:9, as the design review draws it: the value and its label set as one 190 px centered line on d-pink, sweeping in left to right, with two paper rocks multiplied in at the edges. The number layout keeps the older huge number with a rule and the label under it.
-
-Text slots (the default text is the slot name, so a render with no text shows which is which):
-
-| Slot | Shows by default | How much fits |
-|---|---|---|
-| `value` | 123 | a number |
-| `suffix` | Suffix | a short line |
-| `label` | Label | one short line |
-| `source` | (empty) | a short line |
-
-| Variable | Default | What it does |
-|---|---|---|
-| `value` | 123 | The number or opening words, as shown (commas, dots, % and the like stay as typed) |
-| `suffix` | Suffix | Right after the value (a unit like ms), empty for none |
-| `label` | Label | The rest of the line: callout sets it after the value in one sentence, number sets it under the number |
-| `source` |  | Source (claims table), small mono line under the callout, empty to hide |
-| `layout` | callout | callout = value, suffix and label as one big centered line, the design review look (1 take, start to finish); number = the old huge number with a rule and the label under it |
-| `count` | 1 | number layout only: 1 = the number counts up as it lifts in, 0 = it lifts in as is |
-| `rocks` | 1 | 1 = two paper rocks at the top-right and bottom-left edges (80%, multiply), 0 = the texture alone |
-| `accent` | off_white | Source line color (brand name or hex) |
-| `seconds` | 4 | On screen, seconds |
-| `texture` | d-pink | Voice Texture: a to d with pink, teal, amber, green or rose (d-pink, the design review callout), or an old felt name, empty for transparent |
-| `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
-
 **`extra/shorts-progress`** (9:16 `index.html`). Shorts progress (9:16 only): a track in the official name-pill glass along the top of the safe area fills over the whole short, a gap at each section break, and a glass pill names each section as it starts.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
@@ -744,6 +802,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `media` |  | Screenshot or inset video: a file path (absolute paths are linked in by render.py), empty for the placeholder |
 | `media_start` | 0 | Inset video: start this far into the clip, seconds |
 | `media_audio` | 0 | Inset video: 1 keeps its sound, 0 mutes it |
+| `progress` | 1 | Inset video: 1 = a thin progress bar along the bottom of the clip that fills as it plays, 0 = none |
 | `fit` | contain | Media fit in its box: contain (whole picture, letterboxed) or cover (fill and crop) |
 | `aspect` | 16:9 | Media box shape, like 16:9, 4:3, 1:1 or 9:16 (fits inside the design frame, 1522x856 in 16:9) |
 | `label` | Label | Mono caps line above the frame, empty to hide |
@@ -804,29 +863,6 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 | `prop_seed` | 1 | Which shape auto picks: any whole number, the same number always gives the same shape |
 | `seconds` | 0.5 | Length (a still: keep it short) |
-
-**`extra/voice-pill`** (16:9 `index.html`, 9:16 `vertical.html`). Names a voice on screen with the deepgram.com voice agent card (Mac's design review: keep the voice agent design the same format), the same card as popover/voice-card: avatar tile, name, mono accent line, play button. 17 voices.
-
-Text slots (the default text is the slot name, so a render with no text shows which is which):
-
-| Slot | Shows by default | How much fits |
-|---|---|---|
-| `label` | (empty) | one short line |
-| `descriptor` | Flux text-to-speech | a few words |
-
-| Variable | Default | What it does |
-|---|---|---|
-| `voice` | colin | Voice: colin, alexis, haley, kai, meena, cole, gemma, hannah, miles, kit, sean, cliff, bree, sienna, brittany, brooke or heather (picks the avatar and tile color) |
-| `label` |  | Name on the card, empty for the voice name |
-| `descriptor` | Flux text-to-speech | Accent line in mono caps: the first word shows at full white, the rest at 50% (British warm narrator) |
-| `color` |  | Tile color, empty for the voice color from Figma (brand name or hex) |
-| `avatar` |  | Avatar image, empty for the official one for the voice |
-| `timeline` | 1 | 1 = a thin timeline bar beside the play button that fills while the card holds (the frame 16 note in the design review); 0 = the play button alone |
-| `scale` | 1 | Card size (1 = the website card, 432 wide) |
-| `x` | 1422 | 16:9 only: left edge, px |
-| `y` | 55 | 16:9 only: top edge, px |
-| `center_y` | 1150 | 9:16 only: card center, px |
-| `seconds` | 4 | On screen, seconds |
 
 **`extra/waveform`** (16:9 `index.html`, 9:16 `vertical.html`). A real waveform of the clip as a sound visualizer card: 20 glass bars, low and centered, filling white as the clip plays.
 

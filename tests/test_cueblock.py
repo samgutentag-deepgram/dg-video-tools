@@ -21,7 +21,7 @@ text: Every graphic, one video
 ```
 > a tip, on my right.
 > ```cue popover
-> type: tip-warning
+> type: callout
 > side: my right
 > at: +0.5
 > message: "Name your takes."
@@ -74,7 +74,7 @@ headline: ""
 
   def test_side_words_follow_the_camera(self):
     def side(word):
-      return cueblock.resolve(block('popover', f'type: tip-warning\nside: {word}'))[2]['side']
+      return cueblock.resolve(block('popover', f'type: callout\nside: {word}'))[2]['side']
     self.assertEqual(side('right'), 'right')
     self.assertEqual(side('screen right'), 'right')
     self.assertEqual(side('my right'), 'left')
@@ -91,7 +91,7 @@ headline: ""
 
   def test_errors(self):
     for category, body in [('popover', 'type: confetti'), ('popover', 'message: hi'),
-                           ('popover', 'type: stat-count\nvalue: lots'), ('popover', 'type: tip-warning\nside: up')]:
+                           ('popover', 'type: stat-count\nvalue: lots'), ('popover', 'type: callout\nside: up')]:
       with self.assertRaises(cueblock.BlockError):
         cueblock.resolve(block(category, body))
     with self.assertRaises(cueblock.BlockError):
@@ -109,7 +109,7 @@ headline: ""
 
 class PlacementTest(unittest.TestCase):
   def entry(self, side, offset=1.0):
-    return {'template': 'popover/tip-warning', 'vars': {}, 'offset': offset, 'planned': 4.0, 'side': side}
+    return {'template': 'popover/callout', 'vars': {}, 'offset': offset, 'planned': 4.0, 'side': side}
 
   def test_a_named_side_wins_and_waits_for_its_band(self):
     first, second = self.entry('left'), self.entry('left', 1.5)
@@ -119,7 +119,7 @@ class PlacementTest(unittest.TestCase):
     self.assertGreaterEqual(second['offset'], 5.0)
 
   def test_centered_stays_put(self):
-    template, variables = block_spec(block('popover', 'type: tip-warning\nside: centered'), VIDEO, 0)
+    template, variables = block_spec(block('popover', 'type: callout\nside: centered'), VIDEO, 0)
     entry = dict(self.entry('centered'), vars=variables)
     schedule({'graphics': [entry]}, 30.0)
     self.assertEqual(entry['vars']['x'], (1920 - 440) // 2)

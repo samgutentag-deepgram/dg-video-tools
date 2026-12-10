@@ -11,7 +11,7 @@ Running log for the template library build (2026-11-08). Gallery:
 | intro | glass-title, paper-wave, type-stack, glass-terminal, stone-shapes (brand materials, 2026-11-08 rebuild) | 16:9, 3 to 4 s, music in the MOV | yes |
 | outro | brand-card in three looks: glass, paper, stone (brand materials) | 16:9 short + 20 s end-screen mode | yes |
 | lower-third | glass-bar, paper-stack, glass-terminal-tag, waveform-chip, photo-circle, paper-label (brand materials, 2026-11-09) | 16:9 + 9:16, name / topic / link | yes |
-| popover | stat-count, quote-card, link-card, terminal-oneliner, tip-warning, docs-callout (brand materials, glass or paper `look`, 2026-11-09) | 16:9 + 9:16 | yes |
+| popover | stat-count, quote-card, link-card, terminal-oneliner, callout (was tip-warning), docs-callout (brand materials, glass or paper `look`, 2026-11-09) | 16:9 + 9:16 | yes |
 | transition | felt-wipe, paper-sheets, stone-fall, glass-sweep, waveform-rise, felt-iris (brand materials, 2026-11-09) | 16:9, full cover at the midpoint (tools/coverage.py) | yes |
 | extra (brand materials, 2026-11-09; captions: outline / glass / paper) | chapter-card (both), shorts-progress (9:16), follow-nudge (16:9), kinetic-number, before-after, caption-styles (9:16), thumbnail (1280x720 still) | mixed | yes |
 

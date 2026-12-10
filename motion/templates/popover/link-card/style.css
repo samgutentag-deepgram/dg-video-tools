@@ -11,6 +11,9 @@
 /* body copy fills each line the way Figma sets it, instead of the kit's balanced lines */
 #desc { color: var(--off-white); text-wrap: wrap; }
 #desc * { text-wrap: wrap; }
+/* the URL is the point of the card: 32 px, twice the review's 20, and the card widens for it */
+#row { font-size: 32px; }
 #url { flex: 0 1 auto; min-width: 0; }
+.v #row { font-size: 36px; }
 .v #title { font-size: 88px; }
 .v #desc { font-size: 48px; }

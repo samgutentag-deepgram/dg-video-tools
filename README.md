@@ -182,7 +182,7 @@ The rest of this page is detail for when you need it.
 ````markdown
 > part two is advice. when the docs say it better than I can, I put the page up.
 ```cue popover
-type: tip-warning
+type: callout
 side: my right
 kind: tip
 message: Name your takes before you shoot them.

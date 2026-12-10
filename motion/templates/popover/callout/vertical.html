@@ -7,8 +7,8 @@
   {"id": "bottom", "type": "number", "label": "16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead", "default": 1000},
   {"id": "center_y", "type": "number", "label": "9:16 only: card center, px (between headline and captions)", "default": 731},
   {"id": "top_y", "type": "number", "label": "9:16 only: card top edge, px; 0 centers the card on center_y instead", "default": 0},
-  {"id": "kind", "type": "string", "label": "tip, warning, or note", "default": "warning"},
-  {"id": "label", "type": "string", "label": "Label, empty for the kind default (Tip, Heads up, Note)", "default": ""},
+  {"id": "kind", "type": "string", "label": "tip, warning, note or quote. warning fills the card in Deepgram pink with a warning mark; keep it rare", "default": "tip"},
+  {"id": "label", "type": "string", "label": "Label, empty for the kind default (Tip, Heads up, Note, Quote); for a quote, who said it", "default": ""},
   {"id": "message", "type": "string", "label": "The message", "default": "Message"},
   {"id": "kind_color", "type": "string", "label": "Eyebrow color, empty for the accent", "default": ""},
   {"id": "width", "type": "number", "label": "16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit", "default": 827},
@@ -18,7 +18,7 @@
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Tip, warning or note on the design review glass card: a mono eyebrow (Tip, Heads up, Note) in the accent over the message as an 80 px headline, swept in left to right. kind = tip, warning, or note.">
+<meta name="description" content="Callout card on the design review glass: a mono eyebrow (Tip, Heads up, Note, Quote) over the message as an 80 px headline, swept in left to right. kind = tip, warning, note or quote. A warning is filled in Deepgram pink with a warning mark, for the rare thing that must not be missed.">
 <meta name="still" content="2.0">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">

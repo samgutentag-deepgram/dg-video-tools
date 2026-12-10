@@ -227,21 +227,11 @@
   },
   {
     "template": "lower-third/glass-card",
-    "name": "glass-card-run-this",
+    "name": "glass-card-tag",
     "vars": {
       "kind": "tag",
-      "name": "pip install deepgram-sdk",
-      "title": "Run this",
-      "company": ""
-    }
-  },
-  {
-    "template": "lower-third/glass-card",
-    "name": "glass-card-link",
-    "vars": {
-      "kind": "link",
-      "name": "github.com/samgutentag",
-      "title": "Link below",
+      "name": "Every graphic, one take",
+      "title": "This video",
       "company": ""
     }
   },
@@ -296,9 +286,20 @@
     }
   },
   {
+    "template": "popover/stat-count",
+    "name": "stat-count-down",
+    "still": 3,
+    "vars": {
+      "from": 2000,
+      "value": 186,
+      "suffix": "ms",
+      "label": "to the first byte of audio"
+    }
+  },
+  {
     "template": "popover/quote-card",
     "vars": {
-      "quote": "The first byte of audio is the only latency your user hears.",
+      "quote": "The first byte of audio is the *only latency* your user hears.",
       "attribution": "Sam Gutentag, building a voice agent",
       "prop_seed": 3
     }
@@ -306,7 +307,7 @@
   {
     "template": "popover/quote-card/vertical.html",
     "vars": {
-      "quote": "The first byte of audio is the only latency your user hears.",
+      "quote": "The first byte of audio is the *only latency* your user hears.",
       "attribution": "Sam Gutentag, building a voice agent"
     }
   },
@@ -314,27 +315,15 @@
     "template": "popover/quote-card",
     "name": "quote-card-plain",
     "vars": {
-      "shape": "",
-      "quote": "The first byte of audio is the only latency your user hears.",
+      "quote": "The first byte of audio is the *only latency* your user hears.",
       "attribution": "Sam Gutentag, building a voice agent"
     },
     "still": 2.6
   },
   {
     "template": "popover/quote-card",
-    "name": "quote-card-slots"
-  },
-  {
-    "template": "popover/quote-card",
-    "name": "quote-card-narrow",
-    "vars": {
-      "width": 460,
-      "x": 1360,
-      "y": 200,
-      "quote": "The first byte of audio is the only latency your user ever really hears",
-      "attribution": "Sam Gutentag, building a voice agent",
-      "prop_seed": 13
-    }
+    "name": "quote-card-slots",
+    "vars": {}
   },
   {
     "template": "popover/link-card",
@@ -410,39 +399,56 @@
     }
   },
   {
-    "template": "popover/tip-warning",
+    "template": "popover/callout",
     "vars": {
       "message": "Send Close when you are done so the socket shuts down cleanly.",
       "prop_seed": 6
     }
   },
   {
-    "template": "popover/tip-warning/vertical.html",
+    "template": "popover/callout/vertical.html",
     "vars": {
       "message": "Send Close when you are done so the socket shuts down cleanly."
     }
   },
   {
-    "template": "popover/tip-warning",
-    "name": "tip-warning-tip",
+    "template": "popover/callout",
+    "name": "callout-tip",
     "vars": {
       "kind": "tip",
       "message": "Set sample_rate to match your player and skip the resample."
     }
   },
   {
-    "template": "popover/tip-warning",
-    "name": "tip-warning-slots"
+    "template": "popover/callout",
+    "name": "callout-slots"
   },
   {
-    "template": "popover/tip-warning",
-    "name": "tip-warning-narrow",
+    "template": "popover/callout",
+    "name": "callout-narrow",
     "vars": {
       "width": 460,
       "x": 1384,
       "kind": "warning",
       "message": "Send Close when you are done so the socket shuts down cleanly and you stop paying for idle time.",
       "prop_seed": 16
+    }
+  },
+  {
+    "template": "popover/callout",
+    "name": "callout-warning",
+    "vars": {
+      "kind": "warning",
+      "message": "Never ship your API key in client code."
+    }
+  },
+  {
+    "template": "popover/callout",
+    "name": "callout-quote",
+    "vars": {
+      "kind": "quote",
+      "message": "Name your takes before you shoot them.",
+      "label": "Sam Gutentag"
     }
   },
   {
@@ -507,6 +513,14 @@
   {
     "template": "popover/voice-card",
     "name": "voice-card-slots"
+  },
+  {
+    "template": "popover/voice-card",
+    "name": "voice-card-artifact",
+    "vars": {
+      "voice": "thalia",
+      "descriptor": "Fallback artifact for a voice with no avatar"
+    }
   },
   {
     "template": "transition/felt-wipe",
@@ -619,7 +633,7 @@
     "name": "follow-nudge-slots"
   },
   {
-    "template": "extra/kinetic-number",
+    "template": "extra/big-text",
     "vars": {
       "value": "10",
       "suffix": "lines",
@@ -627,8 +641,8 @@
     }
   },
   {
-    "template": "extra/kinetic-number",
-    "name": "kinetic-number-dusk",
+    "template": "extra/big-text",
+    "name": "big-text-dusk",
     "vars": {
       "value": "<300",
       "suffix": "ms",
@@ -637,8 +651,17 @@
     }
   },
   {
-    "template": "extra/kinetic-number",
-    "name": "kinetic-number-slots"
+    "template": "extra/big-text",
+    "name": "big-text-slots"
+  },
+  {
+    "template": "extra/big-text",
+    "name": "big-text-words",
+    "vars": {
+      "value": "One take",
+      "suffix": "",
+      "label": "svt finds the cuts"
+    }
   },
   {
     "template": "extra/before-after",
@@ -683,6 +706,44 @@
   {
     "template": "extra/before-after",
     "name": "before-after-slots"
+  },
+  {
+    "template": "extra/steps",
+    "still": 5
+  },
+  {
+    "template": "extra/flowchart",
+    "still": 5.5
+  },
+  {
+    "template": "extra/flowchart",
+    "name": "flowchart-pick",
+    "still": 5.5,
+    "vars": {
+      "pick": "left"
+    }
+  },
+  {
+    "template": "extra/flowchart",
+    "name": "flowchart-two-rows",
+    "still": 5.5,
+    "vars": {
+      "left_result": "",
+      "right_result": ""
+    }
+  },
+  {
+    "template": "extra/comparison",
+    "still": 5.5
+  },
+  {
+    "template": "extra/comparison",
+    "name": "comparison-pick",
+    "still": 5.5,
+    "vars": {
+      "pick": "right",
+      "eyebrow": "Two ways to cut a video"
+    }
   },
   {
     "template": "extra/caption-styles",
@@ -735,19 +796,6 @@
   {
     "template": "extra/thumbnail",
     "name": "thumbnail-slots"
-  },
-  {
-    "template": "extra/voice-pill"
-  },
-  {
-    "template": "extra/voice-pill/vertical.html"
-  },
-  {
-    "template": "extra/voice-pill",
-    "name": "voice-pill-haley",
-    "vars": {
-      "voice": "haley"
-    }
   },
   {
     "template": "extra/showcase",

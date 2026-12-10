@@ -1,0 +1,146 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id": "problem", "type": "string", "label": "The problem, in the top card (\\n for a line break)", "default": "Audio arrives in chunks"},
+  {"id": "problem_eyebrow", "type": "string", "label": "Eyebrow over the problem; empty to hide", "default": "Problem"},
+  {"id": "left", "type": "string", "label": "The left branch: the first option", "default": "Stream it"},
+  {"id": "left_eyebrow", "type": "string", "label": "Eyebrow over the left option, like the condition that leads there; empty to hide", "default": "Need it live"},
+  {"id": "left_result", "type": "string", "label": "Where the left option ends up, in a card under it; empty for no third row", "default": "WebSocket API"},
+  {"id": "right", "type": "string", "label": "The right branch: the second option", "default": "Send the file"},
+  {"id": "right_eyebrow", "type": "string", "label": "Eyebrow over the right option; empty to hide", "default": "Can wait"},
+  {"id": "right_result", "type": "string", "label": "Where the right option ends up; empty for no third row", "default": "REST API"},
+  {"id": "result_eyebrow", "type": "string", "label": "Eyebrow over each result card; empty to hide", "default": "Use"},
+  {"id": "pick", "type": "string", "label": "none, left or right: the picked branch stays bright and the other dims to 70%", "default": "none"},
+  {"id": "accent", "type": "string", "label": "Arrow and eyebrow color (brand name or hex)", "default": "fuchsia"},
+  {"id": "shade", "type": "number", "label": "Black layer over the footage, 0 to 1 (0.75 is the quote card dimming; 0 for none)", "default": 0.75},
+  {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 7},
+  {"id": "top", "type": "number", "label": "Top of the area the chart is centered in, px", "default": 64},
+  {"id": "bottom", "type": "number", "label": "Bottom of that area, px (960 keeps it above the player controls)", "default": 960}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Flowchart: a decision tree in the steps card style. A problem card at the top splits with fuchsia arrows into two option cards, each with an optional result card under it. Full frame over the footage dimmed 75%. pick = left or right keeps one branch bright and dims the other. The cards sweep in top to bottom as the arrows draw.">
+<meta name="still" content="5.5">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  #shade { position: absolute; inset: 0; background: #000; }
+  /* the review card is .dg-card in kit.css, padded like the steps cards */
+  .card { position: absolute; padding: 30px 36px 28px; }
+  .card .dg-eyebrow { margin-bottom: 14px; }
+  .card .dg-title { white-space: pre; }
+  .card.dim .dg-eyebrow, .card.dim .dg-title { color: rgba(255,255,255,0.7) !important; }
+  .card.dim { opacity: 0.7; }
+  .arrow { position: absolute; left: 0; top: 0; overflow: visible; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+  <div id="shade"></div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+K.ready(() => {
+  const v = K.vars()
+  const txt = s => String(s || '').trim().replace(/\\n/g, '\n')
+  const pick = String(v.pick || 'none').trim().toLowerCase()
+  const W = 620, GAP_X = 120, GAP_Y = 96, inner = W - 72
+
+  function card(text, brow, side) {
+    const c = document.createElement('div')
+    c.className = 'card dg-card' + ((pick === 'left' || pick === 'right') && side && side !== pick ? ' dim' : '')
+    c.style.width = W + 'px'
+    if (brow) {
+      const e = document.createElement('div')
+      e.className = 'dg-eyebrow'
+      e.dataset.c = 'accent'
+      e.textContent = brow
+      c.appendChild(e)
+    }
+    const t = document.createElement('div')
+    t.className = 'dg-title'
+    t.textContent = text
+    c.appendChild(t)
+    K.root.appendChild(c)
+    return c
+  }
+  const top = card(txt(v.problem), txt(v.problem_eyebrow), '')
+  const opts = [card(txt(v.left), txt(v.left_eyebrow), 'left'), card(txt(v.right), txt(v.right_eyebrow), 'right')]
+  const hasResults = txt(v.left_result) || txt(v.right_result)
+  const results = hasResults ? [card(txt(v.left_result), txt(v.result_eyebrow), 'left'),
+                                card(txt(v.right_result), txt(v.result_eyebrow), 'right')] : []
+  const cards = [top, ...opts, ...results]
+  for (const c of cards) if (!c.querySelector('.dg-title').textContent) c.querySelector('.dg-title').innerHTML = '&nbsp;'
+
+  // one title size for every card, smaller when the rows would not fit the area
+  const areaTop = Number(v.top) || 64, areaBottom = Number(v.bottom) || 960
+  const rowsN = hasResults ? 3 : 2
+  let size = Math.min(64, ...cards.map(c => K.fit(c.querySelector('.dg-title'), inner, 0, 30)))
+  const apply = s => cards.forEach(c => { c.querySelector('.dg-title').style.fontSize = s + 'px' })
+  apply(size)
+  for (const c of cards) c.querySelectorAll('.dg-eyebrow').forEach(e => K.fit(e, inner, 0, 14))
+  K.theme(v)
+  const rowH = () => Math.max(...cards.map(c => c.offsetHeight))
+  while (rowH() * rowsN + GAP_Y * (rowsN - 1) > areaBottom - areaTop && size > 30) { size *= 0.94; apply(size) }
+  const h = rowH()
+  cards.forEach(c => { c.style.height = h + 'px' })
+  const total = h * rowsN + GAP_Y * (rowsN - 1)
+  const y0 = Math.round(areaTop + (areaBottom - areaTop - total) / 2)
+  const cx = 960, lx = cx - GAP_X / 2 - W / 2, rx = cx + GAP_X / 2 + W / 2
+  const put = (c, x, row) => Object.assign(c.style, { left: Math.round(x - W / 2) + 'px', top: (y0 + row * (h + GAP_Y)) + 'px' })
+  put(top, cx, 0); put(opts[0], lx, 1); put(opts[1], rx, 1)
+  if (results.length) { put(results[0], lx, 2); put(results[1], rx, 2) }
+
+  // arrows: an elbow from the problem down to each option, a straight drop from each option to its
+  // result. 5 px in the accent, an open head, drawn like a pen stroke
+  const ns = 'http://www.w3.org/2000/svg'
+  const color = K.color(v.accent)
+  const svg = document.createElementNS(ns, 'svg')
+  svg.setAttribute('class', 'arrow')
+  svg.setAttribute('width', 1920); svg.setAttribute('height', 1080)
+  K.root.appendChild(svg)
+  const rowY = r => y0 + r * (h + GAP_Y)
+  function arrow(points, side) {
+    const d = 'M' + points.map(p => p.join(' ')).join(' L')
+    let len = 0
+    for (let i = 1; i < points.length; i++) len += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1])
+    const [ex, ey] = points[points.length - 1]
+    const g = document.createElementNS(ns, 'g')
+    if ((pick === 'left' || pick === 'right') && side !== pick) g.setAttribute('opacity', '0.45')
+    g.innerHTML = `<path class="shaft" d="${d}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:${len}"/>` +
+      `<path class="head" d="M${ex - 12} ${ey - 12} L${ex} ${ey} L${ex + 12} ${ey - 12}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
+    svg.appendChild(g)
+    return { g, len }
+  }
+  const y1 = rowY(0) + h + 12, yMid = rowY(0) + h + GAP_Y / 2, y2 = rowY(1) - 12
+  const branch = [arrow([[cx, y1], [cx, yMid], [lx, yMid], [lx, y2]], 'left'),
+                  arrow([[cx, y1], [cx, yMid], [rx, yMid], [rx, y2]], 'right')]
+  const drops = results.length ? [arrow([[lx, rowY(1) + h + 12], [lx, rowY(2) - 12]], 'left'),
+                                  arrow([[rx, rowY(1) + h + 12], [rx, rowY(2) - 12]], 'right')] : []
+
+  const T = Number(v.seconds)
+  const tl = gsap.timeline({ paused: true })
+  const shade = Math.max(0, Math.min(1, Number(v.shade)))
+  tl.fromTo('#shade', { opacity: 0 }, { opacity: shade, duration: 0.5, ease: 'power1.out' }, 0)
+  const show = (c, at) => {
+    tl.fromTo(c, { opacity: 0 }, { opacity: c.classList.contains('dim') ? 0.7 : 1, duration: 0.45, ease: 'power1.out' }, at)
+    K.sweep(tl, Array.from(c.children), at + 0.15)
+  }
+  const draw = (a, at) => {
+    tl.fromTo(a.g.querySelector('.shaft'), { strokeDashoffset: a.len }, { strokeDashoffset: 0, duration: 0.45, ease: 'power2.inOut' }, at)
+    tl.fromTo(a.g.querySelector('.head'), { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'none' }, at + 0.4)
+  }
+  const beat = Math.min(1.1, Math.max(0.7, T * 0.4 / (rowsN - 1)))
+  show(top, 0.2)
+  branch.forEach(a => draw(a, 0.2 + beat - 0.45))
+  opts.forEach(c => show(c, 0.2 + beat))
+  if (results.length) {
+    drops.forEach(a => draw(a, 0.2 + 2 * beat - 0.45))
+    results.forEach(c => show(c, 0.2 + 2 * beat))
+  }
+  tl.to([...cards, svg, '#shade'], { opacity: 0, duration: 0.45, ease: K.EASE.in }, T - 0.55)
+  K.done(tl, T)
+})
+</script>
+</body>
+</html>

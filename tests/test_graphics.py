@@ -44,20 +44,27 @@ class SpecTest(unittest.TestCase):
     self.assertTrue(got.endswith('Deepgram_IntroBumper_Clean.mov'))
     self.check('intro: title card, "Barge-in, handled"', 'intro/title-card', title='Barge-in, handled')
     self.check('lower third: name', 'lower-third/glass-card', kind='name')
-    self.check('lower third: link, "github.com/samgutentag"', 'lower-third/glass-card', kind='link',
-               name='github.com/samgutentag', title='Link below')
-    self.check('lower third: terminal tag, "pip install deepgram-sdk"', 'lower-third/glass-card', kind='tag',
-               name='pip install deepgram-sdk', title='Run this')
+    self.check('lower third: link, "github.com/samgutentag"', 'popover/link-card', url='github.com/samgutentag')
     self.check('chapter card: 02 Callouts', 'extra/chapter-card', number='02', title='Callouts')
-    self.check('pop-over: tip, "Name your takes."', 'popover/tip-warning', kind='tip', message='Name your takes.')
+    self.check('pop-over: tip, "Name your takes."', 'popover/callout', kind='tip', message='Name your takes.')
     self.check('pop-over: stat, 31, "graphics in the kit"', 'popover/stat-count', value=31, label='graphics in the kit')
     self.check('pop-over: stat, 9 s', 'popover/stat-count', value=9, suffix='s')
-    self.check('big number, 62', 'extra/kinetic-number', value='62')
-    self.check('big number, 1, "take, start to finish"', 'extra/kinetic-number', value='1', label='take, start to finish')
+    self.check('big number, 62', 'extra/big-text', value='62')
+    self.check('big number, 1, "take, start to finish"', 'extra/big-text', value='1', label='take, start to finish')
     self.check('pop-over: voice card, kai', 'popover/voice-card', voice='kai')
-    self.check('voice pill, colin, "Colin"', 'extra/voice-pill', voice='colin', label='Colin')
+    self.check('voice pill, colin, "Colin"', 'popover/voice-card', voice='colin', name='Colin')
     self.check('before and after: cold, warm', 'extra/before-after', before_value='cold', after_value='warm')
     self.check('steps: "record", "cut", "ship", "post", "extra"', 'extra/steps', steps='record|cut|ship|post')
+    self.check('flowchart: "slow", "stream", "batch", "ws", "rest"', 'extra/flowchart', problem='slow', left='stream',
+               right='batch', left_result='ws', right_result='rest')
+    self.check('comparison: "Before: a | b", "After: c|d"', 'extra/comparison', left_title='Before', left_items='a|b',
+               right_title='After', right_items='c|d')
+    self.check('pop-over: quote, "line", "Sam"', 'popover/callout', kind='quote', message='line', label='Sam')
+    self.check('lower third: link, "deepgram.com/docs"', 'popover/link-card', url='deepgram.com/docs')
+    self.check('lower third: terminal tag, "pip install deepgram-sdk"', 'popover/terminal-oneliner',
+               command='pip install deepgram-sdk')
+    self.check('voice pill, kai', 'popover/voice-card', voice='kai')
+    self.check('big text, "one take"', 'extra/big-text', value='one take')
     self.check('outro, end-screen mode', 'outro/brand-card', endscreen=1, music='')
     self.check('pop-over: link card, "https://github.com/samgutentag/svt", "svt", "Script to Resolve"',
                'popover/link-card', site='github.com', title='svt', description='Script to Resolve')
@@ -92,7 +99,7 @@ class ScheduleTest(unittest.TestCase):
     beat = {'graphics': [self.entry('extra/chapter-card', 0.0, 3.0),
                          self.entry('lower-third/glass-card', 1.0),
                          self.entry('lower-third/glass-card', 2.0),
-                         self.entry('popover/tip-warning', 4.0),
+                         self.entry('popover/callout', 4.0),
                          self.entry('popover/terminal-oneliner', 4.0),
                          self.entry('popover/link-card', 5.0)]}
     schedule(beat, 40.0)
@@ -109,7 +116,7 @@ class ScheduleTest(unittest.TestCase):
     self.assertNotIn('x', terminal['vars'])
 
   def test_a_full_quote_holds_the_cards_back(self):
-    beat = {'graphics': [self.entry('popover/quote-card', 1.0, 4.0), self.entry('popover/tip-warning', 2.0)]}
+    beat = {'graphics': [self.entry('popover/quote-card', 1.0, 4.0), self.entry('popover/callout', 2.0)]}
     schedule(beat, 30.0)
     quote, tip = beat['graphics']
     self.assertEqual(quote['offset'], 1.0)
