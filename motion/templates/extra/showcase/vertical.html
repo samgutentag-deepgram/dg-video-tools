@@ -1,6 +1,6 @@
 <!doctype html>
 <html data-composition-variables='[
-  {"id": "mode", "type": "string", "label": "What the frame holds: auto (from the media file: image or video), image, video, or quote. With no media and no mode, it shows an empty Media placeholder", "default": "auto"},
+  {"id": "mode", "type": "string", "label": "What the frame holds: auto (from the media file: image or video), image or video. With no media and no mode, it shows an empty Media placeholder", "default": "auto"},
   {"id": "media", "type": "string", "label": "Screenshot or inset video: a file path (absolute paths are linked in by render.py), empty for the placeholder", "default": ""},
   {"id": "media_start", "type": "number", "label": "Inset video: start this far into the clip, seconds", "default": 0},
   {"id": "media_audio", "type": "number", "label": "Inset video: 1 keeps its sound, 0 mutes it", "default": 0},
@@ -9,8 +9,6 @@
   {"id": "aspect", "type": "string", "label": "Media box shape, like 16:9, 4:3, 1:1 or 9:16 (fits inside the design frame, 1522x856 in 16:9)", "default": "16:9"},
   {"id": "label", "type": "string", "label": "Mono caps line above the frame, empty to hide", "default": "Label"},
   {"id": "caption", "type": "string", "label": "Mono caps line under the frame, empty to hide", "default": "Caption"},
-  {"id": "quote", "type": "string", "label": "Quote mode: the quote (wraps and shrinks to fit; curly quotes are added)", "default": "Quote"},
-  {"id": "attribution", "type": "string", "label": "Quote mode: who said it, set like the caption, empty to hide", "default": "Attribution"},
   {"id": "background", "type": "string", "label": "gradient (the design: color into off-white) or blur (the talking head from backdrop, blurred and darkened)", "default": "gradient"},
   {"id": "color", "type": "string", "label": "Gradient color, solid to 55 percent: purple, blue, a brand name or a hex", "default": "purple"},
   {"id": "backdrop", "type": "string", "label": "Blur background only: the talking-head clip (or a still) to blur; empty renders a smoked layer over footage", "default": ""},
@@ -22,7 +20,7 @@
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Showcase, 9:16: a full-screen insert for a screenshot, an inset video or a longer quote, on a color into off-white gradient. The picture sits in a plain rounded frame; the label is above it and the caption below, in mono caps, never on the picture.">
+<meta name="description" content="Showcase, 9:16: a full-screen insert for a screenshot or an inset video, on a color into off-white gradient. The picture sits in a plain rounded frame; the label is above it and the caption below, in mono caps, never on the picture.">
 <meta name="still" content="3">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">

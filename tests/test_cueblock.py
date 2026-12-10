@@ -50,6 +50,16 @@ class ParseTest(unittest.TestCase):
     self.assertEqual(variables['name'], 'Every graphic, one video')
     self.assertNotIn('texture', variables)
 
+  def test_a_showcase_quote_moves_onto_the_quote_card(self):
+    # the showcase lost its quote mode: the full-screen quote card takes the quote and who said it
+    template, variables, placement = cueblock.resolve(
+      block('extra', 'type: showcase\nmode: quote\nquote: Talk plainly\nattribution: Sam\nat: 2'))
+    self.assertEqual(template, 'popover/quote-card')
+    self.assertEqual(variables['quote'], 'Talk plainly')
+    self.assertEqual(variables['attribution'], 'Sam')
+    self.assertNotIn('mode', variables)
+    self.assertEqual(placement['at'], 2.0)
+
   def test_typos_stop_the_plan_with_the_line_number(self):
     # a live template, since a retired one's block is moved over field by field
     bad = SCRIPT.replace('message: "Name your takes."', 'mesage: "Name your takes."')

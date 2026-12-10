@@ -183,6 +183,11 @@ def _retired_fields(template, fields):
   if old == 'extra/waveform-captions':
     # the captions are a toggle on the one waveform card now
     fields = {**fields, 'type': 'waveform', 'captions': '1'}
+  if template == 'extra/showcase' and fields.get('mode', '').strip().lower() == 'quote':
+    # the showcase's quote mode is retired (2026-12-10): the full-screen quote card says it
+    fields = {'category': 'popover', 'type': 'quote-card', 'quote': fields.get('quote', ''),
+              'attribution': fields.get('attribution', ''), **keep('at', 'seconds')}
+    template = 'popover/quote-card'
   if template == 'popover/quote-card' and fields.get('layout', '').strip().lower() == 'card':
     # the quote on a card is the callout card, the quote marks in its message
     fields = {'category': 'popover', 'type': 'callout', 'message': f'\u201c{fields.get("quote", "")}\u201d',

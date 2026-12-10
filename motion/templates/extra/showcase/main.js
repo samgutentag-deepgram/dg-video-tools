@@ -1,4 +1,5 @@
-// showcase: a full-screen insert for a screenshot, an inset video or a longer quote, as Mac drew it
+// showcase: a full-screen insert for a screenshot or an inset video, as Mac drew it
+// (a quote is the quote card; svt moves an old `mode: quote` showcase cue onto it)
 // (design review 2026-12-04, frame 28): a color gradient into off-white, the picture in a plain
 // rounded frame, the label above it and the caption below it in mono caps. Copy never sits on the
 // picture. `background: blur` keeps the older look, the talking head blurred behind the frame.
@@ -14,45 +15,9 @@ const LAYOUT = K.vertical
   ? { maxW: 950, maxH: 1150, cx: 540 }
   : { maxW: 1522, maxH: 856, cx: 960, cy: 540, labelY: 44, captionY: 1002 }
 
-// break an element's text into laid-out lines (one .ln each) so each line can sweep in
-function lines(el) {
-  const paras = String(el.textContent).split('\n')
-  el.textContent = ''
-  const spans = []
-  paras.forEach((p, n) => {
-    if (n) el.appendChild(document.createElement('br'))
-    p.split(/\s+/).filter(Boolean).forEach((w, i) => {
-      if (i) el.appendChild(document.createTextNode(' '))
-      const s = document.createElement('span')
-      s.textContent = w
-      el.appendChild(s)
-      spans.push(s)
-    })
-  })
-  const rows = []
-  spans.forEach(s => {
-    const r = rows[rows.length - 1]
-    if (r && Math.abs(r.top - s.offsetTop) < 4) r.words.push(s.textContent)
-    else rows.push({ top: s.offsetTop, words: [s.textContent] })
-  })
-  el.textContent = ''
-  return rows.map(r => {
-    const ln = document.createElement('div')
-    ln.className = 'ln'
-    ln.textContent = r.words.join(' ')
-    el.appendChild(ln)
-    return ln
-  })
-}
-
 function ratio(a) {
   const m = String(a || '16:9').match(/^(\d+(?:\.\d+)?)\s*[:x/]\s*(\d+(?:\.\d+)?)$/)
   return m ? Number(m[1]) / Number(m[2]) : 16 / 9
-}
-
-function curly(q) {
-  const t = String(q || '').trim().replace(/^["“]+|["”]+$/g, '')
-  return t ? `“${t}”` : ''
 }
 
 function build(v) {
@@ -93,52 +58,39 @@ function build(v) {
     smoke.style.background = `rgba(29,29,29,${Number(v.dim)})`
   }
 
-  // the frame: the media (or the quote), sized inside the design frame
+  // the frame: the media, sized inside the design frame
   const frame = K.$('#frame')
   const r = ratio(v.aspect)
   let mw = LAYOUT.maxW, mh = Math.round(LAYOUT.maxW / r)
   if (mh > LAYOUT.maxH) { mh = LAYOUT.maxH; mw = Math.round(LAYOUT.maxH * r) }
   const cy = K.vertical ? Number(v.center_y) : LAYOUT.cy
-  let quoteRows = []
-  if (mode === 'quote') {
-    frame.className = 'quote display'
-    const qw = LAYOUT.maxW, qh = K.vertical ? 1000 : 600
-    Object.assign(frame.style, { width: qw + 'px', left: Math.round(LAYOUT.cx - qw / 2) + 'px' })
-    frame.textContent = curly(v.quote)
-    K.fit(frame, qw, qh, 48)
-    quoteRows = lines(frame)
-    // the quote sits in the solid color, clear of the light end of the gradient
-    const qcy = K.vertical ? cy - 60 : 410
-    frame.style.top = Math.round(qcy - frame.offsetHeight / 2) + 'px'
+  frame.className = 'media'
+  Object.assign(frame.style, { width: mw + 'px', height: mh + 'px', left: Math.round(LAYOUT.cx - mw / 2) + 'px',
+    top: Math.round(cy - mh / 2) + 'px' })
+  if (mode === 'image') {
+    const img = document.createElement('img')
+    img.setAttribute('src', media)
+    img.style.objectFit = v.fit === 'cover' ? 'cover' : 'contain'
+    frame.appendChild(img)
+  } else if (mode === 'video') {
+    const vid = document.createElement('video')
+    vid.setAttribute('src', media)
+    vid.setAttribute('playsinline', '')
+    if (Number(v.media_audio) !== 1) { vid.setAttribute('muted', ''); vid.muted = true }
+    vid.setAttribute('data-start', '0.5')
+    vid.setAttribute('data-duration', String(Math.max(0.5, T - 1.1)))
+    vid.setAttribute('data-playback-start', String(Number(v.media_start) || 0))
+    vid.style.objectFit = v.fit === 'cover' ? 'cover' : 'contain'
+    frame.appendChild(vid)
+    // a player-style progress bar along the bottom of the clip: how far into it the viewer is
+    if (Number(v.progress) !== 0) frame.insertAdjacentHTML('beforeend', '<div id="bar"><div id="barfill"></div></div>')
   } else {
-    frame.className = 'media'
-    Object.assign(frame.style, { width: mw + 'px', height: mh + 'px', left: Math.round(LAYOUT.cx - mw / 2) + 'px',
-      top: Math.round(cy - mh / 2) + 'px' })
-    if (mode === 'image') {
-      const img = document.createElement('img')
-      img.setAttribute('src', media)
-      img.style.objectFit = v.fit === 'cover' ? 'cover' : 'contain'
-      frame.appendChild(img)
-    } else if (mode === 'video') {
-      const vid = document.createElement('video')
-      vid.setAttribute('src', media)
-      vid.setAttribute('playsinline', '')
-      if (Number(v.media_audio) !== 1) { vid.setAttribute('muted', ''); vid.muted = true }
-      vid.setAttribute('data-start', '0.5')
-      vid.setAttribute('data-duration', String(Math.max(0.5, T - 1.1)))
-      vid.setAttribute('data-playback-start', String(Number(v.media_start) || 0))
-      vid.style.objectFit = v.fit === 'cover' ? 'cover' : 'contain'
-      frame.appendChild(vid)
-      // a player-style progress bar along the bottom of the clip: how far into it the viewer is
-      if (Number(v.progress) !== 0) frame.insertAdjacentHTML('beforeend', '<div id="bar"><div id="barfill"></div></div>')
-    } else {
-      frame.insertAdjacentHTML('beforeend', '<div class="ph">Media</div>')
-    }
+    frame.insertAdjacentHTML('beforeend', '<div class="ph">Media</div>')
   }
 
-  // label above the frame, caption (or the attribution) below it, both outside the picture
+  // label above the frame, caption below it, both outside the picture
   const label = K.$('#label'), cap = K.$('#cap')
-  const under = mode === 'quote' ? v.attribution : v.caption
+  const under = v.caption
   if (v.label) K.text(label, v.label); else label.remove()
   if (under) K.text(cap, under); else cap.remove()
   const textW = K.vertical ? 950 : LAYOUT.maxW
@@ -171,18 +123,14 @@ function build(v) {
     tl.fromTo(bdEl, { filter: 'blur(0px) brightness(1) saturate(1)' }, { filter: `blur(${Number(v.blur)}px) brightness(0.62) saturate(1.1)`, duration: inT, ease: K.EASE.soft }, 0)
     tl.to(bdEl, { filter: 'blur(0px) brightness(1) saturate(1)', duration: outT, ease: K.EASE.inOut }, T - outT)
   }
-  if (mode === 'quote') {
-    K.sweep(tl, quoteRows, 0.35, { stagger: 0.16 })
-  } else {
-    tl.fromTo(frame, { opacity: 0, y: 30, scale: 0.985 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: K.EASE.out }, 0.2)
-  }
+  tl.fromTo(frame, { opacity: 0, y: 30, scale: 0.985 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: K.EASE.out }, 0.2)
   if (K.$('#barfill')) {
     const vid = frame.querySelector('video')
     const start = Number(vid.getAttribute('data-start')), len = Number(vid.getAttribute('data-duration'))
     tl.fromTo('#barfill', { scaleX: 0 }, { scaleX: 1, duration: len, ease: 'none' }, start)
   }
   const copy = [label, cap].filter(el => el.isConnected)
-  if (copy.length) K.sweep(tl, copy, mode === 'quote' ? 0.35 + quoteRows.length * 0.16 : 0.5, { stagger: 0.15 })
+  if (copy.length) K.sweep(tl, copy, 0.5, { stagger: 0.15 })
   tl.to([frame, ...copy], { opacity: 0, duration: 0.45, ease: K.EASE.in }, T - outT)
   return tl
 }
