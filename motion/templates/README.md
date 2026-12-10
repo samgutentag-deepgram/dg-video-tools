@@ -604,7 +604,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `top` | 64 | Top of the area the chart is centered in, px |
 | `bottom` | 960 | Bottom of that area, px (960 keeps it above the player controls) |
 
-**`extra/handoff-chip`** (16:9 `index.html`). Hand-off, 16:9: a source card on the left, one to three system cards on the right, and a glass chip that travels from the source to each system in turn. Transparent over footage, or on a Voice Texture.
+**`extra/handoff-chip`** (16:9 `index.html`). Hand-off, 16:9: a source card on the left, one to three system cards on the right, and a glass chip that travels along a right-angle arrow from the source to each system in turn. Transparent over footage, or on a Voice Texture.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
@@ -623,7 +623,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `chip` | transcript | Text on the chip that travels, short |
 | `targets` | Order system\|Kitchen screen | Right cards, split with \| |
 | `notes` | wants digits\|wants shorthand | One mono note per right card, split with \|, empty to hide |
-| `accent` | fuchsia | Chip and kicker dot color |
+| `accent` | fuchsia | Arrow and kicker dot color (brand name or hex) |
 | `seconds` | 6 | On screen, seconds |
 | `texture` |  | Voice Texture backdrop (d-pink etc.); empty to sit over footage |
 | `grain` | 0.35 | Grain strength 0 to 1 (only with a texture backdrop) |
