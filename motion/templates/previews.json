@@ -18,6 +18,20 @@
     }
   },
   {
+    "template": "outro/brand-card",
+    "name": "brand-card-endscreen",
+    "still": 8,
+    "vars": {
+      "endscreen": 1,
+      "guides": 1,
+      "headline": "Next: build\\na voice agent",
+      "name": "Sam Gutentag",
+      "role": "Developer Advocate, Deepgram",
+      "links": "developers.deepgram.com\n@samgutentag",
+      "next_label": "Watch next"
+    }
+  },
+  {
     "template": "lower-third/glass-card",
     "vars": {
       "name": "Sam Gutentag",
@@ -68,25 +82,6 @@
     }
   },
   {
-    "template": "popover/link-card",
-    "vars": {
-      "url": "developers.deepgram.com/docs/tts-websocket",
-      "site": "Deepgram docs",
-      "title": "Streaming TTS over WebSockets",
-      "description": "Send text, get audio back in chunks.",
-      "prop_seed": 4
-    }
-  },
-  {
-    "template": "popover/link-card/vertical.html",
-    "vars": {
-      "url": "developers.deepgram.com/docs/tts-websocket",
-      "site": "Deepgram docs",
-      "title": "Streaming TTS over WebSockets",
-      "description": "Send text, get audio back in chunks."
-    }
-  },
-  {
     "template": "popover/terminal-oneliner",
     "vars": {
       "command": "pip install deepgram-sdk",
@@ -116,6 +111,33 @@
     "template": "popover/callout/vertical.html",
     "vars": {
       "message": "Send Close when you are done so the socket shuts down cleanly."
+    }
+  },
+  {
+    "template": "popover/callout",
+    "name": "callout-warning",
+    "vars": {
+      "kind": "warning",
+      "message": "Never ship your API key in client code."
+    }
+  },
+  {
+    "template": "popover/callout",
+    "name": "callout-quote",
+    "vars": {
+      "kind": "quote",
+      "message": "Name your takes before you shoot them.",
+      "label": "Sam Gutentag"
+    }
+  },
+  {
+    "template": "popover/callout",
+    "name": "callout-link",
+    "vars": {
+      "kind": "link",
+      "label": "Deepgram docs",
+      "message": "Streaming TTS over WebSockets",
+      "url": "developers.deepgram.com/docs/tts-websocket"
     }
   },
   {
@@ -168,13 +190,7 @@
     }
   },
   {
-    "template": "extra/shorts-progress",
-    "vars": {
-      "labels": "hook|build|result"
-    }
-  },
-  {
-    "template": "extra/follow-nudge",
+    "template": "lower-third/follow-nudge",
     "vars": {
       "handle": "@samgutentag",
       "line": "Subscribe for the next build",
@@ -245,6 +261,15 @@
       "media": "samples/waveform-lab.jpg",
       "label": "Waveform lab",
       "caption": "localhost:8790"
+    }
+  },
+  {
+    "template": "extra/showcase",
+    "name": "showcase-screenshot",
+    "vars": {
+      "media": "samples/waveform-lab.jpg",
+      "label": "Waveform lab",
+      "caption": "Every waveform style on one page"
     }
   }
 ]

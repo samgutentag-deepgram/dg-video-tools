@@ -300,6 +300,29 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 
 ### Lower thirds
 
+**`lower-third/follow-nudge`** (16:9 `index.html`). Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a pill in the official name-pill glass (or the darker card glass) lifts in at the bottom right with a Voice Texture avatar, the handle in Work Sans and a bell that swings once.
+
+Text slots (the default text is the slot name, so a render with no text shows which is which):
+
+| Slot | Shows by default | How much fits |
+|---|---|---|
+| `handle` | @handle | a short line |
+| `line` | Line | a short line |
+| `initials` | IN | a short line |
+
+| Variable | Default | What it does |
+|---|---|---|
+| `handle` | @handle | Handle |
+| `line` | Line | Line under the handle |
+| `initials` | IN | Initials in the circle (when there is no photo) |
+| `photo` |  | Headshot image path, empty for initials |
+| `look` | pill | pill (the official name-pill glass) or card (the official card glass, darker, for busy footage). Old names: paper = pill, glass = card |
+| `texture` | d-pink | Voice Texture behind the initials: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name |
+| `accent` | fuchsia | Bell dot color |
+| `right` | 192 | Gap from the right edge, px |
+| `bottom` | 140 | Gap from the bottom edge, px |
+| `seconds` | 5 | On screen, seconds |
+
 **`lower-third/glass-card`** (16:9 `index.html`, 9:16 `vertical.html`). Glass card lower third (Mac's design review): one glass card bottom-left, for a name and title or a tag (an eyebrow over a headline, as This video). The text sweeps in left to right. No props, no shadows. Links are popover/link-card; commands are popover/terminal-oneliner.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
@@ -349,7 +372,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 
 ### Pop-overs
 
-**`popover/callout`** (16:9 `index.html`, 9:16 `vertical.html`). Callout card on the design review glass: a mono eyebrow (Tip, Heads up, Note, Quote) over the message as an 80 px headline, swept in left to right. kind = tip, warning, note or quote. A warning is filled in Deepgram pink with a warning mark, for the rare thing that must not be missed.
+**`popover/callout`** (16:9 `index.html`, 9:16 `vertical.html`). Callout card on the design review glass, bottom-left: a mono eyebrow (Tip, Heads up, Note, Quote, Link) over the message as an 80 px headline, and an optional link under it in large mono caps that is never cut off. kind = tip, warning, note, quote or link. A warning is filled in Deepgram pink with a warning mark, for the rare thing that must not be missed.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
@@ -357,6 +380,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 |---|---|---|
 | `label` | (empty) | one short line |
 | `message` | Message | one or two sentences |
+| `url` | (empty) | a URL; shrinks to fit |
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -366,9 +390,10 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `y` | 718 | 16:9 only: top edge, px, used when bottom is 0 |
 | `bottom` | 1000 | 16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead |
 | `center_y` | 731 | 9:16 only: card center, px (between headline and captions) |
-| `kind` | tip | tip, warning, note or quote. warning fills the card in Deepgram pink with a warning mark; keep it rare |
-| `label` |  | Label, empty for the kind default (Tip, Heads up, Note, Quote); for a quote, who said it |
+| `kind` | tip | tip, warning, note, quote or link. warning fills the card in Deepgram pink with a warning mark; keep it rare |
+| `label` |  | Label, empty for the kind default (Tip, Heads up, Note, Quote, Link); for a quote, who said it; for a link, the site |
 | `message` | Message | The message |
+| `url` |  | Optional link, shown whole in large mono caps under the message; the card widens for it. Empty for none |
 | `kind_color` |  | Eyebrow color, empty for the accent |
 | `width` | 827 | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
 | `seconds` | 5 | On screen, seconds |
@@ -404,35 +429,6 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `prop` |  | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
 | `prop_seed` | 1 | Which prop auto picks: any whole number, the same number always gives the same prop |
 
-**`popover/link-card`** (16:9 `index.html`, 9:16 `vertical.html`). Link on the design review glass card: an icon, the page title as an 80 px headline, a description, then the URL in mono caps, swept in left to right.
-
-Text slots (the default text is the slot name, so a render with no text shows which is which):
-
-| Slot | Shows by default | How much fits |
-|---|---|---|
-| `url` | url | a URL; shrinks to fit |
-| `site` | Site | a short line |
-| `title` | Title | a page title; wraps, then shrinks |
-| `description` | Description | one line |
-
-| Variable | Default | What it does |
-|---|---|---|
-| `look` | glass | Material: glass, the official card glass (paper is retired and falls back to glass) |
-| `accent` | fuchsia | Accent color, used sparingly (brand name or hex) |
-| `x` | 82 | 16:9 only: left edge, px |
-| `y` | 579 | 16:9 only: top edge, px, used when bottom is 0 |
-| `bottom` | 1000 | 16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead |
-| `center_y` | 731 | 9:16 only: card center, px (between headline and captions) |
-| `url` | url | URL |
-| `site` | Site | Site name: not shown on the design review card, kept so older cues still render |
-| `icon` |  | Icon above the title: discord, link, play, copy or arrow-outward, none for no icon; empty picks from the URL (discord for a Discord link, else link: the set has no GitHub mark) |
-| `title` | Title | Page title |
-| `description` | Description | A line or two about it, empty to hide |
-| `width` | 605 | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
-| `seconds` | 5 | On screen, seconds |
-| `prop` |  | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
-| `prop_seed` | 1 | Which prop auto picks: any whole number, the same number always gives the same prop |
-
 **`popover/quote-card`** (16:9 `index.html`, 9:16 `vertical.html`). The full-frame quote from Mac's design review: the footage dims under a black layer at 75%, the quote sweeps in centered at 154 px with curly quotes, the attribution follows as - source. Words wrapped in *asterisks* are set in Deepgram pink. A short quote on a card is popover/callout, kind quote.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
@@ -451,7 +447,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `seconds` | 5 | On screen, seconds |
 | `prop_seed` | 1 | Not used: cards carry no props since the design review (svt still sends it) |
 
-**`popover/stat-count`** (16:9 `index.html`, 9:16 `vertical.html`). Stat on the review card, from Mac's design review: a big centered number counts up (or down, from a higher from value), the label sweeps in under it. Top-right by default.
+**`popover/stat-count`** (16:9 `index.html`, 9:16 `vertical.html`). Stat on the square review card, from Mac's design review: a big centered number counts up (or down, from a higher from value), the label sweeps in under it. Top-right by default.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
 
@@ -720,29 +716,6 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `top` | 64 | Top of the area the chart is centered in, px |
 | `bottom` | 960 | Bottom of that area, px (960 keeps it above the player controls) |
 
-**`extra/follow-nudge`** (16:9 `index.html`). Subscribe nudge (16:9 only; shorts carry no on-screen call to action, RULES 1b): a pill in the official name-pill glass (or the darker card glass) lifts in at the bottom right with a Voice Texture avatar, the handle in Work Sans and a bell that swings once.
-
-Text slots (the default text is the slot name, so a render with no text shows which is which):
-
-| Slot | Shows by default | How much fits |
-|---|---|---|
-| `handle` | @handle | a short line |
-| `line` | Line | a short line |
-| `initials` | IN | a short line |
-
-| Variable | Default | What it does |
-|---|---|---|
-| `handle` | @handle | Handle |
-| `line` | Line | Line under the handle |
-| `initials` | IN | Initials in the circle (when there is no photo) |
-| `photo` |  | Headshot image path, empty for initials |
-| `look` | pill | pill (the official name-pill glass) or card (the official card glass, darker, for busy footage). Old names: paper = pill, glass = card |
-| `texture` | d-pink | Voice Texture behind the initials: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name |
-| `accent` | fuchsia | Bell dot color |
-| `right` | 192 | Gap from the right edge, px |
-| `bottom` | 140 | Gap from the bottom edge, px |
-| `seconds` | 5 | On screen, seconds |
-
 **`extra/handoff-chip`** (16:9 `index.html`). Hand-off, 16:9: a source card on the left, one to three system cards on the right, and a glass chip that travels from the source to each system in turn. Transparent over footage, or on a Voice Texture.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
@@ -766,23 +739,6 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `seconds` | 6 | On screen, seconds |
 | `texture` |  | Voice Texture backdrop (d-pink etc.); empty to sit over footage |
 | `grain` | 0.35 | Grain strength 0 to 1 (only with a texture backdrop) |
-
-**`extra/shorts-progress`** (9:16 `index.html`). Shorts progress (9:16 only): a track in the official name-pill glass along the top of the safe area fills over the whole short, a gap at each section break, and a glass pill names each section as it starts.
-
-Text slots (the default text is the slot name, so a render with no text shows which is which):
-
-| Slot | Shows by default | How much fits |
-|---|---|---|
-| `labels` | one\|two\|three | section names split by | |
-
-| Variable | Default | What it does |
-|---|---|---|
-| `seconds` | 30 | Length of the short, seconds (the bar fills over this) |
-| `chapters` | 9,21 | Section breaks at these seconds, comma list, empty for none |
-| `labels` | one\|two\|three | Optional label per section, \| separated, empty for none |
-| `fill` | off_white | Fill color (brand name or hex) |
-| `accent` | fuchsia | Leading dot color |
-| `y` | 286 | Bar top, px (the safe rectangle starts at 270) |
 
 **`extra/showcase`** (16:9 `index.html`, 9:16 `vertical.html`). Showcase, 16:9: a full-screen insert for a screenshot, an inset video or a longer quote, on a color into off-white gradient. The picture sits in a plain rounded frame; the label is above it and the caption below, in mono caps, never on the picture.
 

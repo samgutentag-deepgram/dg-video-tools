@@ -130,7 +130,7 @@ def parse_body(category, lines):
 
 # templates renamed or folded into another (2026-12-09): a block naming the old one still works
 RENAMED = {'popover/tip-warning': 'popover/callout', 'extra/kinetic-number': 'extra/big-text',
-           'extra/voice-pill': 'popover/voice-card'}
+           'extra/voice-pill': 'popover/voice-card', 'popover/link-card': 'popover/callout'}
 
 
 def template_name(fields):
@@ -147,6 +147,11 @@ def _retired_fields(template, fields):
     fields['category'], fields['type'] = 'popover', 'voice-card'
     if 'label' in fields:
       fields['name'] = fields.pop('label')
+  if old == 'popover/link-card':
+    # the link card folded into the callout: its title is the message, its site the eyebrow
+    fields = {'category': 'popover', 'type': 'callout', 'kind': 'link', 'url': fields.get('url', ''),
+              'message': fields.get('title') or fields.get('url', ''), 'label': fields.get('site', ''),
+              **{k: fields[k] for k in ('side', 'at', 'seconds', 'x', 'y', 'width', 'bottom', 'accent') if k in fields}}
   if template == 'popover/quote-card' and fields.get('layout', '').strip().lower() == 'card':
     # the quote on a card is the callout card, kind quote
     fields = {'category': 'popover', 'type': 'callout', 'kind': 'quote', 'message': fields.get('quote', ''),
@@ -157,8 +162,8 @@ def _retired_fields(template, fields):
       fields.pop(key, None)
   if template == 'lower-third/glass-card' and fields.get('kind', '').strip().lower() == 'link':
     # the lower-third link is retired: the link card pop-over
-    fields = {'category': 'popover', 'type': 'link-card', 'url': fields.get('name', ''),
-              'title': fields.get('name', ''), **{k: fields[k] for k in ('at', 'seconds') if k in fields}}
+    fields = {'category': 'popover', 'type': 'callout', 'kind': 'link', 'url': fields.get('name', ''),
+              'message': fields.get('name', ''), **{k: fields[k] for k in ('at', 'seconds') if k in fields}}
   return template_name(fields), fields
 
 

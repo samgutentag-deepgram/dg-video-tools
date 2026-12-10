@@ -188,9 +188,9 @@ def spec(cue, video, sequence):
     if what == 'topic':
       return LOWER_THIRD, {'kind': 'tag', 'name': value or video['title'], 'title': 'This video', 'company': ''}
     if what == 'link':
-      # the lower-third link is retired: the link card pop-over says it with a title
-      return 'popover/link-card', {'url': value, 'site': _site(value), 'title': quoted[1] if len(quoted) > 1 else value,
-                                   'description': quoted[2] if len(quoted) > 2 else ''}
+      # the lower-third link is retired: a link is the callout card with its link row
+      return 'popover/callout', {'kind': 'link', 'url': value, 'label': _site(value),
+                                 'message': quoted[1] if len(quoted) > 1 else value}
     if what == 'terminal tag':
       # retired: a command to run is the terminal one-liner
       return 'popover/terminal-oneliner', {'command': value, 'output': '', 'window_title': 'zsh', 'prompt': '$',
@@ -206,12 +206,12 @@ def spec(cue, video, sequence):
       return 'popover/callout', {'kind': 'quote', 'message': value,
                                  'label': quoted[1] if len(quoted) > 1 else ''}
     if what == 'link card':
-      # pop-over: link card, "url", "title", "description"
+      # pop-over: link card, "url", "title": the callout card with its link row (the link card
+      # folded into the callout, 2026-12-09; a description has nowhere to go and is dropped)
       if not quoted:
-        return 'popover/link-card', {}
-      url, title, description = (quoted + ['', '', ''])[:3]
-      return 'popover/link-card', {'url': url, 'site': _site(url), 'title': title or url,
-                                   'description': description}
+        return None, 'link card needs a url, like link card, "developers.deepgram.com", "Title"'
+      url, title = (quoted + ['', ''])[:2]
+      return 'popover/callout', {'kind': 'link', 'url': url, 'label': _site(url), 'message': title or url}
     if what in ('docs callout', 'docs link'):
       # pop-over: docs callout, "url", "heading", "excerpt", "the words to highlight"
       if not quoted:
@@ -403,7 +403,7 @@ BUMPERS = {'intro/title-card': 'opener', OFFICIAL_INTRO: 'opener', 'outro/brand-
 
 
 # Templates rendered with their sample text: the cue names the graphic but not its words.
-NEEDS_TEXT = {'popover/link-card', 'popover/docs-callout'}
+NEEDS_TEXT = {'popover/docs-callout'}
 
 
 def _composition(template):

@@ -348,7 +348,7 @@ def _level(timeline, target, dialog_track=1, music_track=2, voices_track=3):
 
 
 def _short_graphics(rb, project, data, plan, short, transcripts, fps, name, project_dir):
-  """The cue graphics, progress bar, follow nudge and played clips on a built short."""
+  """The cue graphics, the follow nudge and played clips on a built short."""
   from . import short_graphics as sg
   from .shorts import resolve_piece
   from .tighten import plays_of
@@ -360,7 +360,7 @@ def _short_graphics(rb, project, data, plan, short, transcripts, fps, name, proj
   cards, clips, skipped, notes = sg.add_to_short(rb, project, timeline, short, plan, spans, length, data['video'], fps,
                                           plays_of(data, project_dir), _source_at(rb, fps), out_dir,
                                           lambda path: _stereo(path, out_dir / 'voices'))
-  print(f'    graphics: {cards} cue graphics, the progress bar, the follow nudge, {clips} played clips')
+  print(f'    graphics: {cards} cue graphics, the follow nudge when set, {clips} played clips')
   for beat_id, text, why in skipped:
     print(f'      {beat_id} skipped "{text}": {why}')
   for beat_id, text, why in notes:
@@ -876,7 +876,7 @@ def main(argv=None):
   p.add_argument('--shorts-file', help='default: source/03-shorts.toml in the project')
   p.add_argument('--only', action='append', help='build just this short id (repeatable)')
   p.add_argument('--no-graphics', dest='graphics', action='store_false',
-                 help='only the picture, headline and captions: no cue graphics, progress bar or nudge')
+                 help='only the picture, headline and captions: no cue graphics or follow nudge')
   p.add_argument('--takes-file')
   p.add_argument('--takes')
   p.add_argument('--project')

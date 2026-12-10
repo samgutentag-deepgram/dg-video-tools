@@ -10,3 +10,8 @@
 .warn #card { background: var(--dg-fuchsia); box-shadow: none; }
 .warn #eyebrow { color: var(--off-white); display: flex; align-items: center; gap: 14px; }
 .warn .mark { width: 26px; height: 24px; flex: none; }
+/* the optional link: the URL in mono caps at 32 px in the accent (off-white on a warning), never cut off */
+#row { margin-top: 43px; font-size: 32px; }
+#url { flex: 0 1 auto; min-width: 0; }
+.v #row { font-size: 36px; }
+.warn #url { color: var(--off-white); }

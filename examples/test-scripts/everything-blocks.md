@@ -93,11 +93,11 @@ chip: ""
 > and when I say a link out loud, like the repo for this kit, a card shows it.
 ```cue popover
 # was: [CUE · pop-over: link card, "https://github.com/samgutentag/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out"]
-type: link-card
+type: callout
+kind: link
+label: github.com
+message: sam-video-tools
 url: https://github.com/samgutentag/sam-video-tools
-site: github.com
-title: sam-video-tools
-description: A script in, a Resolve edit out
 ```
 
 ## [B] Advice · 0:45-1:26 · 67 words
@@ -245,11 +245,11 @@ title: Odds and ends
 > part five is the odds and ends. a link I want you to type goes low on the screen, like my GitHub.
 ```cue popover
 # was: [CUE · lower third: link, "github.com/samgutentag"]
-type: link-card
+type: callout
+kind: link
+label: github.com
+message: github.com/samgutentag
 url: github.com/samgutentag
-site: github.com
-title: github.com/samgutentag
-description: ""
 ```
 > a screenshot gets the whole screen, with a label and a caption.
 ```cue extra

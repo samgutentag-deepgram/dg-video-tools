@@ -171,25 +171,27 @@ One template per job, so there is one obvious pick:
 
 - **A name:** the lower third (`lower third: name`). A topic tag (`lower third: topic`) is its
   second kind.
-- **A command:** the terminal one-liner. **A link:** the link card. **A docs page:** the docs
-  callout, with its breadcrumb (set `breadcrumb`, or svt makes one from the URL).
-- **Advice:** the callout card, `kind` tip, note, warning or quote. A warning is filled in
+- **A command or one line of code:** the terminal one-liner. **A docs page:** the docs callout,
+  with its breadcrumb (set `breadcrumb`, or svt makes one from the URL).
+- **Advice or a link:** the callout card, bottom-left, `kind` tip, note, warning, quote or link.
+  Any kind takes an optional `url`, shown whole in large mono caps. A warning is filled in
   Deepgram pink with a warning mark, so keep it for the one thing that must not be missed.
 - **A voice:** the voice card. Followed by a `[PLAY]`, it holds for the clip and its bar fills
   over exactly the clip. A voice with no official avatar gets an official artifact, picked by its
   name.
-- **A number or a phrase:** the stat (counts up, or down with `from`) and big text (any words).
+- **A number:** the stat, a square card top-right (counts up, or down with `from`).
+- **Full screens:** big text (any words), the quote (`*marked*` words in pink), and the showcase
+  frame for a screenshot or a clip quoted from another video, with a progress bar.
 - **A flow:** steps (2 to 4, top to bottom), the flowchart (a problem branching to two options),
   comparison columns, and before and after.
-- **Someone else's words or video:** the full-frame quote (`*marked*` words in pink), and the
-  showcase frame for a screenshot or a clip quoted from another video, with a progress bar.
 
 Retired, and what they became (the old cue still works and builds the new template):
 
 | Old | Now |
 |---|---|
 | `lower third: terminal tag` | the terminal one-liner |
-| `lower third: link` (the lower-third link kind) | the link card |
+| `lower third: link` (the lower-third link kind) | the callout card, kind link |
+| `pop-over: link card` (`popover/link-card`) | the callout card, kind link, with `url` |
 | `voice pill` (`extra/voice-pill`) | the voice card |
 | `popover/tip-warning` | `popover/callout` |
 | the quote card's `layout: card` | `popover/callout`, `kind: quote` |
@@ -256,6 +258,21 @@ what the builder offers; any value the template accepts works in a block.
 
 ### Lower thirds (`cue lower-third`)
 
+**`type: follow-nudge`** (16:9).
+
+| Field | Default | Takes | What it does |
+|---|---|---|---|
+| `handle` | @handle | words on screen | Handle |
+| `line` | Line | words on screen | Line under the handle |
+| `initials` | IN | words on screen | Initials in the circle (when there is no photo) |
+| `photo` | (empty) | text | Headshot image path, empty for initials |
+| `look` | pill | pill, card | pill (the official name-pill glass) or card (the official card glass, darker, for busy footage). Old names: paper = pill, glass = card |
+| `texture` | d-pink | a-pink, a-teal, a-amber, a-green, a-rose, b-pink and 14 more | Voice Texture behind the initials: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name |
+| `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Bell dot color |
+| `right` | 192 | number, 0 to 1920 in the builder | Gap from the right edge, px |
+| `bottom` | 140 | number, 0 to 1080 in the builder | Gap from the bottom edge, px |
+| `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
+
 **`type: glass-card`** (16:9 and 9:16). Left out, svt fills name, title and company with the presenter.
 
 | Field | Default | Takes | What it does |
@@ -298,9 +315,10 @@ what the builder offers; any value the template accepts works in a block.
 | `y` | 718 | number, 0 to 1080 in the builder | 16:9 only: top edge, px, used when bottom is 0 |
 | `bottom` | 1000 | number, 0 to 1080 in the builder | 16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead |
 | `center_y` | 731 | number, 0 to 1920 in the builder | 9:16 only: card center, px (between headline and captions) |
-| `kind` | tip | tip, warning, note, quote | tip, warning, note or quote. warning fills the card in Deepgram pink with a warning mark; keep it rare |
-| `label` | (empty) | words on screen | Label, empty for the kind default (Tip, Heads up, Note, Quote); for a quote, who said it |
+| `kind` | tip | tip, warning, note, quote, link | tip, warning, note, quote or link. warning fills the card in Deepgram pink with a warning mark; keep it rare |
+| `label` | (empty) | words on screen | Label, empty for the kind default (Tip, Heads up, Note, Quote, Link); for a quote, who said it; for a link, the site |
 | `message` | Message | words on screen | The message |
+| `url` | (empty) | words on screen | Optional link, shown whole in large mono caps under the message; the card widens for it. Empty for none |
 | `kind_color` | (empty) | (empty), fuchsia, off_white, off_black, brass, bakelite and 7 more | Eyebrow color, empty for the accent |
 | `width` | 827 | number, 0 to 1920 in the builder | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
@@ -323,26 +341,6 @@ what the builder offers; any value the template accepts works in a block.
 | `highlight` | highlight | text | Phrase in the excerpt to set in white (no marker bar in the design review), empty for none |
 | `url` | url | words on screen | Page URL, in mono caps; empty to hide |
 | `width` | 650 | number, 0 to 1920 in the builder | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
-| `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
-| `prop` | (empty) | an official prop name (Props tab), auto, or auto:<pool> | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
-| `prop_seed` | 1 | number, 0 to 999 in the builder | Which prop auto picks: any whole number, the same number always gives the same prop |
-
-**`type: link-card`** (16:9 and 9:16). Takes `side`.
-
-| Field | Default | Takes | What it does |
-|---|---|---|---|
-| `look` | glass | text | Material: glass, the official card glass (paper is retired and falls back to glass) |
-| `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Accent color, used sparingly (brand name or hex) |
-| `x` | 82 | number, 0 to 1920 in the builder | 16:9 only: left edge, px |
-| `y` | 579 | number, 0 to 1080 in the builder | 16:9 only: top edge, px, used when bottom is 0 |
-| `bottom` | 1000 | number, 0 to 1080 in the builder | 16:9 only: card bottom edge, px; the card grows upward from it. 0 places it by its top edge (y) instead |
-| `center_y` | 731 | number, 0 to 1920 in the builder | 9:16 only: card center, px (between headline and captions) |
-| `url` | url | words on screen | URL |
-| `site` | Site | words on screen | Site name: not shown on the design review card, kept so older cues still render |
-| `icon` | (empty) | text | Icon above the title: discord, link, play, copy or arrow-outward, none for no icon; empty picks from the URL (discord for a Discord link, else link: the set has no GitHub mark) |
-| `title` | Title | words on screen | Page title |
-| `description` | Description | words on screen | A line or two about it, empty to hide |
-| `width` | 605 | number, 0 to 1920 in the builder | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
 | `prop` | (empty) | an official prop name (Props tab), auto, or auto:<pool> | Official prop behind the corner, by name (globe-copper, soundbar-stone, speaker-clay ...), auto to pick one by prop_seed, auto:<pool> to pick from one pool (globe, block, soundbar, subject, column), empty for none (Mac: no props behind cards) |
 | `prop_seed` | 1 | number, 0 to 999 in the builder | Which prop auto picks: any whole number, the same number always gives the same prop |
@@ -541,21 +539,6 @@ what the builder offers; any value the template accepts works in a block.
 | `top` | 64 | number, 0 to 192 in the builder | Top of the area the chart is centered in, px |
 | `bottom` | 960 | number, 0 to 1080 in the builder | Bottom of that area, px (960 keeps it above the player controls) |
 
-**`type: follow-nudge`** (16:9).
-
-| Field | Default | Takes | What it does |
-|---|---|---|---|
-| `handle` | @handle | words on screen | Handle |
-| `line` | Line | words on screen | Line under the handle |
-| `initials` | IN | words on screen | Initials in the circle (when there is no photo) |
-| `photo` | (empty) | text | Headshot image path, empty for initials |
-| `look` | pill | pill, card | pill (the official name-pill glass) or card (the official card glass, darker, for busy footage). Old names: paper = pill, glass = card |
-| `texture` | d-pink | a-pink, a-teal, a-amber, a-green, a-rose, b-pink and 14 more | Voice Texture behind the initials: a to d with pink, teal, amber, green or rose (d-pink), or an old felt name |
-| `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Bell dot color |
-| `right` | 192 | number, 0 to 1920 in the builder | Gap from the right edge, px |
-| `bottom` | 140 | number, 0 to 1080 in the builder | Gap from the bottom edge, px |
-| `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
-
 **`type: handoff-chip`** (16:9).
 
 | Field | Default | Takes | What it does |
@@ -569,17 +552,6 @@ what the builder offers; any value the template accepts works in a block.
 | `seconds` | 6 | number, 0 to 30 in the builder | On screen, seconds |
 | `texture` | (empty) | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture backdrop (d-pink etc.); empty to sit over footage |
 | `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (only with a texture backdrop) |
-
-**`type: shorts-progress`** (9:16).
-
-| Field | Default | Takes | What it does |
-|---|---|---|---|
-| `seconds` | 30 | number, 0 to 60 in the builder | Length of the short, seconds (the bar fills over this) |
-| `chapters` | 9,21 | text | Section breaks at these seconds, comma list, empty for none |
-| `labels` | one\|two\|three | words on screen | Optional label per section, \| separated, empty for none |
-| `fill` | off_white | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Fill color (brand name or hex) |
-| `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Leading dot color |
-| `y` | 286 | number, 0 to 1080 in the builder | Bar top, px (the safe rectangle starts at 270) |
 
 **`type: showcase`** (16:9 and 9:16).
 

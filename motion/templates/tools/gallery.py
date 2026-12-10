@@ -17,14 +17,23 @@ TEMPLATES = HERE.parent
 OUT_ROOT = TEMPLATES.parent / 'renders' / 'templates'
 
 CATEGORIES = [
-    ('intro', 'Intro bumpers', 'title-card is the default intro: your episode title on a Voice Texture, then the logo animation. The two official Speak bumpers below were made for the Speak event; use them only when asked for by name (svt cue: intro: official bumper).'),
-    ('outro', 'Outro bumpers', 'Short outros, plus end-screen versions that hold 20 s with clear boxes for the YouTube end-screen elements.'),
-    ('lower-third', 'Lower thirds', 'Name and title. 16:9 and 9:16. A link is the link card; a command is the terminal one-liner.'),
-    ('popover', 'Pop-overs', 'Cards over the talking head: the callout card (tip, note, warning in pink, quote), stat (counts up or down), link card, docs callout, terminal one-liner, voice card, and the full-frame quote.'),
-    ('extra', 'Extras', 'Chapter cards, big text, flows (steps, flowchart, comparison columns, before and after), the showcase frame for screenshots and quoted clips, waveforms, caption styles, thumbnails, shorts progress bar, follow nudge.'),
+    ('intro', 'Intro bumpers', 'title-card: your episode title on a Voice Texture, then the logo animation. The texture is a setting.'),
+    ('outro', 'Outro bumpers', 'The short outro card, and the end screen that holds 20 s with two boxes for the YouTube end-screen videos.'),
+    ('lower-third', 'Lower thirds', 'Name and title (16:9 and 9:16), and the follow nudge, for a personal channel. A link is the link card; a command is the terminal one-liner.'),
+    ('fullscreen', 'Full screens', 'Graphics that take the whole frame: the quote (*marked* words in pink), big text, and the showcase frame for a screenshot or a clip quoted from another video.'),
+    ('popover', 'Pop-overs', 'Cards over the talking head: the callout card, bottom-left (tip, warning in pink, quote, or link, where the link is an optional row); the terminal one-liner for a command or one line of code; the square number card, top-right; the docs callout and the voice card.'),
+    ('extra', 'Extras', 'Chapter cards, flows (steps, flowchart, comparison columns, before and after), waveforms, caption styles, thumbnails.'),
 ]
 # Stills from svt itself (placeholder cards, shorts frames): any PNG or JPG dropped in renders/templates/stills/
 STILLS = ('stills', 'Stills', 'Frames from svt: placeholder cards, shorts looks, test sheets. Drop PNGs in motion/renders/templates/stills/.')
+
+
+# templates shown in a tab other than their folder's
+TABS = {'popover/quote-card': 'fullscreen', 'extra/big-text': 'fullscreen', 'extra/showcase': 'fullscreen'}
+
+
+def tab_of(rec):
+    return TABS.get(f"{rec['category']}/{rec['style']}", rec['category'])
 
 
 def esc(s):
@@ -179,9 +188,11 @@ def main():
     sections = []
     total = 0
     for key, title, blurb in CATEGORIES:
-        items = [r for r in recs if r['category'] == key]
+        items = [r for r in recs if tab_of(r) == key]
         styles = sorted({r['style'] for r in items})
-        built = sorted(p.parent.name for p in (TEMPLATES / key).glob('*/index.html'))
+        built = sorted(p.parent.name for p in (TEMPLATES / key).glob('*/index.html')
+                       if TABS.get(f'{key}/{p.parent.name}', key) == key)
+        built += [t.split('/')[1] for t, k in TABS.items() if k == key]
         missing = [s for s in built if s not in styles]
         total += len(items)
         # one row per template style, so every variant of a lower third (16:9, 9:16, topic, link) sits together
@@ -192,8 +203,6 @@ def main():
                        f'<div class="grid">{"".join(card(r) for r in rs)}</div>' for st, rs in by_style.items())
         if not items:
             body = '<p class="empty">Not rendered yet.</p>'
-        # the templates first (title-card is the default intro); the official Speak clips after them
-        body = body + official(key)
         note = (f'<p class="empty">Built but not rendered: '
                 + ' '.join(f'{esc(m)}{style_button(f"{key}/{m}")}' for m in missing) + '</p>') if missing else ''
         sections.append(f'''
@@ -300,6 +309,43 @@ Edit words, colors, logo, music and timing with <code>--variables</code>; see <c
     out = OUT if OUT else OUT_ROOT / 'index.html'
     out.write_text(page)
     print(f'gallery: {total} renders -> {out}' + (' (public: no cue block builder)' if PUBLIC else ''))
+    overview(recs)
+
+
+def overview(recs):
+    """all.html: every default layout on one page, a still of each, grouped by tab. No video, no
+    settings: the quick look at the whole set."""
+    rows = []
+    for key, title, _ in CATEGORIES:
+        items = sorted([r for r in recs if tab_of(r) == key], key=lambda r: (r['style'], r['height'] > r['width'], r['name']))
+        if not items:
+            continue
+        cells = []
+        for r in items:
+            still = OUT_ROOT / r['category'] / f"{r['name']}-check.png"
+            src = f"{r['category']}/{r['name']}-check.png" if still.exists() else f"{r['category']}/{r['name']}.png"
+            tall = ' tall' if r['height'] > r['width'] else ''
+            cells.append(f'<figure class="{tall.strip()}"><img src="{esc(src)}" alt="" loading="lazy">'
+                         f'<figcaption><b>{esc(r["style"])}</b> {esc(r["name"])}</figcaption></figure>')
+        rows.append(f'<h2>{esc(title)} <span>{len(items)}</span></h2><div class="row">{"".join(cells)}</div>')
+    page = f'''<!doctype html><html><head><meta charset="utf-8"><title>Every default layout</title>
+<style>
+  body {{ margin: 24px; font: 15px/1.4 system-ui, sans-serif; background: #f4f3f1; color: #1a1a1a; }}
+  h1 {{ font-size: 22px; margin: 0 0 4px; }} p.sub {{ margin: 0 0 20px; color: #555; }}
+  h2 {{ font-size: 16px; margin: 28px 0 10px; }} h2 span {{ color: #888; font-weight: 400; }}
+  .row {{ display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }}
+  figure {{ margin: 0; width: 360px; }} figure.tall {{ width: 152px; }}
+  img {{ width: 100%; display: block; border-radius: 6px; background: #222; }}
+  figcaption {{ font-size: 12px; margin-top: 5px; color: #444; }} figcaption b {{ color: #1a1a1a; }}
+</style></head><body>
+<h1>Every default layout</h1>
+<p class="sub">One still per template, as svt renders it by default. Colors, kinds and modes are settings; the full gallery is <a href="index.html">index.html</a>.</p>
+{"".join(rows)}
+</body></html>
+'''
+    out = OUT_ROOT / 'all.html'
+    out.write_text(page)
+    print(f'overview: {sum(1 for _ in rows)} groups -> {out}')
 
 
 PUBLIC, OUT = False, None

@@ -1,9 +1,9 @@
 """Graphics for a 9:16 short, added after shorts.build_short has laid the picture, headline and
-captions: the script's cue graphics in their vertical versions, the progress bar, the follow
-nudge and the [PLAY] clips.
+captions: the script's cue graphics in their vertical versions, the follow nudge (only when the
+short sets `follow`, as on a personal channel) and the [PLAY] clips. The progress bar is retired
+(2026-12-09).
 
-Every short gets the progress bar and the follow nudge, each on its own track so it can be
-switched off before the final render. In 9:16 there is no room beside the face, so a card sits
+The follow nudge gets its own track so it can be switched off before the final render. In 9:16 there is no room beside the face, so a card sits
 in the middle of the frame, one at a time.
 """
 import pathlib
@@ -12,10 +12,7 @@ import subprocess
 from . import graphics
 from .graphics import TEMPLATES, render_one, spec
 
-# vertical positions, clear of the captions (y about 1150) and the app buttons at the bottom
-# the bar runs above the headline pill: the pill sits at y 240 over a face and drops to 330
-# over a screen or a card, so anywhere below it the two would cross
-PROGRESS_Y = 180
+# clear of the captions (y about 1150) and the app buttons at the bottom
 NUDGE = {'right': 96, 'bottom': 330}
 # cues build_short draws itself, or that only steer it
 DRAWN_BY_SHORTS = ('headline', 'progress bar', 'captions', 'layout', 'code card', 'follow nudge')
@@ -142,24 +139,6 @@ def _space_cards(entries, length, fps):
       entry[1] = dict(entry[1], seconds=round(float(seconds), 2))
 
 
-def progress(short, spans, length, fps):
-  """The progress bar for the whole short, with a break where each labeled part starts."""
-  labels = short.get('progress', [])
-  breaks, seen = [], []
-  for beat, start, end, cursor in spans:
-    if beat['id'] not in seen:
-      seen.append(beat['id'])
-  # labels name groups of sections in order: the first label covers the opening sections,
-  # each later one starts at the next section whose title matches it, else in order
-  titles = {b['id']: b['title'].lower() for b, *_ in spans}
-  for label in labels[1:]:
-    match = next((c for b, s, e, c in spans if titles[b['id']] == label.lower()), None)
-    if match is not None:
-      breaks.append(round(float(match / fps), 2))
-  return 'extra/shorts-progress', {'seconds': round(float(length / fps), 2), 'chapters': ','.join(map(str, breaks)),
-                                   'labels': '|'.join(labels), 'y': PROGRESS_Y}
-
-
 def follow_nudge(short, spans, fps, out_dir):
   """The follow nudge is drawn at 16:9: render it, then cut its corner into a 9:16 frame."""
   follow = short.get('follow')
@@ -169,7 +148,7 @@ def follow_nudge(short, spans, fps, out_dir):
   seconds = float(max(3.0, min(5.0, (end - start) / fps)))
   variables = {'handle': follow.get('handle', ''), 'line': follow.get('line', ''),
                'initials': follow.get('initials', ''), 'look': 'pill', 'seconds': round(seconds, 2), **NUDGE}
-  wide, _ = render_one('extra/follow-nudge', variables, out_dir)
+  wide, _ = render_one('lower-third/follow-nudge', variables, out_dir)
   tall = wide.with_name(wide.stem + '-9x16.mov')
   if not tall.is_file():
     # the right 1080 px of the 16:9 frame, at the bottom of a 1080 x 1920 transparent frame
@@ -216,8 +195,7 @@ def add_to_short(rb, project, timeline, short, plan, spans, length, video, fps, 
   """Render and place everything on `timeline`, built by shorts.build_short."""
   out_dir = pathlib.Path(out_dir)
   entries, sounds, skipped, notes = plan_graphics(short, plan, spans, length, video, fps, plays, source_at)
-  bar = progress(short, spans, length, fps)
-  jobs = [(e[0], e[1]) for e in entries] + [bar]
+  jobs = [(e[0], e[1]) for e in entries]
   from concurrent.futures import ThreadPoolExecutor
   with ThreadPoolExecutor(max_workers=3) as pool:
     files = list(pool.map(lambda job: render_one(job[0], job[1], out_dir)[0], jobs))
@@ -227,7 +205,7 @@ def add_to_short(rb, project, timeline, short, plan, spans, length, video, fps, 
   paths = sorted({str(f) for f in files} | ({str(nudge)} if nudge else set()))
   clips = rb.import_into(media_pool, bin_, paths)
   first = timeline.GetTrackCount('video') + 1
-  names = ['Cards', 'Cards 2', 'Lower third', 'Voice pill', 'Progress bar', 'Follow nudge']
+  names = ['Cards', 'Cards 2', 'Lower third', 'Voice pill', 'Follow nudge']
   rb.ensure_tracks(timeline, 'video', first + len(names) - 1,
                    [timeline.GetTrackName('video', n) for n in range(1, first)] + names)
   lane = {'card': first, 'band': first + 2, 'pill': first + 3}
@@ -245,11 +223,9 @@ def add_to_short(rb, project, timeline, short, plan, spans, length, video, fps, 
       card_windows.append((frame, frame + frames))
     rb.place(media_pool, clip, track, base + frame, 0, frames, 1)
   _hide_captions(rb, media_pool, timeline, base, length, card_windows, fps)
-  bar_clip = clips[str(files[-1])]
-  rb.place(media_pool, bar_clip, first + 4, base, 0, min(rb.clip_frames(bar_clip), length), 1)
   if nudge:
     nudge_clip = clips[str(nudge)]
-    rb.place(media_pool, nudge_clip, first + 5, base + nudge_at, 0, min(rb.clip_frames(nudge_clip), length - nudge_at), 1)
+    rb.place(media_pool, nudge_clip, first + 4, base + nudge_at, 0, min(rb.clip_frames(nudge_clip), length - nudge_at), 1)
   if sounds:
     rb.ensure_tracks(timeline, 'audio', 3, ['Dialog', 'Music', 'Voices'])
     wavs = {path: stereo(path) for path, _ in sounds}

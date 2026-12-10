@@ -1,6 +1,7 @@
 // Callout card, from Mac's design review (frames 10 to 12): the review's glass card (.dg-card) with
-// a mono eyebrow (TIP, HEADS UP, NOTE, QUOTE) in the accent over the message as an 80 px headline.
-// kind = tip, warning, note or quote. A warning is filled solid in Deepgram pink with a warning
+// a mono eyebrow (TIP, HEADS UP, NOTE, QUOTE, LINK) in the accent over the message as an 80 px
+// headline, and an optional link row under it (the link card folded in, 2026-12-09).
+// kind = tip, warning, note, quote or link. A warning is filled solid in Deepgram pink with a warning
 // triangle before its eyebrow, so it reads without color; use it sparingly. A quote gets curly quotes.
 // The card fades in, the text sweeps in left to right. Shared by index.html (16:9) and vertical.html (9:16).
 
@@ -28,7 +29,7 @@ function placeCard(card, v) {
 
 function build(v) {
   if (K.vertical) K.root.classList.add('v')
-  const LABELS = { tip: 'Tip', warning: 'Heads up', note: 'Note', quote: 'Quote' }
+  const LABELS = { tip: 'Tip', warning: 'Heads up', note: 'Note', quote: 'Quote', link: 'Link' }
   const kind = LABELS[String(v.kind).toLowerCase()] ? String(v.kind).toLowerCase() : 'tip'
   const label = v.label || LABELS[kind]
   if (kind === 'warning') K.root.classList.add('warn')
@@ -36,10 +37,18 @@ function build(v) {
     <div id="card" class="dg-card">
       <div id="eyebrow" class="dg-eyebrow" ${kind === 'warning' ? '' : `data-c="${v.kind_color ? 'kind_color' : 'accent'}"`}></div>
       <div id="body" class="dg-title"></div>
+      <div id="row" class="dg-link"><span id="url" ${kind === 'warning' ? '' : 'data-c="accent"'}></span></div>
     </div>`)
   const card = K.$('#card')
-  const w = K.vertical ? 895 : Number(v.width)
-  card.style.width = w + 'px'
+  card.style.width = (K.vertical ? 895 : Number(v.width)) + 'px'
+  // the link is optional: with one, the URL shows whole and large under the message, and the card
+  // widens for it (past half the frame if it has to) rather than cutting it off
+  const url = String(v.url || '').trim()
+  if (url) {
+    K.text('#url', url)
+    K.oneLine(card, '#url', 22)
+  } else K.$('#row').remove()
+  const w = card.offsetWidth
   K.text('#eyebrow', label)
   if (kind === 'warning') K.$('#eyebrow').insertAdjacentHTML('afterbegin',
     '<svg class="mark" viewBox="0 0 24 22"><path d="M12 1 23 21H1Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 8v6M12 16.6v1.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>')
@@ -62,7 +71,7 @@ function build(v) {
   // an official prop behind the corner, only when v.prop names one (Mac: no props behind cards)
   K.cornerProp(card, v, tl)
   tl.fromTo(card, { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.7, ease: K.EASE.out }, 0)
-  K.sweep(tl, ['#eyebrow', '#body'], 0.2)
+  K.sweep(tl, ['#eyebrow', '#body', '#row'].filter(s => K.$(s)), 0.2)
   tl.to(card, { opacity: 0, duration: 0.4, ease: K.EASE.in }, T - 0.45)
   return tl
 }

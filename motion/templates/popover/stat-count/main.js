@@ -28,6 +28,14 @@ function build(v) {
   if (v.label) K.fit('#label', inner, K.vertical ? 260 : 180, 24)
   if (v.source) K.fit('#source', inner, 0, 14)
   K.text('#val', fmt(from))
+  // the card is square (Mac's frame 21 card is 425x430): a long label or source shrinks the type
+  // until everything fits inside the square, instead of the card growing taller
+  const side = card.offsetWidth
+  const shrink = ['#num', '#label', '#source'].map(s => K.$(s)).filter(Boolean)
+  for (let i = 0; i < 30 && card.scrollHeight > side; i++) {
+    shrink.forEach(el => { el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * 0.95) + 'px' })
+  }
+  card.style.height = side + 'px'
   K.place(card, v)
 
   const T = Number(v.seconds)

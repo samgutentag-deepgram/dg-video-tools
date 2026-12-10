@@ -44,7 +44,7 @@ class SpecTest(unittest.TestCase):
     self.assertTrue(got.endswith('Deepgram_IntroBumper_Clean.mov'))
     self.check('intro: title card, "Barge-in, handled"', 'intro/title-card', title='Barge-in, handled')
     self.check('lower third: name', 'lower-third/glass-card', kind='name')
-    self.check('lower third: link, "github.com/samgutentag"', 'popover/link-card', url='github.com/samgutentag')
+    self.check('lower third: link, "github.com/samgutentag"', 'popover/callout', kind='link', url='github.com/samgutentag')
     self.check('chapter card: 02 Callouts', 'extra/chapter-card', number='02', title='Callouts')
     self.check('pop-over: tip, "Name your takes."', 'popover/callout', kind='tip', message='Name your takes.')
     self.check('pop-over: stat, 31, "graphics in the kit"', 'popover/stat-count', value=31, label='graphics in the kit')
@@ -60,14 +60,15 @@ class SpecTest(unittest.TestCase):
     self.check('comparison: "Before: a | b", "After: c|d"', 'extra/comparison', left_title='Before', left_items='a|b',
                right_title='After', right_items='c|d')
     self.check('pop-over: quote, "line", "Sam"', 'popover/callout', kind='quote', message='line', label='Sam')
-    self.check('lower third: link, "deepgram.com/docs"', 'popover/link-card', url='deepgram.com/docs')
+    self.check('lower third: link, "deepgram.com/docs"', 'popover/callout', kind='link', url='deepgram.com/docs')
     self.check('lower third: terminal tag, "pip install deepgram-sdk"', 'popover/terminal-oneliner',
                command='pip install deepgram-sdk')
     self.check('voice pill, kai', 'popover/voice-card', voice='kai')
     self.check('big text, "one take"', 'extra/big-text', value='one take')
     self.check('outro, end-screen mode', 'outro/brand-card', endscreen=1, music='')
     self.check('pop-over: link card, "https://github.com/samgutentag/svt", "svt", "Script to Resolve"',
-               'popover/link-card', site='github.com', title='svt', description='Script to Resolve')
+               'popover/callout', kind='link', label='github.com', message='svt',
+               url='https://github.com/samgutentag/svt')
     self.check('pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush", "Send Flush.", "Flush"',
                'popover/docs-callout', heading='Flush', highlight='Flush', breadcrumb='Docs / Docs / Tts websocket')
 
@@ -101,7 +102,7 @@ class ScheduleTest(unittest.TestCase):
                          self.entry('lower-third/glass-card', 2.0),
                          self.entry('popover/callout', 4.0),
                          self.entry('popover/terminal-oneliner', 4.0),
-                         self.entry('popover/link-card', 5.0)]}
+                         self.entry('popover/callout', 5.0)]}
     schedule(beat, 40.0)
     chapter, name, tag, tip, terminal, link = beat['graphics']
     self.assertEqual(name['offset'], 3.3)          # after the chapter card
