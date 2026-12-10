@@ -44,7 +44,7 @@ SHORTHAND = {'intro/title-card': 'intro', 'intro/official': 'intro: official bum
              'extra/chapter-card': 'chapter card', 'extra/big-text': 'big text',
              'extra/steps': 'steps', 'extra/flowchart': 'flowchart', 'extra/comparison': 'comparison', 'extra/showcase': 'showcase',
              'extra/thumbnail': 'thumbnail',
-             'extra/waveform-captions': 'waveform with captions', 'extra/waveform': 'waveform'}
+             'extra/waveform': 'waveform'}
 # string variables that are settings, not words on screen (the same list as tools/catalog.py)
 NOT_TEXT = {'look', 'accent', 'texture', 'shapes', 'shape', 'prop', 'slab', 'globe', 'logo', 'music', 'photo', 'avatar',
             'color', 'voice', 'kind', 'style', 'layout', 'data', 'words', 'audio', 'material', 'unplayed', 'brick',
@@ -132,7 +132,7 @@ def parse_body(category, lines):
 RENAMED = {'popover/tip-warning': 'popover/callout', 'extra/kinetic-number': 'extra/big-text',
            'extra/voice-pill': 'popover/voice-card', 'popover/link-card': 'popover/callout',
            'lower-third/glass-card': 'lower-third/lower-third', 'popover/docs-callout': 'popover/callout',
-           'extra/before-after': 'extra/steps'}
+           'extra/before-after': 'extra/steps', 'extra/waveform-captions': 'extra/waveform'}
 
 
 def template_name(fields):
@@ -168,6 +168,9 @@ def _retired_fields(template, fields):
               'labels': f'{fields.get("before_label") or "Before"}|{fields.get("after_label") or "After"}',
               'notes': pair('before_note', 'after_note').strip('|') and pair('before_note', 'after_note'),
               **keep('side', 'at', 'seconds', 'accent')}
+  if old == 'extra/waveform-captions':
+    # the captions are a toggle on the one waveform card now
+    fields = {**fields, 'type': 'waveform', 'captions': '1'}
   if template == 'popover/quote-card' and fields.get('layout', '').strip().lower() == 'card':
     # the quote on a card is the callout card, the quote marks in its message
     fields = {'category': 'popover', 'type': 'callout', 'message': f'\u201c{fields.get("quote", "")}\u201d',

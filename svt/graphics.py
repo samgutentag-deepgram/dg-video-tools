@@ -255,7 +255,8 @@ def spec(cue, video, sequence):
     return 'popover/voice-card', variables
   if low.startswith('waveform'):
     # the clip it shows is the [PLAY] after it: render_all fills in its data and length
-    return ('extra/waveform-captions' if 'caption' in low else 'extra/waveform'), {}
+    # "waveform with captions" turns the caption line on (the old waveform-captions template)
+    return 'extra/waveform', {'captions': 1 if 'caption' in low else 0}
   if low.startswith('showcase'):
     what = kind.split(':', 1)[1].strip() if ':' in kind else ''
     if what == 'quote':
@@ -619,13 +620,14 @@ def render_all(plan, video, out_dir, fps, plays=None, source_at=None):
           skipped.append((beat['id'], cue['text'], 'a waveform needs a [PLAY] with a clip after it'))
           continue
         data, words = _voice_files(clip)
-        if not data.is_file() or (template.endswith('captions') and not words.is_file()):
+        captions = int(variables.get('captions') or 0) == 1
+        if not data.is_file() or (captions and not words.is_file()):
           skipped.append((beat['id'], cue['text'], f'no waveform data next to {clip} (svt voices writes it)'))
           continue
         play_at = next(c['offset'] for c in cues[index + 1:] if c['type'] == 'play') + 0.3
         variables = dict(variables, data=str(data), audio='', lead_seconds=WAVEFORM_LEAD,
                          seconds=round(probe(clip)['duration'] + 0.8, 2))
-        if template.endswith('captions'):
+        if captions:
           variables.update(words=str(words))
         cue = dict(cue, offset=max(0.0, play_at - WAVEFORM_LEAD))
       if template == 'popover/voice-card':

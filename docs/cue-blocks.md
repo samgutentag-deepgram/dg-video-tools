@@ -81,7 +81,7 @@ leaves them out:
 | `outro` `brand-card` | the presenter's name, role and links; music off |
 | `lower-third` `lower-third` and `speak-band` | the presenter's name, title and company |
 | `extra` `thumbnail` | the video title (no photo: RULES 12) |
-| `extra` `waveform` and `waveform-captions` | the data, length and position from the `[PLAY]` clip after the block |
+| `extra` `waveform` | the data, length and position from the `[PLAY]` clip after the block |
 
 svt also picks a texture per video for full-frame graphics, and a prop per graphic for templates
 with props. A block that sets `texture` or `prop_seed` keeps its own.
@@ -184,6 +184,9 @@ One template per job, so there is one obvious pick:
 - **A voice:** the voice card. Followed by a `[PLAY]`, it holds for the clip and its bar fills
   over exactly the clip. A voice with no official avatar gets an official artifact, picked by its
   name.
+- **A voice clip's sound:** the waveform card (`waveform`), the bars only by default.
+  `captions: 1` (or the cue `waveform with captions`) adds a caption line under the bars, each
+  word turning white as it is spoken. It needs a `[PLAY]` right after it.
 - **A number:** the stat, a square card top-right (counts up, or down with `from`).
 - **Full screens:** big text (any words), the quote (`*marked*` words in pink), and the showcase
   frame for a screenshot or a clip quoted from another video, with a progress bar.
@@ -199,6 +202,7 @@ Retired, and what they became (the old cue still works and builds the new templa
 | `lower third: link` (the lower-third link kind) | the callout card, with `url` |
 | `pop-over: link card` (`popover/link-card`) | the callout card, with `url` |
 | `pop-over: docs callout` (`popover/docs-callout`) | the callout card titled Docs, with `url` |
+| `waveform with captions` (`extra/waveform-captions`) | the waveform card, `captions: 1` |
 | `before and after` (`extra/before-after`) | steps in a row, `labels: Before\|After` |
 | the callout's `kind` and `label` | `title`, and `highlight: 1` for a warning |
 | the outro's `endscreen` | the default; `centered: 1` for the old full card |
@@ -581,36 +585,20 @@ what the builder offers; any value the template accepts works in a block.
 | `prop_seed` | 1 | number, 0 to 999 in the builder | Which shape auto picks: any whole number, the same number always gives the same shape |
 | `seconds` | 0.5 | number, 0 to 30 in the builder | Length (a still: keep it short) |
 
-**`type: waveform`** (16:9 and 9:16). svt fills data, seconds and lead_seconds from the [PLAY] clip after the block; the card sits top right.
+**`type: waveform`** (16:9 and 9:16). svt fills data, seconds and lead_seconds (and words, with captions on) from the [PLAY] clip after the block.
 
 | Field | Default | Takes | What it does |
 |---|---|---|---|
 | `data` | media/sample.json | text | Waveform data from tools/waveform.py peaks |
+| `captions` | 0 | 1 = captions under the bars, 0 = off | 1 = captions under the bars, each word turning white as it is spoken; 0 = the waveform only |
+| `words` | media/sample.transcript.json | text | Captions: transcript from tools/transcript.py (Deepgram word timings) |
 | `audio` | media/sample.mp3 | text | Audio to carry in the MOV, empty for silent |
 | `bars` | 20 | number, 4 to 96 in the builder | Number of bars across the whole clip |
 | `bar_width` | 20 | number, 0 to 60 in the builder | Bar width, px (bars touch, no gap) |
 | `min_height` | 20 | number, 0 to 60 in the builder | Shortest bar, px, so silence still shows |
 | `max_height` | 105 | number, 0 to 315 in the builder | Tallest bar, px |
-| `x` | -1 | number, -1 to 1920 in the builder | Card left edge, px; -1 = centered |
-| `y` | -1 | number, -1 to 1080 in the builder | Card top edge, px; -1 = low and centered in front of the speaker (bottom edge at 930) |
-| `scale` | 1 | 1 = the design size (480 px wide), 0 = off | Card size, 1 = the design size (480 px wide) |
-| `lead_seconds` | 0 | number, 0 to 30 in the builder | Seconds before the clip starts playing (svt passes 0.4, so the card is in before the voice) |
-| `entrance` | 1 | 1 = rise in and fade out, 0 = on for the whole clip | 1 = rise in and fade out, 0 = on for the whole clip |
-| `seconds` | 0 | number, 0 to 30 in the builder | Length, seconds; 0 = the audio length plus lead_seconds |
-
-**`type: waveform-captions`** (16:9). svt fills data, words, seconds and lead_seconds from the [PLAY] clip after the block; the card sits top right.
-
-| Field | Default | Takes | What it does |
-|---|---|---|---|
-| `data` | media/sample.json | text | Waveform data from tools/waveform.py peaks |
-| `words` | media/sample.transcript.json | text | Transcript from tools/transcript.py (Deepgram word timings) |
-| `audio` | media/sample.mp3 | text | Audio to carry in the MOV, empty for silent |
-| `bars` | 20 | number, 4 to 96 in the builder | Number of bars across the whole clip |
-| `bar_width` | 20 | number, 0 to 60 in the builder | Bar width, px (bars touch, no gap) |
-| `min_height` | 20 | number, 0 to 60 in the builder | Shortest bar, px, so silence still shows |
-| `max_height` | 105 | number, 0 to 315 in the builder | Tallest bar, px |
-| `size` | 60 | number, 12 to 200 in the builder | Caption size, px (a long line shrinks to fit the card) |
-| `max_chars` | 14 | number, 4 to 80 in the builder | Longest caption line, characters |
+| `size` | 60 | number, 12 to 200 in the builder | Captions: size, px (a long line shrinks to fit the card) |
+| `max_chars` | 14 | number, 4 to 80 in the builder | Captions: longest line, characters |
 | `x` | -1 | number, -1 to 1920 in the builder | Card left edge, px; -1 = centered |
 | `y` | -1 | number, -1 to 1080 in the builder | Card top edge, px; -1 = low and centered in front of the speaker (bottom edge at 930) |
 | `scale` | 1 | 1 = the design size (480 px wide), 0 = off | Card size, 1 = the design size (480 px wide) |

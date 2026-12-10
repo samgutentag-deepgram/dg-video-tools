@@ -29,8 +29,7 @@ SVT_FILLS = {
     'lower-third/lower-third': 'Left out, svt fills name, title and company with the presenter.',
     'lower-third/speak-band': 'Left out, svt fills name, title and company with the presenter.',
     'extra/thumbnail': 'Left out, svt fills headline with the video title and leaves photo empty (no cutout of you in a video, RULES 12).',
-    'extra/waveform': 'svt fills data, seconds and lead_seconds from the [PLAY] clip after the block; the card sits top right.',
-    'extra/waveform-captions': 'svt fills data, words, seconds and lead_seconds from the [PLAY] clip after the block; the card sits top right.',
+    'extra/waveform': 'svt fills data, seconds and lead_seconds (and words, with captions on) from the [PLAY] clip after the block.',
 }
 LONG = {'quote', 'message', 'excerpt', 'links', 'text', 'description', 'output', 'caption'}
 TEXTURES = [f'{i}-{c}' for i in 'abcd' for c in ('pink', 'teal', 'amber', 'green', 'rose')]

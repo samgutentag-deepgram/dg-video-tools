@@ -766,36 +766,20 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `prop_seed` | 1 | Which shape auto picks: any whole number, the same number always gives the same shape |
 | `seconds` | 0.5 | Length (a still: keep it short) |
 
-**`extra/waveform`** (16:9 `index.html`, 9:16 `vertical.html`). A real waveform of the clip as a sound visualizer card: 20 glass bars, low and centered, filling white as the clip plays.
+**`extra/waveform`** (16:9 `index.html`, 9:16 `vertical.html`). A real waveform of the clip as a sound visualizer card: 20 glass bars, low and centered, filling white as the clip plays. captions = 1 adds a caption line under the bars from a Deepgram transcript, each word turning white as it is spoken.
 
 | Variable | Default | What it does |
 |---|---|---|
 | `data` | media/sample.json | Waveform data from tools/waveform.py peaks |
+| `captions` | 0 | 1 = captions under the bars, each word turning white as it is spoken; 0 = the waveform only |
+| `words` | media/sample.transcript.json | Captions: transcript from tools/transcript.py (Deepgram word timings) |
 | `audio` | media/sample.mp3 | Audio to carry in the MOV, empty for silent |
 | `bars` | 20 | Number of bars across the whole clip |
 | `bar_width` | 20 | Bar width, px (bars touch, no gap) |
 | `min_height` | 20 | Shortest bar, px, so silence still shows |
 | `max_height` | 105 | Tallest bar, px |
-| `x` | -1 | Card left edge, px; -1 = centered |
-| `y` | -1 | Card top edge, px; -1 = low and centered in front of the speaker (bottom edge at 930) |
-| `scale` | 1 | Card size, 1 = the design size (480 px wide) |
-| `lead_seconds` | 0 | Seconds before the clip starts playing (svt passes 0.4, so the card is in before the voice) |
-| `entrance` | 1 | 1 = rise in and fade out, 0 = on for the whole clip |
-| `seconds` | 0 | Length, seconds; 0 = the audio length plus lead_seconds |
-
-**`extra/waveform-captions`** (16:9 `index.html`). The sound visualizer card with captions under the bars from a Deepgram transcript: each line appears whole, spoken words turn white.
-
-| Variable | Default | What it does |
-|---|---|---|
-| `data` | media/sample.json | Waveform data from tools/waveform.py peaks |
-| `words` | media/sample.transcript.json | Transcript from tools/transcript.py (Deepgram word timings) |
-| `audio` | media/sample.mp3 | Audio to carry in the MOV, empty for silent |
-| `bars` | 20 | Number of bars across the whole clip |
-| `bar_width` | 20 | Bar width, px (bars touch, no gap) |
-| `min_height` | 20 | Shortest bar, px, so silence still shows |
-| `max_height` | 105 | Tallest bar, px |
-| `size` | 60 | Caption size, px (a long line shrinks to fit the card) |
-| `max_chars` | 14 | Longest caption line, characters |
+| `size` | 60 | Captions: size, px (a long line shrinks to fit the card) |
+| `max_chars` | 14 | Captions: longest line, characters |
 | `x` | -1 | Card left edge, px; -1 = centered |
 | `y` | -1 | Card top edge, px; -1 = low and centered in front of the speaker (bottom edge at 930) |
 | `scale` | 1 | Card size, 1 = the design size (480 px wide) |

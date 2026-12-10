@@ -125,6 +125,25 @@
     }
   },
   {
+    "template": "extra/waveform",
+    "still": 3.0,
+    "vars": {}
+  },
+  {
+    "name": "waveform-captions-on",
+    "template": "extra/waveform",
+    "still": 3.0,
+    "vars": {
+      "captions": 1
+    }
+  },
+  {
+    "name": "waveform-vertical",
+    "template": "extra/waveform/vertical.html",
+    "still": 3.0,
+    "vars": {}
+  },
+  {
     "template": "extra/chapter-card",
     "vars": {
       "number": "02",

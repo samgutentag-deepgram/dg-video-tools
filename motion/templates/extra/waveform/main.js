@@ -1,10 +1,11 @@
-// Waveform template, Mac's "Sound Visualizer" (design review 2026-12-04): a glass card of 20 bars
-// for the whole clip, played bars white 80%, the rest white 5% glass. Data is tools/waveform.py
-// peaks; the timeline clock drives the fill so every frame is the same on every render.
+// Waveform card, Mac's Sound Visualizer (design review 2026-12-04): a glass card of bars for the
+// whole clip, played bars white 80%, the rest white 5% glass. captions = 1 adds a caption line under
+// the bars from a Deepgram transcript, each word turning white as it is spoken (the old
+// waveform-captions template, folded in 2026-12-09). Everything runs off the timeline clock so
+// every frame is the same on every render. Data: tools/waveform.py peaks and tools/transcript.py.
 
 // One height per bar from the peaks overview: the average loudness of its slice of the clip, as a
 // share of the loudest bar, to the power 1.6 so loud and quiet read apart as in the design.
-// Averages, not peaks: speech peaks are all near full scale, so bars cut from peaks come out one height.
 function barHeights(data, n, lo, hi) {
   const src = (data && (data.overview || data.levels)) || []
   if (!src.length) return Array.from({ length: n }, (_, i) => lo + (hi - lo) * (0.3 + 0.3 * Math.abs(Math.sin(i * 1.7))))
@@ -31,7 +32,6 @@ function buildBars(row, heights, barW) {
   })
 }
 
-// fill bars left to right with the play point; the bar under it fills partway, so it never jumps
 function paintBars(fills, p) {
   const x = Math.min(1, Math.max(0, p)) * fills.length
   fills.forEach((f, i) => { f.style.width = (Math.min(1, Math.max(0, x - i)) * 100).toFixed(2) + '%' })
@@ -41,18 +41,55 @@ K.ready(async () => {
   const v = K.vars()
   const card = document.querySelector('.wf-card')
   const row = card.querySelector('.wf-bars')
-
-  let data = null
-  try {
-    const res = await fetch(v.data)
-    if (!res.ok) throw new Error(res.status)
-    data = await res.json()
-  } catch (e) {
-    console.error('waveform: could not load data', v.data, e)
+  const showCaps = Number(v.captions) === 1 && Boolean(v.words)
+  if (showCaps) {
+    card.classList.add('cap')
+    card.insertAdjacentHTML('beforeend', '<div class="wf-cap"><div class="dgt"></div></div>')
   }
+  const cap = card.querySelector('.wf-cap')
+  const box = cap && cap.querySelector('.dgt')
+
+  // the shared caption layout (one absolutely placed line at a time), from dg-transcript.js;
+  // style.css overrides its colors and type
+  if (showCaps) {
+    const css = document.createElement('style')
+    css.textContent = DGTranscript.CSS
+    document.head.insertBefore(css, document.head.firstChild)
+  }
+
+  const load = async url => {
+    try {
+      const res = await fetch(url)
+      if (!res.ok) throw new Error(res.status)
+      return await res.json()
+    } catch (e) {
+      console.error('waveform: could not load', url, e)
+      return null
+    }
+  }
+  const [data, words] = await Promise.all([load(v.data), showCaps ? load(v.words) : null])
 
   const n = Math.max(4, Math.round(Number(v.bars) || 20))
   const fills = buildBars(row, barHeights(data, n, Number(v.min_height), Number(v.max_height)), Number(v.bar_width))
+
+  let tr = null
+  if (showCaps && words) {
+    tr = new DGTranscript(box, { maxChars: v.max_chars, mode: 'line' })
+    tr.load(words)
+    // one size for every line: the design size, or smaller so the longest line fits the card
+    const inner = row.offsetWidth || n * Number(v.bar_width)
+    const ctx = document.createElement('canvas').getContext('2d')
+    let size = Number(v.size)
+    ctx.font = `500 ${size}px "Work Sans"`
+    const widest = Math.max(1, ...tr.lines.map(l => ctx.measureText(l.text).width))
+    if (widest > inner) size = Math.max(32, Math.floor(size * inner / widest))
+    box.style.fontSize = size + 'px'
+    cap.style.height = Math.round(Number(v.size) * 1.2) + 'px'
+  } else if (cap) {
+    card.classList.remove('cap')
+    cap.remove()
+  }
+
   // x -1 centers the card; y -1 sets its bottom edge at 930, low and in front of the speaker
   const sc = Number(v.scale) || 1
   const cx = Number(v.x) >= 0 ? Number(v.x) : Math.round(K.W / 2 - card.offsetWidth * sc / 2)
@@ -61,7 +98,7 @@ K.ready(async () => {
   gsap.set(card, { scale: sc, transformOrigin: '0 0' })
 
   const lead = Math.max(0, Number(v.lead_seconds) || 0)
-  const clip = (data && data.duration) || 5
+  const clip = (data && data.duration) || (words && words.duration) || 5
   const seconds = Number(v.seconds) > 0 ? Number(v.seconds) : clip + lead
   const a = document.getElementById('music')
   if (v.audio) { a.setAttribute('src', v.audio); a.setAttribute('data-start', String(lead)) }
@@ -70,7 +107,10 @@ K.ready(async () => {
   const tl = gsap.timeline({ paused: true })
   // a setter, not a callback: it runs on every seek, whatever the renderer suppresses
   const clock = { _t: 0 }
-  Object.defineProperty(clock, 't', { get() { return this._t }, set(t) { this._t = t; paintBars(fills, (t - lead) / clip) } })
+  Object.defineProperty(clock, 't', {
+    get() { return this._t },
+    set(t) { this._t = t; paintBars(fills, (t - lead) / clip); if (tr) tr.setTime(Math.max(0, t - lead)) },
+  })
   tl.fromTo(clock, { t: 0 }, { t: seconds, duration: seconds, ease: 'none' }, 0)
 
   if (Number(v.entrance) === 1) {
@@ -78,5 +118,6 @@ K.ready(async () => {
     tl.to(card, { opacity: 0, y: 8, duration: 0.35, ease: K.EASE.in }, Math.max(0.6, seconds - 0.35))
   }
   paintBars(fills, -1)
+  if (tr) tr.setTime(0)
   K.done(tl, seconds)
 })

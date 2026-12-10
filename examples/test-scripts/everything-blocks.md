@@ -182,7 +182,8 @@ descriptor: Flux text-to-speech
 > and for a short clip, the waveform carries the captions.
 ```cue extra
 # was: [CUE · waveform captions]
-type: waveform-captions
+type: waveform
+captions: 1
 ```
 > [PLAY · a short clip with its captions]
 
