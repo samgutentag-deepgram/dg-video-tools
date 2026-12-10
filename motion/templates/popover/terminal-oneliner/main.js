@@ -13,10 +13,18 @@ function build(v) {
     </div>`)
   const card = K.$('#card')
   card.style.width = (K.vertical ? 895 : Number(v.width)) + 'px'
-  const inner = card.clientWidth - 90
+  const baseWidth = card.offsetWidth
   let cmd = String(v.command)
   K.text('#prompt', v.prompt ? v.prompt + ' ' : '')
   if (!v.prompt) K.$('#prompt').remove()
+  // the card widens for the command (and its cursor), so it reads on one line; it keeps its right
+  // edge in the top-right spot and grows to the left. Past the widest card it wraps at spaces.
+  K.text('#cmd', cmd)
+  const lineSize = parseFloat(getComputedStyle(K.$('#line')).fontSize)
+  K.grow(card, '#line', 0, lineSize * 0.55 + 4)
+  if (v.output) K.grow(card, (K.text('#out', v.output), '#out'))
+  const shift = card.offsetWidth - baseWidth
+  const inner = card.clientWidth - 90
   K.text('#ttl', v.window_title)
   K.text('#chip', v.chip)
   K.text('#out', v.output)
@@ -42,6 +50,7 @@ function build(v) {
   K.text('#cmd', '')
   K.theme(v)
   K.place(card, v)
+  if (shift > 0 && !K.vertical) card.style.left = Math.max(64, parseFloat(card.style.left) - shift) + 'px'
 
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })

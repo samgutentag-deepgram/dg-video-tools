@@ -127,6 +127,8 @@ def hold_seconds(part, plays, vertical=False):
     return 3.5
   if low.startswith('before and after'):
     return 3.0
+  if low.startswith('steps'):
+    return 4.0
   if vertical and low.startswith(('pop-over', 'popover', 'code card')):
     # 9:16 cards sit over the face, so they get a beat of their own
     return 2.8
@@ -284,6 +286,12 @@ def spec(cue, video, sequence):
       # x and y -1: the template centers it across, and schedule leaves it there
       variables.update(x=-1, y=-1, bottom=PLAYER_CONTROLS_TOP)
     return 'extra/before-after', variables
+  if low.startswith('steps'):
+    # steps: "record", "transcribe", "cut": two to four cards top to bottom, left side
+    items = quoted if quoted else _plain_list(text.split(':', 1)[1] if ':' in text else '')
+    if len(items) < 2:
+      return None, 'steps needs two to four steps'
+    return 'extra/steps', {'steps': '|'.join(items[:4]), 'notes': ''}
   return None, 'no template for this cue'
 
 

@@ -67,6 +67,9 @@ function build(v) {
     if (!v.name) K.$('#url').remove()
   }
 
+  // a command (tag) or a link widens the card so it stays on one line, uncut
+  if (kind === 'tag' && K.$('#head') && !(Number(v.width) > 0)) K.grow(card, '#head')
+  if (kind === 'link' && K.$('#url')) K.oneLine(card, '#url', 14)
   // long text: the headline wraps to two balanced lines, then shrinks; the rest shrinks to one line
   const inner = card.clientWidth - 90
   const head = K.$('#head')

@@ -1,0 +1,127 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id": "steps", "type": "string", "label": "Two to four steps, separated by |, top to bottom (\\n inside a step for a line break). More than four keeps the first four", "default": "Record|Transcribe|Cut|Export"},
+  {"id": "notes", "type": "string", "label": "A note under each step, separated by | in the same order; empty to hide", "default": ""},
+  {"id": "eyebrow", "type": "string", "label": "Eyebrow over each card; {n} is the step number. Empty to hide", "default": "Step {n}"},
+  {"id": "accent", "type": "string", "label": "Last eyebrow and arrow color (brand name or hex)", "default": "fuchsia"},
+  {"id": "seconds", "type": "number", "label": "On screen, seconds", "default": 6},
+  {"id": "width", "type": "number", "label": "Card width, px", "default": 600},
+  {"id": "x", "type": "number", "label": "Left edge, px; -1 = centered", "default": 96},
+  {"id": "top", "type": "number", "label": "Top of the area the stack is centered in, px", "default": 64},
+  {"id": "bottom", "type": "number", "label": "Bottom of that area, px (960 keeps it above the player controls)", "default": 960}
+]'>
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Steps: two to four review cards stacked top to bottom with a fuchsia arrow between each, the before and after style for a short flow. Each card sweeps in after the arrow that points to it; earlier steps sit at white 70% and the last one in full.">
+<meta name="still" content="5">
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  /* the review card is .dg-card in kit.css, padded like before and after's stacked layout */
+  .card { position: absolute; padding: 30px 36px 28px; }
+  .card .dg-eyebrow { margin-bottom: 14px; }
+  .card .dg-title { white-space: pre-line; }
+  .note { font: 400 28px/1.2 var(--sans); margin-top: 12px; }
+  .card.past .dg-eyebrow, .card.past .dg-title, .card.past .note { color: rgba(255,255,255,0.7); }
+  .card.last .dg-title { color: var(--off-white); }
+  .card.last .note { color: rgba(252,250,248,0.86); }
+  .arrow { position: absolute; overflow: visible; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0">
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+K.ready(() => {
+  const v = K.vars()
+  const split = s => String(s || '').split('|').map(t => t.trim().replace(/\\n/g, '\n'))
+  const steps = split(v.steps).filter(Boolean).slice(0, 4)
+  const notes = split(v.notes)
+  const n = steps.length
+  const cardW = Number(v.width) || 600
+  const inner = cardW - 72
+  const cards = steps.map((text, i) => {
+    const c = document.createElement('div')
+    c.className = 'card dg-card ' + (i === n - 1 ? 'last' : 'past')
+    c.style.width = cardW + 'px'
+    const brow = String(v.eyebrow || '').replace('{n}', i + 1)
+    if (brow) {
+      const e = document.createElement('div')
+      e.className = 'dg-eyebrow'
+      if (i === n - 1) e.dataset.c = 'accent'
+      e.textContent = brow
+      c.appendChild(e)
+    }
+    const t = document.createElement('div')
+    t.className = 'dg-title'
+    t.textContent = text
+    c.appendChild(t)
+    if (notes[i]) {
+      const m = document.createElement('div')
+      m.className = 'note'
+      m.textContent = notes[i]
+      c.appendChild(m)
+    }
+    K.root.appendChild(c)
+    return c
+  })
+  // one title size for every card, smaller as the stack gets taller so four cards still fit
+  const top = Number(v.top) || 64, bottom = Number(v.bottom) || 960
+  const gap = 56
+  let size = Math.min(64, ...cards.map(c => {
+    const el = c.querySelector('.dg-title')
+    el.style.whiteSpace = el.textContent.includes('\n') ? 'pre' : 'nowrap'
+    return K.fit(el, inner, 0, 32)
+  }))
+  const apply = s => cards.forEach(c => { c.querySelector('.dg-title').style.fontSize = s + 'px' })
+  apply(size)
+  for (const c of cards) c.querySelectorAll('.dg-eyebrow, .note').forEach(e => K.fit(e, inner, 0, 14))
+  const stackH = () => cards.reduce((h, c) => h + c.offsetHeight, 0) + gap * (n - 1)
+  while (stackH() > bottom - top && size > 32) { size *= 0.94; apply(size) }
+  K.theme(v)
+  // every card the same height, the stack centered in the area
+  const h = Math.max(...cards.map(c => c.offsetHeight))
+  cards.forEach(c => { c.style.height = h + 'px' })
+  const total = h * n + gap * (n - 1)
+  const x0 = Number(v.x) >= 0 ? Number(v.x) : Math.round(960 - cardW / 2)
+  const y0 = Math.round(top + (bottom - top - total) / 2)
+  cards.forEach((c, i) => Object.assign(c.style, { left: x0 + 'px', top: (y0 + i * (h + gap)) + 'px' }))
+
+  // a down arrow in the gap under each card but the last: 5 px in the accent, a line and an open head
+  const ns = 'http://www.w3.org/2000/svg'
+  const color = K.color(v.accent)
+  const arrows = cards.slice(0, -1).map((c, i) => {
+    const cx = x0 + cardW / 2, ya = y0 + i * (h + gap) + h + 10, yb = ya + gap - 20
+    const svg = document.createElementNS(ns, 'svg')
+    svg.setAttribute('class', 'arrow')
+    svg.setAttribute('width', 40); svg.setAttribute('height', yb - ya + 20)
+    Object.assign(svg.style, { left: (cx - 20) + 'px', top: (ya - 10) + 'px' })
+    const len = yb - ya
+    svg.innerHTML = `<path class="shaft" d="M20 10 L20 ${len + 10}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" style="stroke-dasharray:${len}"/>` +
+      `<path class="head" d="M8 ${len - 2} L20 ${len + 10} L32 ${len - 2}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
+    K.root.appendChild(svg)
+    return { svg, len }
+  })
+
+  const T = Number(v.seconds)
+  const tl = gsap.timeline({ paused: true })
+  // each card, then the arrow down to the next, spread so the last card lands by about 40% in
+  const beat = Math.min(1.1, Math.max(0.6, (T * 0.4) / Math.max(1, n - 1)))
+  cards.forEach((c, i) => {
+    const at = 0.05 + i * beat
+    tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power1.out' }, at)
+    K.sweep(tl, Array.from(c.children), at + 0.15)
+    const a = arrows[i]
+    if (a) {
+      tl.fromTo(a.svg.querySelector('.shaft'), { strokeDashoffset: a.len }, { strokeDashoffset: 0, duration: 0.35, ease: 'power2.inOut' }, at + beat - 0.4)
+      tl.fromTo(a.svg.querySelector('.head'), { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'none' }, at + beat - 0.08)
+    }
+  })
+  tl.to([...cards, ...arrows.map(a => a.svg)], { opacity: 0, duration: 0.45, ease: K.EASE.in, stagger: 0.04 }, T - 0.6)
+  K.done(tl, T)
+})
+</script>
+</body>
+</html>

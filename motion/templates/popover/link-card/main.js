@@ -45,10 +45,12 @@ function build(v) {
     </div>`)
   const card = K.$('#card')
   card.style.width = (K.vertical ? 895 : Number(v.width)) + 'px'
+  K.text('#url', v.url)
+  // the whole URL shows: the card widens for it rather than cutting it off
+  if (v.url) K.oneLine(card, '#url')
   const inner = card.clientWidth - 90
   words(K.$('#title'), v.title)
   words(K.$('#desc'), v.description)
-  K.text('#url', v.url)
   if (!v.description) K.$('#desc').remove()
   if (!v.url) K.$('#row').remove()
   // the title wraps to two balanced lines, then shrinks; the description to three
@@ -58,7 +60,6 @@ function build(v) {
     const ds = parseFloat(getComputedStyle(K.$('#desc')).fontSize)
     K.fit('#desc', inner, ds * 1.1 * 3 + ds * 0.3, 26)
   }
-  // the URL keeps its size and ends in an ellipsis, as the design does
   K.theme(v)
   placeCard(card, v)
 

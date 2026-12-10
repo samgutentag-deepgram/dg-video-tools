@@ -129,7 +129,7 @@ Graphics this script calls for, in order:
 > a big number takes over the whole screen, with paper rocks at the bottom.
 > and the before and after.
 > [CUE · before and after: "cut by hand", "cut by svt"]
-> it shows when something got better, and the after card is the one that stands out.
+> it shows when something got better: what it was, then what it is now.
 
 ## [B] Odds and ends · 3:06-4:00 · 114 words
 

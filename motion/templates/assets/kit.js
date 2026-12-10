@@ -160,6 +160,41 @@
       return size
     },
 
+    // Widen a card until one line (a command, a URL) fits on it unwrapped and uncut, up to maxW
+    // (default: the frame less 64 px margins, 895 in 9:16). `extra` is anything that hangs past the
+    // text on that line, like a cursor. Returns the card's new width.
+    grow(card, sel, maxW, extra) {
+      const el = typeof sel === 'string' ? K.$(sel) : sel
+      if (!card || !el) return card ? card.offsetWidth : 0
+      const ws = el.style.whiteSpace
+      el.style.whiteSpace = 'pre'
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const text = range.getBoundingClientRect().width + (Number(extra) || 0)
+      el.style.whiteSpace = ws
+      const cs = getComputedStyle(card)
+      const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth)
+      const cap = Number(maxW) > 0 ? Number(maxW) : K.vertical ? 895 : K.W - 2 * 64
+      const want = Math.min(cap, Math.ceil(text + pad + 2))
+      if (want > card.offsetWidth) card.style.width = want + 'px'
+      return card.offsetWidth
+    },
+
+    // A URL on one line: the card grows for it (K.grow); past the widest card it shrinks to `min`
+    // px, then wraps anywhere. Never an ellipsis: a viewer has to be able to read the whole link.
+    oneLine(card, sel, min) {
+      const el = typeof sel === 'string' ? K.$(sel) : sel
+      if (!card || !el) return
+      el.style.whiteSpace = 'nowrap'
+      K.grow(card, el)
+      const cs = getComputedStyle(card)
+      const inner = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+      K.fit(el, inner, 0, Number(min) || 16)
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      if (range.getBoundingClientRect().width > inner + 1) Object.assign(el.style, { whiteSpace: 'normal', overflowWrap: 'anywhere' })
+    },
+
     // deterministic random numbers, so every render of the same variables matches
     rng(seed) {
       let a = (Number(seed) || 1) >>> 0

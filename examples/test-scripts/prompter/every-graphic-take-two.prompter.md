@@ -71,7 +71,7 @@ a stat counts up in the top right, like the twenty templates in this video. next
 a big number takes over the whole screen, with paper rocks at the bottom. and the before and after.
 
 [2:45 · before and after: "cut by hand", "cut by svt"]
-it shows when something got better, and the after card is the one that stands out.
+it shows when something got better: what it was, then what it is now.
 
 [3:06 · chapter card: 05 Odds and ends]
 part five is the odds and ends. first, the link lower third.

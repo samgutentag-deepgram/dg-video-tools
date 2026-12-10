@@ -11,6 +11,6 @@
 /* body copy fills each line the way Figma sets it, instead of the kit's balanced lines */
 #desc { color: var(--off-white); text-wrap: wrap; }
 #desc * { text-wrap: wrap; }
-#url { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#url { flex: 0 1 auto; min-width: 0; }
 .v #title { font-size: 88px; }
 .v #desc { font-size: 48px; }

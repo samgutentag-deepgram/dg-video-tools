@@ -14,7 +14,7 @@
 #excerpt { font: 400 40px/1.1 var(--sans); color: var(--off-white); text-wrap: wrap; }
 #excerpt * { text-wrap: wrap; }
 .mark { color: #FFFFFF; }
-#url { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#url { flex: 0 1 auto; min-width: 0; }
 .v #heading { font-size: 88px; }
 .v #excerpt { font-size: 46px; }
 .v #heading, .v #heading * { text-wrap: balance; }

@@ -758,6 +758,28 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `dim` | 0.55 | Blur background: smoked layer strength 0 to 1 when there is no backdrop |
 | `seconds` | 8 | On screen, seconds (fade in and out included) |
 
+**`extra/steps`** (16:9 `index.html`). Steps: two to four review cards stacked top to bottom with a fuchsia arrow between each, the before and after style for a short flow. Each card sweeps in after the arrow that points to it; earlier steps sit at white 70% and the last one in full.
+
+Text slots (the default text is the slot name, so a render with no text shows which is which):
+
+| Slot | Shows by default | How much fits |
+|---|---|---|
+| `steps` | Record\|Transcribe\|Cut\|Export | a short line |
+| `notes` | (empty) | a short line |
+| `eyebrow` | Step {n} | a short line |
+
+| Variable | Default | What it does |
+|---|---|---|
+| `steps` | Record\|Transcribe\|Cut\|Export | Two to four steps, separated by \|, top to bottom (\n inside a step for a line break). More than four keeps the first four |
+| `notes` |  | A note under each step, separated by \| in the same order; empty to hide |
+| `eyebrow` | Step {n} | Eyebrow over each card; {n} is the step number. Empty to hide |
+| `accent` | fuchsia | Last eyebrow and arrow color (brand name or hex) |
+| `seconds` | 6 | On screen, seconds |
+| `width` | 600 | Card width, px |
+| `x` | 96 | Left edge, px; -1 = centered |
+| `top` | 64 | Top of the area the stack is centered in, px |
+| `bottom` | 960 | Bottom of that area, px (960 keeps it above the player controls) |
+
 **`extra/thumbnail`** (1280x720 `index.html`). YouTube thumbnail still (1280x720), the same look as the intro title card without the wordmark: the fuchsia Voice Texture, two paper columns bleeding off the left and right edges, and the headline centered in white Work Sans.
 
 Text slots (the default text is the slot name, so a render with no text shows which is which):
@@ -806,7 +828,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `center_y` | 1150 | 9:16 only: card center, px |
 | `seconds` | 4 | On screen, seconds |
 
-**`extra/waveform`** (16:9 `index.html`, 9:16 `vertical.html`). A real waveform of the clip as a sound visualizer card: 20 glass bars, top right, filling white as the clip plays.
+**`extra/waveform`** (16:9 `index.html`, 9:16 `vertical.html`). A real waveform of the clip as a sound visualizer card: 20 glass bars, low and centered, filling white as the clip plays.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -816,8 +838,8 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `bar_width` | 20 | Bar width, px (bars touch, no gap) |
 | `min_height` | 20 | Shortest bar, px, so silence still shows |
 | `max_height` | 105 | Tallest bar, px |
-| `x` | 1378 | Card left edge, px |
-| `y` | 71 | Card top edge, px |
+| `x` | -1 | Card left edge, px; -1 = centered |
+| `y` | -1 | Card top edge, px; -1 = low and centered in front of the speaker (bottom edge at 930) |
 | `scale` | 1 | Card size, 1 = the design size (480 px wide) |
 | `lead_seconds` | 0 | Seconds before the clip starts playing (svt passes 0.4, so the card is in before the voice) |
 | `entrance` | 1 | 1 = rise in and fade out, 0 = on for the whole clip |
@@ -836,8 +858,8 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `max_height` | 105 | Tallest bar, px |
 | `size` | 60 | Caption size, px (a long line shrinks to fit the card) |
 | `max_chars` | 14 | Longest caption line, characters |
-| `x` | 1378 | Card left edge, px |
-| `y` | 71 | Card top edge, px |
+| `x` | -1 | Card left edge, px; -1 = centered |
+| `y` | -1 | Card top edge, px; -1 = low and centered in front of the speaker (bottom edge at 930) |
 | `scale` | 1 | Card size, 1 = the design size (480 px wide) |
 | `lead_seconds` | 0 | Seconds before the clip starts playing (svt passes 0.4, so the card is in before the voice) |
 | `entrance` | 1 | 1 = rise in and fade out, 0 = on for the whole clip |

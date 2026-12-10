@@ -57,6 +57,7 @@ class SpecTest(unittest.TestCase):
     self.check('pop-over: voice card, kai', 'popover/voice-card', voice='kai')
     self.check('voice pill, colin, "Colin"', 'extra/voice-pill', voice='colin', label='Colin')
     self.check('before and after: cold, warm', 'extra/before-after', before_value='cold', after_value='warm')
+    self.check('steps: "record", "cut", "ship", "post", "extra"', 'extra/steps', steps='record|cut|ship|post')
     self.check('outro, end-screen mode', 'outro/brand-card', endscreen=1, music='')
     self.check('pop-over: link card, "https://github.com/samgutentag/svt", "svt", "Script to Resolve"',
                'popover/link-card', site='github.com', title='svt', description='Script to Resolve')

@@ -42,7 +42,7 @@ SIDED = ('popover/', 'extra/before-after')
 SHORTHAND = {'intro/title-card': 'intro', 'intro/official': 'intro: official bumper', 'outro/': 'outro',
              'lower-third/': 'lower third', 'popover/': 'pop-over', 'transition/': 'transition',
              'extra/chapter-card': 'chapter card', 'extra/kinetic-number': 'big number',
-             'extra/before-after': 'before and after', 'extra/showcase': 'showcase',
+             'extra/before-after': 'before and after', 'extra/steps': 'steps', 'extra/showcase': 'showcase',
              'extra/thumbnail': 'thumbnail', 'extra/voice-pill': 'voice pill',
              'extra/waveform-captions': 'waveform with captions', 'extra/waveform': 'waveform'}
 # string variables that are settings, not words on screen (the same list as tools/catalog.py)

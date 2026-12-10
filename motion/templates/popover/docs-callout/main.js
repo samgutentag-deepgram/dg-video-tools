@@ -37,12 +37,14 @@ function build(v) {
     </div>`)
   const card = K.$('#card')
   card.style.width = (K.vertical ? 895 : Number(v.width)) + 'px'
+  K.text('#url', v.url)
+  if (!v.url) K.$('#foot').remove()
+  // the whole URL shows: the card widens for it rather than cutting it off
+  else K.oneLine(card, '#url')
   const inner = card.clientWidth - 78
   K.text('#crumb', String(v.breadcrumb).split('/').map(s => s.trim()).filter(Boolean).join(' / '))
   if (!v.breadcrumb) K.$('#crumb').remove()
   words(K.$('#heading'), v.heading)
-  K.text('#url', v.url)
-  if (!v.url) K.$('#foot').remove()
   // the highlight phrase, if any, in white: no marker bar in the design review
   const ex = String(v.excerpt)
   const hi = String(v.highlight || '')

@@ -77,8 +77,12 @@ K.ready(async () => {
   box.style.fontSize = size + 'px'
   cap.style.height = Math.round(Number(v.size) * 1.2) + 'px'
 
-  Object.assign(card.style, { left: Number(v.x) + 'px', top: Number(v.y) + 'px' })
-  gsap.set(card, { scale: Number(v.scale) || 1, transformOrigin: '0 0' })
+  // x -1 centers the card; y -1 sets its bottom edge at 930, low and in front of the speaker
+  const sc = Number(v.scale) || 1
+  const cx = Number(v.x) >= 0 ? Number(v.x) : Math.round(K.W / 2 - card.offsetWidth * sc / 2)
+  const cy = Number(v.y) >= 0 ? Number(v.y) : Math.round(930 - card.offsetHeight * sc)
+  Object.assign(card.style, { left: cx + 'px', top: cy + 'px' })
+  gsap.set(card, { scale: sc, transformOrigin: '0 0' })
 
   const lead = Math.max(0, Number(v.lead_seconds) || 0)
   const clip = (data && data.duration) || (words && words.duration) || 5

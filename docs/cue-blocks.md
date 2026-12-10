@@ -157,6 +157,7 @@ doesn't render as a template (shorts-only cues like `headline` and `captions`) a
 | `pop-over: stat, 20, "..."` | `cue popover`, `type: stat-count`, `value: 20`, `label: ...` |
 | `transition` | `cue transition` |
 | `before and after, centered: "a", "b"` | `cue extra`, `type: before-after`, `side: centered`, `before_value: a`, `after_value: b` |
+| `steps: "a", "b", "c"` (two to four) | `cue extra`, `type: steps`, `steps: a\|b\|c` |
 
 ## Every template and field
 
@@ -533,6 +534,20 @@ what the builder offers; any value the template accepts works in a block.
 | `dim` | 0.55 | number, 0 to 1 in the builder | Blur background: smoked layer strength 0 to 1 when there is no backdrop |
 | `seconds` | 8 | number, 0 to 30 in the builder | On screen, seconds (fade in and out included) |
 
+**`type: steps`** (16:9).
+
+| Field | Default | Takes | What it does |
+|---|---|---|---|
+| `steps` | Record\|Transcribe\|Cut\|Export | words on screen | Two to four steps, separated by \|, top to bottom (\n inside a step for a line break). More than four keeps the first four |
+| `notes` | (empty) | words on screen | A note under each step, separated by \| in the same order; empty to hide |
+| `eyebrow` | Step {n} | words on screen | Eyebrow over each card; {n} is the step number. Empty to hide |
+| `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Last eyebrow and arrow color (brand name or hex) |
+| `seconds` | 6 | number, 0 to 30 in the builder | On screen, seconds |
+| `width` | 600 | number, 0 to 1920 in the builder | Card width, px |
+| `x` | 96 | number, 0 to 1920 in the builder | Left edge, px; -1 = centered |
+| `top` | 64 | number, 0 to 192 in the builder | Top of the area the stack is centered in, px |
+| `bottom` | 960 | number, 0 to 1080 in the builder | Bottom of that area, px (960 keeps it above the player controls) |
+
 **`type: thumbnail`** (16:9). Left out, svt fills headline with the video title and leaves photo empty (no cutout of you in a video, RULES 12).
 
 | Field | Default | Takes | What it does |
@@ -576,8 +591,8 @@ what the builder offers; any value the template accepts works in a block.
 | `bar_width` | 20 | number, 0 to 60 in the builder | Bar width, px (bars touch, no gap) |
 | `min_height` | 20 | number, 0 to 60 in the builder | Shortest bar, px, so silence still shows |
 | `max_height` | 105 | number, 0 to 315 in the builder | Tallest bar, px |
-| `x` | 1378 | number, 0 to 1920 in the builder | Card left edge, px |
-| `y` | 71 | number, 0 to 1080 in the builder | Card top edge, px |
+| `x` | -1 | number, -1 to 1920 in the builder | Card left edge, px; -1 = centered |
+| `y` | -1 | number, -1 to 1080 in the builder | Card top edge, px; -1 = low and centered in front of the speaker (bottom edge at 930) |
 | `scale` | 1 | 1 = the design size (480 px wide), 0 = off | Card size, 1 = the design size (480 px wide) |
 | `lead_seconds` | 0 | number, 0 to 30 in the builder | Seconds before the clip starts playing (svt passes 0.4, so the card is in before the voice) |
 | `entrance` | 1 | 1 = rise in and fade out, 0 = on for the whole clip | 1 = rise in and fade out, 0 = on for the whole clip |
@@ -596,8 +611,8 @@ what the builder offers; any value the template accepts works in a block.
 | `max_height` | 105 | number, 0 to 315 in the builder | Tallest bar, px |
 | `size` | 60 | number, 12 to 200 in the builder | Caption size, px (a long line shrinks to fit the card) |
 | `max_chars` | 14 | number, 4 to 80 in the builder | Longest caption line, characters |
-| `x` | 1378 | number, 0 to 1920 in the builder | Card left edge, px |
-| `y` | 71 | number, 0 to 1080 in the builder | Card top edge, px |
+| `x` | -1 | number, -1 to 1920 in the builder | Card left edge, px; -1 = centered |
+| `y` | -1 | number, -1 to 1080 in the builder | Card top edge, px; -1 = low and centered in front of the speaker (bottom edge at 930) |
 | `scale` | 1 | 1 = the design size (480 px wide), 0 = off | Card size, 1 = the design size (480 px wide) |
 | `lead_seconds` | 0 | number, 0 to 30 in the builder | Seconds before the clip starts playing (svt passes 0.4, so the card is in before the voice) |
 | `entrance` | 1 | 1 = rise in and fade out, 0 = on for the whole clip | 1 = rise in and fade out, 0 = on for the whole clip |
