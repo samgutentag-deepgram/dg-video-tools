@@ -7,6 +7,7 @@ preview, its variables, and the command that renders it. Reads the .json that re
 import argparse
 import html
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -319,33 +320,19 @@ def current_variables(key, fallback):
         return fallback
 
 
-def changed_box(base, option):
-    """Where an option still differs from its template's default still, as [x, y, w, h] in percent
-    of the frame, so the modal can box it; None when nothing changed or a still is missing. Rows and
-    columns need a few changed pixels to count, so texture grain alone doesn't stretch the box."""
-    if not (base.exists() and option.exists()):
-        return None
-    import numpy as np
-    from PIL import Image
-    a = np.asarray(Image.open(base).convert('RGBA'), dtype=np.int16)
-    b = np.asarray(Image.open(option).convert('RGBA'), dtype=np.int16)
-    if a.shape != b.shape:
-        return None
-    hit = np.abs(a - b).max(axis=2) > 40
-    rows, cols = np.where(hit.sum(axis=1) > 3)[0], np.where(hit.sum(axis=0) > 3)[0]
-    if not len(rows) or not len(cols):
-        return None
-    h, w = hit.shape
-    pad = 12
-    x0, x1 = max(0, cols[0] - pad), min(w, cols[-1] + pad)
-    y0, y1 = max(0, rows[0] - pad), min(h, rows[-1] + pad)
-    return [round(100 * x0 / w, 2), round(100 * y0 / h, 2), round(100 * (x1 - x0) / w, 2), round(100 * (y1 - y0) / h, 2)]
+# settings that size, place or time a graphic; the modal lists them after the details
+SIZING = re.compile(r'^(x|y|width|height|top|bottom|center_y|scale|size|max_chars|bars|bar_width|min_height|max_height'
+                    r'|words_per_chunk|aspect|blur|dim|shade|grain|wobble|entrance|decimals|from)$|seconds|_start$|offset|volume|fade')
+
+
+def setting_group(var_id):
+    return 'sizing' if SIZING.search(var_id) else 'details'
 
 
 def overview(recs):
     """all.html: a still of every default 16:9 layout, grouped by tab, no video. Click a still for
-    its modal: the template's option samples (options.json, rendered by tools/render_options.py)
-    and every setting it takes. 9:16 is left out for now: those get built from the 16:9 set when
+    its modal: the template's loaded sample, every detail on and boxed (options.json, rendered by
+    tools/render_options.py), and every setting it takes, details first. 9:16 is left out for now: those get built from the 16:9 set when
     vertical videos start."""
     def still(path):
         # ?v= is the file's time, so a re-render shows up on a plain reload, not a cached copy
@@ -357,18 +344,19 @@ def overview(recs):
     for r in wide:
         key = f"{r['category']}/{r['style']}"
         m = models.setdefault(key, {'key': key, 'description': r.get('description', ''), 'samples': [],
-                                    'variables': current_variables(key, r.get('variables', [])), 'options': []})
+                                    'variables': current_variables(key, r.get('variables', [])), 'loaded': None})
         m['samples'].append({'label': r['name'], 'src': still(OUT_ROOT / r['category'] / f"{r['name']}.png"),
                              'path': OUT_ROOT / r['category'] / f"{r['name']}.png"})
     for key, m in models.items():
         category, style = key.split('/')
-        for meta in sorted((OUT_ROOT / category / 'options').glob(f'{style}--*.json'),
-                           key=lambda p: int(p.stem.rsplit('--', 1)[1])):
-            opt = json.loads(meta.read_text())
-            # options start from the template's first sample, so that's what each one is compared to
-            base = next((x['path'] for x in m['samples'] if x['label'] == style), m['samples'][0]['path'])
-            m['options'].append({'label': opt['label'], 'src': still(meta.with_suffix('.png')),
-                                 'box': changed_box(base, meta.with_suffix('.png'))})
+        for v in m['variables']:
+            v['group'] = setting_group(v['id'])
+        # the loaded sample: every detail on, each one boxed where turning it off changes the frame
+        meta = OUT_ROOT / category / 'options' / f'{style}--loaded.json'
+        loaded = meta.with_suffix('.png')
+        if meta.exists() and loaded.exists():
+            marks = json.loads(meta.read_text()).get('marks', [])
+            m['loaded'] = {'label': 'everything on', 'src': still(loaded), 'marks': [x for x in marks if x.get('box')]}
     for m in models.values():
         for x in m['samples']:
             x.pop('path', None)
@@ -381,8 +369,8 @@ def overview(recs):
             # the plain frame (transparent where the footage goes, so it sits on a gray stand-in);
             # the -check still doubles it over dark and light, which reads as two versions here
             k = f"{r['category']}/{r['style']}"
-            n = len(models[k]['options'])
-            more = f' <i>{n} options</i>' if n else ''
+            n = len((models[k]['loaded'] or {}).get('marks', []))
+            more = f' <i>{n} details</i>' if n else ''
             cells.append(f'<figure><button type="button" data-key="{esc(k)}" aria-label="{esc(k)}: options and settings">'
                          f'<img src="{esc(still(OUT_ROOT / r["category"] / (r["name"] + ".png")))}" alt="" loading="lazy"></button>'
                          f'<figcaption><b>{esc(r["style"])}</b> {esc(r["name"])}{more}</figcaption></figure>')
@@ -414,12 +402,14 @@ def overview(recs):
   .grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }}
   .grid figure, .stack figure {{ width: auto; }}
   .shot {{ position: relative; }}
-  /* what an option changes: a dashed blue box with its label, found by comparing the stills */
-  .box {{ position: absolute; border: 3px dashed #1a6fd1; border-radius: 4px; box-sizing: border-box; pointer-events: none; }}
-  .box span {{ position: absolute; left: -3px; bottom: 100%; margin-bottom: 2px; background: #1a6fd1; color: #fff;
-               font: 600 11px/1.3 system-ui; padding: 2px 6px; border-radius: 3px; white-space: nowrap; }}
-  .box.low span {{ bottom: auto; top: 100%; margin: 2px 0 0; }}
-  .box.whole span {{ bottom: auto; top: 4px; left: 4px; }}
+  /* each detail of the loaded sample: a dashed blue box with a numbered badge, named in the legend */
+  .box {{ position: absolute; border: 2px dashed #1a6fd1; border-radius: 4px; box-sizing: border-box; pointer-events: none; }}
+  .box span, .legend b {{ display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 50%;
+               background: #1a6fd1; color: #fff; font: 700 11px/1 system-ui; padding: 0 3px; box-sizing: border-box; }}
+  .box span {{ position: absolute; left: -10px; top: -10px; }}
+  .loaded figure {{ width: auto; }}
+  .legend {{ list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }}
+  .legend li {{ display: flex; align-items: center; gap: 6px; }}
   @media (max-width: 900px) {{ .cols {{ grid-template-columns: 1fr; }} }}
   table {{ border-collapse: collapse; width: 100%; font-size: 13px; }}
   th, td {{ text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid #ddd; }}
@@ -427,7 +417,7 @@ def overview(recs):
   td code {{ font: 12px ui-monospace, monospace; }} td.def {{ color: #555; max-width: 220px; overflow-wrap: anywhere; }}
 </style></head><body>
 <h1>Every default layout</h1>
-<p class="sub">One 16:9 still per template, as svt renders it by default. Click a still for its option samples and every setting it takes; the full gallery is <a href="index.html">index.html</a>.</p>
+<p class="sub">One 16:9 still per template, as svt renders it by default. Click a still for a sample with every detail on, boxed and labeled, and every setting it takes; the full gallery is <a href="index.html">index.html</a>.</p>
 {"".join(rows)}
 <dialog id="modal" aria-labelledby="m-title">
   <div class="head"><div><h3 id="m-title"></h3><p id="m-desc"></p></div><button class="close" type="button">Close</button></div>
@@ -440,14 +430,18 @@ const el = (tag, attrs, text) => {{ const e = document.createElement(tag); Objec
 function shot(s) {{
   const f = el('figure'), wrap = el('div', {{ className: 'shot' }})
   wrap.append(el('img', {{ src: s.src, alt: s.label, loading: 'lazy' }}))
-  if (s.box) {{
-    const [x, y, w, h] = s.box
-    const b = el('div', {{ className: 'box' + (w > 92 && h > 92 ? ' whole' : y < 8 ? ' low' : '') }})
+  const legend = el('ol', {{ className: 'legend' }})
+  ;(s.marks || []).forEach((mk, i) => {{
+    const [x, y, w, h] = mk.box
+    const b = el('div', {{ className: 'box' }})
     Object.assign(b.style, {{ left: x + '%', top: y + '%', width: w + '%', height: h + '%' }})
-    b.append(el('span', null, s.label))
+    b.append(el('span', null, String(i + 1)))
     wrap.append(b)
-  }}
-  f.append(wrap, el('figcaption', null, s.label))
+    const li = el('li'); li.append(el('b', null, String(i + 1)), el('code', null, mk.label)); legend.append(li)
+  }})
+  f.append(wrap)
+  if (s.marks && s.marks.length) f.append(legend)
+  else f.append(el('figcaption', null, s.label))
   return f
 }}
 function open(key) {{
@@ -456,21 +450,24 @@ function open(key) {{
   document.getElementById('m-desc').textContent = m.description
   const body = document.getElementById('m-body')
   body.replaceChildren()
-  // default on the left, options on the right, the settings full width under both
+  // default on the left, everything on (boxed and labeled) on the right, the settings under both:
+  // details first, then size, place and timing
   const cols = el('div', {{ className: 'cols' }}), left = el('div'), right = el('div')
   left.append(el('h4', null, 'Default' + (m.samples.length > 1 ? ' and gallery samples' : '')))
   const g1 = el('div', {{ className: 'stack' }}); m.samples.forEach(s => g1.append(shot(s))); left.append(g1)
-  right.append(el('h4', null, m.options.length ? 'Options (boxed: what each one changes)' : 'Options'))
-  if (m.options.length) {{
-    const g2 = el('div', {{ className: 'grid' }}); m.options.forEach(s => g2.append(shot(s))); right.append(g2)
-  }} else right.append(el('p', null, 'No option samples yet.'))
+  right.append(el('h4', null, 'Everything on (each detail boxed)'))
+  if (m.loaded) {{ const box = el('div', {{ className: 'loaded' }}); box.append(shot(m.loaded)); right.append(box) }}
+  else right.append(el('p', null, 'No loaded sample yet: add it to options.json and run tools/render_options.py.'))
   cols.append(left, right)
   body.append(cols)
-  body.append(el('h4', null, 'Settings (' + m.variables.length + ')'))
+  ;[['details', 'Details'], ['sizing', 'Size, place and timing']].forEach(([group, title]) => {{
+  const vars = m.variables.filter(v => v.group === group)
+  if (!vars.length) return
+  body.append(el('h4', null, title + ' (' + vars.length + ')'))
   const t = el('table'), head = el('tr')
   ;['Setting', 'Default', 'What it does'].forEach(h => head.append(el('th', null, h)))
   t.append(head)
-  m.variables.forEach(v => {{
+  vars.forEach(v => {{
     const tr = el('tr'), name = el('td'), def = el('td', {{ className: 'def' }})
     name.append(el('code', null, v.id))
     const d = v.default === '' || v.default == null ? '(empty)' : String(v.default)
@@ -479,6 +476,7 @@ function open(key) {{
     t.append(tr)
   }})
   body.append(t)
+  }})
   modal.showModal()
   modal.scrollTop = 0
 }}
