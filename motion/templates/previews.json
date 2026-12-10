@@ -83,14 +83,6 @@
     "vars": {}
   },
   {
-    "name": "waveform-captions-on",
-    "template": "extra/waveform",
-    "still": 3.0,
-    "vars": {
-      "captions": 1
-    }
-  },
-  {
     "template": "extra/chapter-card",
     "vars": {
       "number": "02",
