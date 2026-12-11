@@ -39,7 +39,7 @@ textures, music and intro.
 svt can live in any folder on your Mac. The steps below use `~/sam-video-tools` (a folder in
 your home folder); to put it somewhere else, use your folder everywhere you see that path.
 Your video projects go in a separate folder that setup asks you about (it suggests
-`~/Movies/svt-projects`).
+`~/Movies/svt-projects`). The [setup guide](docs/setup-guide.html) shows the same steps in pictures.
 
 ### The easy way: let your agent do it
 
@@ -235,6 +235,8 @@ If you are an agent helping someone with this repo, read this section first.
   `motion/templates/tools/cue_reference.py`.
 - **Resolve is the person's app.** `build`, `assemble`, `shorts` and `render-out` open and
   change a Resolve project; only run them when the person expects that.
+- **Keep the setup guide in step:** when `svt/doctor.py` gains, drops or renames a check, update
+  `docs/setup-guide.html` and the setup table in `skill/svt/SKILL.md` in the same change.
 - **Check before you finish:** `python3 -m unittest discover -s tests`.
 
 Where things live:
@@ -247,13 +249,14 @@ Where things live:
 | `motion/` | Other motion pieces: code pop-overs, word boards, the waveform. [README](motion/README.md) |
 | `brand/brand.toml` | Every look and timing number svt uses. The reasons are in [docs/RULES.md](docs/RULES.md). |
 | `brand-kit/` | The shared Deepgram brand kit (colors, fonts, logos), checked out from its own repo. |
-| `docs/` | [User guide](docs/user-guide.html), [cue blocks](docs/cue-blocks.md), [look and editing rules](docs/RULES.md), [recording setup](docs/obs-setup.md). |
+| `docs/` | [Setup guide](docs/setup-guide.html), [user guide](docs/user-guide.html), [cue blocks](docs/cue-blocks.md), [look and editing rules](docs/RULES.md), [recording setup](docs/obs-setup.md). |
 | `examples/test-scripts/` | Sample scripts that use every graphic. A good first test. |
 | `tests/` | The test suite. |
 | `~/.config/svt/config.toml` | The person's own settings (name, title, folders), written by `svt init`. |
 
 ## Read more
 
+- [Setup guide](docs/setup-guide.html): setup in pictures, with the 13 checks.
 - [User guide](docs/user-guide.html): every command, every detour, in detail.
 - [Hosted gallery](https://dg-devrel-motion-templates.fly.dev): every graphic, playing.
 - [Cue blocks](docs/cue-blocks.md): how to ask for a graphic in a script, with every field.

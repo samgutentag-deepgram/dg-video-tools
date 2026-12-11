@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>svt setup guide</title>
+<style>
+/* One narrow column of big pictures, each with a one-line caption. System fonts only, so it opens offline. */
+:root {
+  --bg: #f5f7f6; --card: #ffffff; --fg: #18211f; --muted: #5d6b67; --line: #c9d3d0;
+  --accent: #1f6fd1; --accent-soft: #dde9f9; --you: #d36e00; --you-soft: #fdebd3; --stop: #45454d; --stop-soft: #ebebef;
+  --display: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif; --body: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0f1514; --card: #172120; --fg: #e8efed; --muted: #9aaba6; --line: #2f3d3a;
+  --accent: #6aa8ff; --accent-soft: #17294a; --you: #ffa53d; --you-soft: #3d2a12; --stop: #d0d0d8; --stop-soft: #2a2a31; color-scheme: dark } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.5 var(--body); }
+main { max-width: 760px; margin: 0 auto; padding: 40px 16px 64px; display: grid; gap: 48px; }
+h1, h2 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(30px, 6vw, 46px); }
+h2 { font-size: clamp(22px, 4.5vw, 30px); }
+.eyebrow { font: 600 13px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+p { margin: 0; color: var(--muted); max-width: 60ch; }
+section { display: grid; gap: 16px; }
+.pic { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; overflow-x: auto; }
+.pic svg { display: block; width: 100%; height: auto; min-width: 520px; }
+svg text { font-family: var(--body); fill: var(--fg); }
+svg .big { font: 700 20px var(--display); }
+svg .mid { font: 600 15px var(--body); }
+svg .small { font: 400 13px var(--body); fill: var(--muted); }
+.box { fill: var(--card); stroke: var(--line); stroke-width: 2; }
+.claude { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.you { fill: var(--you-soft); stroke: var(--you); stroke-width: 3.5; }
+.stopc { fill: var(--stop-soft); stroke: var(--stop); stroke-width: 2; stroke-dasharray: 7 5; }
+.arrow { stroke: var(--muted); stroke-width: 2.5; fill: none; }
+.arrow-g { stroke: var(--accent); stroke-width: 2.5; fill: none; }
+.arrow-r { stroke: var(--stop); stroke-width: 2.5; fill: none; stroke-dasharray: 7 5; }
+.head { fill: var(--muted); } .head-g { fill: var(--accent); } .head-r { fill: var(--stop); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 15px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.dot { width: 16px; height: 16px; border-radius: 4px; border: 2px solid; }
+.dot.c { background: var(--accent-soft); border-color: var(--accent); }
+.dot.y { background: var(--you-soft); border-color: var(--you); border-width: 3.5px; }
+code { font: 14px ui-monospace, Menlo, monospace; background: var(--accent-soft); padding: 1px 6px; border-radius: 5px; color: var(--fg); }
+.steps { display: grid; gap: 12px; }
+.step { display: grid; grid-template-columns: 44px minmax(0,1fr); gap: 14px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.step .n { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 700 20px var(--display); background: var(--accent-soft); color: var(--fg); border: 2px solid var(--accent); }
+.step.y .n { background: var(--you-soft); border-color: var(--you); }
+.step b { font-family: var(--display); font-size: 18px; display: block; margin-bottom: 2px; }
+.step small { color: var(--muted); font-size: 15px; display: block; }
+pre.cmd { margin: 8px 0 0; padding: 10px 12px; background: var(--accent-soft); border-radius: 8px; overflow-x: auto; font: 14px/1.5 ui-monospace, Menlo, monospace; color: var(--fg); }
+.need { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+.need div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; justify-items: center; text-align: center; }
+.need svg { width: 56px; height: 56px; }
+.need b { font-family: var(--display); }
+.need small { color: var(--muted); font-size: 14px; }
+@media (max-width: 600px) { .need { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">svt setup, in pictures</div>
+    <h1>Get your Mac ready once. Claude does most of it.</h1>
+  </header>
+  <p>About 30 minutes, mostly waiting for downloads. You answer a few questions and do four small things by hand. The written steps are in the <a href="../README.md">README</a>.</p>
+
+  <section>
+    <h2>Bring these four things</h2>
+    <div class="need">
+      <div><svg viewBox="0 0 56 56"><rect x="6" y="10" width="44" height="30" rx="4" class="box"/><rect x="18" y="42" width="20" height="4" class="box"/></svg><b>A Mac</b><small>with Claude Code</small></div>
+      <div><svg viewBox="0 0 56 56"><circle cx="28" cy="22" r="10" class="you"/><path d="M10 50 Q28 30 46 50" class="you"/></svg><b>GitHub</b><small>an account invited to both team repos: sam-video-tools and devrel-brand-kit</small></div>
+      <div><svg viewBox="0 0 56 56"><circle cx="20" cy="28" r="10" class="claude"/><rect x="28" y="25" width="22" height="6" class="claude"/><rect x="42" y="31" width="5" height="8" class="claude"/></svg><b>Deepgram key</b><small>from console.deepgram.com</small></div>
+      <div><svg viewBox="0 0 56 56"><rect x="6" y="14" width="44" height="28" rx="4" class="box"/><rect x="12" y="20" width="16" height="6" class="claude"/><rect x="30" y="20" width="14" height="6" class="you"/><rect x="12" y="30" width="32" height="6" class="claude"/></svg><b>Resolve Studio</b><small>21.1 or newer, the paid one</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Three steps</h2>
+    <div class="steps">
+      <div class="step y"><div class="n">1</div><div><b>Get the code and the skill</b><small>Paste into Terminal. The first line signs you in to GitHub with the invited account (both repos are private, so this comes first). The rest copies svt and its brand kit to your Mac and tells Claude about it. svt can live in any folder: these lines use <code>~/sam-video-tools</code>, so change both paths if you pick another.</small>
+<pre class="cmd">brew install gh &amp;&amp; gh auth login
+gh repo clone samgutentag-deepgram/sam-video-tools ~/sam-video-tools -- --recurse-submodules
+mkdir -p ~/.claude/skills
+ln -s ~/sam-video-tools/skill/svt ~/.claude/skills/svt</pre></div></div>
+      <div class="step y"><div class="n">2</div><div><b>Open Claude Code and say "set up svt"</b><small>From any folder. Claude finds svt by itself.</small></div></div>
+      <div class="step"><div class="n">3</div><div><b>Claude runs the checkup loop</b><small>It fixes one thing at a time until the checkup says <code>ready.</code></small></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The checkup loop</h2>
+    <div class="pic">
+      <svg viewBox="0 0 640 360" role="img" aria-label="Run the checkup. If something is missing, fix only the first miss, then check again. When nothing is missing it says ready.">
+        <defs>
+          <marker id="h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
+          <marker id="hg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="head-g"/></marker>
+          <marker id="hr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="head-r"/></marker>
+        </defs>
+        <rect x="220" y="16" width="200" height="64" rx="32" class="claude"/>
+        <text x="320" y="45" text-anchor="middle" class="big">Run the checkup</text>
+        <text x="320" y="66" text-anchor="middle" class="small">svt doctor</text>
+        <path d="M320 80 V118" class="arrow" marker-end="url(#h)"/>
+        <polygon points="320,124 410,179 320,234 230,179" class="box"/>
+        <text x="320" y="176" text-anchor="middle" class="mid">Anything</text>
+        <text x="320" y="195" text-anchor="middle" class="mid">missing?</text>
+        <path d="M230 179 H140 V258" class="arrow-r" marker-end="url(#hr)"/>
+        <text x="182" y="168" text-anchor="middle" class="mid" style="fill:var(--stop)">yes</text>
+        <rect x="30" y="264" width="220" height="74" rx="12" class="stopc"/>
+        <text x="140" y="294" text-anchor="middle" class="mid">Fix only the FIRST miss</text>
+        <text x="140" y="316" text-anchor="middle" class="small">it prints how, on a fix: line</text>
+        <path d="M30 301 H12 V48 H214" class="arrow-r" marker-end="url(#hr)"/>
+        <path d="M410 179 H500 V258" class="arrow-g" marker-end="url(#hg)"/>
+        <text x="455" y="168" text-anchor="middle" class="mid" style="fill:var(--accent)">no</text>
+        <rect x="390" y="264" width="220" height="74" rx="12" class="claude"/>
+        <text x="500" y="294" text-anchor="middle" class="big">ready.</text>
+        <text x="500" y="316" text-anchor="middle" class="small">you're set up</text>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>The 13 checks, top to bottom</h2>
+    <div class="legend"><span><i class="dot c"></i>Claude does it (asks you once before installing)</span><span><i class="dot y"></i>You do it</span></div>
+    <div class="pic">
+      <svg viewBox="0 0 640 556" role="img" aria-label="Thirteen checks with what each is for">
+        <g>
+          <rect x="10" y="8" width="620" height="36" rx="8" class="claude"/><text x="24" y="31" class="mid">1  Python</text><text x="250" y="31" class="small">the language svt is written in</text>
+          <rect x="10" y="50" width="620" height="36" rx="8" class="you"/><text x="24" y="73" class="mid">2  Your details</text><text x="250" y="73" class="small">name, title, handle for your lower third and outro</text>
+          <rect x="10" y="92" width="620" height="36" rx="8" class="claude"/><text x="24" y="115" class="mid">3  Pillow</text><text x="250" y="115" class="small">draws the title cards</text>
+          <rect x="10" y="134" width="620" height="36" rx="8" class="claude"/><text x="24" y="157" class="mid">4  ffmpeg</text><text x="250" y="157" class="small">cuts and converts video</text>
+          <rect x="10" y="176" width="620" height="36" rx="8" class="claude"/><text x="24" y="199" class="mid">5  ffprobe</text><text x="250" y="199" class="small">reads how long a clip is (comes with ffmpeg)</text>
+          <rect x="10" y="218" width="620" height="36" rx="8" class="claude"/><text x="24" y="241" class="mid">6  node</text><text x="250" y="241" class="small">renders the motion graphics</text>
+          <rect x="10" y="260" width="620" height="36" rx="8" class="claude"/><text x="24" y="283" class="mid">7  Motion packages</text><text x="250" y="283" class="small">the graphics code's parts</text>
+          <rect x="10" y="302" width="620" height="36" rx="8" class="you"/><text x="24" y="325" class="mid">8  GitHub sign-in</text><text x="250" y="325" class="small">lets the brand kit and brand pack download</text>
+          <rect x="10" y="344" width="620" height="36" rx="8" class="claude"/><text x="24" y="367" class="mid">9  Brand kit</text><text x="250" y="367" class="small">the team's colors, fonts and logos</text>
+          <rect x="10" y="386" width="620" height="36" rx="8" class="claude"/><text x="24" y="409" class="mid">10  Brand pack</text><text x="250" y="409" class="small">800 MB: textures, intro, music</text>
+          <rect x="10" y="428" width="620" height="36" rx="8" class="you"/><text x="24" y="451" class="mid">11  Deepgram key</text><text x="250" y="451" class="small">transcripts and the scratch voice</text>
+          <rect x="10" y="470" width="620" height="36" rx="8" class="claude"/><text x="24" y="493" class="mid">12  Projects folder</text><text x="250" y="493" class="small">where your videos live</text>
+          <rect x="10" y="512" width="620" height="36" rx="8" class="you"/><text x="24" y="535" class="mid">13  DaVinci Resolve</text><text x="250" y="535" class="small">where the edit gets built</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>Your four jobs, exactly</h2>
+    <div class="steps">
+      <div class="step y"><div class="n">2</div><div><b>Answer a few questions</b><small>Claude asks your name as it goes on screen, your title, your social handle and where to keep projects (it suggests ~/Movies/svt-projects; any folder works). Then it writes your settings.</small></div></div>
+      <div class="step y"><div class="n">8</div><div><b>Sign in to GitHub</b><small>Already done in step 1. If the checkup still flags it, type this into Claude Code and follow the browser, with the account that was invited to both team repos.</small><pre class="cmd">! gh auth login</pre></div></div>
+      <div class="step y"><div class="n">11</div><div><b>Add your Deepgram key</b><small>Never paste the key into the chat. Type this into Claude Code with your real key. It saves it in a file that never leaves your Mac.</small><pre class="cmd">! echo 'DEEPGRAM_API_KEY=your-key' &gt;&gt; ~/sam-video-tools/.env</pre><small>Use your own svt folder if you put it somewhere else.</small></div></div>
+      <div class="step y"><div class="n">13</div><div><b>Let svt talk to Resolve</b><small>Open Resolve Studio. Preferences, System, General, External scripting using: <b style="display:inline;font-size:15px">Local</b>. Restart Resolve. Keep it open when you build.</small></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>When it says ready.</h2>
+    <div class="pic">
+      <svg viewBox="0 0 640 170" role="img" aria-label="Two first wins: the graphics builder and the prompter check">
+        <rect x="10" y="20" width="290" height="110" rx="12" class="claude"/>
+        <text x="155" y="60" text-anchor="middle" class="big">See every graphic</text>
+        <text x="155" y="86" text-anchor="middle" class="small">first, render the previews once (15 min)</text>
+        <text x="155" y="106" text-anchor="middle" class="small">then svt cues: click one, copy its block</text>
+        <rect x="340" y="20" width="290" height="110" rx="12" class="claude"/>
+        <text x="485" y="60" text-anchor="middle" class="big">See a prompter paste</text>
+        <text x="485" y="86" text-anchor="middle" class="small">svt prompter on the practice script</text>
+        <text x="485" y="106" text-anchor="middle" class="small">the words you'd read on camera</text>
+        <text x="320" y="160" text-anchor="middle" class="small">Claude starts the preview render, shows you the prompter while it runs, then the builder.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>If you get stuck</h2>
+    <div class="steps">
+      <div class="step"><div class="n">?</div><div><b>Brand kit or brand pack says 404, or "not found"</b><small>Your GitHub account can't see devrel-brand-kit yet. Ask whoever invited you to add you to that repo too.</small></div></div>
+      <div class="step"><div class="n">?</div><div><b>Resolve check times out</b><small>Resolve is still opening, or it needs a restart after the scripting setting.</small></div></div>
+      <div class="step"><div class="n">?</div><div><b>The graphics builder page is empty</b><small>The previews haven't been rendered on this Mac yet. Run <code>python3 motion/templates/tools/render_all.py</code> from the svt folder once (about 15 minutes), then refresh the page.</small></div></div>
+      <div class="step"><div class="n">?</div><div><b>No Resolve yet?</b><small>Graphics and prompter work without it. Claude can skip that check with <code>svt doctor --no-resolve</code>.</small></div></div>
+      <div class="step"><div class="n">?</div><div><b>Change your details later</b><small>Say "change my svt settings". Claude reruns <code>svt init</code> with your current answers filled in.</small></div></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
