@@ -17,9 +17,43 @@ REPO = TEMPLATES.parent.parent
 RENDERS = TEMPLATES.parent / 'renders' / 'templates'
 sys.path.insert(0, str(REPO))
 from dgvt import cueblock  # noqa: E402
-from dgvt.config import kit_palette  # noqa: E402
 
-BRAND_COLORS = kit_palette()   # the brand kit's colors, for the builder's own chrome
+# The pages' own chrome (gallery, overview, builder) takes its colors, type, radii and focus ring from the
+# design system, through the copy of its tokens the brand kit pins. Video output does not use any of this.
+DS_TOKENS = REPO / 'brand-kit' / 'design-system' / 'tokens.css'
+FONTS = TEMPLATES / 'assets' / 'fonts'
+PAGE_FONTS = ('WorkSans-Variable.ttf', 'AzeretMono-Variable.ttf', 'OFL-WorkSans.txt', 'OFL-AzeretMono.txt')
+
+
+def design_system_css():
+    """The design system's tokens, comments stripped. Its dark roles sit on :root and its light roles on
+    [data-theme='light']; the light roles are repeated for a light system theme when no data-theme is set."""
+    if not DS_TOKENS.exists():
+        raise SystemExit(f'{DS_TOKENS} is missing: run `git submodule update --init brand-kit` (brand kit v1.3.0 or later)')
+    css = re.sub(r'/\*.*?\*/', '', DS_TOKENS.read_text(), flags=re.S)
+    css = re.sub(r'[ \t]+\n', '\n', css)
+    light = re.search(r":root\[data-theme='light'\]\s*\{(.*?)\}", css, re.S)
+    if not light:
+        raise SystemExit(f"{DS_TOKENS}: no :root[data-theme='light'] block; the design system changed how it themes")
+    return css + "@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) {" + light.group(1) + '} }\n'
+
+
+# the page roles the gallery, overview and builder CSS use, each mapped to a design system role
+PAGE_CSS = '''
+  @font-face { font-family: 'Work Sans'; src: url('fonts/WorkSans-Variable.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Azeret Mono'; src: url('fonts/AzeretMono-Variable.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+  :root { --bg: var(--dg-background-canvas); --fg: var(--dg-foreground-primary); --muted: var(--dg-foreground-secondary);
+          --faint: var(--dg-foreground-tertiary); --card: var(--dg-background-default); --raised: var(--dg-background-raised);
+          --line: var(--dg-border-subtle); --code: var(--dg-background-subtle); --accent: var(--dg-background-action);
+          --on-accent: var(--dg-foreground-on-action); --link: var(--dg-foreground-action);
+          --mark: var(--dg-color-blue-600); /* the numbered detail boxes, drawn over stills, so the same in both themes */
+          color-scheme: dark; }
+  :root[data-theme='light'] { color-scheme: light; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme='dark']) { color-scheme: light; } }
+  a { color: var(--link); }
+  :focus-visible { outline: var(--dg-stroke-focus) solid var(--dg-border-focus); outline-offset: 2px; }
+  code, pre, kbd { font-family: var(--dg-font-family-mono); }
+'''
 
 # what dgvt puts in a field the block leaves out, when that differs from the template default
 # (dgvt/graphics.py _block_fills)
@@ -251,45 +285,44 @@ BUILDER = '''
 </div>'''
 
 CSS = '''
-  .cfg-btn { font: 13px -apple-system, system-ui, sans-serif; padding: 3px 10px; border-radius: 999px; cursor: pointer;
-             border: 1px solid @@fuchsia@@; background: transparent; color: inherit; margin-left: 8px; vertical-align: middle; }
-  .cfg-btn:hover { background: @@fuchsia@@; color: @@off_black@@; }
-  .builder { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 16px 18px; margin: 12px 0 8px;
-             font-family: -apple-system, system-ui, sans-serif; }
+  .cfg-btn { font: var(--dg-typography-label-md); padding: 3px 10px; border-radius: var(--dg-radius-full); cursor: pointer;
+             border: 1px solid var(--accent); background: transparent; color: inherit; margin-left: 8px; vertical-align: middle; }
+  .cfg-btn:hover { background: var(--accent); color: var(--on-accent); }
+  .builder { border: 1px solid var(--line); border-radius: var(--dg-radius-lg); background: var(--card); padding: 16px 18px; margin: 12px 0 8px; }
   .b-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-  .b-head h3 { margin: 0; font-size: 18px; }
+  .b-head h3 { margin: 0; font: var(--dg-typography-heading-sm); letter-spacing: var(--dg-font-letter-spacing-heading); }
   .b-style { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
   .builder select, .builder input[type=text], .builder input[type=number], .builder textarea, .builder button:not(.cfg-btn) {
-    font: 14px system-ui; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+    font: var(--dg-typography-body-md); padding: 5px 8px; border-radius: var(--dg-radius-md); border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
   .builder button:not(.cfg-btn) { cursor: pointer; }
-  #b-comps button.on { background: @@fuchsia@@; border-color: @@fuchsia@@; color: @@off_black@@; }
+  #b-comps button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .b-note { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
   .b-head .b-note, .b-tools .b-note { margin: 0; }
   .b-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
   .b-left { position: sticky; top: 64px; }
-  .b-stage { position: relative; width: 100%; overflow: hidden; border-radius: 8px; background: #5a5a5a; }
+  .b-stage { position: relative; width: 100%; overflow: hidden; border-radius: var(--dg-radius-md); background: #5a5a5a; }
   .b-stage.drag { cursor: move; }
-  .b-missing { margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid @@fuchsia@@; font-size: 14px; }
+  .b-missing { margin: 0 0 10px; padding: 10px 12px; border-radius: var(--dg-radius-md); border: 1px solid var(--accent); font-size: 14px; }
   .b-missing code { font-size: 13px; }
   .b-stage iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
   .b-transport { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; }
-  .b-transport input { flex: 1; accent-color: @@fuchsia@@; }
+  .b-transport input { flex: 1; accent-color: var(--accent); }
   #b-time { min-width: 4.5em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
   .b-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; margin-top: 12px; }
-  .b-actions button.primary { background: @@fuchsia@@; border-color: @@fuchsia@@; color: @@off_black@@; font-weight: 600; }
+  .b-actions button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font: var(--dg-typography-label-md); }
   #b-block { font-size: 13px; margin-top: 8px; max-height: 32vh; overflow: auto; word-break: normal; overflow-wrap: anywhere; }
   .b-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 14px; margin-bottom: 8px; }
   .b-form details { border-top: 1px solid var(--line); padding: 8px 0; }
-  .b-form summary { cursor: pointer; font: 600 12px system-ui; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+  .b-form summary { cursor: pointer; font: var(--dg-typography-label-mono-caps); text-transform: uppercase; letter-spacing: var(--dg-font-letter-spacing-mono); color: var(--muted);
                     padding: 4px 0; list-style-position: inside; }
-  .b-form summary .n { font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 6px; color: @@fuchsia@@; }
+  .b-form summary .n { font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 6px; color: var(--accent); }
   .b-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin-top: 8px; }
   .b-grid .field { display: grid; gap: 3px; align-content: start; min-width: 0; }
   .b-grid .field.wide { grid-column: 1 / -1; }
   .b-grid .field[hidden] { display: none; }
   .b-grid .field > span { display: flex; align-items: center; gap: 6px; font-size: 13px; min-height: 20px; }
-  .b-grid .field > span code { font-weight: 600; cursor: help; }
-  .b-grid .field.changed > span code { color: @@fuchsia@@; }
+  .b-grid .field > span code { font-weight: 500; cursor: help; }
+  .b-grid .field.changed > span code { color: var(--accent); }
   .b-grid .field .undo { display: none; border: 0 !important; background: none !important; padding: 0 2px !important; color: var(--muted) !important;
                          font-size: 13px !important; }
   .b-grid .field.changed .undo { display: inline; }
@@ -298,15 +331,14 @@ CSS = '''
   .b-grid select, .b-grid input[type=text], .b-grid textarea { width: 100%; box-sizing: border-box; }
   .b-grid textarea { resize: vertical; overflow: hidden; line-height: 1.35; }
   .b-grid .range { display: flex; gap: 6px; align-items: center; }
-  .b-grid .range input[type=range] { flex: 1; min-width: 0; accent-color: @@fuchsia@@; }
+  .b-grid .range input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
   .b-grid .range input[type=number] { width: 5.5em; }
   .b-grid .toggle { display: flex; gap: 8px; align-items: center; font-size: 13px; }
-  .b-grid .toggle input { accent-color: @@fuchsia@@; width: 18px; height: 18px; flex: none; }
+  .b-grid .toggle input { accent-color: var(--accent); width: 18px; height: 18px; flex: none; }
   @media (max-width: 1000px) { .b-cols { grid-template-columns: 1fr; } .b-left { position: static; } }
   @media (max-width: 560px) { .b-grid { grid-template-columns: 1fr; } }
   @media print { .builder { display: none; } }
 '''
-CSS = re.sub(r'@@(\w+)@@', lambda m: BRAND_COLORS[m.group(1)], CSS)
 
 UI = r'''
   const $ = id => document.getElementById(id)

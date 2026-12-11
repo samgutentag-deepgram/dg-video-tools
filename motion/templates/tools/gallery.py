@@ -214,39 +214,37 @@ def main():
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Motion templates</title>
 <style>
-  :root {{ --bg: {configurator.BRAND_COLORS["off_white"]}; --fg: {configurator.BRAND_COLORS["off_black"]}; --muted: #666; --card: #fff; --line: #ddd; --code: #f2efe9; }}
-  :root[data-theme="dark"] {{ --bg: {configurator.BRAND_COLORS["off_black"]}; --fg: {configurator.BRAND_COLORS["off_white"]}; --muted: #aaa; --card: #262626; --line: #3a3a3a; --code: #2e2e2e; }}
-  @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ --bg: {configurator.BRAND_COLORS["off_black"]}; --fg: {configurator.BRAND_COLORS["off_white"]}; --muted: #aaa; --card: #262626; --line: #3a3a3a; --code: #2e2e2e; }} }}
+{configurator.design_system_css()}{configurator.PAGE_CSS}
   nav {{ position: sticky; top: 0; z-index: 10; display: flex; gap: 4px; overflow-x: auto; padding: 10px 0; margin: 0 -4px;
          background: var(--bg); border-bottom: 1px solid var(--line); scrollbar-width: none; }}
-  nav a {{ flex: none; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-size: 15px; border: 1px solid var(--line); }}
-  nav a.on {{ background: {configurator.BRAND_COLORS["fuchsia"]}; border-color: {configurator.BRAND_COLORS["fuchsia"]}; color: {configurator.BRAND_COLORS["off_black"]}; font-weight: 600; }}
+  nav a {{ flex: none; padding: 8px 14px; border-radius: var(--dg-radius-full); text-decoration: none; font: var(--dg-typography-label-md); border: 1px solid var(--line); }}
+  nav a.on {{ background: var(--accent); border-color: var(--accent); color: var(--on-accent); }}
   section {{ display: none; }} section.on {{ display: block; }}
   .card.still img {{ display: block; width: 100%; }}
-  body {{ max-width: 2200px; margin: 0 auto; padding: 24px 32px 64px; background: var(--bg); color: var(--fg); font: 16px/1.5 Georgia, serif; }}
-  h1, h2, h3, nav, .tag, .count, summary, .files {{ font-family: -apple-system, system-ui, sans-serif; }}
-  h1 {{ margin: 0 0 4px; }} h2 {{ margin: 20px 0 4px; border-bottom: 2px solid {configurator.BRAND_COLORS["fuchsia"]}; padding-bottom: 6px; }}
-  .count {{ font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 8px; }}
+  body {{ max-width: 2200px; margin: 0 auto; padding: 24px 32px 64px; background: var(--bg); color: var(--fg); font: var(--dg-typography-body-lg); letter-spacing: var(--dg-font-letter-spacing-body); }}
+  h1 {{ margin: 0 0 8px; font: var(--dg-typography-display-md); letter-spacing: var(--dg-font-letter-spacing-display); }}
+  h2 {{ margin: 20px 0 4px; font: var(--dg-typography-heading-md); letter-spacing: var(--dg-font-letter-spacing-heading); border-bottom: 2px solid var(--accent); padding-bottom: 6px; }}
+  .count {{ font: var(--dg-typography-body-md); color: var(--muted); margin-left: 8px; }}
   .blurb, .empty {{ color: var(--muted); margin: 6px 0 16px; }}
   nav a, .files a {{ color: inherit; }}
   .grid {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }}
-  h3.style {{ margin: 28px 0 10px; font-size: 20px; }}
+  h3.style {{ margin: 28px 0 10px; }}
   .grid.ref {{ grid-template-columns: repeat(5, minmax(0, 1fr)); }}
   .grid.ref.props {{ grid-template-columns: repeat(6, minmax(0, 1fr)); }}
   .chk {{ aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 12px;
           background: repeating-conic-gradient(#e8e5df 0 25%, #f6f4f0 0 50%) 0 0/20px 20px; }}
   .chk img {{ max-width: 100%; max-height: 100%; object-fit: contain; }}
-  .card {{ background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }}
+  .card {{ background: var(--card); border: 1px solid var(--line); border-radius: var(--dg-radius-lg); overflow: hidden; }}
   .card video {{ display: block; width: 100%; background: #000; }}
   .card.vertical video {{ max-height: 70vh; object-fit: contain; }}
   .body {{ padding: 12px 16px 16px; }}
-  h3 {{ margin: 0 0 4px; font-size: 18px; }}
-  .tag {{ font-size: 12px; font-weight: 500; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; color: var(--muted); }}
-  p {{ margin: 4px 0; }} .files {{ font-size: 13px; color: var(--muted); }}
-  table {{ border-collapse: collapse; font-size: 13px; width: 100%; margin-top: 6px; }}
+  h3 {{ margin: 0 0 4px; font: var(--dg-typography-heading-sm); letter-spacing: var(--dg-font-letter-spacing-heading); }}
+  .tag {{ font: var(--dg-typography-label-mono-caps); text-transform: uppercase; letter-spacing: var(--dg-font-letter-spacing-mono); border: 1px solid var(--line); border-radius: var(--dg-radius-xs); padding: 2px 6px; color: var(--muted); }}
+  p {{ margin: 4px 0; }} .files {{ font: var(--dg-typography-body-sm); color: var(--muted); }}
+  table {{ border-collapse: collapse; font: var(--dg-typography-body-sm); width: 100%; margin-top: 6px; }}
   td {{ border-top: 1px solid var(--line); padding: 3px 6px; vertical-align: top; word-break: break-word; }}
-  pre {{ background: var(--code); padding: 8px 10px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; word-break: break-all; margin: 10px 0 0; }}
-  #theme-toggle {{ position: fixed; bottom: 16px; right: 16px; z-index: 20; font: 13px system-ui; padding: 6px 10px; border-radius: 6px;
+  pre {{ background: var(--code); padding: 8px 10px; border-radius: var(--dg-radius-lg); font: var(--dg-typography-code); white-space: pre-wrap; word-break: break-all; margin: 10px 0 0; }}
+  #theme-toggle {{ position: fixed; bottom: 16px; right: 16px; z-index: 20; font: var(--dg-typography-label-md); padding: 6px 10px; border-radius: var(--dg-radius-md);
                   border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }}
   @media (max-width: 1100px) {{ .grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
   @media (max-width: 640px) {{ body {{ padding: 16px; }} .grid {{ grid-template-columns: 1fr; }} .grid.ref, .grid.ref.props {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
@@ -255,7 +253,7 @@ def main():
   /* the gallery's grid: two wide columns, not fixed-width stills */
   section .row {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }}
   section .row figure {{ width: auto; }}
-  section .row figcaption {{ font-size: 14px; }}
+  section .row figcaption {{ font: var(--dg-typography-body-md); }}
   @media (max-width: 800px) {{ section .row {{ grid-template-columns: 1fr; }} }}
 {"" if PUBLIC else configurator.CSS + MODAL_BUILDER_CSS}
 </style></head>
@@ -305,8 +303,20 @@ const MODELS = {data}
     OUT_ROOT.mkdir(parents=True, exist_ok=True)
     out = OUT if OUT else OUT_ROOT / 'index.html'
     out.write_text(page)
+    for d in {out.parent, OUT_ROOT}:   # the pages load Work Sans and Azeret Mono from fonts/ beside them
+        page_fonts(d / 'fonts')
     print(f'gallery: {total} renders -> {out}' + (' (public: no cue block builder)' if PUBLIC else ''))
     overview(recs)
+
+
+def page_fonts(dst):
+    dst.mkdir(parents=True, exist_ok=True)
+    for name in configurator.PAGE_FONTS:
+        src, to = configurator.FONTS / name, dst / name
+        if not src.exists():
+            raise SystemExit(f'{src} is missing: the gallery pages need it')
+        if not to.exists() or to.stat().st_mtime < src.stat().st_mtime:
+            shutil.copy2(src, to)
 
 
 # the builder, laid out like the overview modal: live preview left, the loaded sample right, the
@@ -418,7 +428,8 @@ def overview(recs):
         if cells:
             rows.append(f'<h2>{esc(title)} <span>{len(cells)}</span></h2><div class="row">{"".join(cells)}</div>')
     data = json.dumps(models).replace('</', '<\\/')
-    page = OVERVIEW_PAGE.format(rows=''.join(rows), data=data, modal_css=MODAL_CSS, modal_js=MODAL_JS)
+    page = OVERVIEW_PAGE.format(rows=''.join(rows), data=data, modal_css=MODAL_CSS, modal_js=MODAL_JS,
+                                ds_css=configurator.design_system_css() + configurator.PAGE_CSS)
     out = OUT_ROOT / 'all.html'
     out.write_text(page)
     stale = OUT_ROOT / 'all-vertical.html'
@@ -478,37 +489,37 @@ def still_cells(wide, models, tab):
 MODAL_CSS = """
   .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
   .row figure, .stack figure { margin: 0; width: 400px; }
-  figure button { all: unset; display: block; width: 100%; cursor: pointer; border-radius: 6px; }
-  figure button:focus-visible { outline: 3px solid #1a6fd1; outline-offset: 2px; }
-  figure button:hover img { box-shadow: 0 0 0 3px #1a6fd1; }
-  .row img, .shot img { width: 100%; display: block; border-radius: 6px; background: #5a5a5a; }
-  .row figcaption { font: 12px system-ui; margin-top: 5px; color: var(--muted, #444); }
-  .row figcaption i { font-style: normal; color: #1a6fd1; margin-left: 6px; }
-  dialog#modal { width: 94vw; max-width: 1360px; max-height: 92vh; border: 0; border-radius: 10px; padding: 0;
-                 background: var(--bg, #f4f3f1); color: var(--fg, #1a1a1a); font: 15px/1.4 system-ui, sans-serif; }
-  dialog#modal::backdrop { background: rgba(0,0,0,0.6); }
+  figure button { all: unset; display: block; width: 100%; cursor: pointer; border-radius: var(--dg-radius-md); }
+  figure button:focus-visible { outline: var(--dg-stroke-focus) solid var(--dg-border-focus); outline-offset: 2px; }
+  figure button:hover img { box-shadow: 0 0 0 3px var(--mark); }
+  .row img, .shot img { width: 100%; display: block; border-radius: var(--dg-radius-md); background: #5a5a5a; }
+  .row figcaption { font: var(--dg-typography-body-sm); margin-top: 5px; color: var(--muted); }
+  .row figcaption i { font-style: normal; color: var(--link); margin-left: 6px; }
+  dialog#modal { width: 94vw; max-width: 1360px; max-height: 92vh; border: 0; border-radius: var(--dg-radius-lg); padding: 0;
+                 background: var(--raised); color: var(--fg); font: var(--dg-typography-body-md); box-shadow: var(--dg-shadow-overlay); }
+  dialog#modal::backdrop { background: var(--dg-background-scrim); }
   #modal .head { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px;
-           padding: 16px 24px; background: var(--bg, #f4f3f1); border-bottom: 1px solid var(--line, #ddd); z-index: 3; }
-  #modal .head h3 { margin: 0; font-size: 18px; } #modal .head p { margin: 2px 0 0; color: var(--muted, #555); font-size: 13px; }
-  #modal .close { font: 600 14px system-ui; padding: 8px 14px; border: 1px solid var(--line, #bbb); border-radius: 6px;
-                  background: var(--card, #fff); color: inherit; cursor: pointer; }
+           padding: 16px 24px; background: var(--raised); border-bottom: 1px solid var(--line); z-index: 3; }
+  #modal .head h3 { margin: 0; font: var(--dg-typography-heading-sm); letter-spacing: var(--dg-font-letter-spacing-heading); } #modal .head p { margin: 2px 0 0; color: var(--muted); font: var(--dg-typography-body-sm); }
+  #modal .close { font: var(--dg-typography-label-md); padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--dg-radius-md);
+                  background: var(--card); color: inherit; cursor: pointer; }
   #modal .mbody { padding: 8px 24px 24px; }
-  #modal h4 { font-size: 14px; margin: 18px 0 8px; }
+  #modal h4 { font: var(--dg-typography-label-mono-caps); text-transform: uppercase; letter-spacing: var(--dg-font-letter-spacing-mono); color: var(--muted); margin: 18px 0 8px; }
   #modal .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
   .stack { display: grid; gap: 14px; } .stack figure, .loaded figure { width: auto; margin: 0; }
   .shot { position: relative; }
   /* each detail of the loaded sample: a dashed blue box with a numbered badge, named in the legend */
-  .box { position: absolute; border: 2px dashed #1a6fd1; border-radius: 4px; box-sizing: border-box; pointer-events: none; }
+  .box { position: absolute; border: 2px dashed var(--mark); border-radius: var(--dg-radius-xs); box-sizing: border-box; pointer-events: none; }
   .box span, .legend b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 50%;
-               background: #1a6fd1; color: #fff; font: 700 11px/1 system-ui; padding: 0 3px; box-sizing: border-box; }
+               background: var(--mark); color: #fff; font: 600 11px/1 var(--dg-font-family-sans); padding: 0 3px; box-sizing: border-box; }
   .box span { position: absolute; left: -10px; top: -10px; }
-  .legend { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
+  .legend { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font: var(--dg-typography-body-sm); }
   .legend li { display: flex; align-items: center; gap: 6px; }
   @media (max-width: 900px) { #modal .cols { grid-template-columns: 1fr; } }
-  #modal table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  #modal th, #modal td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--line, #ddd); }
-  #modal th { font-weight: 600; background: var(--code, #ebe9e5); }
-  #modal td code { font: 12px ui-monospace, monospace; } #modal td.def { color: var(--muted, #555); max-width: 220px; overflow-wrap: anywhere; }
+  #modal table { border-collapse: collapse; width: 100%; font: var(--dg-typography-body-sm); }
+  #modal th, #modal td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  #modal th { font-weight: 500; background: var(--code); }
+  #modal td code { font: var(--dg-typography-label-mono); } #modal td.def { color: var(--muted); max-width: 220px; overflow-wrap: anywhere; }
 """
 
 MODAL_JS = """
@@ -565,9 +576,10 @@ modal.addEventListener('click', e => { if (e.target === modal) modal.close() })
 
 OVERVIEW_PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>Every default layout</title>
 <style>
-  body {{ margin: 24px; font: 15px/1.4 system-ui, sans-serif; background: #f4f3f1; color: #1a1a1a; }}
-  h1 {{ font-size: 22px; margin: 0 0 4px; }} p.sub {{ margin: 0 0 20px; color: #555; }}
-  h2 {{ font-size: 16px; margin: 28px 0 10px; }} h2 span {{ color: #888; font-weight: 400; }}
+{ds_css}
+  body {{ margin: 24px; font: var(--dg-typography-body-md); letter-spacing: var(--dg-font-letter-spacing-body); background: var(--bg); color: var(--fg); }}
+  h1 {{ font: var(--dg-typography-heading-lg); letter-spacing: var(--dg-font-letter-spacing-heading); margin: 0 0 4px; }} p.sub {{ margin: 0 0 20px; color: var(--muted); }}
+  h2 {{ font: var(--dg-typography-heading-sm); letter-spacing: var(--dg-font-letter-spacing-heading); margin: 28px 0 10px; }} h2 span {{ color: var(--faint); font-weight: 400; }}
 {modal_css}
 </style></head><body>
 <h1>Every default layout</h1>
