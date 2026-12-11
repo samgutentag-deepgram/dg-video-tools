@@ -345,8 +345,7 @@ BUILDER_IN_MODAL = """
     <div id="m-loaded"></div>
   </div>
   <h4>Settings</h4>
-  <div class="b-tools"><label><input type="checkbox" id="b-help"> Show descriptions</label>
-    <span class="b-note">Hover a field name for what it does. Changes show in the live preview.</span></div>
+  <div class="b-tools"><span class="b-note">Click a field name for what it does. Changes show in the live preview.</span></div>
   <div class="b-form" id="b-form"></div>
   <h4>Cue block</h4>
   <div class="b-actions">
