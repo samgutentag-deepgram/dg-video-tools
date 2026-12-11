@@ -133,11 +133,17 @@ Orange steps need you. Blue steps the agent runs.
    the [hosted gallery](https://dg-devrel-motion-templates.fly.dev). To put one in your video,
    use the cue block builder on your own computer:
 
-   1. Say "open the cue block builder", or run `python3 -m svt cues` from the svt folder. It
+   1. The first time only, render the previews the builder opens from (about 15 minutes):
+      `python3 motion/templates/tools/render_all.py`. Until then the builder page is empty.
+   2. Say "open the cue block builder", or run `python3 -m svt cues` from the svt folder. It
       opens in your browser.
-   2. Pick a graphic, then change its words and look while it plays.
-   3. Copy the block it gives you and paste it into your script, right under the line it goes
+   3. Pick a tab, then click a graphic's preview. The builder opens: a live preview on the left,
+      the settings below it.
+   4. Change the words and look while it plays. Drag the graphic in the preview to move it.
+   5. Copy the block it gives you and paste it into your script, right under the line it goes
       with.
+
+   ![The cue block builder: a live preview of the lower third, every detail labeled beside it, and its settings below](docs/images/cue-block-builder.jpg)
 
    The builder only runs on your computer. The hosted gallery doesn't include it, because the
    official brand files (textures, music, the intro) stay off the web, and the builder needs
