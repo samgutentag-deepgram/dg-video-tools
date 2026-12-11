@@ -16,7 +16,7 @@ when I want you to type something, it sits low on the left, under a small run th
 [0:35 · pop-over: terminal one-liner, "python3 --version"]
 that one goes up in the top right corner, a little terminal with the command in it. and the link card.
 
-[0:42 · pop-over: link card, "https://github.com/samgutentag/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out."]
+[0:42 · pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out."]
 when I say a link out loud, like the repo for this kit, the card shows it.
 
 [1:02 · chapter card: 02 Advice]

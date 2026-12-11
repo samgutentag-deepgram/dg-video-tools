@@ -69,7 +69,7 @@ video").
 > a command and what it prints.
 > [CUE · pop-over: terminal one-liner, "python3 --version"]
 > a link.
-> [CUE · pop-over: link card, "https://github.com/samgutentag/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out"]
+> [CUE · pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out"]
 > a page from the docs.
 > [CUE · pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush to hear it now", "Send a Flush message to get audio for the text buffered so far.", "Send a Flush message"]
 > and a longer quote gets the whole screen.

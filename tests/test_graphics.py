@@ -69,9 +69,9 @@ class SpecTest(unittest.TestCase):
     self.check('big text, "one take"', 'extra/big-text', value='one take')
     self.check('outro, end-screen mode', 'outro/brand-card', centered=0, music='')
     self.check('outro, centered', 'outro/brand-card', centered=1)
-    self.check('pop-over: link card, "https://github.com/samgutentag/svt", "svt", "Script to Resolve"',
+    self.check('pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "svt", "Script to Resolve"',
                'popover/callout', title='github.com', message='svt',
-               url='https://github.com/samgutentag/svt')
+               url='https://github.com/samgutentag-deepgram/sam-video-tools')
     self.check('pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush", "Send Flush.", "Flush"',
                'popover/callout', title='Docs', message='Flush', url='https://developers.deepgram.com/docs/tts-websocket')
 

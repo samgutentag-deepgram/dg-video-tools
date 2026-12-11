@@ -67,7 +67,7 @@ Graphics this script calls for, in order:
 > [CUE · pop-over: terminal one-liner, "python3 --version"]
 > that one goes up in the top right corner, a little terminal with the command in it.
 > and the link card.
-> [CUE · pop-over: link card, "https://github.com/samgutentag/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out."]
+> [CUE · pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out."]
 > when I say a link out loud, like the repo for this kit, the card shows it.
 
 ## [B] Advice · 1:02-1:52 · 107 words

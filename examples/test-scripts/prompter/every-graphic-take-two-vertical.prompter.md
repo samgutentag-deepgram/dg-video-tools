@@ -25,7 +25,7 @@ it counts up, like the fifteen templates in this short. a command.
 [0:42 · pop-over: terminal one-liner, "python3 --version"]
 the little terminal shows what to type. a link.
 
-[0:44 · pop-over: link card, "https://github.com/samgutentag/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out."]
+[0:44 · pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out."]
 the card names the site and shows the link. a page from the docs.
 
 [0:49 · pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush to hear it now", "Send a Flush message to get audio for the text buffered so far.", "Send a Flush message"]

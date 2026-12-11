@@ -92,11 +92,11 @@ chip: ""
 ```
 > and when I say a link out loud, like the repo for this kit, a card shows it.
 ```cue popover
-# was: [CUE · pop-over: link card, "https://github.com/samgutentag/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out"]
+# was: [CUE · pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out"]
 type: callout
 title: github.com
 message: sam-video-tools
-url: https://github.com/samgutentag/sam-video-tools
+url: https://github.com/samgutentag-deepgram/sam-video-tools
 ```
 
 ## [B] Advice · 0:45-1:26 · 67 words

@@ -61,7 +61,7 @@ take: one short per caption style.
 > or as a little terminal with what it prints.
 > [CUE · pop-over: terminal one-liner, "python3 --version"]
 > and when I say a link out loud, like the repo for this kit, a card shows it.
-> [CUE · pop-over: link card, "https://github.com/samgutentag/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out"]
+> [CUE · pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out"]
 
 ## [B] Advice · 0:45-1:26 · 67 words
 

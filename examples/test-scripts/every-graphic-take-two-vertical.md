@@ -81,7 +81,7 @@ They have no 9:16 version, so they live in the 16:9 script ("Every graphic, take
 > [CUE · pop-over: terminal one-liner, "python3 --version"]
 > the little terminal shows what to type.
 > a link.
-> [CUE · pop-over: link card, "https://github.com/samgutentag/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out."]
+> [CUE · pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out."]
 > the card names the site and shows the link.
 > a page from the docs.
 > [CUE · pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush to hear it now", "Send a Flush message to get audio for the text buffered so far.", "Send a Flush message"]
