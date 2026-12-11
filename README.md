@@ -129,11 +129,19 @@ Orange steps need you. Blue steps the agent runs.
    (`svt new <name> --think`, then `svt plan`.) No script yet? Say so: the agent can start from
    an idea, a code repo you want to show, or a recording of you talking it through.
 
-2. **Add graphics to the script (optional).** Run `python3 -m svt cues` to open the graphics
-   builder in your browser. Pick a graphic, change its words and look while it plays, and paste
-   the block it gives you into your script, right under the line it goes with. Browse every
-   graphic in the [hosted gallery](https://dg-devrel-motion-templates.fly.dev). The format is in
-   [docs/cue-blocks.md](docs/cue-blocks.md).
+2. **Add graphics to the script (optional).** To see what's available, browse every graphic in
+   the [hosted gallery](https://dg-devrel-motion-templates.fly.dev). To put one in your video,
+   use the cue block builder on your own computer:
+
+   1. Say "open the cue block builder", or run `python3 -m svt cues` from the svt folder. It
+      opens in your browser.
+   2. Pick a graphic, then change its words and look while it plays.
+   3. Copy the block it gives you and paste it into your script, right under the line it goes
+      with.
+
+   The builder only runs on your computer. The hosted gallery doesn't include it, because the
+   official brand files (textures, music, the intro) stay off the web, and the builder needs
+   them. The block format is in [docs/cue-blocks.md](docs/cue-blocks.md).
 
 3. **Build the practice edit.** Say "build the template for this script". svt makes a
    placeholder card for each section with a computer voice reading your script, then lays them
