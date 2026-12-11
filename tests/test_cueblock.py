@@ -1,9 +1,9 @@
 import unittest
 
-from svt import cueblock, script
-from svt.graphics import POPOVER_SIDES, block_spec, schedule, spec
+from dgvt import cueblock, script
+from dgvt.graphics import POPOVER_SIDES, block_spec, schedule, spec
 
-VIDEO = {'id': 'kit', 'title': 'The whole kit in one take', 'out': '/tmp/svt-test/edit'}
+VIDEO = {'id': 'kit', 'title': 'The whole kit in one take', 'out': '/tmp/dgvt-test/edit'}
 
 SCRIPT = '''# Script: blocks
 
@@ -112,7 +112,7 @@ headline: ""
     with self.assertRaises(cueblock.BlockError):
       block('confetti', 'type: x')
 
-  def test_defaults_svt_fills(self):
+  def test_defaults_dgvt_fills(self):
     template, variables = spec({'text': cueblock.encode(block('intro', ''))}, VIDEO, 0)
     self.assertEqual((template, variables['title'], variables['music']), ('intro/title-card', VIDEO['title'], ''))
     template, _ = spec({'text': cueblock.encode(block('intro', 'type: official'))}, VIDEO, 0)

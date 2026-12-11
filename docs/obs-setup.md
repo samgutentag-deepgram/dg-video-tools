@@ -1,7 +1,7 @@
 # OBS setup for the face pass
 
 About 10 minutes, once per machine. The guide image is `brand/obs/face-safe-area.png`
-(`python3 -m svt guide` rebuilds it if a layout changes).
+(`python3 -m dgvt guide` rebuilds it if a layout changes).
 
 ## Camera
 
@@ -14,7 +14,7 @@ About 10 minutes, once per machine. The guide image is `brand/obs/face-safe-area
 ## The guide
 
 1. Sources → **+** → **Image** → name it `Face guide` → browse to
-   `brand/obs/face-safe-area.png` in your sam-video-tools folder.
+   `brand/obs/face-safe-area.png` in your dg-video-tools folder.
 2. Make sure `Face guide` sits **above** the camera in the Sources list.
 3. Right-click it → Transform → **Fit to screen**. Right-click → **Lock**.
 4. Frame up: face centered on the white line, eyes on the fuchsia eye line, whole head

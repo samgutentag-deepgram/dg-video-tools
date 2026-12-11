@@ -5,9 +5,9 @@
     python3 motion/waveform/tools/transcript.py talk.mp3
     python3 motion/waveform/tools/transcript.py talk.mp3 -o out.json --keyterm Deepgram --keyterm Flux
 
-Nova-3 with smart_format, through svt's ingest.transcribe, so the request, the keyterm prompting
+Nova-3 with smart_format, through dgvt's ingest.transcribe, so the request, the keyterm prompting
 and the cache (motion/waveform/.cache/listen) are the same ones the video pipeline uses.
-DEEPGRAM_API_KEY comes from the environment or sam-video-tools/.env.
+DEEPGRAM_API_KEY comes from the environment or dg-video-tools/.env.
 """
 import argparse
 import json
@@ -19,8 +19,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
 
-from svt.config import deepgram_key  # noqa: E402
-from svt.ingest import transcribe  # noqa: E402
+from dgvt.config import deepgram_key  # noqa: E402
+from dgvt.ingest import transcribe  # noqa: E402
 
 CACHE = HERE.parent / '.cache' / 'listen'
 

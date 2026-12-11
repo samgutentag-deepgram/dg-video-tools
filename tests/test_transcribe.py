@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from svt import transcribe as tr
+from dgvt import transcribe as tr
 
 WORDS = [{'w': 'Okay.', 'start': 0.2, 'end': 0.5}, {'w': 'This', 'start': 65.0, 'end': 65.2},
          {'w': 'is', 'start': 65.3, 'end': 65.4}, {'w': 'a', 'start': 65.5, 'end': 65.6},

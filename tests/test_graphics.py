@@ -1,6 +1,6 @@
 import unittest
 
-from svt.graphics import TEXTURES, schedule, spec, time_cues, video_texture
+from dgvt.graphics import TEXTURES, schedule, spec, time_cues, video_texture
 
 VIDEO = {'title': 'The whole kit in one take'}
 
@@ -69,9 +69,9 @@ class SpecTest(unittest.TestCase):
     self.check('big text, "one take"', 'extra/big-text', value='one take')
     self.check('outro, end-screen mode', 'outro/brand-card', centered=0, music='')
     self.check('outro, centered', 'outro/brand-card', centered=1)
-    self.check('pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "svt", "Script to Resolve"',
-               'popover/callout', title='github.com', message='svt',
-               url='https://github.com/samgutentag-deepgram/sam-video-tools')
+    self.check('pop-over: link card, "https://github.com/samgutentag-deepgram/dg-video-tools", "dgvt", "Script to Resolve"',
+               'popover/callout', title='github.com', message='dgvt',
+               url='https://github.com/samgutentag-deepgram/dg-video-tools')
     self.check('pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush", "Send Flush.", "Flush"',
                'popover/callout', title='Docs', message='Flush', url='https://developers.deepgram.com/docs/tts-websocket')
 
@@ -115,7 +115,7 @@ class ScheduleTest(unittest.TestCase):
     self.assertGreaterEqual(link['offset'], tip['offset'] + 5.0)
     # the terminal sits top-right, so it doesn't wait for them
     self.assertEqual(terminal['offset'], 4.0)
-    # each keeps the template's own spot (Mac's), so svt sets no position
+    # each keeps the template's own spot (Mac's), so dgvt sets no position
     self.assertNotIn('x', tip['vars'])
     self.assertNotIn('x', terminal['vars'])
 
@@ -135,37 +135,37 @@ class ScheduleTest(unittest.TestCase):
 
 class CaptionPiecesTest(unittest.TestCase):
   def test_captions_step_out_while_a_card_is_up(self):
-    from svt.short_graphics import caption_pieces
+    from dgvt.short_graphics import caption_pieces
     self.assertEqual(caption_pieces([(100, 200), (300, 350)], 500), [(0, 100), (200, 300), (350, 500)])
 
   def test_overlapping_cards_and_edges(self):
-    from svt.short_graphics import caption_pieces
+    from dgvt.short_graphics import caption_pieces
     # a voice card under its waveform overlaps it; a card at frame 0 and one running to the end
     self.assertEqual(caption_pieces([(0, 50), (120, 200), (150, 260), (400, 600)], 500), [(50, 120), (260, 400)])
 
   def test_a_sliver_between_cards_stays_empty(self):
-    from svt.short_graphics import caption_pieces
+    from dgvt.short_graphics import caption_pieces
     # the rebuilt test short had 4-frame gaps between back-to-back cards
     self.assertEqual(caption_pieces([(0, 100), (104, 200)], 400, 15), [(200, 400)])
 
   def test_no_cards_keeps_the_whole_short(self):
-    from svt.short_graphics import caption_pieces
+    from dgvt.short_graphics import caption_pieces
     self.assertEqual(caption_pieces([], 500), [(0, 500)])
 
 
 
 class ShapeTest(unittest.TestCase):
   def test_shape_spellings_read_the_same(self):
-    from svt.shorts import shape_of
+    from dgvt.shorts import shape_of
     for written in ('problem/fix', 'Problem / Fix', 'problem-fix', 'problem fix'):
       self.assertEqual(shape_of({'id': 'a', 'shape': written}), 'problem/fix')
 
   def test_no_shape_is_allowed(self):
-    from svt.shorts import shape_of
+    from dgvt.shorts import shape_of
     self.assertIsNone(shape_of({'id': 'a'}))
 
   def test_unknown_shape_names_the_choices(self):
-    from svt.shorts import shape_of
+    from dgvt.shorts import shape_of
     with self.assertRaises(SystemExit) as caught:
       shape_of({'id': 'a', 'shape': 'hook'})
     self.assertIn('claim/proof', str(caught.exception))

@@ -1,19 +1,19 @@
 [project]
-name = "sam-video-tools"
+name = "dg-video-tools"
 version = "0.1.0"
 description = "Script and shot list in, branded placeholder template in DaVinci Resolve out, real takes swapped in later"
 requires-python = ">=3.11"
 dependencies = ["pillow>=10"]
 
 [project.scripts]
-svt = "svt.cli:main"
+dgvt = "dgvt.cli:main"
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["svt"]
+packages = ["dgvt"]
 
 [tool.setuptools.package-data]
-svt = ["templates/*.html"]
+dgvt = ["templates/*.html"]

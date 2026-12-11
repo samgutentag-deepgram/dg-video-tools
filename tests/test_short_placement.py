@@ -1,8 +1,8 @@
 import unittest
 
-from svt import cueblock, short_graphics as sg
+from dgvt import cueblock, short_graphics as sg
 
-VIDEO = {'id': 'kit', 'title': 'The whole kit in one take', 'out': '/tmp/svt-test/edit'}
+VIDEO = {'id': 'kit', 'title': 'The whole kit in one take', 'out': '/tmp/dgvt-test/edit'}
 FPS = 30
 
 

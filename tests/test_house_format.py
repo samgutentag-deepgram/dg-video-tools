@@ -2,7 +2,7 @@ import pathlib
 import tempfile
 import unittest
 
-from svt import script, shotlist
+from dgvt import script, shotlist
 
 HOUSE = '''# Your agent hung up on you
 

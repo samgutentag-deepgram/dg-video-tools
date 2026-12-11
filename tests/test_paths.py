@@ -2,8 +2,8 @@ import pathlib
 import tempfile
 import unittest
 
-from svt import paths, shotlist
-from svt.assemble import load_takes_file
+from dgvt import paths, shotlist
+from dgvt.assemble import load_takes_file
 
 SCRIPT = """\
 # A tiny video
@@ -135,7 +135,7 @@ class ShotListTest(unittest.TestCase):
 
 class BringInTest(unittest.TestCase):
   def test_a_linked_recording_is_copied_into_the_project(self):
-    from svt.ingest import bring_in_recordings
+    from dgvt.ingest import bring_in_recordings
     with tempfile.TemporaryDirectory() as tmp:
       elgato = pathlib.Path(tmp) / 'Elgato Studio'
       elgato.mkdir()

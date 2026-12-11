@@ -4,8 +4,8 @@
   {"id":"code","type":"string","label":"Code","default":"with client.speak.v2.connect(\n    model=\"flux-haley-en\",\n    sample_rate=24000,\n) as conn:\n    conn.send_speak(text)\n    conn.send_flush()  # speak now\n    conn.send_close()"},
   {"id":"highlight","type":"string","label":"Lines to highlight, like 5-6","default":"5-6"},
   {"id":"seconds","type":"number","label":"On screen, seconds","default":6},
-  {"id":"top","type":"number","label":"Card top, px (svt sets it so the captions fit below)","default":560},
-  {"id":"font_px","type":"number","label":"Code size, px (svt shrinks it to fit the longest line)","default":38},
+  {"id":"top","type":"number","label":"Card top, px (dgvt sets it so the captions fit below)","default":560},
+  {"id":"font_px","type":"number","label":"Code size, px (dgvt shrinks it to fit the longest line)","default":38},
   {"id":"style","type":"string","label":"Card look: glass or dark (brand.toml [shorts.look] card)","default":"glass"}
 ]'>
 <head>
@@ -18,7 +18,7 @@
   html, body { margin: 0; background: transparent; }
   #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
   /* centered on the frame and inside the Reels/Shorts safe rectangle (x 65-960): x 120-960.
-     Every height is fixed so svt can predict the card's size and put the captions under it. */
+     Every height is fixed so dgvt can predict the card's size and put the captions under it. */
   .card {
     position: absolute; left: 120px; width: 840px; box-sizing: border-box;
     background: rgba(29, 29, 29, 0.94); border: 3px solid var(--dg-fuchsia); border-radius: 30px;
@@ -27,7 +27,7 @@
   /* glass as deepgram.com draws it: white 18% over the picture, a rim bright at the top-left and
      bottom-right corners, a soft warm shadow, film grain. Over footage nothing gets blurred in an
      alpha render, so a faint warm-dark layer under the white keeps the code readable on any shot.
-     The border stays 3 px (transparent) so the card keeps the height svt predicts. */
+     The border stays 3 px (transparent) so the card keeps the height dgvt predicts. */
   .card.glass {
     background:
       url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.4'/></svg>"),
@@ -120,7 +120,7 @@
     band.style.height = `${(last - hlFrom + 1) * row}px`
   }
   placeBand(size)
-  // Never clip: if the widest line is wider than the card (svt picks the size from a character
+  // Never clip: if the widest line is wider than the card (dgvt picks the size from a character
   // count, which can run a few px over), shrink to fit, down to 24 px; past that, long lines wrap
   // with their indent kept, and the card grows. Measured once the mono font has loaded.
   const room = card.clientWidth - 60

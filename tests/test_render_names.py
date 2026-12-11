@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from svt import render
+from dgvt import render
 
 
 def fake_ffmpeg(cmd):
@@ -53,10 +53,10 @@ class PlaceholderNames(unittest.TestCase):
     self.assertEqual(self.encode(), ('same', self.mov))
 
   def test_an_unstamped_file_is_left_alone(self):
-    self.mov.write_bytes(b'from an older svt')
+    self.mov.write_bytes(b'from an older dgvt')
     status, path = self.encode()
     self.assertEqual((status, path.name), ('changed', '01_C01_face.r2.mov'))
-    self.assertEqual(self.mov.read_bytes(), b'from an older svt')
+    self.assertEqual(self.mov.read_bytes(), b'from an older dgvt')
 
 
 if __name__ == '__main__':

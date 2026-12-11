@@ -4,7 +4,7 @@ import pathlib
 import tempfile
 import unittest
 
-from svt import migrate, paths, shotlist
+from dgvt import migrate, paths, shotlist
 
 
 class MigrateTest(unittest.TestCase):

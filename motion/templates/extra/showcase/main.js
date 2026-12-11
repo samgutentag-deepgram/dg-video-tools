@@ -1,5 +1,5 @@
 // showcase: a full-screen insert for a screenshot or an inset video, as Mac drew it
-// (a quote is the quote card; svt moves an old `mode: quote` showcase cue onto it)
+// (a quote is the quote card; dgvt moves an old `mode: quote` showcase cue onto it)
 // (design review 2026-12-04, frame 28): a color gradient into off-white, the picture in a plain
 // rounded frame, the label above it and the caption below it in mono caps. Copy never sits on the
 // picture. `background: blur` keeps the older look, the talking head blurred behind the frame.

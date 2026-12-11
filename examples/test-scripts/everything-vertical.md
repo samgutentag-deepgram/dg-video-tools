@@ -6,9 +6,9 @@ because vertical placement is different: there is no room beside your face, so c
 the middle of the frame, over your face, with everything behind them blurred. Say each card
 line, then pause about 2 seconds while the card is up. Leave a quiet beat at each [PLAY]: that
 is where a voice clip plays in the edit.
-Sit where you always do, face centered: svt crops the 9:16 frame out of the 16:9 camera.
+Sit where you always do, face centered: dgvt crops the 9:16 frame out of the 16:9 camera.
 For part two, record the terminal at the same time (font 24 pt or bigger). If you can't capture
-the screen tonight, read it to camera anyway and svt fills the screen with a placeholder.
+the screen tonight, read it to camera anyway and dgvt fills the screen with a placeholder.
 
 Graphics this script calls for, in order:
 
@@ -69,11 +69,11 @@ video").
 > a command and what it prints.
 > [CUE · pop-over: terminal one-liner, "python3 --version"]
 > a link.
-> [CUE · pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out"]
+> [CUE · pop-over: link card, "https://github.com/samgutentag-deepgram/dg-video-tools", "dg-video-tools", "A script in, a Resolve edit out"]
 > a page from the docs.
 > [CUE · pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush to hear it now", "Send a Flush message to get audio for the text buffered so far.", "Send a Flush message"]
 > and a longer quote gets the whole screen.
-> [CUE · showcase: quote, "Record the whole thing in one take. Let the tool find the cuts.", "the svt user guide"]
+> [CUE · showcase: quote, "Record the whole thing in one take. Let the tool find the cuts.", "the dgvt user guide"]
 
 ## [B] Screens · 0:52-1:18 · 66 words
 

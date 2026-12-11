@@ -7,7 +7,7 @@ import tempfile
 import tomllib
 import unittest
 
-from svt.new import create
+from dgvt.new import create
 
 TODAY = datetime.date(2026, 11, 10)
 

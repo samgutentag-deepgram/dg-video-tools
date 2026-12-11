@@ -13,10 +13,10 @@ text: Every graphic, one video
 ```
 ````
 
-The quickest way to write one is the builder: run `svt cues` (after `svt setup` once per
+The quickest way to write one is the builder: run `dgvt cues` (after `dgvt setup` once per
 machine), pick a template and a style, set it with the dropdowns and sliders while it plays live,
 drag it into place, and copy the block. Every block the builder writes is
-one svt reads back exactly. The rest of this page is for writing blocks by hand.
+one dgvt reads back exactly. The rest of this page is for writing blocks by hand.
 
 ## Where a block goes
 
@@ -41,14 +41,14 @@ When it plays:
   an old `speak-band` block lands on it). A `transition` with no
   type takes turns between `felt-wipe` and `stone-fall`, like the one-line cue does.
 - Every other line is `field: value`, and the fields are the template's own (the full list is at
-  the end of this page). Leave a field out and it uses the template default, or the value svt
+  the end of this page). Leave a field out and it uses the template default, or the value dgvt
   fills for that template (see below).
 - Two shortcuts: `text` sets the template's first text field (the name on a lower third, the
   message on a tip), and `color` sets `texture` on templates that have no `color` field.
 - Values are plain text. Write `\n` for a line break. Put a value in double quotes to keep spaces
   at either end, or to set it empty on purpose: `company: ""`.
 - Lines starting with `#` are notes and are skipped.
-- A misspelled field or a value that isn't a number where one is needed stops `svt plan` with the
+- A misspelled field or a value that isn't a number where one is needed stops `dgvt plan` with the
   script line number, so a typo never renders the wrong thing quietly.
 
 ## Placement: `side`
@@ -67,15 +67,15 @@ your face instead:
 | `centered` | the middle of the frame |
 
 When the side you named is busy, the graphic waits for it rather than switching sides. Other
-templates ignore `side`, and so do shorts: every card in a 9:16 short is centered. `svt shorts`
+templates ignore `side`, and so do shorts: every card in a 9:16 short is centered. `dgvt shorts`
 says so once per cue when a block names `left` or `right`. Shorts do honor `at`.
 
-## What svt fills
+## What dgvt fills
 
 A few templates get values from the video rather than the template default, when the block
 leaves them out:
 
-| Template | Left out, svt uses |
+| Template | Left out, dgvt uses |
 |---|---|
 | `intro` `title-card` | the video title; music and the logo sting off |
 | `outro` `brand-card` | the presenter's name, role and links; music off |
@@ -83,7 +83,7 @@ leaves them out:
 | `extra` `thumbnail` | the video title (no photo: RULES 12) |
 | `extra` `waveform` | the data, length and position from the `[PLAY]` clip after the block |
 
-svt also picks a texture per video for full-frame graphics, and a prop per graphic for templates
+dgvt also picks a texture per video for full-frame graphics, and a prop per graphic for templates
 with props. A block that sets `texture` or `prop_seed` keeps its own.
 
 ## Section settings: `cue section`
@@ -104,7 +104,7 @@ short-only: yes
 `short-only: yes` marks a section that is recorded with the rest and can be cut into a short,
 but never plays in the long video. Put these sections at the end of the script. The block can go
 anywhere in the section, under its heading. It takes `yes` or `no` (also `true`, `false`, `on`, `off`).
-A wrong field or value stops `svt plan` with the script line number. `svt plan` writes
+A wrong field or value stops `dgvt plan` with the script line number. `dgvt plan` writes
 `short_only = true` on the section in the shot list, and you can also set it there by hand.
 docs/RULES.md (Shorts) says what each command does with the section.
 
@@ -124,7 +124,7 @@ screen: must Elgato Studio crashing, then OBS recording fine
 ```
 ````
 
-`svt plan` copies them into the shot list as `shots = { broll = [...], screen = [...] }` on the
+`dgvt plan` copies them into the shot list as `shots = { broll = [...], screen = [...] }` on the
 section, and adds that angle to the section's angles when the video has it (pass it with
 `--angles` if not; plan says so). The shoot sheet lists them under "What to record" in that
 angle's pass, with must or nice up front. A section with no shot for an angle shows its cue line,
@@ -138,10 +138,10 @@ the defaults are what you want, and a block when you want to set something. To t
 script into blocks:
 
 ```
-python3 -m svt.convert_cues script.md > script-blocks.md
+python3 -m dgvt.convert_cues script.md > script-blocks.md
 ```
 
-It checks that every block renders the same graphic as the cue it replaces, and leaves cues svt
+It checks that every block renders the same graphic as the cue it replaces, and leaves cues dgvt
 doesn't render as a template (shorts-only cues like `headline` and `captions`) as they are.
 `examples/test-scripts/everything-blocks.md` is `everything.md` converted this way.
 
@@ -174,7 +174,7 @@ One template per job, so there is one obvious pick:
 
 - **A name:** the lower third (`lower third: name`): the name, the title, and an optional row
   with a site logo and your handle (`handle`, `site`: x, github, youtube, linkedin or discord).
-  svt fills the handle from the presenter's `handle` setting; write `github:samgutentag` there for
+  dgvt fills the handle from the presenter's `handle` setting; write `github:samgutentag` there for
   another site's logo. A topic tag (`lower third: topic`) is its second kind.
 - **A command or one line of code:** the terminal one-liner.
 - **Advice, a quote or a link:** the callout card, bottom-left. It has an optional `title` (Tip,
@@ -223,7 +223,7 @@ what the builder offers; any value the template accepts works in a block.
 
 ### Intro (`cue intro`)
 
-**`type: title-card`** (16:9). Left out, svt fills title with the video title and turns music and the logo sting off.
+**`type: title-card`** (16:9). Left out, dgvt fills title with the video title and turns music and the logo sting off.
 
 | Field | Default | Takes | What it does |
 |---|---|---|---|
@@ -239,13 +239,13 @@ what the builder offers; any value the template accepts works in a block.
 | `texture` | c-pink | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture: a to d with pink, teal, amber, green or rose (c-pink, the fuchsia the design review leads with), or an old felt name; empty for transparent |
 | `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (0 = off) |
 | `wobble` | 0.35 | number, 0 to 1 in the builder | How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong |
-| `music` | (empty) | text | Music file, empty for none (default: picture only, no audio track; svt or a person can set one) |
+| `music` | (empty) | text | Music file, empty for none (default: picture only, no audio track; dgvt or a person can set one) |
 | `music_offset` | 0 | number, 0 to 30 in the builder | Start this far into the track, seconds |
 | `music_volume` | 0.9 | number, 0 to 2 in the builder | Music gain (1 = as is) |
 
 ### Outro (`cue outro`)
 
-**`type: brand-card`** (16:9). Left out, svt fills headline, name, role, links and next_label with the presenter, and turns music off.
+**`type: brand-card`** (16:9). Left out, dgvt fills headline, name, role, links and next_label with the presenter, and turns music off.
 
 | Field | Default | Takes | What it does |
 |---|---|---|---|
@@ -264,13 +264,13 @@ what the builder offers; any value the template accepts works in a block.
 | `texture` | c-pink | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture: a to d with pink, teal, amber, green or rose (c-pink: the design review ends on fuchsia), or an old felt name; empty for transparent |
 | `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (0 = off) |
 | `logo` | assets/logo/deepgram-logo-2026-dark.svg | text | End screen: static wordmark file at the bottom left (dark version = off-white wordmark) |
-| `music` | (empty) | text | Music file, empty for none (default: picture only, no audio track; svt or a person can set one) |
+| `music` | (empty) | text | Music file, empty for none (default: picture only, no audio track; dgvt or a person can set one) |
 | `music_offset` | 40 | number, 0 to 80 in the builder | Start this far into the track, seconds |
 | `music_volume` | 0.8 | number, 0 to 2 in the builder | Music gain (1 = as is) |
 
 ### Lower thirds (`cue lower-third`)
 
-**`type: lower-third`** (16:9 and 9:16). Left out, svt fills name, title and company with the presenter.
+**`type: lower-third`** (16:9 and 9:16). Left out, dgvt fills name, title and company with the presenter.
 
 | Field | Default | Takes | What it does |
 |---|---|---|---|
@@ -362,7 +362,7 @@ what the builder offers; any value the template accepts works in a block.
 | `color` | (empty) | (empty), fuchsia, off_white, off_black, brass, bakelite and 7 more | Tile color, empty for the voice color from Figma (brand name or hex) |
 | `avatar` | (empty) | text | Avatar image, empty for the official one for the voice (a voice with none gets an official artifact picked by its name) |
 | `timeline` | 1 | 1 = a thin timeline bar beside the play button that fills while the card holds, 0 = off | 1 = a thin timeline bar beside the play button that fills while the card holds, or over the clip when clip_seconds is set (the frame 16 note in the design review); 0 = the play button alone |
-| `clip_seconds` | 0 | number, 0 to 30 in the builder | Length of the voice clip it plays, seconds; the bar fills over exactly that. 0 = fill while the card holds (svt sets it from the [PLAY] after the cue) |
+| `clip_seconds` | 0 | number, 0 to 30 in the builder | Length of the voice clip it plays, seconds; the bar fills over exactly that. 0 = fill while the card holds (dgvt sets it from the [PLAY] after the cue) |
 | `clip_start` | 1 | number, 0 to 10 in the builder | When the clip starts, seconds into the card |
 | `scale` | 1 | 1 = the website card, 0 = off | Card size (1 = the website card, 432 wide) |
 | `x` | 1422 | number, 0 to 1920 in the builder | 16:9 only: left edge, px |
@@ -438,7 +438,7 @@ what the builder offers; any value the template accepts works in a block.
 | `seconds` | 3 | number, 0 to 30 in the builder | On screen, seconds |
 | `texture` | d-green | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture: a to d with pink, teal, amber, green or rose (d-green, the higher-contrast texture the design review uses for chapters), or an old felt name; empty for transparent |
 | `wobble` | 0.35 | number, 0 to 1 in the builder | How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong |
-| `fade_in` | 0 | number, 0 to 10 in the builder | Seconds the whole card fades in over what is under it, 0 for a cut. svt sets it when the card follows a transition |
+| `fade_in` | 0 | number, 0 to 10 in the builder | Seconds the whole card fades in over what is under it, 0 for a cut. dgvt sets it when the card follows a transition |
 | `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (0 = off) |
 
 **`type: comparison`** (16:9).
@@ -448,7 +448,7 @@ what the builder offers; any value the template accepts works in a block.
 | `left_title` | Before | words on screen | Left column heading |
 | `left_items` | Three takes\|Cut by hand\|An afternoon in the edit | words on screen | Left column bullets, separated by \|, two to six |
 | `right_title` | After | words on screen | Right column heading |
-| `right_items` | One take\|svt finds the cuts\|Done before lunch | words on screen | Right column bullets, separated by \|, two to six |
+| `right_items` | One take\|dgvt finds the cuts\|Done before lunch | words on screen | Right column bullets, separated by \|, two to six |
 | `eyebrow` | (empty) | words on screen | Mono caps line above both columns; empty to hide |
 | `pick` | none | words on screen | none, left or right: the picked column keeps its accent and the other dims to 70% |
 | `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Heading rule and bullet color (brand name or hex) |
@@ -529,7 +529,7 @@ what the builder offers; any value the template accepts works in a block.
 | `top` | 64 | number, 0 to 192 in the builder | Top of the area the cards are centered in, px |
 | `bottom` | 960 | number, 0 to 1080 in the builder | Bottom of that area, px (960 keeps it above the player controls) |
 
-**`type: thumbnail`** (16:9). Left out, svt fills headline with the video title and leaves photo empty (no cutout of you in a video, RULES 12).
+**`type: thumbnail`** (16:9). Left out, dgvt fills headline with the video title and leaves photo empty (no cutout of you in a video, RULES 12).
 
 | Field | Default | Takes | What it does |
 |---|---|---|---|
@@ -546,7 +546,7 @@ what the builder offers; any value the template accepts works in a block.
 | `prop_seed` | 1 | number, 0 to 999 in the builder | Which shape auto picks: any whole number, the same number always gives the same shape |
 | `seconds` | 0.5 | number, 0 to 30 in the builder | Length (a still: keep it short) |
 
-**`type: waveform`** (16:9 and 9:16). svt fills data, seconds and lead_seconds (and words, with captions on) from the [PLAY] clip after the block.
+**`type: waveform`** (16:9 and 9:16). dgvt fills data, seconds and lead_seconds (and words, with captions on) from the [PLAY] clip after the block.
 
 | Field | Default | Takes | What it does |
 |---|---|---|---|
@@ -563,7 +563,7 @@ what the builder offers; any value the template accepts works in a block.
 | `x` | -1 | number, -1 to 1920 in the builder | Card left edge, px; -1 = centered |
 | `y` | -1 | number, -1 to 1080 in the builder | Card top edge, px; -1 = low and centered in front of the speaker (bottom edge at 930) |
 | `scale` | 1 | 1 = the design size (480 px wide), 0 = off | Card size, 1 = the design size (480 px wide) |
-| `lead_seconds` | 0 | number, 0 to 30 in the builder | Seconds before the clip starts playing (svt passes 0.4, so the card is in before the voice) |
+| `lead_seconds` | 0 | number, 0 to 30 in the builder | Seconds before the clip starts playing (dgvt passes 0.4, so the card is in before the voice) |
 | `entrance` | 1 | 1 = rise in and fade out, 0 = on for the whole clip | 1 = rise in and fade out, 0 = on for the whole clip |
 | `seconds` | 0 | number, 0 to 30 in the builder | Length, seconds; 0 = the audio length plus lead_seconds |
 

@@ -4,7 +4,7 @@ import tempfile
 import tomllib
 import unittest
 
-from svt import cli, paths, shotlist
+from dgvt import cli, paths, shotlist
 
 SCRIPT = """\
 # A tiny video

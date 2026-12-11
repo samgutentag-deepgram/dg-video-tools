@@ -3,7 +3,7 @@
 ~0:35 · vertical first, face cam and terminal · any day
 For: graphics test of the 9:16 kit: captions, the progress bar, the code card over a screen
 shot, a vertical lower third, the follow nudge. Record it as its own short, framed for 9:16,
-or let svt cut it from the curl timing video.
+or let dgvt cut it from the curl timing video.
 Keep the terminal font big (24 pt or more): it gets cropped to the center column.
 
 Graphics this script calls for, in order:

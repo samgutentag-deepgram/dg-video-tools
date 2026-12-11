@@ -3,7 +3,7 @@ import tempfile
 import tomllib
 import unittest
 
-from svt import prompter, script, sheet, shotlist
+from dgvt import prompter, script, sheet, shotlist
 
 SCRIPT = '''# Script: short-only test
 

@@ -10,7 +10,7 @@ each, 1920x1080) and writes, for every one, <name>-wide.png (16:9) and <name>.pn
   old names   purple, violet, magenta, teal, mint, green, amber, dusk, each a copy of the official
               texture nearest in color, so previews.json, brand.toml and shorts settings keep working
 
-brand/textures is gitignored: these are Deepgram's images. `python3 -m svt textures` writes the old
+brand/textures is gitignored: these are Deepgram's images. `python3 -m dgvt textures` writes the old
 brand-kit PDF cuts over the old names, so rerun this script after it.
 """
 import sys

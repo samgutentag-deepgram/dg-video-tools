@@ -23,8 +23,8 @@ CATEGORIES = [
     ('popover', 'Pop-overs', 'Cards over the talking head: the lower third (name and title, with an optional social handle row, or a tag), bottom-left; the callout card, bottom-left (a title, the message, an optional link row, and a pink highlight for warnings); the terminal one-liner for a command or one line of code; the square number card, top-right; the voice card; and the waveform card, with optional word-by-word captions.'),
     ('extra', 'Flows', 'Steps in a stack or a row (a row of two is before and after), the flowchart with its lit path, comparison columns, the handoff chip, and the caption styles.'),
 ]
-# Stills from svt itself (placeholder cards, shorts frames): any PNG or JPG dropped in renders/templates/stills/
-STILLS = ('stills', 'Stills', 'Frames from svt: placeholder cards, shorts looks, test sheets. Drop PNGs in motion/renders/templates/stills/.')
+# Stills from dgvt itself (placeholder cards, shorts frames): any PNG or JPG dropped in renders/templates/stills/
+STILLS = ('stills', 'Stills', 'Frames from dgvt: placeholder cards, shorts looks, test sheets. Drop PNGs in motion/renders/templates/stills/.')
 
 
 # templates shown in a tab other than their folder's
@@ -571,7 +571,7 @@ OVERVIEW_PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>Every
 {modal_css}
 </style></head><body>
 <h1>Every default layout</h1>
-<p class="sub">One 16:9 still per template, as svt renders it by default. Click a still for a sample with every detail on, boxed and labeled, and every setting it takes; the gallery, where each one is live, is <a href="index.html">index.html</a>.</p>
+<p class="sub">One 16:9 still per template, as dgvt renders it by default. Click a still for a sample with every detail on, boxed and labeled, and every setting it takes; the gallery, where each one is live, is <a href="index.html">index.html</a>.</p>
 {rows}
 <dialog id="modal" aria-labelledby="m-title">
   <div class="head"><div><h3 id="m-title"></h3><p id="m-desc"></p></div><button class="close" type="button">Close</button></div>

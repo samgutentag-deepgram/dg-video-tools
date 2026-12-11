@@ -241,7 +241,7 @@
     },
 
     // place a card after layout. 9:16: centered in the safe rectangle, its top at v.top_y when
-    // set (the chest zone svt uses), else its center at v.center_y. 16:9: top-left corner at v.x, v.y.
+    // set (the chest zone dgvt uses), else its center at v.center_y. 16:9: top-left corner at v.x, v.y.
     place(el, v) {
       if (K.vertical) {
         const s = K.SAFE
@@ -353,7 +353,7 @@
 
     // Every official prop by name, in pools. `auto` picks from the corner pool, `auto:<pool>` from one
     // pool (auto:globe, auto:soundbar, auto:subject, auto:column, auto:rock ...), always the same
-    // pick for the same prop_seed, so svt can pass a new seed per cue and get variety.
+    // pick for the same prop_seed, so dgvt can pass a new seed per cue and get variety.
     MATERIALS: ['aluminium', 'bakelite', 'clay', 'copper', 'glass', 'paper', 'stone', 'vinyl'],
     get PROPS() {
       const m = K.MATERIALS

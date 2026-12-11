@@ -2,7 +2,7 @@ import pathlib
 import tempfile
 import unittest
 
-from svt.tighten import TIGHTENED, back_up
+from dgvt.tighten import TIGHTENED, back_up
 
 
 class BackupTest(unittest.TestCase):

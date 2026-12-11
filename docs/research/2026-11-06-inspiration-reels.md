@@ -52,6 +52,6 @@ The author credits these prompts with 40k followers in 2 months. Comment-for-tra
 7. **CTAs.** 10 short, creative, direct CTAs that drive comments or saves on [topic].
    Avoid generic phrases; use curiosity and immediate action.
 
-Fit with svt: 2 and 4 match how short hooks and headlines are already written (hook
+Fit with dgvt: 2 and 4 match how short hooks and headlines are already written (hook
 first, headline at most 7 words). 6 suggests new formats: a 7-second cut and a
 carousel. 3 and 7 conflict with the no-call-to-action rule for shorts (RULES 1b).

@@ -25,7 +25,7 @@ a command and what it prints.
 [0:30 · pop-over: terminal one-liner, "python3 --version"]
 a link.
 
-[0:30 · pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out"]
+[0:30 · pop-over: link card, "https://github.com/samgutentag-deepgram/dg-video-tools", "dg-video-tools", "A script in, a Resolve edit out"]
 a page from the docs.
 
 [0:32 · pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush to hear it now", "Send a Flush message to get audio for the text buffered so far.", "Send a Flush message"]

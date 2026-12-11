@@ -17,12 +17,12 @@ also a `[CUE · ...]` line in the script, so it shows up on the placeholder card
 
 Run one through the pipeline like any other script:
 
-    python3 -m svt plan examples/test-scripts/curl-timing.md -o curl.shotlist.toml
+    python3 -m dgvt plan examples/test-scripts/curl-timing.md -o curl.shotlist.toml
     # set [video] out, then for the B-roll section add:
     #   [beat.collage]
     #   words = ["DNS", "connect", "first byte", "total"]
     #   hero = 3
-    python3 -m svt render curl.shotlist.toml
-    python3 -m svt build curl.shotlist.toml
+    python3 -m dgvt render curl.shotlist.toml
+    python3 -m dgvt build curl.shotlist.toml
 
 The curl timing and one curl flag scripts run real commands against example.com, so the numbers on screen are your own.

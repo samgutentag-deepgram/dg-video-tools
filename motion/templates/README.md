@@ -63,7 +63,7 @@ The shared pieces live in `assets/kit.css` and `assets/kit.js`:
   pick them by `voice`.
 - **Official clips**: Mac's finished clips, used as is, are listed in `official-clips.json`. Today that
   is the two Speak intro bumpers. They were made for the Speak event and have a different feel, so
-  they are the **Official Speak bumper, use only when asked for by name** (svt cue: `intro: official
+  they are the **Official Speak bumper, use only when asked for by name** (dgvt cue: `intro: official
   bumper`). The gallery shows them after the templates in their category and links the ProRes masters.
   `intro/title-card` is the default intro.
 - **Logo animation** (`K.logoEnd`): Mac's logo animation (white wordmark with alpha, played as
@@ -76,7 +76,7 @@ The shared pieces live in `assets/kit.css` and `assets/kit.js`:
 
 The Voice Textures come from the Speak 2026 Figma library: `python3 motion/templates/tools/official_textures.py`
 copies them from `brand-official/08-figma-assets/` into `brand/textures/`, under both the official and
-the old names. `python3 -m svt textures` still writes the older brand-kit PDF cuts over the old names,
+the old names. `python3 -m dgvt textures` still writes the older brand-kit PDF cuts over the old names,
 so rerun the script after it. `python3 motion/templates/tools/official_assets.py` copies the props,
 paper shapes and voice avatars, cuts each one tight, and converts the logo animation into `brand/official/` (needs
 ffmpeg with libvpx-vp9). Everything lands in gitignored folders under `brand/`, because these are
@@ -120,7 +120,7 @@ npx hyperframes render templates/lower-third/lower-third --format mov --fps 3000
 - **Timing**: `seconds` sets the length; entrances and exits are timed from it, so a longer
   `seconds` holds longer.
 - **Audio**: our generated intros and outros are picture only. `music` defaults to empty and
-  `logo_sting` to 0, so the MOV has no audio track; set either by hand (svt passes `music`) to add
+  `logo_sting` to 0, so the MOV has no audio track; set either by hand (dgvt passes `music`) to add
   sound. The official Speak bumpers keep their own audio.
 - To change a default for good, edit the `default` in the HTML. To change the look, edit the
   `<style>` block (or `style.css`).
@@ -189,7 +189,7 @@ preview MP4 for a quick motion check.
 
 1. Import the `.mov`. ProRes 4444 carries alpha; Resolve picks it up. If edges look dark or
    haloed, set Clip Attributes > Video > Alpha Mode to Premultiplied (or Straight) and compare.
-2. Put it on a video track **above** the footage (the `GFX titles` track in svt timelines).
+2. Put it on a video track **above** the footage (the `GFX titles` track in dgvt timelines).
 3. **Transitions**: center the clip on the cut. Each one covers the full frame at its midpoint,
    so the cut underneath is hidden.
 4. **Intros and outros** bring their music on the MOV's audio. Unlink and delete it to use the
@@ -254,7 +254,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `texture` | c-pink | Voice Texture: a to d with pink, teal, amber, green or rose (c-pink, the fuchsia the design review leads with), or an old felt name; empty for transparent |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 | `wobble` | 0.35 | How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong |
-| `music` |  | Music file, empty for none (default: picture only, no audio track; svt or a person can set one) |
+| `music` |  | Music file, empty for none (default: picture only, no audio track; dgvt or a person can set one) |
 | `music_offset` | 0 | Start this far into the track, seconds |
 | `music_volume` | 0.9 | Music gain (1 = as is) |
 
@@ -289,7 +289,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `texture` | c-pink | Voice Texture: a to d with pink, teal, amber, green or rose (c-pink: the design review ends on fuchsia), or an old felt name; empty for transparent |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 | `logo` | assets/logo/deepgram-logo-2026-dark.svg | End screen: static wordmark file at the bottom left (dark version = off-white wordmark) |
-| `music` |  | Music file, empty for none (default: picture only, no audio track; svt or a person can set one) |
+| `music` |  | Music file, empty for none (default: picture only, no audio track; dgvt or a person can set one) |
 | `music_offset` | 40 | Start this far into the track, seconds |
 | `music_volume` | 0.8 | Music gain (1 = as is) |
 
@@ -438,7 +438,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `color` |  | Tile color, empty for the voice color from Figma (brand name or hex) |
 | `avatar` |  | Avatar image, empty for the official one for the voice (a voice with none gets an official artifact picked by its name) |
 | `timeline` | 1 | 1 = a thin timeline bar beside the play button that fills while the card holds, or over the clip when clip_seconds is set (the frame 16 note in the design review); 0 = the play button alone |
-| `clip_seconds` | 0 | Length of the voice clip it plays, seconds; the bar fills over exactly that. 0 = fill while the card holds (svt sets it from the [PLAY] after the cue) |
+| `clip_seconds` | 0 | Length of the voice clip it plays, seconds; the bar fills over exactly that. 0 = fill while the card holds (dgvt sets it from the [PLAY] after the cue) |
 | `clip_start` | 1 | When the clip starts, seconds into the card |
 | `scale` | 1 | Card size (1 = the website card, 432 wide) |
 | `x` | 1422 | 16:9 only: left edge, px |
@@ -537,7 +537,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `seconds` | 3 | On screen, seconds |
 | `texture` | d-green | Voice Texture: a to d with pink, teal, amber, green or rose (d-green, the higher-contrast texture the design review uses for chapters), or an old felt name; empty for transparent |
 | `wobble` | 0.35 | How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong |
-| `fade_in` | 0 | Seconds the whole card fades in over what is under it, 0 for a cut. svt sets it when the card follows a transition |
+| `fade_in` | 0 | Seconds the whole card fades in over what is under it, 0 for a cut. dgvt sets it when the card follows a transition |
 | `grain` | 0.35 | Grain strength 0 to 1 (0 = off) |
 
 **`extra/comparison`** (16:9 `index.html`). Comparison columns, full frame: two review cards side by side, each a heading over a bulleted list, over the footage dimmed 75%. Both columns read the same unless pick = left or right dims the other. The heading sweeps in, then the bullets one at a time, left column first.
@@ -549,7 +549,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `left_title` | Before | a short line |
 | `left_items` | Three takes\|Cut by hand\|An afternoon in the edit | a short line |
 | `right_title` | After | a short line |
-| `right_items` | One take\|svt finds the cuts\|Done before lunch | a short line |
+| `right_items` | One take\|dgvt finds the cuts\|Done before lunch | a short line |
 | `eyebrow` | (empty) | a short line |
 | `pick` | none | a short line |
 
@@ -558,7 +558,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `left_title` | Before | Left column heading |
 | `left_items` | Three takes\|Cut by hand\|An afternoon in the edit | Left column bullets, separated by \|, two to six |
 | `right_title` | After | Right column heading |
-| `right_items` | One take\|svt finds the cuts\|Done before lunch | Right column bullets, separated by \|, two to six |
+| `right_items` | One take\|dgvt finds the cuts\|Done before lunch | Right column bullets, separated by \|, two to six |
 | `eyebrow` |  | Mono caps line above both columns; empty to hide |
 | `pick` | none | none, left or right: the picked column keeps its accent and the other dims to 70% |
 | `accent` | fuchsia | Heading rule and bullet color (brand name or hex) |
@@ -724,7 +724,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | `x` | -1 | Card left edge, px; -1 = centered |
 | `y` | -1 | Card top edge, px; -1 = low and centered in front of the speaker (bottom edge at 930) |
 | `scale` | 1 | Card size, 1 = the design size (480 px wide) |
-| `lead_seconds` | 0 | Seconds before the clip starts playing (svt passes 0.4, so the card is in before the voice) |
+| `lead_seconds` | 0 | Seconds before the clip starts playing (dgvt passes 0.4, so the card is in before the voice) |
 | `entrance` | 1 | 1 = rise in and fade out, 0 = on for the whole clip |
 | `seconds` | 0 | Length, seconds; 0 = the audio length plus lead_seconds |
 

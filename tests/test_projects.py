@@ -6,8 +6,8 @@ import tempfile
 import tomllib
 import unittest
 
-from svt import paths, projects
-from svt.new import create
+from dgvt import paths, projects
+from dgvt.new import create
 
 TODAY = datetime.date(2026, 11, 16)
 
@@ -50,7 +50,7 @@ class ProjectsTest(unittest.TestCase):
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
       projects.clean(self.project, everything=True, ask=lambda q: 'n')
-    self.assertIn('Until `svt ingest` runs again', out.getvalue())
+    self.assertIn('Until `dgvt ingest` runs again', out.getvalue())
     self.assertTrue((self.project.ingest / 'clips.json').is_file())
 
   def test_plain_clean_has_no_warning(self):
@@ -66,7 +66,7 @@ class ProjectsTest(unittest.TestCase):
     old = self.root / 'kit'
     old.mkdir()
     (old / 'shotlist.toml').write_text('[video]\nid = "07"\nslug = "kit-sampler"\n')
-    self.assertEqual(projects.resolve_name(paths.Project(old)), 'svt 07 kit-sampler')
+    self.assertEqual(projects.resolve_name(paths.Project(old)), 'dgvt 07 kit-sampler')
 
   def test_find_by_name_without_the_date(self):
     self.assertEqual(projects.find('demo', self.root).root, self.project.root)
@@ -89,7 +89,7 @@ class ProjectsTest(unittest.TestCase):
   def test_archive_copies_checks_records_and_asks(self):
     drive = pathlib.Path(self.tmp.name) / 'VideoArchive'
     drive.mkdir()
-    dests = quiet(projects.archive, self.project, self.root, drive / 'svt-archive', ask=lambda q: 'n', today=TODAY)
+    dests = quiet(projects.archive, self.project, self.root, drive / 'dgvt-archive', ask=lambda q: 'n', today=TODAY)
     dest = dests[0]
     self.assertTrue((dest / 'source' / 'takes' / 'take 1.mov').is_file())
     self.assertFalse((dest / 'build').exists())
@@ -102,12 +102,12 @@ class ProjectsTest(unittest.TestCase):
 
   def test_archive_needs_the_drive(self):
     with self.assertRaises(SystemExit):
-      quiet(projects.archive, self.project, self.root, pathlib.Path('/Volumes/NoSuchDrive/svt-archive'), ask=None)
+      quiet(projects.archive, self.project, self.root, pathlib.Path('/Volumes/NoSuchDrive/dgvt-archive'), ask=None)
 
   def test_archive_yes_deletes_the_mac_copy(self):
     drive = pathlib.Path(self.tmp.name) / 'VideoArchive'
     drive.mkdir()
-    quiet(projects.archive, self.project, self.root, drive / 'svt-archive', ask=lambda q: 'y', today=TODAY)
+    quiet(projects.archive, self.project, self.root, drive / 'dgvt-archive', ask=lambda q: 'y', today=TODAY)
     self.assertFalse(self.project.root.exists())
 
 

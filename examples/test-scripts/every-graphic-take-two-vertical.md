@@ -9,9 +9,9 @@ How to read it: every graphic gets a short line that names it, then its cue, the
 describes it while it is on screen. Pause about 2 seconds after each describing line so the card
 gets its full time. Leave a quiet beat at each [PLAY]: that is where a voice clip plays in the
 edit.
-Sit where you always do, face centered: svt crops the 9:16 frame out of the 16:9 camera.
+Sit where you always do, face centered: dgvt crops the 9:16 frame out of the 16:9 camera.
 For part two, record the terminal at the same time (font 24 pt or bigger). If you can't capture
-the screen, read it to camera anyway and svt fills the screen with a placeholder.
+the screen, read it to camera anyway and dgvt fills the screen with a placeholder.
 
 What changed from "Every graphic, one short", per Mac's notes: no topic lower third, every card is
 the new glass card with an eyebrow, the short quote is a card and the long one dims the frame, and
@@ -81,13 +81,13 @@ They have no 9:16 version, so they live in the 16:9 script ("Every graphic, take
 > [CUE · pop-over: terminal one-liner, "python3 --version"]
 > the little terminal shows what to type.
 > a link.
-> [CUE · pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out."]
+> [CUE · pop-over: link card, "https://github.com/samgutentag-deepgram/dg-video-tools", "dg-video-tools", "A script in, a Resolve edit out."]
 > the card names the site and shows the link.
 > a page from the docs.
 > [CUE · pop-over: docs callout, "https://developers.deepgram.com/docs/tts-websocket", "Flush to hear it now", "Send a Flush message to get audio for the text buffered so far.", "Send a Flush message"]
 > the docs callout keeps the page title and its link.
 > and a longer quote.
-> [CUE · showcase: quote, "Record the whole thing in one take. Let the tool find the cuts.", "the svt user guide"]
+> [CUE · showcase: quote, "Record the whole thing in one take. Let the tool find the cuts.", "the dgvt user guide"]
 > it takes the whole frame and dims everything behind it.
 
 ## [B] Screens · 1:20-1:52 · 76 words

@@ -67,7 +67,7 @@ Graphics this script calls for, in order:
 > [CUE · pop-over: terminal one-liner, "python3 --version"]
 > that one goes up in the top right corner, a little terminal with the command in it.
 > and the link card.
-> [CUE · pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out."]
+> [CUE · pop-over: link card, "https://github.com/samgutentag-deepgram/dg-video-tools", "dg-video-tools", "A script in, a Resolve edit out."]
 > when I say a link out loud, like the repo for this kit, the card shows it.
 
 ## [B] Advice · 1:02-1:52 · 107 words
@@ -90,7 +90,7 @@ Graphics this script calls for, in order:
 > [CUE · pop-over: quote, "Make it work, then make it pretty."]
 > a short line worth saying twice gets the same card, with quote as its label.
 > and the full-screen quote.
-> [CUE · showcase: quote, "Record the whole thing in one take. Let the tool find the cuts.", "the svt user guide"]
+> [CUE · showcase: quote, "Record the whole thing in one take. Let the tool find the cuts.", "the dgvt user guide"]
 > a longer quote takes the whole frame, with my face dimmed behind it.
 
 ## [B] Voices · 1:52-2:32 · 64 words
@@ -128,7 +128,7 @@ Graphics this script calls for, in order:
 > [CUE · big number, One take, "start to finish."]
 > a big number takes over the whole screen, with paper rocks at the bottom.
 > and the before and after.
-> [CUE · before and after: "cut by hand", "cut by svt"]
+> [CUE · before and after: "cut by hand", "cut by dgvt"]
 > it shows when something got better: what it was, then what it is now.
 
 ## [B] Odds and ends · 3:06-4:00 · 114 words

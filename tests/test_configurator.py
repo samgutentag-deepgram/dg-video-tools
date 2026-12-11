@@ -1,5 +1,5 @@
 """The gallery configurator's block text (motion/templates/tools/cueblock.js, run under node)
-parses in svt to exactly the values the form held, for every template."""
+parses in dgvt to exactly the values the form held, for every template."""
 import json
 import pathlib
 import shutil
@@ -7,7 +7,7 @@ import subprocess
 import sys
 import unittest
 
-from svt import cueblock
+from dgvt import cueblock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'motion' / 'templates' / 'tools'))

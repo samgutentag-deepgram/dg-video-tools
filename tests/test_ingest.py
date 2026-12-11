@@ -6,7 +6,7 @@ import tomllib
 import unittest
 from unittest import mock
 
-from svt import ingest, shotlist
+from dgvt import ingest, shotlist
 
 SCRIPT = '''# Script: ingest test
 

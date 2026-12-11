@@ -1,5 +1,5 @@
 """The gallery's cue block builder: for every template, a live preview, its fields as dropdowns,
-sliders and text boxes, and the fenced cue block svt reads (svt/cueblock.py). Everything comes
+sliders and text boxes, and the fenced cue block dgvt reads (dgvt/cueblock.py). Everything comes
 from the template's own variable declarations, so a new template gets a builder for free.
 
 gallery.py puts SLOT at the top of each tab and CSS and script() in the page. The preview runs
@@ -16,19 +16,19 @@ TEMPLATES = HERE.parent
 REPO = TEMPLATES.parent.parent
 RENDERS = TEMPLATES.parent / 'renders' / 'templates'
 sys.path.insert(0, str(REPO))
-from svt import cueblock  # noqa: E402
-from svt.config import kit_palette  # noqa: E402
+from dgvt import cueblock  # noqa: E402
+from dgvt.config import kit_palette  # noqa: E402
 
 BRAND_COLORS = kit_palette()   # the brand kit's colors, for the builder's own chrome
 
-# what svt puts in a field the block leaves out, when that differs from the template default
-# (svt/graphics.py _block_fills)
-SVT_FILLS = {
-    'intro/title-card': 'Left out, svt fills title with the video title and turns music and the logo sting off.',
-    'outro/brand-card': 'Left out, svt fills headline, name, role, links and next_label with the presenter, and turns music off.',
-    'lower-third/lower-third': 'Left out, svt fills name, title and company with the presenter.',
-    'extra/thumbnail': 'Left out, svt fills headline with the video title and leaves photo empty (no cutout of you in a video, RULES 12).',
-    'extra/waveform': 'svt fills data, seconds and lead_seconds (and words, with captions on) from the [PLAY] clip after the block.',
+# what dgvt puts in a field the block leaves out, when that differs from the template default
+# (dgvt/graphics.py _block_fills)
+DGVT_FILLS = {
+    'intro/title-card': 'Left out, dgvt fills title with the video title and turns music and the logo sting off.',
+    'outro/brand-card': 'Left out, dgvt fills headline, name, role, links and next_label with the presenter, and turns music off.',
+    'lower-third/lower-third': 'Left out, dgvt fills name, title and company with the presenter.',
+    'extra/thumbnail': 'Left out, dgvt fills headline with the video title and leaves photo empty (no cutout of you in a video, RULES 12).',
+    'extra/waveform': 'dgvt fills data, seconds and lead_seconds (and words, with captions on) from the [PLAY] clip after the block.',
 }
 LONG = {'quote', 'message', 'excerpt', 'links', 'text', 'description', 'output', 'caption'}
 TEXTURES = [f'{i}-{c}' for i in 'abcd' for c in ('pink', 'teal', 'amber', 'green', 'rose')]
@@ -189,7 +189,7 @@ def defs():
                 'slots': slots,
                 'sided': name.startswith(cueblock.SIDED),
                 'compositions': comps,
-                'fills': SVT_FILLS.get(name, ''),
+                'fills': DGVT_FILLS.get(name, ''),
             }
     return out
 
@@ -538,7 +538,7 @@ UI = r'''
       groups[SPLIT[v.split]].push(field(v, value, v.group === 'Text' || v.control.kind === 'textarea'))
     }
     if (def.sided) {
-      const sel = el('select', { name: '_side' }, SIDE_WORDS.map(w => el('option', { value: w }, w || 'svt picks (right first)')))
+      const sel = el('select', { name: '_side' }, SIDE_WORDS.map(w => el('option', { value: w }, w || 'dgvt picks (right first)')))
       sel.value = start._side || ''
       const tip = 'Screen right or left is as the viewer sees it. My right is your right hand, which shows on screen left. Shorts center every card.'
       groups['Size, place and timing'].unshift(el('label', { class: 'field', hidden: shape() === '9:16' ? '' : false },
@@ -641,14 +641,14 @@ UI = r'''
     load(b.dataset.template, b.dataset.values ? JSON.parse(b.dataset.values) : {}, comp)
     builder.scrollIntoView({ behavior: 'smooth', block: 'start' })
   })
-  // a fresh clone has no brand pack or motion packages until `svt setup`: say so instead of a blank preview
+  // a fresh clone has no brand pack or motion packages until `dgvt setup`: say so instead of a blank preview
   Promise.all(['live/assets/gsap.min.js', 'live/assets/textures/d-pink-wide.png', 'live/assets/official/shapes/globe-copper.png']
     .map(u => fetch(u, { method: 'HEAD' }).then(r => r.ok, () => false))).then(([gsap, tex, props]) => {
     const gone = [!gsap && 'the motion packages', !(tex && props) && 'the brand pack'].filter(Boolean)
     if (!gone.length) return
     const m = $('b-missing')
     m.hidden = false
-    m.innerHTML = `The live preview needs ${gone.join(' and ')}. Run <code>python3 -m svt setup</code>, then refresh. ` +
+    m.innerHTML = `The live preview needs ${gone.join(' and ')}. Run <code>python3 -m dgvt setup</code>, then refresh. ` +
       'The settings and the block work without them.'
   })
   place()

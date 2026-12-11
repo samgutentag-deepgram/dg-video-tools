@@ -1,6 +1,6 @@
 # motion
 
-HyperFrames compositions for svt (work item W14): HTML and GSAP, rendered to ProRes 4444
+HyperFrames compositions for dgvt (work item W14): HTML and GSAP, rendered to ProRes 4444
 with alpha, so Resolve layers them over the picture.
 
 - Pinned: `hyperframes` 0.8.190 (Apache-2.0), `gsap` 3.15.0. `npm install` here once.
@@ -23,8 +23,8 @@ Docs: https://hyperframes.heygen.com/introduction
 
 ## The code pop-over in a short
 
-`svt shorts` renders it when a piece in `shorts.toml` has a `[short.piece.popover]` table
-(format in `svt/popover.py`). While the card is up:
+`dgvt shorts` renders it when a piece in `shorts.toml` has a `[short.piece.popover]` table
+(format in `dgvt/popover.py`). While the card is up:
 
 - It sits centered on the frame (x 120-960) and as close to y 960 as the captions allow:
   the captions hang 36 px under it and must end above y 1248, so a taller card rises.
@@ -48,7 +48,7 @@ Shorts use the 2026 kit's materials (p14), set in `brand/brand.toml` `[shorts.lo
 - **Code card:** frosted glass (`card = "dark"` for the old card).
 - **Grain:** `grain = 8` on textures and paper, 0 for none.
 
-The textures are page images from the kit PDF, cut to 9:16 by `python3 -m svt textures`
+The textures are page images from the kit PDF, cut to 9:16 by `python3 -m dgvt textures`
 into `brand/textures/` (not in git). Add one by naming its `pdfimages -list -p` number in
 `[shorts.look.sources]`.
 
@@ -58,11 +58,11 @@ a change by hand; change `brand.toml` to make it stick.
 
 ## Collage B-roll
 
-`python3 -m svt collage SHOTLIST` renders one for every section with a `broll` angle (or
+`python3 -m dgvt collage SHOTLIST` renders one for every section with a `broll` angle (or
 `--sections B05,B06`) into `<project>/broll/`, named like a take, so
-`svt assemble SHOTLIST --takes <project>/broll` puts it on the broll angle. Words, the
+`dgvt assemble SHOTLIST --takes <project>/broll` puts it on the broll angle. Words, the
 highlighted phrase, caption, label, length, color and seed go in a `[beat.collage]` table
-(format in `svt/collage.py`). The highlighted phrase picks the props when it names a material
+(format in `dgvt/collage.py`). The highlighted phrase picks the props when it names a material
 ("Glass": the glass globe and bowl; otherwise paper: key, globe, sound bar and a rock).
 Screenshots or photos in `<project>/broll/images/<section id>/` are mounted on paper at the
 sides instead. Renders are 4K H.264, about two minutes for ten seconds. To try a look

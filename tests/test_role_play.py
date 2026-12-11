@@ -1,5 +1,5 @@
 import unittest
-from svt import script
+from dgvt import script
 
 
 SCRIPT = '''# t

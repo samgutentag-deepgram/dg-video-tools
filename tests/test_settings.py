@@ -4,16 +4,16 @@ import tempfile
 import unittest
 from unittest import mock
 
-from svt import doctor, graphics, settings
+from dgvt import doctor, graphics, settings
 
 
 class SettingsTest(unittest.TestCase):
   def setUp(self):
     self.tmp = tempfile.TemporaryDirectory()
     self.dir = pathlib.Path(self.tmp.name)
-    self.env = mock.patch.dict(os.environ, {'SVT_CONFIG': str(self.dir / 'config.toml')})
+    self.env = mock.patch.dict(os.environ, {'DGVT_CONFIG': str(self.dir / 'config.toml')})
     self.env.start()
-    for key in ('SVT_PROJECTS', 'SVT_ARCHIVE'):
+    for key in ('DGVT_PROJECTS', 'DGVT_ARCHIVE'):
       os.environ.pop(key, None)
 
   def tearDown(self):
@@ -57,7 +57,7 @@ class SettingsTest(unittest.TestCase):
   def test_environment_wins_over_the_file(self):
     doctor.init({'presenter': {}, 'folders': {'projects': str(self.dir / 'a')}}, ask=False, force=True)
     self.assertEqual(settings.projects_root(), self.dir / 'a')
-    with mock.patch.dict(os.environ, {'SVT_PROJECTS': str(self.dir / 'b')}):
+    with mock.patch.dict(os.environ, {'DGVT_PROJECTS': str(self.dir / 'b')}):
       self.assertEqual(settings.projects_root(), self.dir / 'b')
 
   def test_init_asks_with_current_values_as_defaults(self):
@@ -75,7 +75,7 @@ class SettingsTest(unittest.TestCase):
   def test_doctor_says_how_to_fix_a_miss(self):
     text = doctor.report([doctor._settings()])
     self.assertIn('MISS settings', text)
-    self.assertIn('fix: python3 -m svt init', text)
+    self.assertIn('fix: python3 -m dgvt init', text)
     self.assertIn('1 to fix', text)
 
 

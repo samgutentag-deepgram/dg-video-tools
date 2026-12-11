@@ -1,8 +1,8 @@
 import unittest
 
-from svt.assemble import clamp_overlaps, jump_cuts, uncovered
-from svt.shorts import punch_windows
-from svt.tighten import _clamp, segments
+from dgvt.assemble import clamp_overlaps, jump_cuts, uncovered
+from dgvt.shorts import punch_windows
+from dgvt.tighten import _clamp, segments
 
 
 def words(text, start=0.0, step=0.5):

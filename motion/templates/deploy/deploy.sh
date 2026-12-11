@@ -1,7 +1,7 @@
 #!/bin/sh
 # Stage the gallery (page, MP4 previews, PNG stills; no MOV masters) and deploy it to Fly.
 # The hosted page has no cue block builder: its live preview needs the official brand files,
-# which stay off the web. The builder runs locally with `svt cues`.
+# which stay off the web. The builder runs locally with `dgvt cues`.
 # Run from anywhere: motion/templates/deploy/deploy.sh [extra fly deploy flags]
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)

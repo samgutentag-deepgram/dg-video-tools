@@ -5,7 +5,7 @@ import pathlib
 import tempfile
 import unittest
 
-from svt import cli, prompter
+from dgvt import cli, prompter
 
 SCRIPT = '''# Script: a test
 

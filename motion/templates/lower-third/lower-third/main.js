@@ -1,5 +1,5 @@
 // lower third (the glass card), from Mac's design review (DevRel video asset review Figma, 2026-12-04):
-// one glass card bottom-left for the two lower thirds svt makes. The card fades in, then its text
+// one glass card bottom-left for the two lower thirds dgvt makes. The card fades in, then its text
 // sweeps in left to right; everything fades out together. Shared by index.html (16:9) and vertical.html (9:16).
 //
 //   kind name (frame 03): the name 80 px in the accent, then title and company in Work Sans Medium 45,

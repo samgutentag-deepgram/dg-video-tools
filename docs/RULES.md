@@ -1,7 +1,7 @@
 # Look, format and editing rules
 
 Every video this tool builds follows these rules. This file says what each rule is and
-why. The numbers svt uses live once, in `brand/brand.toml`: where a rule here names a
+why. The numbers dgvt uses live once, in `brand/brand.toml`: where a rule here names a
 setting like `[cuts] pause`, open `brand.toml` to see or change the value. One video can
 override some of them in its shot list's `[video]` table. Layout and type specs in
 sections 1 to 9 still quote pixels and sizes from the brand kit.
@@ -28,7 +28,7 @@ p18-19), with the Deepgram decks skill as the model for how strictly to hold the
 The vertical deliverables are **shorts cut from the video**, not the whole video at 9:16.
 Most pieces come from the transcript after the shoot. The rest are short-only sections (below).
 
-- **Short enough to finish.** `svt shorts` flags anything outside `min_seconds` to
+- **Short enough to finish.** `dgvt shorts` flags anything outside `min_seconds` to
   `hard_max_seconds`; aim inside `target_seconds` (all in `[shorts]`).
 - **Stands alone.** Someone who never sees the long video gets one complete idea.
 - **Ends with a reason to keep watching**, an open question or the next step left
@@ -37,14 +37,14 @@ Most pieces come from the transcript after the shoot. The rest are short-only se
 - **One shape per short.** Each `[[short]]` in `shorts.toml` names the one move it makes:
   `shape = "problem/fix"`, `"claim/proof"`, `"before/after"`, `"myth/reality"` or
   `"question/answer"`. Other spellings like `Problem / Fix` are read as the same shape, and an unknown
-  shape stops `svt shorts`. A short with no shape still builds, and `svt shorts` names the gap.
+  shape stops `dgvt shorts`. A short with no shape still builds, and `dgvt shorts` names the gap.
 - **Short-only sections.** One script holds everything; there is no separate shorts
   script. A section only meant for a short goes at the end of the script with a
   ` ```cue section ` block holding `short-only: yes` (docs/cue-blocks.md). It is recorded in the same
   session, so it gets a shoot sheet row (marked Short only) and a prompter entry. It never plays
-  in the long video: `svt build` and `svt assemble` leave it out of both full timelines, and the
-  long-form transcript skips it. `svt tighten` holds its pauses for 9:16 cards, and a short uses
-  it like any section. `svt shorts` lists any short-only section no short uses yet.
+  in the long video: `dgvt build` and `dgvt assemble` leave it out of both full timelines, and the
+  long-form transcript skips it. `dgvt tighten` holds its pauses for 9:16 cards, and a short uses
+  it like any section. `dgvt shorts` lists any short-only section no short uses yet.
 - **The hook comes first.** Pieces play in the order listed, so a short can open on its
   strongest line from later in the section.
 - **Hook in 2 seconds, on your face.** The first frame is you on camera saying the
@@ -52,7 +52,7 @@ Most pieces come from the transcript after the shoot. The rest are short-only se
   problem or the payoff under your face from the first frame.
 - **Punch in to make a point.** A full-frame face punches in only on a line that lands
   something, never on a timer. Name the line in the piece's `punch` list in `shorts.toml`;
-  svt punches in on its first word and back out on the word after it, each shot at least
+  dgvt punches in on its first word and back out on the word after it, each shot at least
   `punch_min_seconds`, zoomed to `punch_tight` (both in `[shorts]`). Overuse it and it stops meaning anything.
 - **One safe rectangle for both platforms:** x 65-960, y 270-1248 on 1080x1920. It is
   where Instagram's Reels zone (14% top, 35% bottom, 6% sides) and YouTube's Shorts zone
@@ -86,7 +86,7 @@ Most pieces come from the transcript after the shoot. The rest are short-only se
 | `stacked_face_top` | face 1080x640 on top, screen 1080x1280 below | face and screen both recorded (the default) |
 | `stacked_screen_top` | screen 1080x780 under the headline band, face 1080x720 below at the camera's full height | code that needs the height; Instagram's UI covers part of the face |
 
-`svt shorts` picks the layout from what was recorded; a piece can set its own.
+`dgvt shorts` picks the layout from what was recorded; a piece can set its own.
 
 ## 1c. Recording for vertical
 
@@ -104,7 +104,7 @@ figure, not a published one: check on a phone at arm's length).
 6. Big cursor with a highlight. Hold about 1 s after each result appears.
 7. 30 fps for UI work; 60 if scrolling judders.
 8. Face cam fills the OBS canvas (no inset on the desktop, and not mirrored), face
-   centered horizontally, whole head inside the stacked face band. `svt guide` writes
+   centered horizontally, whole head inside the stacked face band. `dgvt guide` writes
    `brand/obs/face-safe-area.png` (setup steps: `docs/obs-setup.md`): add it in OBS as an image source over the camera,
    visible in the preview only. Keep your whole head in its fuchsia box, eyes on its
    line: that keeps the face clear of the headline and the captions, even on a punch-in.
@@ -145,7 +145,7 @@ Every format, every cut: the long video, every short, every version.
   `opener_after = "<section id>"` under `[bumpers]` to hold it for a later section;
   the default is the first one.
 - **The first section is on camera.** Its primary angle is `face` (or a composite with
-  the camera inset), and it has a real take. `svt assemble` warns and drops a red
+  the camera inset), and it has a real take. `dgvt assemble` warns and drops a red
   `OPENS WITHOUT YOUR FACE` marker when it does not, for example when the scratch read
   still stands in for it. A placeholder template opens on the scratch read until the
   take lands; that is fine to watch, not to publish.
@@ -186,11 +186,11 @@ its display name is on every track, bin and card.
 <video id>_<section id>_<angle>.<ext>       01_B03_screen.mov
 ```
 
-- The placeholder and the real take share the stem. `svt conform` matches on it.
-- The video id is the project folder name (`2026-11-kit-sampler`) unless `svt plan --id`
+- The placeholder and the real take share the stem. `dgvt conform` matches on it.
+- The video id is the project folder name (`2026-11-kit-sampler`) unless `dgvt plan --id`
   sets a shorter one. A script outside a project falls back to its folder's `NN` prefix.
 - Anything after the stem is ignored, so `01_B03_screen take 4.mov` works. The newest file wins.
-- One long recording per pass is fine too: `svt ingest` finds each section in it by
+- One long recording per pass is fine too: `dgvt ingest` finds each section in it by
   matching the transcript to the script, and `takes.toml` records the in and out points.
 - Beat ids come from the script: `P` for a prompter piece read verbatim, `B` for a
   beat spoken from bullets, numbered in script order. They never get renumbered once
@@ -296,7 +296,7 @@ From the kit's voice rules (p18-19) and the decks skill:
   `music = "<tag>"` in `shorts.toml`, or `--music none`.
 - `<project>/music-used.json` records which track went into which timeline, with its URL.
 - Final master on export: `[audio] master_lufs` integrated, `master_true_peak` true peak.
-- Takes recorded by OBS carry several audio tracks. svt maps each take to its mic track
+- Takes recorded by OBS carry several audio tracks. dgvt maps each take to its mic track
   only, so nothing but the voice lands on A1.
 
 
@@ -312,11 +312,11 @@ Editing rules for every cut, landscape and shorts alike.
 - **A punch-in is the last resort.** A scale change of 15% or more at the cut also hides
   it, but use it only where no B-roll or transition fits, such as a face-only short, and
   never twice in a row. The emphasis punch-ins in section 1b are separate: they make a
-  point, they do not cover cuts. `svt assemble` warns about every jump cut with no
+  point, they do not cover cuts. `dgvt assemble` warns about every jump cut with no
   transition or full-frame card over it and marks it UNCOVERED JUMP CUT (dark brown) on the 16:9 timeline; B-roll
-  laid by hand covers it too, svt just can't see that.
+  laid by hand covers it too, dgvt just can't see that.
 - **Voice cuts land in silence.** Cut on a breath or a pause, never inside a word. Every
-  audio cut gets a 2 to 4 frame crossfade so it doesn't click. `svt tighten` cuts a
+  audio cut gets a 2 to 4 frame crossfade so it doesn't click. `dgvt tighten` cuts a
   pause between sentences to `[cuts] pause`. Tune it per video in a review pass with `pause` under
   `[video]` in the shot list (half a second read fast, as tested 2026-11-16).
 - **Split the audio at section changes.** Use a J-cut or an L-cut: the next section's
@@ -330,4 +330,4 @@ Editing rules for every cut, landscape and shorts alike.
   gaps between clips, and B-roll used as cover stays up for at least 1.5 s.
 - **Never a cutout of you in the video.** A machine cutout of your face over a texture
   reads as a fake green screen. The `thumbnail` cue shows the headline and a prop, no
-  photo, and svt has no command that makes a cutout.
+  photo, and dgvt has no command that makes a cutout.

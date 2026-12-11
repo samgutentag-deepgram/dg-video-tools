@@ -1,11 +1,11 @@
 ---
 name: dg-waveform
-description: Make a Deepgram-style audio waveform, with optional word-highlighted captions, from a real audio file, as an alpha ProRes overlay for a video or as a drop-in element for a demo app or docs page. Uses the dg-waveform tool in sam-video-tools. Use when Sam asks for "a waveform for this clip", "an audio waveform overlay", "the voice card waveform", "the glass glyph waveform", "captions that highlight the spoken word", "karaoke captions for this audio", "a waveform on the demo page", or runs /dg-waveform.
+description: Make a Deepgram-style audio waveform, with optional word-highlighted captions, from a real audio file, as an alpha ProRes overlay for a video or as a drop-in element for a demo app or docs page. Uses the dg-waveform tool in dg-video-tools. Use when Sam asks for "a waveform for this clip", "an audio waveform overlay", "the voice card waveform", "the glass glyph waveform", "captions that highlight the spoken word", "karaoke captions for this audio", "a waveform on the demo page", or runs /dg-waveform.
 ---
 
 # dg-waveform
 
-Everything lives in `motion/waveform/` in the sam-video-tools repo (two folders up from this file;
+Everything lives in `motion/waveform/` in the dg-video-tools repo (two folders up from this file;
 `readlink` the skill link if needed). Its `README.md` is the
 reference for every option; read it when you need a flag this page doesn't cover. Run commands
 from the repo root.
@@ -25,7 +25,7 @@ bricks) is a **placeholder** until the design team sends real textures. Only the
 
 1. `motion/waveform/` exists in the repo (it is on main).
 2. Audio path exists. Any format ffmpeg reads; a video file works too (its audio is used).
-3. Captions only: `DEEPGRAM_API_KEY` in the environment or `sam-video-tools/.env`.
+3. Captions only: `DEEPGRAM_API_KEY` in the environment or `dg-video-tools/.env`.
 
 ## 1. Pick the look
 

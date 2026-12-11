@@ -1,4 +1,4 @@
-"""svt takes its brand from the brand-kit/ submodule (samgutentag-deepgram/devrel-brand-kit)."""
+"""dgvt takes its brand from the brand-kit/ submodule (samgutentag-deepgram/devrel-brand-kit)."""
 import json
 import pathlib
 import re
@@ -9,7 +9,7 @@ import unittest
 import zipfile
 from unittest import mock
 
-from svt import brand_pack, config, doctor
+from dgvt import brand_pack, config, doctor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 KIT = ROOT / 'brand-kit'

@@ -30,7 +30,7 @@ html, body { margin: 0; padding: 0; background: transparent; }
 .mono { font-family: var(--mono); }
 .nowrap { white-space: nowrap; }
 
-/* ---- Brand materials (2026 kit p14, deepgram.com). Site assets: `svt site`; felt: `svt textures`. */
+/* ---- Brand materials (2026 kit p14, deepgram.com). Site assets: `dgvt site`; felt: `dgvt textures`. */
 /* Headlines: Work Sans SemiBold, 90% leading, -3% tracking. Design sets these in Perfektta, which is
    design-team only, so we keep its metrics in Work Sans. */
 :root { --display: 'Work Sans', sans-serif; }

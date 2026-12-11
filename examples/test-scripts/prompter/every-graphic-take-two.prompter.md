@@ -16,7 +16,7 @@ when I want you to type something, it sits low on the left, under a small run th
 [0:35 · pop-over: terminal one-liner, "python3 --version"]
 that one goes up in the top right corner, a little terminal with the command in it. and the link card.
 
-[0:42 · pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out."]
+[0:42 · pop-over: link card, "https://github.com/samgutentag-deepgram/dg-video-tools", "dg-video-tools", "A script in, a Resolve edit out."]
 when I say a link out loud, like the repo for this kit, the card shows it.
 
 [1:02 · chapter card: 02 Advice]
@@ -34,7 +34,7 @@ a warning is for the thing that will bite you, and its label says heads up. then
 [1:23 · pop-over: quote, "Make it work, then make it pretty."]
 a short line worth saying twice gets the same card, with quote as its label. and the full-screen quote.
 
-[1:29 · showcase: quote, "Record the whole thing in one take. Let the tool find the cuts.", "the svt user guide"]
+[1:29 · showcase: quote, "Record the whole thing in one take. Let the tool find the cuts.", "the dgvt user guide"]
 a longer quote takes the whole frame, with my face dimmed behind it.
 
 [1:52 · chapter card: 03 Voices]
@@ -70,7 +70,7 @@ a stat counts up in the top right, like the twenty templates in this video. next
 [2:40 · big number, One take, "start to finish."]
 a big number takes over the whole screen, with paper rocks at the bottom. and the before and after.
 
-[2:45 · before and after: "cut by hand", "cut by svt"]
+[2:45 · before and after: "cut by hand", "cut by dgvt"]
 it shows when something got better: what it was, then what it is now.
 
 [3:06 · chapter card: 05 Odds and ends]

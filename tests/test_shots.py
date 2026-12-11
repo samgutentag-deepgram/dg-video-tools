@@ -5,7 +5,7 @@ import tempfile
 import tomllib
 import unittest
 
-from svt import cueblock, script, sheet, shotlist
+from dgvt import cueblock, script, sheet, shotlist
 
 SCRIPT = '''# Script: shots test
 

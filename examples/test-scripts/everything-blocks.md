@@ -2,7 +2,7 @@
 
 The cue block copy of `everything.md`: the same video, with every cue written as a fenced `cue`
 block. Each block keeps the one-line cue it replaced as a `# was:` comment. Rebuild this file with
-`python3 -m svt.convert_cues --note examples/test-scripts/everything.md`.
+`python3 -m dgvt.convert_cues --note examples/test-scripts/everything.md`.
 
 ~3:30 · face cam all the way · any day, one sitting
 Updated 2026-12-09 for Mac's design review: no topic lower third, no transitions.
@@ -92,11 +92,11 @@ chip: ""
 ```
 > and when I say a link out loud, like the repo for this kit, a card shows it.
 ```cue popover
-# was: [CUE · pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out"]
+# was: [CUE · pop-over: link card, "https://github.com/samgutentag-deepgram/dg-video-tools", "dg-video-tools", "A script in, a Resolve edit out"]
 type: callout
 title: github.com
-message: sam-video-tools
-url: https://github.com/samgutentag-deepgram/sam-video-tools
+message: dg-video-tools
+url: https://github.com/samgutentag-deepgram/dg-video-tools
 ```
 
 ## [B] Advice · 0:45-1:26 · 67 words
@@ -143,10 +143,10 @@ message: “Make it work, then make it pretty.”
 ```
 > and when a screenshot or a longer quote needs the whole screen, I step back behind it.
 ```cue popover
-# was: [CUE · showcase: quote, "Record the whole thing in one take. Let the tool find the cuts.", "the svt user guide"]
+# was: [CUE · showcase: quote, "Record the whole thing in one take. Let the tool find the cuts.", "the dgvt user guide"]
 type: quote-card
 quote: Record the whole thing in one take. Let the tool find the cuts.
-attribution: the svt user guide
+attribution: the dgvt user guide
 ```
 
 ## [B] Voices · 1:26-2:04 · 40 words
@@ -218,10 +218,10 @@ label: start to finish.
 ```
 > and a before and after shows when something got better.
 ```cue extra
-# was: [CUE · before and after: "cut by hand", "cut by svt"]
+# was: [CUE · before and after: "cut by hand", "cut by dgvt"]
 type: steps
 direction: horizontal
-steps: cut by hand|cut by svt
+steps: cut by hand|cut by dgvt
 labels: Before|After
 top: 600
 ```

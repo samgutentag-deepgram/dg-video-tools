@@ -163,7 +163,7 @@
 <div class="session">
   <div><b>Session</b> dg-waveform (parked)</div>
   <div><b>Claude session</b> <a href="https://claude.ai/code/session_01Q2bQEGTFwUKehhAKeAC6Sq">session_01Q2bQEGTFwUKehhAKeAC6Sq</a> · local id <code>c12175a1</code></div>
-  <div><b>Repo</b> <code>~/VideoContent/sam-video-tools</code>, branch <code>main</code> (not pushed)</div>
+  <div><b>Repo</b> <code>~/VideoContent/dg-video-tools</code>, branch <code>main</code> (not pushed)</div>
   <div><b>Written</b> 2026-11-09</div>
 </div>
 
@@ -243,7 +243,7 @@
 </table>
 
 <h3>Video overlay</h3>
-<p>From <code>~/VideoContent/sam-video-tools</code>:</p>
+<p>From <code>~/VideoContent/dg-video-tools</code>:</p>
 <pre><code>W=motion/waveform/tools/waveform.py
 python3 $W render clip.mp3 --preset card
 python3 $W render clip.mp3 --preset card --captions --keyterm Deepgram
@@ -288,8 +288,8 @@ python3 $W render clip.mp3 --material copper --style scroll --set bars=48</code>
 <h2>5. Restarting this work</h2>
 <p>This session can be closed. Everything is committed on main, and the docs hold the context. To pick it back up:</p>
 <ol>
-  <li><b>Same conversation:</b> from <code>~/VideoContent/sam-video-tools</code>, run <code>claude --resume</code> and pick <b>dg-waveform (parked)</b>.</li>
-  <li><b>Fresh session:</b> start Claude in <code>~/VideoContent/sam-video-tools</code> and say: <i>"Pick up dg-waveform. Read motion/waveform/README.md and motion/waveform/dg-waveform-status.html, then tell me what's open."</i></li>
+  <li><b>Same conversation:</b> from <code>~/VideoContent/dg-video-tools</code>, run <code>claude --resume</code> and pick <b>dg-waveform (parked)</b>.</li>
+  <li><b>Fresh session:</b> start Claude in <code>~/VideoContent/dg-video-tools</code> and say: <i>"Pick up dg-waveform. Read motion/waveform/README.md and motion/waveform/dg-waveform-status.html, then tell me what's open."</i></li>
   <li><b>Just using the tool:</b> any session, any folder: <code>/dg-waveform</code>.</li>
   <li><b>Labs:</b> run <code>python3 motion/waveform/tools/serve.py</code> again first; the server stops when the session closes.</li>
 </ol>

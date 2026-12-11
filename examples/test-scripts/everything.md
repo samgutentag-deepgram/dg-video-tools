@@ -61,7 +61,7 @@ take: one short per caption style.
 > or as a little terminal with what it prints.
 > [CUE · pop-over: terminal one-liner, "python3 --version"]
 > and when I say a link out loud, like the repo for this kit, a card shows it.
-> [CUE · pop-over: link card, "https://github.com/samgutentag-deepgram/sam-video-tools", "sam-video-tools", "A script in, a Resolve edit out"]
+> [CUE · pop-over: link card, "https://github.com/samgutentag-deepgram/dg-video-tools", "dg-video-tools", "A script in, a Resolve edit out"]
 
 ## [B] Advice · 0:45-1:26 · 67 words
 
@@ -79,7 +79,7 @@ take: one short per caption style.
 > and a quote is for a line worth saying twice.
 > [CUE · pop-over: quote, "Make it work, then make it pretty."]
 > and when a screenshot or a longer quote needs the whole screen, I step back behind it.
-> [CUE · showcase: quote, "Record the whole thing in one take. Let the tool find the cuts.", "the svt user guide"]
+> [CUE · showcase: quote, "Record the whole thing in one take. Let the tool find the cuts.", "the dgvt user guide"]
 
 ## [B] Voices · 1:26-2:04 · 40 words
 
@@ -111,7 +111,7 @@ take: one short per caption style.
 > a big number takes over the whole screen.
 > [CUE · big number, One take, "start to finish."]
 > and a before and after shows when something got better.
-> [CUE · before and after: "cut by hand", "cut by svt"]
+> [CUE · before and after: "cut by hand", "cut by dgvt"]
 
 ## [B] Odds and ends · 2:31-2:58 · 74 words
 

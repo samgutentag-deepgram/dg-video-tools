@@ -1,10 +1,10 @@
-// Writes a fenced cue block, the same text svt/cueblock.py reads. gallery.py inlines this file
+// Writes a fenced cue block, the same text dgvt/cueblock.py reads. gallery.py inlines this file
 // into the gallery page; tests/test_configurator.py runs blockText() under node and parses the
-// result with svt, so the two can't drift.
+// result with dgvt, so the two can't drift.
 
 const SIDE_WORDS = ['', 'screen right', 'screen left', 'my right', 'my left', 'centered']
 
-// a value svt reads back unchanged: quotes keep empty values and edge spaces, \n is a line break
+// a value dgvt reads back unchanged: quotes keep empty values and edge spaces, \n is a line break
 function blockValue (value) {
   let text = String(value).replace(/\r?\n/g, '\\n')
   const quote = text === '' || text !== text.trim() || (text.length > 1 && text[0] === '"' && text.at(-1) === '"')

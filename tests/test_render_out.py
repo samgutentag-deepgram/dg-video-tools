@@ -2,7 +2,7 @@ import contextlib
 import io
 import unittest
 
-from svt.cli import newest_cut
+from dgvt.cli import newest_cut
 
 
 def pick(names):
