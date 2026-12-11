@@ -167,8 +167,7 @@ Orange steps need you. Blue steps the agent runs.
    best take for each section, and shows you a table. Nothing moves on until you say yes.
    (`svt ingest`, then `svt tighten` once to shorten long pauses.)
 
-   If the agent links a recording into the project instead of copying it, ingest **moves** the
-   original file into the project. Keep a copy elsewhere if you need one.
+   svt keeps its own copy of each recording in the project. Your original stays where it was.
 
 7. **Build the real edit.** Say "assemble this". svt builds a new timeline in Resolve beside
    the practice one, with your real takes and the graphics in place. Any section you didn't

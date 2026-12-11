@@ -74,5 +74,24 @@ class IngestTest(unittest.TestCase):
     self.assertTrue((self.root / 'source' / '04-takes.draft.toml').is_file())
 
 
+class BringInRecordingsTest(unittest.TestCase):
+  def setUp(self):
+    self.tmp = pathlib.Path(tempfile.mkdtemp())
+    self.addCleanup(shutil.rmtree, self.tmp)
+    self.original = self.tmp / 'elsewhere' / 'take 1.mov'
+    self.original.parent.mkdir()
+    self.original.write_bytes(b'recording' * 100)
+    self.takes = self.tmp / 'project' / 'source' / 'takes'
+    self.takes.mkdir(parents=True)
+    self.link = self.takes / 'take 1.mov'
+    self.link.symlink_to(self.original)
+
+  def test_move_takes_the_original(self):
+    ingest.bring_in_recordings(self.takes, move=True)
+    self.assertFalse(self.original.exists())
+    self.assertFalse(self.link.is_symlink())
+    self.assertEqual(self.link.read_bytes(), b'recording' * 100)
+
+
 if __name__ == '__main__':
   unittest.main()

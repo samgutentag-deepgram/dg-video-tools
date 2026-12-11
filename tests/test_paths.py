@@ -134,7 +134,7 @@ class ShotListTest(unittest.TestCase):
 
 
 class BringInTest(unittest.TestCase):
-  def test_a_linked_recording_moves_into_the_project(self):
+  def test_a_linked_recording_is_copied_into_the_project(self):
     from svt.ingest import bring_in_recordings
     with tempfile.TemporaryDirectory() as tmp:
       elgato = pathlib.Path(tmp) / 'Elgato Studio'
@@ -143,11 +143,11 @@ class BringInTest(unittest.TestCase):
       takes = pathlib.Path(tmp) / 'project' / 'source' / 'takes'
       takes.mkdir(parents=True)
       (takes / 'take 1.mov').symlink_to(elgato / 'rec.mov')
-      moved = bring_in_recordings(takes)
-      self.assertEqual(len(moved), 1)
+      copied = bring_in_recordings(takes)
+      self.assertEqual(len(copied), 1)
       self.assertFalse((takes / 'take 1.mov').is_symlink())
       self.assertEqual((takes / 'take 1.mov').read_bytes(), b'video')
-      self.assertFalse((elgato / 'rec.mov').exists())
+      self.assertTrue((elgato / 'rec.mov').exists())  # the original stays where it was
 
 
 class RepoLayoutTest(unittest.TestCase):

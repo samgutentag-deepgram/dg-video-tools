@@ -199,10 +199,14 @@ def pause_bounds(words, first, last):
   return round(max(0.0, cut_in), 3), round(cut_out, 3)
 
 
-def bring_in_recordings(folder):
-  """Replace each link in `folder` with the recording it points at, moved into the folder,
-  so the project holds its own footage (storage layout plan). Returns [(from, to)]."""
-  moved = []
+def bring_in_recordings(folder, move=False):
+  """Replace each link in `folder` with the recording it points at, so the project holds its own
+  footage (storage layout plan). Copies by default and leaves the original where it was: on the
+  same APFS disk the copy is a clone, instant and free of extra space. `move=True` moves it
+  instead (svt migrate, for projects that already own their footage). Returns [(from, to)]."""
+  import shutil
+  import subprocess
+  done = []
   for link in sorted(pathlib.Path(folder).iterdir()):
     if not link.is_symlink() or link.suffix.lower() not in VIDEO_EXTS:
       continue
@@ -210,19 +214,23 @@ def bring_in_recordings(folder):
     if not target.is_file():
       raise SystemExit(f'{link} points at {target}, which is missing. Fix the link, then ingest again.')
     link.unlink()
-    try:
-      target.rename(link)
-    except OSError:
-      # another disk: copy, check the size, then remove the original
-      import shutil
+    if move:
+      try:
+        target.rename(link)
+        done.append((target, link))
+        continue
+      except OSError:
+        pass  # another disk: copy, check, then remove the original below
+    if subprocess.run(['cp', '-c', str(target), str(link)], capture_output=True).returncode != 0:
       shutil.copy2(target, link)
-      if link.stat().st_size != target.stat().st_size:
-        link.unlink()
-        link.symlink_to(target)
-        raise SystemExit(f'Copying {target} into the project came out the wrong size. The link is back; nothing was removed.')
+    if link.stat().st_size != target.stat().st_size:
+      link.unlink()
+      link.symlink_to(target)
+      raise SystemExit(f'Copying {target} into the project came out the wrong size. The link is back; nothing was removed.')
+    if move:
       target.unlink()
-    moved.append((target, link))
-  return moved
+    done.append((target, link))
+  return done
 
 
 def ingest(folder, data, work, env_files=()):

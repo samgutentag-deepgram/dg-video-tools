@@ -555,7 +555,7 @@ def cmd_ingest(args):
   clips = pathlib.Path(args.clips).expanduser().resolve()
   if clips == project.takes.resolve():
     for source, dest in bring_in_recordings(clips):
-      print(f'  moved {source} into the project as {project.rel(dest)}')
+      print(f'  copied {source} into the project as {project.rel(dest)} (the original stays where it was)')
   elif project.root not in clips.parents:
     print(f'  note: {clips} is outside the project. Link the recordings into {project.rel(project.takes)}/ '
           'and ingest that folder, so the project holds its own footage.')

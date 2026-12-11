@@ -59,8 +59,8 @@ rewrite their script without asking; draft in a copy and show them.
 Some videos start as a few minutes of talking to camera with no script, to find out what the
 video is. Turn that into a script and a list of what to record next.
 
-1. `svt new <id> --think`, then link the ramble into `source/takes/`. Tell them first: `ingest`
-   later moves a linked recording into the project, so the original file leaves where it was.
+1. `svt new <id> --think`, then link the ramble into `source/takes/`. `ingest` later copies a
+   linked recording into the project and leaves the original where it was.
 2. `python3 -m svt transcribe <project>/source/takes/<ramble file>` writes
    `source/00-transcript.md`: one sentence per line with its `**m:ss**` time, as heard, nothing
    corrected. Add `--keyterm "Name"` for product or people names it might mishear. The result is

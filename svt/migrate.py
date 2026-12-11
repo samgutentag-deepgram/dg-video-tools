@@ -230,7 +230,7 @@ def apply(plan):
     if path.suffix in BUILD_TEXT_SUFFIXES and path.is_file() and 'frames' not in path.parts:
       _rewrite(path, replacements)
   if (target / 'source' / 'takes').is_dir():
-    bring_in_recordings(target / 'source' / 'takes')
+    bring_in_recordings(target / 'source' / 'takes', move=True)
   _project_toml(plan)
   if plan['git']:
     (target / '.gitignore').write_text(GITIGNORE)
