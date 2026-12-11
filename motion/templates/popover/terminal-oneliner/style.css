@@ -6,7 +6,7 @@
 #ttl, #line, #out { text-box: trim-both cap alphabetic; }
 /* the official name-pill glass: white 20%, white stroke 18% at 0.5 px */
 #chip { margin-left: auto; padding: 5px 14px; border-radius: 999px; font: 400 16px var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
-        background: rgba(255,255,255,0.20); color: var(--off-white); box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.18); }
+        background: var(--dg-color-white-alpha-20); color: var(--off-white); box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.18); }
 #line { margin-top: 35px; font: 400 40px/1.2 var(--mono); color: var(--off-white); white-space: pre; }
 /* kit.css balances every element (#root * { text-wrap: balance }), which turns wrapping back on
    inside the line and lets it break after a hyphen; the command follows the line's own setting */

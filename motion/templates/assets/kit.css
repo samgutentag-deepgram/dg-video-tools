@@ -1,7 +1,9 @@
 /* Shared by every template: brand fonts, brand colors as CSS variables, a transparent stage.
-   Colors come from the brand kit (brand-kit/tokens/tokens.toml, through assets/tokens/colors.css).
+   Colors come from the design system first (brand-kit/design-system, through assets/design-system/tokens.css)
+   and from the brand kit where it has none (brand-kit/tokens/tokens.toml, through assets/tokens/colors.css).
    Templates paint colors from their variables at runtime through K.theme, so edit the variable,
    not this file. */
+@import url('design-system/tokens.css');
 @import url('tokens/colors.css');
 @font-face { font-family: 'Work Sans'; src: url('fonts/WorkSans-Regular.ttf'); font-weight: 400; }
 @font-face { font-family: 'Work Sans'; src: url('fonts/WorkSans-Medium.ttf'); font-weight: 500; }
@@ -59,11 +61,11 @@ html, body { margin: 0; padding: 0; background: transparent; }
    off-white type legible over any footage. */
 /* card glass (voice agent card): white 5%, no stroke, radius 26 */
 .card-glass { position: absolute; border-radius: 26px; color: var(--off-white);
-  background: linear-gradient(rgba(255,255,255,0.05), rgba(255,255,255,0.05)), rgba(29,29,29,0.62);
+  background: linear-gradient(var(--dg-color-white-alpha-5), var(--dg-color-white-alpha-5)), rgba(29,29,29,0.62);
   box-shadow: 0 2px 4px rgba(20,16,14,0.18), 0 30px 80px rgba(20,16,14,0.34); }
 /* pill glass (voice name pill): white 20%, white stroke 18% at 0.5 px, fully rounded */
 .pill-glass { position: absolute; border-radius: 999px; color: var(--off-white);
-  background: linear-gradient(rgba(255,255,255,0.20), rgba(255,255,255,0.20)), rgba(29,29,29,0.42);
+  background: linear-gradient(var(--dg-color-white-alpha-20), var(--dg-color-white-alpha-20)), rgba(29,29,29,0.42);
   box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.18), 0 10px 30px rgba(20,16,14,0.28); }
 
 /* ---- Design review cards (Mac, DevRel video asset review Figma, 2026-12-04). One system for every
@@ -71,7 +73,7 @@ html, body { margin: 0; padding: 0; background: transparent; }
    white 5% with a 20 px glass blur, radius 12, padding 45/45/35/45. An alpha render has nothing behind
    it to blur, so the smoked off-black under-layer stays; no drop shadows on cards or type (Mac). */
 .dg-card { position: absolute; border-radius: 12px; padding: 45px 45px 35px; color: var(--off-white);
-  background: linear-gradient(rgba(255,255,255,0.05), rgba(255,255,255,0.05)), rgba(29,29,29,0.72);
+  background: linear-gradient(var(--dg-color-white-alpha-5), var(--dg-color-white-alpha-5)), rgba(29,29,29,0.72);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); }
 /* eyebrow: Azeret Mono 20, caps, 3% tracking, fuchsia (painted with data-c) */
 .dg-eyebrow { font: 400 20px/1.75 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; }
