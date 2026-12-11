@@ -227,7 +227,7 @@ python3 -m svt setup</code></pre>
 <p><code>init</code> writes your settings file, <code>~/.config/svt/config.toml</code> (or the file <code>$SVT_CONFIG</code> names). It asks each question in turn and shows the current answer, so running it again only changes what you type. Type <code>-</code> to clear an answer.</p>
 <ul>
   <li><code>[presenter]</code>: <code>name</code>, <code>title</code>, <code>company</code>, <code>handle</code> and <code>links</code>. Your name and title go on the lower third, and the handle and link go on the outro. Company defaults to Deepgram and the link to developers.deepgram.com. A project with a guest presenter can set its own <code>[presenter]</code> table in its <code>project.toml</code>.</li>
-  <li><code>[folders]</code>: <code>projects</code> (default <code>~/VideoContent/projects</code>), <code>archive</code> (default <code>/Volumes/VideoArchive/svt-archive</code>) and <code>music</code> (leave it empty to use the library in the brand pack).</li>
+  <li><code>[folders]</code>: <code>projects</code> (default <code>~/Movies/svt-projects</code>), <code>archive</code> (default <code>/Volumes/VideoArchive/svt-archive</code>) and <code>music</code> (leave it empty to use the library in the brand pack).</li>
 </ul>
 <p>Every answer also has a flag, like <code>--name "Ada Lovelace"</code> or <code>--projects /Volumes/SSD/projects</code>. <code>--yes</code> skips the questions and keeps the current value of anything you did not pass. The environment variables <code>$SVT_PROJECTS</code> and <code>$SVT_ARCHIVE</code> still win over the folders in this file.</p>
 
@@ -275,7 +275,7 @@ python3 -m svt setup</code></pre>
 <p>The folder name is the project's ID. Commands that take an ID (<code>clean</code>, <code>publish</code> and <code>archive</code>) also accept it without the date when that is unique: <code>svt publish kit-sampler</code> finds <code>2026-11-kit-sampler</code>. When two months both have a <code>kit-sampler</code>, svt lists both and asks for the full name.</p>
 
 <h3>What goes where</h3>
-<pre><code>projects/                         $SVT_PROJECTS, else config.toml, else ~/VideoContent/projects
+<pre><code>projects/                         $SVT_PROJECTS, else config.toml, else ~/Movies/svt-projects
 ├─ index.html                     the page that lists every project (svt index)
 ├─ archived.toml                  every archived project and where it is
 └─ 2026-11-kit-sampler/

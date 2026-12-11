@@ -36,6 +36,11 @@ textures, music and intro.
 
 ## Set up (once per computer)
 
+svt can live in any folder on your Mac. The steps below use `~/sam-video-tools` (a folder in
+your home folder); to put it somewhere else, use your folder everywhere you see that path.
+Your video projects go in a separate folder that setup asks you about (it suggests
+`~/Movies/svt-projects`).
+
 ### The easy way: let your agent do it
 
 Open Claude Code in any folder and paste this block. The agent installs svt and walks you
@@ -47,16 +52,17 @@ Set me up with svt (sam-video-tools), Deepgram's script-to-video tool.
 1. Check that I have Homebrew, the GitHub CLI (gh) and DaVinci Resolve Studio 21.1 or newer.
    Ask before installing anything. For Resolve, give me the download link.
 2. If gh isn't signed in, tell me to type `! gh auth login` here myself, and wait until I have.
-3. Clone the repo with its brand kit:
-   gh repo clone samgutentag-deepgram/sam-video-tools ~/VideoContent/sam-video-tools -- --recurse-submodules
+3. Ask me where to keep svt (suggest ~/sam-video-tools). Use that folder everywhere this
+   block says ~/sam-video-tools. Clone the repo there with its brand kit:
+   gh repo clone samgutentag-deepgram/sam-video-tools ~/sam-video-tools -- --recurse-submodules
    If that fails with "not found", stop and tell me to ask Sam for invites to
    samgutentag-deepgram/sam-video-tools and samgutentag-deepgram/devrel-brand-kit.
 4. Install the svt skill:
-   mkdir -p ~/.claude/skills && ln -s ~/VideoContent/sam-video-tools/skill/svt ~/.claude/skills/svt
-5. Read ~/VideoContent/sam-video-tools/skill/svt/SKILL.md and follow its Setup section until
+   mkdir -p ~/.claude/skills && ln -s ~/sam-video-tools/skill/svt ~/.claude/skills/svt
+5. Read ~/sam-video-tools/skill/svt/SKILL.md and follow its Setup section until
    `python3 -m svt doctor` says "ready." Fix one thing at a time and tell me what each is for.
    Never ask me to paste my Deepgram API key into this chat; tell me which file to put it in.
-6. Then read ~/VideoContent/sam-video-tools/README.md, explain "Make a video" to me in plain
+6. Then read ~/sam-video-tools/README.md, explain "Make a video" to me in plain
    words, and ask what I want to make first.
 
 Keep each reply short, and wait for me before moving on.
@@ -75,16 +81,16 @@ Run these in Terminal.
 2. Download svt and its brand kit:
 
    ```bash
-   gh repo clone samgutentag-deepgram/sam-video-tools ~/VideoContent/sam-video-tools -- --recurse-submodules
+   gh repo clone samgutentag-deepgram/sam-video-tools ~/sam-video-tools -- --recurse-submodules
    ```
 
 3. Give Claude Code the svt skill, so it knows how to drive svt:
 
    ```bash
-   mkdir -p ~/.claude/skills && ln -s ~/VideoContent/sam-video-tools/skill/svt ~/.claude/skills/svt
+   mkdir -p ~/.claude/skills && ln -s ~/sam-video-tools/skill/svt ~/.claude/skills/svt
    ```
 
-4. Open Claude Code in `~/VideoContent/sam-video-tools` and say **"set up svt"**. It runs the
+4. Open Claude Code in your svt folder and say **"set up svt"**. It runs the
    setup checker (`python3 -m svt doctor`), fixes the first missing piece, and checks again until
    it says `ready.`
 
@@ -208,7 +214,7 @@ published.
 | "Could not reach Resolve" | Open Resolve and check **Preferences > System > General > External scripting using: Local**, then restart it. |
 | The graphics builder says it needs the brand pack | `python3 -m svt setup`, then refresh the page. |
 | The graphics builder says the port is in use | `python3 -m svt cues --port 8780` |
-| `No module named svt` | Run the command from the svt folder (`cd ~/VideoContent/sam-video-tools`). |
+| `No module named svt` | Run the command from your svt folder, like `cd ~/sam-video-tools`. |
 
 ## For the AI agent
 

@@ -41,7 +41,7 @@ run and why, and get a yes once for the whole setup.
 | MISS line | Who does it | How |
 |---|---|---|
 | Python 3.11 or newer | you, after a yes | `brew install python`. If Homebrew is missing, hand over: the install line from brew.sh, in their terminal. |
-| settings (svt init) | they choose, you run | Ask with one AskUserQuestion round: name as it goes on screen, title, social handle (or none), projects folder (offer `~/VideoContent/projects`). Then `python3 -m svt init --yes --name "..." --title "..." --handle "..." --projects "..."`. Company defaults to Deepgram and the outro link to developers.deepgram.com. |
+| settings (svt init) | they choose, you run | Ask with one AskUserQuestion round: name as it goes on screen, title, social handle (or none), projects folder (offer `~/Movies/svt-projects`, or anywhere they like). Then `python3 -m svt init --yes --name "..." --title "..." --handle "..." --projects "..."`. Company defaults to Deepgram and the outro link to developers.deepgram.com. |
 | Pillow | you | `python3 -m pip install pillow` (add `--break-system-packages` if pip refuses) |
 | ffmpeg, ffprobe | you, after a yes | `brew install ffmpeg` |
 | node | you, after a yes | `brew install node` |
@@ -84,10 +84,12 @@ title = "Guest engineer"
 
 ### Installing this skill (for the person, once)
 
+The repo can live in any folder; this uses `~/sam-video-tools`. Change both lines together.
+
 ```
-git clone https://github.com/samgutentag-deepgram/sam-video-tools.git ~/VideoContent/sam-video-tools
+gh repo clone samgutentag-deepgram/sam-video-tools ~/sam-video-tools -- --recurse-submodules
 mkdir -p ~/.claude/skills
-ln -s ~/VideoContent/sam-video-tools/skill/svt ~/.claude/skills/svt
+ln -s ~/sam-video-tools/skill/svt ~/.claude/skills/svt
 ```
 
 Then, in Claude Code: "set up svt".

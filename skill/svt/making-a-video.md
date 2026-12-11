@@ -92,7 +92,7 @@ video is. Turn that into a script and a list of what to record next.
    agent is its window, and an abstract idea is a graphic or `svt collage`.
 5. Then carry on from [Shot list](#1-shot-list). The ramble's own takes can still go into the cut.
 
-A worked example: `~/VideoContent/projects/2026-11-talk-first-obs/source/sheet-notes.md`, if it
+A worked example: `2026-11-talk-first-obs/source/sheet-notes.md` in the projects folder, if it
 exists on this machine.
 
 ## 1. Shot list

@@ -5,9 +5,10 @@ description: Make a Deepgram-style audio waveform, with optional word-highlighte
 
 # dg-waveform
 
-Everything lives in `~/VideoContent/sam-video-tools/motion/waveform/`. Its `README.md` is the
+Everything lives in `motion/waveform/` in the sam-video-tools repo (two folders up from this file;
+`readlink` the skill link if needed). Its `README.md` is the
 reference for every option; read it when you need a flag this page doesn't cover. Run commands
-from `~/VideoContent/sam-video-tools`.
+from the repo root.
 
 ## Placeholder rule, always
 

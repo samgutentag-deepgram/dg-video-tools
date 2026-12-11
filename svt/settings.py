@@ -9,7 +9,7 @@
   links = "developers.deepgram.com"
 
   [folders]
-  projects = "~/VideoContent/projects"
+  projects = "~/Movies/svt-projects"
   archive = "/Volumes/VideoArchive/svt-archive"
   music = ""          # a folder with music.toml; empty means brand/music from the brand pack
 
@@ -24,7 +24,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PRESENTER_KEYS = ('name', 'title', 'company', 'handle', 'links')
 DEFAULTS = {
   'presenter': {'name': '', 'title': '', 'company': 'Deepgram', 'handle': '', 'links': 'developers.deepgram.com'},
-  'folders': {'projects': '~/VideoContent/projects', 'archive': '/Volumes/VideoArchive/svt-archive', 'music': ''},
+  'folders': {'projects': '~/Movies/svt-projects', 'archive': '/Volumes/VideoArchive/svt-archive', 'music': ''},
 }
 
 
