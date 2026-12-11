@@ -277,8 +277,7 @@ BUILDER = '''
       the template default stay out of the block.</p>
     </div>
     <div class="b-right">
-      <div class="b-tools"><label><input type="checkbox" id="b-help"> Show descriptions</label>
-        <span class="b-note">Hover a field name for what it does.</span></div>
+      <div class="b-tools"><span class="b-note">Click a field name for what it does.</span></div>
       <div class="b-form" id="b-form"></div>
     </div>
   </div>
@@ -321,13 +320,16 @@ CSS = '''
   .b-grid .field.wide { grid-column: 1 / -1; }
   .b-grid .field[hidden] { display: none; }
   .b-grid .field > span { display: flex; align-items: center; gap: 6px; font-size: 13px; min-height: 20px; }
-  .b-grid .field > span code { font-weight: 500; cursor: help; }
-  .b-grid .field.changed > span code { color: var(--accent); }
+  .b-grid .field > span .name { font: var(--dg-typography-label-mono) !important; letter-spacing: var(--dg-font-letter-spacing-mono);
+                                padding: 0 !important; border: 0 !important; background: none !important; color: inherit !important;
+                                text-decoration: underline dotted var(--faint); text-underline-offset: 3px; cursor: pointer; }
+  .b-grid .field > span .name[aria-expanded=true] { text-decoration-color: currentColor; }
+  .b-grid .field.changed > span .name { color: var(--accent) !important; }
+  #b-tip { inset: auto; margin: 0; max-width: 300px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--dg-radius-md);
+           background: var(--raised); color: var(--fg); box-shadow: var(--dg-shadow-md); font: var(--dg-typography-body-sm); }
   .b-grid .field .undo { display: none; border: 0 !important; background: none !important; padding: 0 2px !important; color: var(--muted) !important;
                          font-size: 13px !important; }
   .b-grid .field.changed .undo { display: inline; }
-  .b-grid .field .desc { display: none; color: var(--muted); font-size: 12px; line-height: 1.35; }
-  .b-form.help .field .desc { display: block; }
   .b-grid select, .b-grid input[type=text], .b-grid textarea { width: 100%; box-sizing: border-box; }
   .b-grid textarea { resize: vertical; overflow: hidden; line-height: 1.35; }
   .b-grid .range { display: flex; gap: 6px; align-items: center; }
@@ -358,11 +360,42 @@ UI = r'''
   }
   const sentence = s => (s || '').replace(/([^.!?])$/, '$1.')
   const shape = () => (cur.comp.h > cur.comp.w ? '9:16' : '16:9')
-  try { if (localStorage.getItem('cue-help') === '1') { $('b-help').checked = true; formEl.classList.add('help') } } catch (e) {}
-  $('b-help').addEventListener('change', e => {
-    formEl.classList.toggle('help', e.target.checked)
-    try { localStorage.setItem('cue-help', e.target.checked ? '1' : '0') } catch (err) {}
+  // a field name is a button: a click opens what the field does under it, a second click, a click elsewhere or Esc closes it
+  const tipEl = el('div', { id: 'b-tip', popover: 'manual', role: 'tooltip' })
+  builder.append(tipEl)
+  let tipFor = null
+  const fieldName = (id, tip) => el('button', { type: 'button', class: 'name', 'data-tip': tip, 'aria-expanded': 'false', 'aria-controls': 'b-tip' }, id)
+  function closeTip () {
+    if (!tipFor) return
+    tipFor.setAttribute('aria-expanded', 'false')
+    tipFor.removeAttribute('aria-describedby')
+    tipFor = null
+    tipEl.hidePopover()
+  }
+  function openTip (b) {
+    closeTip()
+    tipEl.textContent = b.dataset.tip
+    tipEl.showPopover()
+    const r = b.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight
+    const below = r.bottom + 6 + h <= innerHeight
+    tipEl.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'
+    tipEl.style.top = (below ? r.bottom + 6 : r.top - 6 - h) + 'px'
+    b.setAttribute('aria-expanded', 'true')
+    b.setAttribute('aria-describedby', 'b-tip')
+    tipFor = b
+  }
+  formEl.addEventListener('click', e => {
+    const b = e.target.closest('button.name')
+    if (!b) return
+    e.preventDefault()
+    if (tipFor === b) closeTip(); else openTip(b)
   })
+  document.addEventListener('click', e => { if (tipFor && !e.target.closest('button.name, #b-tip')) closeTip() })
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && tipFor) { e.preventDefault(); e.stopPropagation(); const b = tipFor; closeTip(); b.focus() }
+  }, true)
+  document.addEventListener('scroll', closeTip, true)
+  builder.closest('dialog')?.addEventListener('close', closeTip)
 
   function setValue (name, value) {
     const n = formEl.querySelector(`[name="${name}"]`)
@@ -410,7 +443,7 @@ UI = r'''
     const tip = sentence(v.label) + ` Default: ${dflt}.`
     const undo = el('button', { type: 'button', class: 'undo', title: `Back to ${dflt}`, 'data-undo': v.id }, '↺')
     return el('label', { class: 'field' + (wide ? ' wide' : ''), 'data-id': v.id, hidden: v.only && v.only !== shape() ? '' : false }, [
-      el('span', {}, [el('code', { title: tip }, v.id), undo]), input(v, value), el('small', { class: 'desc' }, tip)])
+      el('span', {}, [fieldName(v.id, tip), undo]), input(v, value)])
   }
 
   function readForm () {
@@ -574,13 +607,13 @@ UI = r'''
       sel.value = start._side || ''
       const tip = 'Screen right or left is as the viewer sees it. My right is your right hand, which shows on screen left. Shorts center every card.'
       groups['Size, place and timing'].unshift(el('label', { class: 'field', hidden: shape() === '9:16' ? '' : false },
-        [el('span', {}, [el('code', { title: tip }, 'side')]), sel, el('small', { class: 'desc' }, tip)]))
+        [el('span', {}, [fieldName('side', tip)]), sel]))
     }
     const atTip = 'Seconds after the line before the block. 0 lands it right there.'
     const at = el('div', { class: 'range' }, [el('input', { type: 'range', min: 0, max: 5, step: 0.1, value: start._at || 0, 'data-pair': '_at' }),
       el('input', { type: 'number', name: '_at', step: '0.1', value: start._at || 0 })])
-    groups['Size, place and timing'].push(el('label', { class: 'field' }, [el('span', {}, [el('code', { title: atTip }, 'at')]), at,
-      el('small', { class: 'desc' }, atTip)]))
+    groups['Size, place and timing'].push(el('label', { class: 'field' }, [el('span', {}, [fieldName('at', atTip)]), at]))
+    closeTip()
     formEl.replaceChildren(...GROUPS.filter(g => groups[g].some(f => !f.hidden)).map(g => {
       const d = el('details', { open: openGroups.has(g) ? '' : false, 'data-group': g },
         [el('summary', {}, [g, el('span', { class: 'n' })]), el('div', { class: 'b-grid' }, groups[g])])
