@@ -775,10 +775,14 @@ def cmd_cues(args):
   if missing:
     print(f'the live preview needs {", ".join(missing)}: run python3 -m svt setup. The forms and blocks work without them.')
   tools = pathlib.Path(__file__).resolve().parent.parent / 'motion' / 'templates' / 'tools'
-  if not (tools.parent.parent / 'renders' / 'templates').is_dir():
-    print('no renders yet: the builder works, the gallery tabs fill in after motion/templates/tools/render_all.py')
+  renders = tools.parent.parent / 'renders' / 'templates'
+  if not any(renders.glob('*/*.mp4')):
+    print('no previews yet: each template opens in the builder from its preview, so render them once with '
+          'python3 motion/templates/tools/render_all.py (about 15 minutes)')
   server = subprocess.Popen([sys.executable, str(tools / 'serve.py'), '--port', str(args.port)])
-  url = f'http://localhost:{args.port}/#{args.tab}'
+  # the gallery's tabs since the 2026-12-09 review; the old per-folder names still land on the right one
+  tab = {'intro': 'bumpers', 'outro': 'bumpers', 'lower-third': 'popover'}.get(args.tab, args.tab)
+  url = f'http://localhost:{args.port}/#{tab}'
   time.sleep(1.5)
   if server.poll() is not None:
     sys.exit(f'the gallery server stopped (is port {args.port} in use? try --port)')
@@ -1017,7 +1021,7 @@ def main(argv=None):
 
   p = sub.add_parser('cues', help='open the cue block builder: every motion template live, its settings, the block to paste')
   p.add_argument('--port', type=int, default=8770)
-  p.add_argument('--tab', default='lower-third', help='tab to open: intro, outro, lower-third, popover, transition, extra')
+  p.add_argument('--tab', default='popover', help='tab to open: bumpers, fullscreen, popover, extra (flows), colors')
   p.add_argument('--no-open', action='store_true', help='serve only, do not open Chrome')
   p.set_defaults(func=cmd_cues)
 
