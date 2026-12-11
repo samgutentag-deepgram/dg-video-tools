@@ -1,6 +1,11 @@
 # Keeping dgvt aligned with the design system
 
-Date: 2026-12-11. Status: plan for review, no code changed.
+Date: 2026-12-11. Status: plan for review, no code changed. Revised the same day with pictures and
+Sam's direction below.
+
+**Direction (Sam, 2026-12-11):** dgvt's kit was built on the fly; the design system is the approved
+source. When in doubt, dgvt moves to match the design system. dgvt keeps its own value only where the
+design system has nothing for it (glass blur, video-sized type and spacing, textures, Resolve colors).
 
 Compared: `deepgram/design-system` at `35badfd` (`@deepgram/design-tokens` 0.15.0, released
 2026-12-11) against dgvt `main` at `7e99a45`, with `brand-kit/` pinned at devrel-brand-kit v1.2.0
@@ -11,14 +16,18 @@ Compared: `deepgram/design-system` at `35badfd` (`@deepgram/design-tokens` 0.15.
 - **The brand colors already match.** All 11 brand palette colors in devrel-brand-kit have the same
   hex as a design system primitive. One gray differs: secondary text is `#C4C4C4` in the brand kit and
   `#B8B8B8` in the design system.
-- **The design system is built for product UI, not video.** Its spacing, type sizes and motion
-  durations are rem and millisecond values for apps. dgvt's templates draw on a 1920x1080 frame
-  with 80 px titles and half-second moves. Those should stay dgvt's own.
+- **Weights, tracking, line heights, colors and easing curves move to the design system.** Its
+  sizes, spacing and durations are rem and millisecond values for apps, so dgvt keeps its own on the
+  1920x1080 frame (80 px titles, half-second moves) and takes everything else.
 - **The design system has no glass panel.** Mac's card (white 5%, blur 20, radius 12) has no token
   there. Only the Glass button's white 5% fill and the 12 px radius exist.
 - **Recommendation: devrel-brand-kit pulls in the design system, dgvt keeps reading only
   devrel-brand-kit.** Nobody on the team installs anything new, and a drift check catches changes.
-- **Eight conflicts with Mac's guidance are open questions** (list at the end). None is decided here.
+- **Eight places the design system disagrees with Mac's review or the brand kit** are open questions
+  (section 6, each with a before and after picture). The recommendation is the design system for
+  seven; the glass panel has no design system value yet.
+
+![Every card value today next to the design system's](2026-12-11-design-system-alignment/all.jpg)
 
 ## 1. What the design system is
 
@@ -169,6 +178,14 @@ These are product UI, so the design system fits them best. Today they carry thei
 | focus ring | 3px `#1A6FD1`, offset 2px | `stroke.focus` 2px `border.focus`, offset `space.2` | 2px `#FCFAF8` |
 | headings, nav | system-ui | `font.family.sans` | Work Sans |
 | radius | 4, 6, 8, 10, 12px | xs, sm, md, (none), lg | 10px is off the scale |
+| body text | Georgia serif | `typography.body-lg` | Work Sans 16/22 |
+
+The hosted gallery today next to the same page with the design system roles, Work Sans and the
+design system's radius and focus ring swapped in (a style override, nothing changed in dgvt):
+
+![Gallery, dark mode, today and with design system roles](2026-12-11-design-system-alignment/gallery-dark.jpg)
+
+![Gallery, light mode, today and with design system roles](2026-12-11-design-system-alignment/gallery-light.jpg)
 
 ## 4. How dgvt should consume it
 
@@ -196,8 +213,9 @@ C. dgvt keeps its own copy
 1. **Nothing new for teammates.** Hasana and the rest already get the brand through `brand-kit/`. An
    Artifactory login and pnpm would be a new setup step for every person and for the Fly gallery
    build, which would need an Artifactory credential.
-2. **One place resolves conflicts.** devrel-brand-kit already holds Mac's glass panel. Where Mac and the
-   design system disagree, the brand kit's own value wins and carries a note naming Mac's source.
+2. **One place applies the order.** The design system's value wins. The brand kit keeps a value of its
+   own only where the design system has none, with a note saying why, and asks the design system team
+   for a token.
 3. **Other projects benefit.** changelog-posts and anything else on the brand kit get the same check.
 
 **What B looks like in devrel-brand-kit:**
@@ -205,11 +223,12 @@ C. dgvt keeps its own copy
 1. `design-system/` holds a pinned copy of the published `tokens.css`, `tokens.json` and
    `VERSION` (`0.15.0`), taken from the Artifactory package Sam installs. Nobody else needs access.
 2. `scripts/sync-design-system` fetches a named version, replaces the copy, and runs the check.
-3. `tokens.toml` names the design system token for each brand color it matches
-   (`fuchsia = { hex = "#E042FF", design_system = "color.magenta.600" }`). `build-tokens` fails if
-   the hex no longer matches the pinned copy, so drift is caught on the next build.
-4. Values Mac set that the design system lacks or disagrees with go in a `[video]` section, each with
-   its source (`Mac, Figma review 2026-12-04`).
+3. `tokens.toml` takes each shared value from the pinned copy by token name
+   (`fuchsia = "color.magenta.600"`) instead of writing the hex. The brand kit's own names
+   (`--dg-fuchsia`) stay as aliases so nothing breaks, and new code uses the design system's names.
+   `build-tokens` fails if a named token disappears, so drift is caught on the next build.
+4. Values the design system has no token for go in a `[video]` section, each with its source and
+   reason (`glass blur 20px: Mac, Figma review 2026-12-04; no design system token yet`).
 5. The build fails if a brand kit variable name equals a design system variable name with a
    different value. Both use the `--dg-` prefix; no name collides today (checked all 23 brand kit names
    against the 297 in 0.15.0).
@@ -219,11 +238,16 @@ C. dgvt keeps its own copy
 1. Bump `brand-kit/` to the release that has the above.
 2. The gallery and builder pages load the design system's `tokens.css` from the brand kit and use its
    roles (table in section 3). This changes how the gallery looks, not any video.
-3. Template CSS (`kit.css`, the 9 `style.css` files) keeps its brand kit names. Raw `rgba()` that equal
-   a token (white 5%, 20%) move to variables. No pixel changes; checked by rendering every template
-   before and after and comparing frames.
-4. dgvt's `AGENTS.md`/`CLAUDE.md` says: product UI follows the design system, video follows the brand
-   kit and Mac. That rule tells an agent working for a non-technical teammate which source applies.
+3. Template CSS (`kit.css`, the 9 `style.css` files): raw `rgba()` that equal a token (white 5%, 20%)
+   move to variables first, with no pixel change, proved by rendering every template before and after
+   and comparing frames. Then the answers to section 6 land as their own change, and the same compare
+   shows exactly which frames moved.
+4. Easing: `kit.js` gets the design system's four curves (standard, enter, exit, linear) as GSAP
+   eases, solved from their cubic-bezier numbers in about 15 lines, so no new GSAP plugin is added.
+   Durations stay video length.
+5. dgvt's `AGENTS.md`/`CLAUDE.md` says: the design system is the source of truth; take a value from it
+   first, and use a brand kit value only where the design system has none. That rule tells an agent
+   working for a non-technical teammate which source applies.
 
 ## 5. Steps and time
 
@@ -232,7 +256,7 @@ C. dgvt keeps its own copy
 | 1. Pinned copy, sync script, drift and collision checks, release v1.3.0 | devrel-brand-kit | 2 to 3 hours | None |
 | 2. Bump submodule, gallery and builder onto design system roles | dgvt | 2 hours | Gallery and builder pages |
 | 3. Template raw values to variables, render-and-compare check | dgvt | 2 hours | None (proved by frame compare) |
-| 4. Apply Sam's answers to DS1 to DS8 | brand kit and dgvt | 1 to 3 hours, depends on answers | Depends |
+| 4. Apply the answers to DS1 to DS8 | brand kit and dgvt | 2 to 3 hours | Cards, outro, motion (section 6 pictures) |
 | 5. Agent guidance line | dgvt | 15 minutes | None |
 
 Each step is its own pull request. Steps 2 and 3 wait for step 1.
@@ -242,18 +266,58 @@ Each step is its own pull request. Steps 2 and 3 wait for step 1.
 and names it; a new token just shows up. A scheduled reminder is possible later; it would need a token
 that can read the private design system repo from the samgutentag-deepgram org.
 
-## 6. Questions for Sam
+## 6. Questions for Sam, with pictures
 
-Each one is a place the design system and Mac's guidance (or the brand kit) disagree. Nothing changes
-until you answer.
+Each picture is a 1920x1080 frame drawn with dgvt's real `kit.css` card styles and brand kit fonts
+over an official kit texture: today on the left, the design system's value on the right. Nothing in
+dgvt changes until you answer.
 
 | ID | Question | What "use the design system" does | My recommendation |
 |---|---|---|---|
-| DS1 | Secondary text gray: brand kit `#C4C4C4`, design system `#B8B8B8` | Video secondary text gets slightly darker | Keep `#C4C4C4` for video, design system value for gallery |
-| DS2 | Dark ground: brand kit and Mac `#1D1D1D`, design system canvas `#0A0A0A` | Video backgrounds go near-black | Keep `#1D1D1D` for video, `#0A0A0A` for gallery |
-| DS3 | Link text: Mac fuchsia `#E042FF`, design system `foreground.action` blue `#00B2FF` | Link rows in cards turn blue | Keep fuchsia (Mac) |
-| DS4 | Glass panel: ask the design system team to add Mac's card (white 5%, blur 20, radius 12) as a token? | They own it; we'd read it from them | Yes, ask; keep ours until it lands |
-| DS5 | Card title weight: dgvt Work Sans 500 (matches Perfektta SemiBold by eye), design system display 600 | Titles get bolder | Keep 500 |
-| DS6 | Headline line height: Mac 0.9, design system 0.93 to 0.96 | Headlines spread a little | Keep 0.9 (Mac) |
-| DS7 | Eyebrow weight: Mac Azeret Mono Regular 400, design system `label-mono-caps` Medium 500 | Eyebrows get heavier | Keep 400 (Mac) |
-| DS8 | Motion: adopt the design system's easing curves in templates? | Moves feel like product UI | No; video timing stays dgvt's |
+| DS1 | Secondary text gray: brand kit `#C4C4C4` or design system `#B8B8B8`? | Secondary text gets slightly darker | Design system `#B8B8B8` |
+| DS2 | Dark ground: brand kit `#1D1D1D` or design system canvas `#0A0A0A`? | Full-frame dark grounds and the gallery go near-black | Design system `#0A0A0A` |
+| DS3 | Link text: fuchsia `#E042FF` (Mac's review) or design system blue `#00B2FF`? | Link rows in cards turn blue | Design system blue |
+| DS4 | Glass panel: ask the design system team to add Mac's card (white 5%, blur 20, radius 12) as a token? | No design system value exists, so nothing to switch to | Yes, ask; keep ours until it lands |
+| DS5 | Card title weight: dgvt 500 or design system display 600? | Titles get bolder | Design system 600 |
+| DS6 | Title line height: dgvt 1.0 (outro 0.9) or design system display 0.93 to 0.96? | Two-line titles sit closer | Design system display value |
+| DS7 | Eyebrow weight: Mac's 400 or design system `label-mono-caps` 500? | Eyebrows get a little heavier | Design system 500 |
+| DS8 | Easing: dgvt's GSAP curves or the design system's? | Moves start fast and settle long | Design system curves, video durations |
+
+### DS1: secondary text gray
+
+![DS1](2026-12-11-design-system-alignment/ds1.jpg)
+
+### DS2: dark ground
+
+![DS2](2026-12-11-design-system-alignment/ds2.jpg)
+
+### DS3: link color
+
+![DS3](2026-12-11-design-system-alignment/ds3.jpg)
+
+### DS4: glass panel
+
+The right side is what the design system's tokens alone can draw today: the Glass button fill with
+nothing under it. Over a busy frame the text loses its backing, which is why this one stays a request
+to the design system team rather than a switch.
+
+![DS4](2026-12-11-design-system-alignment/ds4.jpg)
+
+### DS5: card title weight
+
+![DS5](2026-12-11-design-system-alignment/ds5.jpg)
+
+### DS6: title line height
+
+![DS6](2026-12-11-design-system-alignment/ds6.jpg)
+
+### DS7: eyebrow weight
+
+![DS7](2026-12-11-design-system-alignment/ds7.jpg)
+
+### DS8: easing
+
+A still can't show motion, so this marks where a card sits on each of the 14 frames of a 0.45 s move.
+Blue circles are today's curve, orange squares the design system's.
+
+![DS8](2026-12-11-design-system-alignment/ds8.jpg)
