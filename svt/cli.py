@@ -819,7 +819,7 @@ def main(argv=None):
   p = sub.add_parser('new', help='start a video project folder with project.toml and its own git repo')
   p.add_argument('id', help='short project id, like tts03')
   p.add_argument('--repo', help='lab repo the video demos (a demo-led project)')
-  p.add_argument('--think', action='store_true', help='a think piece: no repo, starts from brain-dump.md')
+  p.add_argument('--think', action='store_true', help='no code repo: a script you already have, or an idea (starts from brain-dump.md)')
   p.add_argument('--title')
   p.add_argument('--north-star', help='NS1 to NS4, default suggested by type')
   p.add_argument('--long', help='archetype for the long video, default Builder (demo) or Explorer (think)')

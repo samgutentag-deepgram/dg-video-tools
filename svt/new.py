@@ -154,7 +154,8 @@ def create(project_id, *, repo=None, think=False, title=None, north_star=None, a
     raise SystemExit('Pass --repo or --think, not both.')
   if not repo and not think:
     if ask is None:
-      raise SystemExit('From a repo or not? Pass --repo PATH for a demo, or --think for a think piece.')
+      raise SystemExit('From a repo or not? Pass --repo PATH for a video that demos a code repo, or --think for '
+                       'anything else (a script you already have, or an idea).')
     repo = ask()
     think = not repo
 

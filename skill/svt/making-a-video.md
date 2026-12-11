@@ -33,7 +33,8 @@ they named, recent folders in `~/Downloads`, `~/Movies`, `~/Desktop`).
 
 Where the script comes from:
 
-- **They have a script:** copy it to `source/01-script.md` in a new project. If the script already lives in
+- **They have a script:** `svt new <id> --think` (a script with no code repo behind it), then copy the
+  script to `source/01-script.md`. Without `--repo` or `--think`, `svt new` stops and asks. If the script already lives in
   a content repo, leave it there and point the project at it instead, in `project.toml`:
   `[files]` then `script = "<path to script.md>"`. Run `svt plan <project folder>` so plan finds it.
 - **They have a code file or a repo to show:** `svt new <id> --repo <repo>`, then draft
@@ -58,7 +59,8 @@ rewrite their script without asking; draft in a copy and show them.
 Some videos start as a few minutes of talking to camera with no script, to find out what the
 video is. Turn that into a script and a list of what to record next.
 
-1. `svt new <id> --think`, then link the ramble into `source/takes/`.
+1. `svt new <id> --think`, then link the ramble into `source/takes/`. Tell them first: `ingest`
+   later moves a linked recording into the project, so the original file leaves where it was.
 2. `python3 -m svt transcribe <project>/source/takes/<ramble file>` writes
    `source/00-transcript.md`: one sentence per line with its `**m:ss**` time, as heard, nothing
    corrected. Add `--keyterm "Name"` for product or people names it might mishear. The result is
