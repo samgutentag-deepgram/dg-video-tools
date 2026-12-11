@@ -24,8 +24,8 @@ Compared: `deepgram/design-system` at `35badfd` (`@deepgram/design-tokens` 0.15.
 - **Recommendation: devrel-brand-kit pulls in the design system, dgvt keeps reading only
   devrel-brand-kit.** Nobody on the team installs anything new, and a drift check catches changes.
 - **Eight places the design system disagrees with Mac's review or the brand kit** are open questions
-  (section 6, each with a before and after picture). The recommendation is the design system for
-  seven; the glass panel has no design system value yet.
+  (section 6, each with a before and after picture). Sam took the design system for five, kept
+  fuchsia links, put the glass panel off, and wants a moving sample before deciding easing.
 
 ![Every card value today next to the design system's](2026-12-11-design-system-alignment/all.jpg)
 
@@ -269,19 +269,19 @@ that can read the private design system repo from the samgutentag-deepgram org.
 ## 6. Questions for Sam, with pictures
 
 Each picture is a 1920x1080 frame drawn with dgvt's real `kit.css` card styles and brand kit fonts
-over an official kit texture: today on the left, the design system's value on the right. Nothing in
-dgvt changes until you answer.
+over an official kit texture: today on the left, the design system's value on the right. Answers below; nothing in dgvt
+changes until the plan is approved.
 
-| ID | Question | What "use the design system" does | My recommendation |
-|---|---|---|---|
-| DS1 | Secondary text gray: brand kit `#C4C4C4` or design system `#B8B8B8`? | Secondary text gets slightly darker | Design system `#B8B8B8` |
-| DS2 | Dark ground: brand kit `#1D1D1D` or design system canvas `#0A0A0A`? | Full-frame dark grounds and the gallery go near-black | Design system `#0A0A0A` |
-| DS3 | Link text: fuchsia `#E042FF` (Mac's review) or design system blue `#00B2FF`? | Link rows in cards turn blue | Design system blue |
-| DS4 | Glass panel: ask the design system team to add Mac's card (white 5%, blur 20, radius 12) as a token? | No design system value exists, so nothing to switch to | Yes, ask; keep ours until it lands |
-| DS5 | Card title weight: dgvt 500 or design system display 600? | Titles get bolder | Design system 600 |
-| DS6 | Title line height: dgvt 1.0 (outro 0.9) or design system display 0.93 to 0.96? | Two-line titles sit closer | Design system display value |
-| DS7 | Eyebrow weight: Mac's 400 or design system `label-mono-caps` 500? | Eyebrows get a little heavier | Design system 500 |
-| DS8 | Easing: dgvt's GSAP curves or the design system's? | Moves start fast and settle long | Design system curves, video durations |
+| ID | Question | Sam's answer (2026-12-11) |
+|---|---|---|
+| DS1 | Secondary text gray: brand kit `#C4C4C4` or design system `#B8B8B8`? | Design system `#B8B8B8` |
+| DS2 | Dark ground: brand kit `#1D1D1D` or design system canvas `#0A0A0A`? | Design system `#0A0A0A` |
+| DS3 | Link text: fuchsia `#E042FF` (Mac's review) or design system blue `#00B2FF`? | Keep fuchsia. The one place dgvt stays off the design system on purpose |
+| DS4 | Glass panel: ask the design system team for Mac's card as a token? | Later. It's a video asset question, so the brand kit keeps Mac's card for now |
+| DS5 | Card title weight: dgvt 500 or design system display 600? | Design system 600 |
+| DS6 | Title line height: dgvt 1.0 (outro 0.9) or design system display 0.93 to 0.96? | Design system |
+| DS7 | Eyebrow weight: Mac's 400 or design system `label-mono-caps` 500? | Design system 500 |
+| DS8 | Easing: dgvt's GSAP curves or the design system's? | Open: Sam wants to watch a sample of each first, leaning design system for consistency |
 
 ### DS1: secondary text gray
 
@@ -317,7 +317,19 @@ to the design system team rather than a switch.
 
 ### DS8: easing
 
-A still can't show motion, so this marks where a card sits on each of the 14 frames of a 0.45 s move.
-Blue circles are today's curve, orange squares the design system's.
+Today's card moves use `expo.out` in, `power3.in` out and `power2.out` for the text sweep (`K.EASE`
+and `K.sweep` in `kit.js`). The design system's matches are `enter` (0, 0, 0, 1) for the card and
+the sweep, and `exit` (0.3, 0, 1, 1) for the card leaving. Durations stay as they are.
+
+**Watch the sample:** [ds8-easing.mp4](2026-12-11-design-system-alignment/ds8-easing.mp4), 10.8 s.
+It shows the callout card's real timeline (from `popover/callout/main.js`), with the answers to DS1
+to DS7 applied to both sides so only the easing differs. First at full speed, then the entrance at
+quarter speed.
+
+<video src="2026-12-11-design-system-alignment/ds8-easing.mp4" controls loop muted playsinline width="100%"></video>
+
+The still marks where the card sits on each of the 21 frames of its 0.7 s entrance. Blue circles
+are today, orange squares the design system. Both start fast; today's settles by about frame 12,
+and the design system's keeps gliding to about frame 16.
 
 ![DS8](2026-12-11-design-system-alignment/ds8.jpg)
