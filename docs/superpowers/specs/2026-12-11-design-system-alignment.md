@@ -24,8 +24,8 @@ Compared: `deepgram/design-system` at `35badfd` (`@deepgram/design-tokens` 0.15.
 - **Recommendation: devrel-brand-kit pulls in the design system, dgvt keeps reading only
   devrel-brand-kit.** Nobody on the team installs anything new, and a drift check catches changes.
 - **Eight places the design system disagrees with Mac's review or the brand kit** are open questions
-  (section 6, each with a before and after picture). Sam took the design system for five, kept
-  fuchsia links, put the glass panel off, and wants a moving sample before deciding easing.
+  (section 6, each with a before and after picture). Sam took the design system for six (easing
+  included), kept fuchsia links, and put the glass panel off for later.
 
 ![Every card value today next to the design system's](2026-12-11-design-system-alignment/all.jpg)
 
@@ -281,7 +281,7 @@ changes until the plan is approved.
 | DS5 | Card title weight: dgvt 500 or design system display 600? | Design system 600 |
 | DS6 | Title line height: dgvt 1.0 (outro 0.9) or design system display 0.93 to 0.96? | Design system |
 | DS7 | Eyebrow weight: Mac's 400 or design system `label-mono-caps` 500? | Design system 500 |
-| DS8 | Easing: dgvt's GSAP curves or the design system's? | Open: Sam wants to watch a sample of each first, leaning design system for consistency |
+| DS8 | Easing: dgvt's GSAP curves or the design system's? | Design system (after watching the sample). Durations stay video length |
 
 ### DS1: secondary text gray
 
