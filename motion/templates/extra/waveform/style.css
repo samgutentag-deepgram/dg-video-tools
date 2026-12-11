@@ -5,7 +5,7 @@
 .wf-card.cap { padding-bottom: 48px; }
 .wf-bars { display: flex; align-items: center; justify-content: center; }
 .wf-bar { position: relative; flex: none; border-radius: 4px; overflow: hidden;
-  background: rgba(255,255,255,0.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16); }
+  background: var(--dg-color-white-alpha-5); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16); }
 .wf-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(255,255,255,0.8); }
 
 /* the caption: Work Sans Medium, centered, one line at a time; the word being spoken in Deepgram pink,

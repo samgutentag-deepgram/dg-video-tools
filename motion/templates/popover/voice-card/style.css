@@ -13,11 +13,11 @@
 #name { font-size: 40px; line-height: 1; letter-spacing: -0.01em; color: var(--off-white); white-space: nowrap; }
 #desc { margin-top: 12px; font: 400 12px/1.4 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap;
   color: rgba(255,255,255,0.5); }
-#desc b { font-weight: 400; color: #FFFFFF; }
+#desc b { font-weight: 400; color: var(--dg-pure-white); }
 #player { display: flex; align-items: center; gap: 16px; }
-#play { width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; color: var(--off-black); flex: none;
+#play { width: 40px; height: 40px; border-radius: 50%; background: var(--dg-pure-white); color: var(--off-black); flex: none;
   display: flex; align-items: center; justify-content: center; }
 #play .dg-icon { width: 12px; height: 13.3px; margin-left: 3px; }
 /* optional timeline bar (timeline 1): a thin track the fill plays along */
-#track { position: relative; flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.2); overflow: hidden; }
-#fill { position: absolute; inset: 0; background: #FFFFFF; transform-origin: 0 50%; }
+#track { position: relative; flex: 1; height: 4px; border-radius: 2px; background: var(--dg-color-white-alpha-20); overflow: hidden; }
+#fill { position: absolute; inset: 0; background: var(--dg-pure-white); transform-origin: 0 50%; }
