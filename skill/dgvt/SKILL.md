@@ -20,6 +20,10 @@ The person reading may never have used a terminal much. Say what each step is fo
 sentence, do the step yourself when you can, and hand it to them only when it needs their
 hands, their accounts or their choices.
 
+When a change touches a color, a font weight, a line height or how something moves, take the value
+from Deepgram's design system first and from the brand kit only where the design system has none.
+`AGENTS.md` at the repo root says where each one lives.
+
 ## Setup
 
 The doctor is the checklist. It runs its checks in the order a machine gets set up, and every
