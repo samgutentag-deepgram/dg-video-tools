@@ -33,10 +33,11 @@ html, body { margin: 0; padding: 0; background: transparent; }
 .nowrap { white-space: nowrap; }
 
 /* ---- Brand materials (2026 kit p14, deepgram.com). Site assets: `dgvt site`; felt: `dgvt textures`. */
-/* Headlines: Work Sans SemiBold, 90% leading, -3% tracking. Design sets these in Perfektta, which is
-   design-team only, so we keep its metrics in Work Sans. */
+/* Headlines: the design system's display style, Work Sans SemiBold, 95% leading, -3% tracking. Design
+   sets these in Perfektta, which is design-team only, so we keep its metrics in Work Sans. */
 :root { --display: 'Work Sans', sans-serif; }
-.display { font-family: var(--display); font-weight: 600; line-height: 0.9; letter-spacing: -0.03em; }
+.display { font-family: var(--display); font-weight: var(--dg-font-weight-semibold);
+  line-height: var(--dg-typography-display-sm-line-height); letter-spacing: var(--dg-font-letter-spacing-display); }
 /* a kit felt gradient, full frame; K.felt picks the texture and pushes in slowly */
 .felt { position: absolute; inset: -2%; background-size: cover; background-position: center; }
 /* film grain over everything; K.grain moves it a few times a second so it reads as grain, not dirt */
@@ -75,10 +76,12 @@ html, body { margin: 0; padding: 0; background: transparent; }
 .dg-card { position: absolute; border-radius: 12px; padding: 45px 45px 35px; color: var(--off-white);
   background: linear-gradient(var(--dg-color-white-alpha-5), var(--dg-color-white-alpha-5)), rgba(29,29,29,0.72);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); }
-/* eyebrow: Azeret Mono 20, caps, 3% tracking, fuchsia (painted with data-c) */
-.dg-eyebrow { font: 400 20px/1.75 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; }
-/* card headline: Perfektta SemiBold 80 in design, kept in Work Sans SemiBold */
-.dg-title { font-family: var(--display); font-weight: 500; font-size: 80px; line-height: 1; letter-spacing: -0.03em; }
+/* eyebrow: the design system's label-mono-caps, Azeret Mono Medium 20, caps, 3% tracking, fuchsia
+   (painted with data-c) */
+.dg-eyebrow { font: var(--dg-font-weight-medium) 20px/1.75 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; }
+/* card headline: Perfektta SemiBold 80 in design, kept in Work Sans SemiBold at the display style */
+.dg-title { font-family: var(--display); font-weight: var(--dg-font-weight-semibold); font-size: 80px;
+  line-height: var(--dg-typography-display-sm-line-height); letter-spacing: var(--dg-font-letter-spacing-display); }
 .dg-body { font: 400 45px/1.1 var(--sans); }
 /* link row: mono caps link in the accent. No copy icon or arrow button: a video can't be clicked */
 .dg-link { display: flex; align-items: center; gap: 21px; font: 400 20px/1.3 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; }

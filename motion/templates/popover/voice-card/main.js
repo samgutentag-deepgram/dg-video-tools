@@ -63,11 +63,11 @@ function voiceCard(v, opts) {
 
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
-  tl.fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 0)
+  tl.fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: K.EASE.out }, 0)
   tl.fromTo('#tile .grad', { opacity: 0 }, { opacity: 1, duration: 0.6, ease: K.EASE.soft }, 0.1)
   tl.fromTo('#obj', { opacity: 0, y: 16, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: K.EASE.out }, 0.3)
   K.sweep(tl, ['#name', '#desc'].filter(s => K.$(s)), 0.45)
-  tl.fromTo('#player', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power1.out' }, 0.75)
+  tl.fromTo('#player', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: K.EASE.out }, 0.75)
   if (timeline) {
     // with a clip: exactly its length from when it starts; without: while the card holds
     const clip = Number(v.clip_seconds) || 0

@@ -79,7 +79,7 @@ function build(v) {
   block.style.left = ((K.W - maxW) / 2) + 'px'
   block.style.top = Math.round(cy - h / 2) + 'px'
 
-  tl.fromTo('#shade', { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 0)
+  tl.fromTo('#shade', { opacity: 0 }, { opacity: 1, duration: 0.5, ease: K.EASE.out }, 0)
   K.sweep(tl, lns, 0.25, { stagger: 0.16 })
   if (v.attribution) K.sweep(tl, '#attr', 0.45 + lns.length * 0.16)
   tl.to(['#block', '#shade'], { opacity: 0, duration: 0.45, ease: K.EASE.in }, T - 0.5)

@@ -130,9 +130,9 @@ K.ready(() => {
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
   const shade = Math.max(0, Math.min(1, Number(v.shade)))
-  tl.fromTo('#shade', { opacity: 0 }, { opacity: shade, duration: 0.5, ease: 'power1.out' }, 0)
+  tl.fromTo('#shade', { opacity: 0 }, { opacity: shade, duration: 0.5, ease: K.EASE.out }, 0)
   const show = (c, at) => {
-    tl.fromTo(c, { opacity: 0 }, { opacity: c.classList.contains('dim') ? 0.7 : 1, duration: 0.45, ease: 'power1.out' }, at)
+    tl.fromTo(c, { opacity: 0 }, { opacity: c.classList.contains('dim') ? 0.7 : 1, duration: 0.45, ease: K.EASE.out }, at)
     K.sweep(tl, Array.from(c.children), at + 0.15)
   }
   const draw = (a, at) => {
