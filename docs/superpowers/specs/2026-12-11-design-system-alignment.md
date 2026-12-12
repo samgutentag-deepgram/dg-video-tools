@@ -261,6 +261,19 @@ C. dgvt keeps its own copy
 
 Each step is its own pull request. Steps 2 and 3 wait for step 1.
 
+**Status (2026-12-11):** steps 1 to 4 are done.
+
+- Step 1: brand kit v1.3.0.
+- Step 2: dgvt pull request 1.
+- Step 3: dgvt pull request 2. All 27 preview renders match main frame for frame.
+- Step 4: brand kit v1.4.0 and dgvt pull request 3.
+
+Step 5 is open. Left out of step 4, each for a later pass:
+
+- The titles that set their own 1.1 line height: thumbnail, big text and title card.
+- The showcase's mono caps label and caption.
+- The voice card's description.
+
 **Staying aligned:** when the design system ships a release, Sam runs
 `scripts/sync-design-system <version>` in the brand kit. If a matched color changed, the build fails
 and names it; a new token just shows up. A scheduled reminder is possible later; it would need a token
