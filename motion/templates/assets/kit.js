@@ -7,7 +7,7 @@
   const PALETTE = (() => {
     const css = getComputedStyle(document.documentElement)
     const names = ['fuchsia', 'off_white', 'off_black', 'brass', 'bakelite', 'clay', 'led', 'glass',
-                   'phosphor', 'light_gray', 'pure_black', 'pure_white']
+                   'phosphor', 'light_gray', 'canvas', 'pure_black', 'pure_white']
     const out = {}
     for (const name of names) {
       const value = css.getPropertyValue('--dg-' + name.replace(/_/g, '-')).trim()
@@ -15,6 +15,30 @@
       out[name] = value
     }
     return out
+  })()
+  // The design system's easing curves (--dg-motion-easing-*, from the design system tokens kit.css
+  // imports), as GSAP eases. GSAP has no cubic-bezier ease without the CustomEase plugin, so each curve
+  // is solved here: find s where x(s) = p by bisection, return y(s). Durations stay video length.
+  const EASING = (() => {
+    const css = getComputedStyle(document.documentElement)
+    const bezier = name => {
+      const value = css.getPropertyValue('--dg-motion-easing-' + name).trim()
+      const n = (value.match(/-?[\d.]+/g) || []).map(Number)
+      if (n.length !== 4) throw new Error(`easing ${name} did not load: check assets/design-system/tokens.css (the brand kit)`)
+      const [x1, y1, x2, y2] = n
+      const at = (a, b, s) => 3 * (1 - s) * (1 - s) * s * a + 3 * (1 - s) * s * s * b + s * s * s
+      return p => {
+        if (p <= 0) return 0
+        if (p >= 1) return 1
+        let lo = 0, hi = 1, s = p
+        for (let i = 0; i < 30; i++) {
+          s = (lo + hi) / 2
+          if (at(x1, x2, s) < p) lo = s; else hi = s
+        }
+        return at(y1, y2, s)
+      }
+    }
+    return { standard: bezier('standard'), enter: bezier('enter'), exit: bezier('exit') }
   })()
   const root = document.getElementById('root')
   const W = Number(root.dataset.width)
@@ -279,9 +303,9 @@
       }
     },
 
-    // deepgram.com's easing: fast out, long settle. GSAP takes the CSS curve through CustomEase-free
-    // power curves, so these are the closest stock eases.
-    EASE: { out: 'expo.out', soft: 'power4.out', in: 'power3.in', inOut: 'power3.inOut' },
+    // The design system's easing: things arriving use enter (out and soft), things leaving use exit,
+    // things that stay on screen while they move use standard. 'none' stays linear.
+    EASE: { out: EASING.enter, soft: EASING.enter, in: EASING.exit, inOut: EASING.standard },
 
     // Felt backdrop: the kit texture named by v.texture (brand/textures/<name>-wide.png), pushed in
     // slowly over the whole clip. v.texture "" leaves the frame transparent for stacking on footage.
@@ -532,7 +556,7 @@
     // The design review's text reveal (Mac): a minimal left-to-right sweep with a fade, in place of
     // lines rising through a mask. A soft-edged gradient mask slides across each target in turn.
     sweep(tl, targets, at, opts) {
-      const o = Object.assign({ duration: 0.9, stagger: 0.12, ease: 'power2.out' }, opts || {})
+      const o = Object.assign({ duration: 0.9, stagger: 0.12, ease: K.EASE.out }, opts || {})
       // the mask is written as a plain string each frame: CSS custom properties set at runtime do
       // not reach HyperFrames' rendered frames (PROGRESS.md findings)
       const paint = (el, p) => {

@@ -43,7 +43,7 @@ function build(v) {
   const st = { n: from }
   const val = K.$('#val')
   const tl = gsap.timeline({ paused: true })
-  tl.fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 0)
+  tl.fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: K.EASE.out }, 0)
   K.sweep(tl, '#num', 0.15, { duration: 0.6 })
   tl.to(st, { n: value, duration: cs, ease: K.EASE.out, onUpdate: () => { val.textContent = fmt(st.n) } }, 0.2)
   if (v.label) K.sweep(tl, '#label', 0.45)

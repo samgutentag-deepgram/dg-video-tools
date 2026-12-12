@@ -96,14 +96,14 @@ K.ready(() => {
   const T = Number(v.seconds)
   const tl = gsap.timeline({ paused: true })
   const shade = Math.max(0, Math.min(1, Number(v.shade)))
-  tl.fromTo('#shade', { opacity: 0 }, { opacity: shade, duration: 0.5, ease: 'power1.out' }, 0)
+  tl.fromTo('#shade', { opacity: 0 }, { opacity: shade, duration: 0.5, ease: K.EASE.out }, 0)
   if (eyebrow) K.sweep(tl, eyebrow, 0.15)
   // each column fades in with its heading, then its bullets one at a time; the right column starts
   // as the left one finishes, so the comparison reads left then right
   const step = Math.min(0.35, Math.max(0.18, (T * 0.45) / Math.max(1, items.length + 2)))
   let at = 0.25
   cols.forEach(c => {
-    tl.fromTo(c, { opacity: 0 }, { opacity: c.classList.contains('dim') ? 0.7 : 1, duration: 0.45, ease: 'power1.out' }, at)
+    tl.fromTo(c, { opacity: 0 }, { opacity: c.classList.contains('dim') ? 0.7 : 1, duration: 0.45, ease: K.EASE.out }, at)
     K.sweep(tl, c.querySelector('.dg-title'), at + 0.12)
     at += 0.4
     c.querySelectorAll('.item').forEach(i => { K.sweep(tl, i, at); at += step })
