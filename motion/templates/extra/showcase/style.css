@@ -17,7 +17,7 @@
   border: 2px dashed rgba(252,250,248,0.25); border-radius: 15px; }
 
 /* Azeret Mono 20, caps, 3% tracking (the review eyebrow), centered */
-.mono-caps { position: absolute; font: 400 20px/1.75 var(--mono); letter-spacing: 0.03em; text-transform: uppercase;
+.mono-caps { position: absolute; font: var(--dg-font-weight-medium) 20px/1.75 var(--mono); letter-spacing: 0.03em; text-transform: uppercase;
   text-align: center; white-space: nowrap; color: var(--off-white); }
 .v .mono-caps, #root[data-height="1920"] .mono-caps { font-size: 26px; }
 
