@@ -169,9 +169,22 @@ def _who(video):
   return settings.presenter(paths.find_root(out) if out else None)
 
 
-def _media_path(value):
+def _media_path(value, video=None):
+  """A media file a cue names. A relative path is looked for in the project folder, then next to
+  the script (which may live in a content repo), then in this repo, and the first that exists
+  wins; when none does, the project's path is returned so the error names where it should be."""
   path = pathlib.Path(value).expanduser()
-  return path if path.is_absolute() else ROOT / path
+  if path.is_absolute():
+    return path
+  bases = []
+  out = (video or {}).get('out')
+  root = paths.find_root(out) if out else None
+  if root:
+    bases.append(root)
+    if video.get('script'):
+      bases.append(paths.Project(root).resolve(video['script']).parent)
+  bases.append(ROOT)
+  return next((b / path for b in bases if (b / path).exists()), bases[0] / path)
 
 
 def spec(cue, video, sequence):
@@ -292,7 +305,7 @@ def spec(cue, video, sequence):
       if not quoted:
         return None, f'showcase {what} needs a file path'
       media, label, caption = (quoted + ['', '', ''])[:3]
-      path = _media_path(media)
+      path = _media_path(media, video)
       if not path.is_file():
         return None, f'showcase file not found: {path}'
       return 'extra/showcase', {'mode': 'image' if what in ('screenshot', 'image') else 'video',
@@ -382,7 +395,7 @@ def block_spec(fields, video, sequence):
   variables = {**_block_fills(template, video), **variables}
   for key in ('media', 'backdrop'):
     if variables.get(key):
-      variables[key] = str(_media_path(variables[key]))
+      variables[key] = str(_media_path(variables[key], video))
   if place['side'] == 'centered' and template.startswith(cueblock.SIDED):
     if template == 'extra/steps':
       variables.update(x=-1, direction='horizontal')

@@ -24,7 +24,7 @@ shorts.toml:
 
   [short.piece.popover]           # optional: a code card over the picture (dgvt/popover.py)
   filename = "first_stream.py"
-  code = '''...'''
+  code = '''...'''                # or code_file = "src/first_stream.py" (lines = "12-30" for a slice)
   highlight = "2-3"
   from = "three speak messages"   # optional, when it pops in; `to` when it leaves
 
@@ -79,7 +79,30 @@ def load(path):
     if not re.fullmatch(r'[a-z0-9-]+', short.get('id', '')):
       raise SystemExit(f'shorts.toml: id "{short.get("id")}" must be lowercase words joined by dashes')
     short['shape'] = shape_of(short)
+    for piece in short['piece']:
+      if piece.get('popover'):
+        piece['popover'] = _popover_code(piece['popover'], path)
   return shorts
+
+
+def _popover_code(spec, shorts_path):
+  """A popover can name its code with `code_file` (and `lines = "12-30"` for a slice) instead of
+  pasting it: a relative path is looked for next to shorts.toml, then in the project folder."""
+  if spec.get('code') or not spec.get('code_file'):
+    return spec
+  here = pathlib.Path(shorts_path).resolve().parent
+  given = pathlib.Path(spec['code_file']).expanduser()
+  bases = [here] + [r for r in [paths.find_root(here)] if r]
+  found = given if given.is_absolute() else next((b / given for b in bases if (b / given).is_file()), None)
+  if not found or not found.is_file():
+    raise SystemExit(f'popover: code_file {spec["code_file"]} not found next to {shorts_path} or in the project')
+  lines = found.read_text().split('\n')
+  if spec.get('lines'):
+    match = re.fullmatch(r'\s*(\d+)\s*-\s*(\d+)\s*', str(spec['lines']))
+    if not match:
+      raise SystemExit(f'popover: lines = "{spec["lines"]}" should look like "12-30"')
+    lines = lines[int(match.group(1)) - 1:int(match.group(2))]
+  return dict(spec, code='\n'.join(lines), filename=spec.get('filename') or found.name)
 
 
 class Transcripts:
