@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dg-waveform: Mac's sound visualizer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* the brand font from the repo when it's there; the hosted copy falls back to system-ui */
+  @font-face { font-family: 'Work Sans'; src: url('../templates/assets/fonts/WorkSans-Regular.ttf'); font-weight: 400; }
+  @font-face { font-family: 'Work Sans'; src: url('../templates/assets/fonts/WorkSans-Medium.ttf'); font-weight: 500; }
+  body { margin: 0; min-height: 100vh; background: #1d1d1d linear-gradient(#3a3d42, #222326); color: #FCFAF8;
+    font: 400 16px/1.5 'Work Sans', system-ui, sans-serif; display: grid; place-content: center; gap: 48px; padding: 48px; }
+  button { font: inherit; color: #FCFAF8; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+  section { display: grid; gap: 12px; justify-items: start; }
+  h1, h2 { font-weight: 500; margin: 0; }
+  h1 { font-size: 24px; }
+  h2 { font-size: 18px; }
+  p { margin: 0; color: rgba(252,250,248,0.7); max-width: 60ch; }
+  code { font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Mac's sound visualizer</h1>
+
+<section>
+  <h2>Pre-recorded</h2>
+  <p>For recorded or batch audio. The bars are the shape of the whole clip and fill white as it plays,
+  so it reads as "this is a finished recording, and here is where we are in it." Click the card to play,
+  click or drag on the bars to seek.</p>
+  <dg-waveform src="samples/sample.mp3" peaks="samples/sample.json" controls aria-label="Sample clip"></dg-waveform>
+  <code>&lt;dg-waveform src="talk.mp3" controls&gt;&lt;/dg-waveform&gt;</code>
+</section>
+
+<section>
+  <h2>Live</h2>
+  <p>For live audio and streaming. The bars move with the voice as it happens and rest as stubs when it's quiet,
+  so it reads as "this is happening right now." Click the card to play the clip, or use your microphone.</p>
+  <dg-waveform id="live" preset="visualizer-live" src="samples/sample.mp3" peaks="samples/sample.json" controls
+    aria-label="Sample clip, live"></dg-waveform>
+  <button id="mic" type="button">Use my microphone</button>
+  <code>&lt;dg-waveform preset="visualizer-live" src="talk.mp3" controls&gt;&lt;/dg-waveform&gt;   or   el.startMic()</code>
+</section>
+
+<script>
+  document.getElementById('mic').onclick = async e => {
+    const el = document.getElementById('live')
+    if (el.live) { el.stopLive(); e.target.textContent = 'Use my microphone'; return }
+    try { await el.startMic(); e.target.textContent = 'Stop the microphone' }
+    catch (err) { e.target.textContent = 'Microphone blocked: ' + err.message }
+  }
+</script>
+<script src="dg-waveform.js"></script>
+</body>
+</html>

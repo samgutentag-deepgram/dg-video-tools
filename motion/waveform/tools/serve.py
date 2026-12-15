@@ -2,7 +2,7 @@
 """Serve motion/ for the waveform lab with caching off, so edits show on reload, and with
 byte ranges, so audio and video can seek (Chrome won't seek media without them).
 
-    python3 motion/waveform/tools/serve.py   ->  http://localhost:8790/waveform/demo.html
+    python3 motion/waveform/tools/serve.py   ->  http://localhost:8790/waveform/visualizer.html
 """
 import functools
 import http.server
@@ -63,5 +63,5 @@ class NoCache(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == '__main__':
     port = 8790
-    print(f'http://localhost:{port}/waveform/demo.html')
+    print(f'http://localhost:{port}/waveform/visualizer.html')
     http.server.ThreadingHTTPServer(('', port), functools.partial(NoCache, directory=str(ROOT))).serve_forever()

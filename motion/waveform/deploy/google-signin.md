@@ -9,8 +9,8 @@ Dockerfile:
 FROM quay.io/oauth2-proxy/oauth2-proxy:v7.15.5
 # Distroless image: Go only knows its built-in MIME types, so mp3 needs this.
 COPY deploy/mime.types /etc/mime.types
-COPY deploy/index.html demo.html transcript-demo.html /srv/www/
-COPY dg-waveform.js dg-transcript.js dg-materials.js lab-help.js /srv/www/
+COPY visualizer.html /srv/www/index.html
+COPY dg-waveform.js /srv/www/
 COPY samples /srv/www/samples
 ```
 
