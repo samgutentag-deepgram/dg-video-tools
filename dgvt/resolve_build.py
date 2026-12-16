@@ -294,6 +294,18 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
         if vertical:
           fmt = brand['formats']['vertical']
           frame_item(item, (0, 0, fmt['width'], fmt['height']), fmt, framing)
+    if not vertical:
+      # screen inserts: over the picture from their words, for their own length, then back
+      for ins in beat.get('inserts', []):
+        at = to_frames(ins['offset'], fps)
+        room = length - at
+        if room <= 0:
+          continue
+        end = min(ins['out'], ins['in'] + to_source(ins['clip'], room))
+        if end > ins['in']:
+          item = place(media_pool, ins['clip'], tracks[ins['angle']], base + cursor + at, ins['in'], end, 1)
+          item.SetClipColor(angle_color(brand, ins['angle'])[1])
+          timeline.AddMarker(cursor + at, colors.get('cue', 'Blue'), f'{beat["id"]} INSERT {ins["angle"]}', '', 1, 'dgvt')
     audio = beat['clips'].get(beat['audio_angle'])
     if audio:
       lay_segments(audio, 1, base + cursor, length, 2)

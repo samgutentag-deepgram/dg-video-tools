@@ -221,4 +221,7 @@ def _write(raw, blocks):
       note = take.get('note', '') if n == 0 else 'freeze' if len(piece) > 2 else f'pause cut {n}'
       if note:
         lines.append(f'note = {json.dumps(re.sub(r"\s+", " ", note))}')
+  # screen inserts play over the picture at their words: tighten leaves them as they are
+  for insert in raw.get('insert', []):
+    lines += ['', '[[insert]]'] + [f'{k} = {json.dumps(v)}' for k, v in insert.items()]
   return '\n'.join(lines) + '\n'

@@ -9,6 +9,8 @@ Rules, per section:
   audio    the primary's take if that angle carries audio; else the audio angle's real take
            (the face cam reading the narration over a screen pass); else the scratch read
   length   the audio take's length when there is one, so the narration is never cut
+  inserts  [[insert]] blocks: a screen clip that plays over the picture from the spoken words in
+           `at`, for its own length, then cuts back. The section keeps its face picture.
 """
 import pathlib
 import re
@@ -111,7 +113,48 @@ def load_takes_file(path, data):
   takes = {}
   for entry in ordered:
     takes.setdefault((entry.pop('beat'), entry.pop('angle')), []).append(entry)
+  for insert in raw.get('insert', []):
+    clip = clips.get(insert.get('clip'))
+    if not clip:
+      raise SystemExit(f'takes.toml: insert for {insert.get("beat")} names clip {insert.get("clip")}, which is not in [clips]')
+    angle = insert.get('angle') or clip.get('angle')
+    if angle not in data['angles']:
+      raise SystemExit(f'takes.toml: insert clip {insert["clip"]} has angle {angle}, which is not in the shot list angles')
+    if insert.get('beat') not in beat_ids:
+      raise SystemExit(f'takes.toml: insert names {insert.get("beat")}, which is not a section in the shot list')
+    if not insert.get('at'):
+      raise SystemExit(f'takes.toml: insert for {insert["beat"]} needs `at`, the spoken words it starts on')
+    takes.setdefault((insert['beat'], INSERT + angle), []).append({
+      'file': clip['file'], 'in': float(insert['in']), 'out': float(insert['out']),
+      'at': insert['at'], 'lead': float(insert.get('lead', 0.0)),
+      'framing': {'focus_x': 0.5, 'zoom': 1.0, 'content': (0.0, 0.0, 1.0, 1.0), 'shrink': 1.0, 'face_box': None},
+      'note': insert.get('note', '')})
   return takes
+
+
+INSERT = 'insert:'
+
+
+def insert_offset(segments, words, phrase, lead=0.0):
+  """Seconds into a section where `phrase` starts, in a real take laid back to back.
+
+  segments: [(in, out, holds_words)] seconds of the narration take, in timeline order; a piece
+  from another file (a freeze) has holds_words False. words: the take's transcript words.
+  None when the phrase is not heard inside any segment."""
+  from .shorts import _tokens
+  want = _tokens(phrase)
+  heard, offset = [], 0.0
+  for src_in, src_out, has_words in segments:
+    if has_words:
+      for word in words:
+        if src_in <= word['start'] < src_out:
+          heard += [(t, offset + word['start'] - src_in) for t in _tokens(word['w'])]
+    offset += src_out - src_in
+  tokens = [t for t, _ in heard]
+  for k in range(len(tokens) - len(want) + 1):
+    if tokens[k:k + len(want)] == want:
+      return max(0.0, heard[k][1] - lead)
+  return None
 
 
 def clamp_overlaps(entries, key=lambda e: (e['file'], e.get('angle'))):
@@ -236,12 +279,17 @@ def keep_only_mic(clip, path, mics):
 def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
   media_pool = project.GetMediaPool()
   takes_bin = rb.folder(media_pool, media_pool.GetRootFolder(), 'Takes')
-  real = rb.import_into(media_pool, takes_bin, sorted({seg['file'] for segs in takes.values() for seg in segs}))
+  inserts = {k: v for k, v in takes.items() if k[1].startswith(INSERT)}
+  takes = {k: v for k, v in takes.items() if k not in inserts}
+  real = rb.import_into(media_pool, takes_bin, sorted({seg['file'] for group in (takes, inserts)
+                                                       for segs in group.values() for seg in segs}))
   mics = _mic_tracks(data)
   words = _transcripts(data)
+  insert_files = {seg['file'] for segs in inserts.values() for seg in segs}
   for path, clip in real.items():
     clip.SetClipColor('Green')
-    keep_only_mic(clip, path, mics)
+    if path not in insert_files:
+      keep_only_mic(clip, path, mics)
   audio_angles = [l for l, a in data['angles'].items() if a.get('audio')]
   report = []
   for beat in plan['beats']:
@@ -306,7 +354,29 @@ def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
       beat['cues'] = time_cues(parts, [(s['in'], s['out'], s['file'] == voice[0]['file']) for s in voice], heard)
     # where the picture jumps, for the RULES 12 check once the graphics are placed
     beat['jump_cuts'] = jump_cuts(mine[beat['primary']], paths.of(data).ingest / 'holds')
-    beat['missing'] = [planned_primary] if planned_primary not in recorded else []
+    beat['inserts'], spans = [], [(s['in'], s['out'], s['file'] == voice[0]['file']) for s in voice] if voice else []
+    for (beat_id, key), segs in inserts.items():
+      if beat_id != beat['id']:
+        continue
+      angle = key[len(INSERT):]
+      for seg in segs:
+        at = insert_offset(spans, heard or [], seg['at'], seg['lead']) if heard else None
+        if at is None:
+          print(f'  {beat["id"]}: insert "{seg["at"]}" was not heard in the take, so it is left out')
+          continue
+        clip = real[seg['file']]
+        own = rb.clip_fps(clip)
+        beat['inserts'].append({'angle': angle, 'clip': clip, 'offset': at, 'framing': seg['framing'],
+                                'in': rb.to_frames(seg['in'], own),
+                                'out': min(rb.to_frames(seg['out'], own), rb.clip_frames(clip))})
+        # a jump cut under a screen insert is already covered by it
+        end = at + seg['out'] - seg['in']
+        beat['jump_cuts'] = [t for t in beat['jump_cuts'] if not at - 0.5 <= t <= end + 0.5]
+      if beat['inserts'] and angle not in recorded:
+        # the inserts are this angle's picture: no section-long placeholder under them
+        beat['clips'].pop(angle, None)
+    inserted = {i['angle'] for i in beat['inserts']}
+    beat['missing'] = [planned_primary] if planned_primary not in recorded and planned_primary not in inserted else []
     if audio_angles and not any(l in recorded for l in audio_angles):
       beat['missing'].append(f'{audio_angles[0]}-voice')
     beat['vertical_angle'] = rb.vertical_angle(data, beat, [beat['primary']] + [l for l in beat['clips'] if l != beat['primary']])
