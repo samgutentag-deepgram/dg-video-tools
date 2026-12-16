@@ -497,7 +497,7 @@ what the builder offers; any value the template accepts works in a block.
 | Field | Default | Takes | What it does |
 |---|---|---|---|
 | `mode` | auto | (empty), auto, image, video | What the frame holds: auto (from the media file: image or video), image or video. With no media and no mode, it shows an empty Media placeholder |
-| `media` | (empty) | text | Screenshot or inset video: a file path, empty for the placeholder. A relative path is looked up in the project folder, then next to the script, then in the repo |
+| `media` | (empty) | text | Screenshot or inset video: a file path (absolute paths are linked in by render.py), empty for the placeholder |
 | `media_start` | 0 | number, 0 to 30 in the builder | Inset video: start this far into the clip, seconds |
 | `media_audio` | 0 | number, 0 to 10 in the builder | Inset video: 1 keeps its sound, 0 mutes it |
 | `progress` | 1 | 1 = a thin progress bar along the bottom of the clip that fills as it plays, 0 = none | Inset video: 1 = a thin progress bar along the bottom of the clip that fills as it plays, 0 = none |
