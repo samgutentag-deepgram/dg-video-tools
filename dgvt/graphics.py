@@ -117,10 +117,18 @@ def time_cues(parts, segments, words):
   return out
 
 
+def no_hold(part):
+  """A cue block with `hold: no`: it plays over the words, so the take never pauses for it."""
+  fields = cueblock.decode(part['text']) if part.get('type') == 'cue' else None
+  return bool(fields) and 'hold' in fields and str(fields['hold']).strip().lower() in cueblock.NO
+
+
 def holds(part):
   """A cue that wants the picture to itself after the words: a played clip, a full-screen insert.
   At the end of a section it lands after the last word, not at the start of its line."""
   low = part['text'].lower()
+  if no_hold(part):
+    return False
   return (part['type'] == 'play' or low.startswith(('showcase', 'thumbnail'))
           or (low.startswith('intro') and 'official' in low))
 
@@ -132,7 +140,7 @@ def hold_seconds(part, plays, vertical=False):
   if part['type'] == 'play':
     clip = plays.get(part['text'])
     return probe(clip)['duration'] + 0.6 if clip else 2.0
-  if part['type'] != 'cue':
+  if part['type'] != 'cue' or no_hold(part):
     return 0.0
   if low.startswith('intro') and 'official' in low:
     return probe(OFFICIAL_INTRO[5:])['duration'] + 0.3

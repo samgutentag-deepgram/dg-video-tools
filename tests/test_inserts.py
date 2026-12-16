@@ -63,3 +63,14 @@ class LoadAndTighten(unittest.TestCase):
 
 if __name__ == '__main__':
   unittest.main()
+
+
+class NoHoldTest(unittest.TestCase):
+  def test_showcase_holds_unless_told_not_to(self):
+    from dgvt import graphics, cueblock
+    plain = {'type': 'cue', 'text': cueblock.encode({'category': 'extra', 'type': 'showcase', 'media': 'x.png'})}
+    told = {'type': 'cue', 'text': cueblock.encode({'category': 'extra', 'type': 'showcase', 'media': 'x.png', 'hold': 'no'})}
+    self.assertTrue(graphics.holds(plain))
+    self.assertFalse(graphics.holds(told))
+    self.assertEqual(graphics.hold_seconds(told, {}), 0.0)
+    self.assertGreater(graphics.hold_seconds(plain, {}), 0.0)

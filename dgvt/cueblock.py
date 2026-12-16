@@ -29,7 +29,8 @@ FENCE = re.compile(r'^```\s*cue\s+(?P<category>[a-z-]+)\s*$', re.I)
 KEY = re.compile(r'^(?P<key>[a-z_][a-z0-9_ -]*?)\s*:\s?(?P<value>.*)$', re.I)
 MARK = ' block '
 # keys dgvt reads itself, never passed to the template
-DGVT_KEYS = ('type', 'side', 'at')
+# hold: no lets a full-screen card play over the words instead of holding the face after them
+DGVT_KEYS = ('type', 'side', 'at', 'hold')
 # side words -> 'right' | 'left' | 'centered', from the viewer's side of the screen. The camera
 # is not mirrored (docs/obs-setup.md), so the presenter's right hand shows on screen left.
 SIDES = {'right': 'right', 'screen right': 'right', 'left': 'left', 'screen left': 'left',
