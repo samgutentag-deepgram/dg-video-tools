@@ -52,7 +52,6 @@
     <div id="who"><div id="name"></div><div id="role"></div><div id="links"></div></div>
   </div>
   <img id="wordmark" class="abs" alt="">
-  <video id="logo-anim" src="assets/official/logo/logo-white.webm" data-start="3.2" muted playsinline></video>
   <div class="grain"></div>
   <audio id="music" src="" data-start="0" data-fade-in="0.3" data-fade-out="1.2"></audio>
 </div>
@@ -110,7 +109,7 @@ K.ready(() => {
     const links = K.$('#links')
     if (links && card.offsetTop + who.offsetTop + who.offsetHeight > 921 - 40) links.remove()
     K.$('#wordmark').src = v.logo
-    K.$('#logo-anim').remove()
+    K.$('#logo-anim')?.remove()
     K.$('#sting')?.remove()
     if (Number(v.guides) === 1) {
       for (const [k, [x, y, w, h]] of Object.entries(SLOTS)) {
@@ -136,7 +135,7 @@ K.ready(() => {
   const logoAt = TT + 0.15
   const T = es ? Number(v.seconds) : (withLogo ? logoAt + Number(v.logo_seconds) : TT)
   if (withLogo) K.logoEnd(v, logoAt)
-  else if (!es) { K.$('#logo-anim').remove(); K.$('#sting')?.remove() }
+  else if (!es) { K.$('#logo-anim')?.remove(); K.$('#sting')?.remove() }
   K.music(v)
 
   const tl = gsap.timeline({ paused: true })

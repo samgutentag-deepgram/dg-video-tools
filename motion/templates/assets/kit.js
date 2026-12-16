@@ -520,12 +520,17 @@
     },
 
     // The closing beat: Mac's logo animation (white wordmark builds, then holds), centered and alone.
-    // Needs <video id="logo-anim"> in the template; it starts at `at` seconds and plays to the end.
+    // It starts at `at` seconds and plays to the end. The <video id="logo-anim"> is made here, under
+    // the grain: the render reads a media tag in the page's own HTML with its written data-start, so a
+    // start set later from script was ignored and the logo always came in at the template's default.
     // v.logo_sting 1 adds the animation's own sound through <audio id="sting">.
     logoEnd(v, at) {
-      const vid = document.getElementById('logo-anim')
+      const vid = document.createElement('video')
+      vid.id = 'logo-anim'
+      vid.muted = true
+      for (const [k, val] of [['src', 'assets/official/logo/logo-white.webm'], ['data-start', String(at)], ['muted', ''], ['playsinline', '']]) vid.setAttribute(k, val)
+      root.insertBefore(vid, root.querySelector(':scope > .grain'))
       const sting = document.getElementById('sting')
-      if (vid) vid.setAttribute('data-start', String(at))
       // The sting is only created when asked for (logo_sting 1): an <audio> in the page's own HTML
       // is mixed into the MOV even if the script removes it, so it can't sit there by default.
       if (sting) sting.remove()
