@@ -153,6 +153,12 @@ Read `clips.md`, look at `sheet.png`, and edit `source/04-takes.toml`:
 3. **Screen sections** take two entries: the narration (angle `face`, from the face cam pass)
    and the picture (the screen angle). Pick the stretch that shows what the script says must be
    in frame.
+   A screen shot that should only play for a moment, with the face as the section's picture,
+   is an `[[insert]]` instead: `beat`, `clip`, `in`, `out` and `at`, the spoken words it starts
+   on (`lead` starts it that many seconds early). It plays on its angle's track from those words
+   for its own length, then cuts back to the face; one insert stops where the next on its track
+   starts. Give inserts video-only files (`ffmpeg -i in.mov -map 0:v -c copy out.mov`): Resolve
+   21.2 crashes placing a video-only item from an OBS recording with many audio tracks.
 4. **Framing for shorts:** `focus_x`, `focus_y` (0 to 1) center the subject, `zoom` tightens,
    `content = [x0, y0, x1, y1]` marks a recording inset on a desktop so no crop shows wallpaper.
 5. Bounds by what was said: `from = "first words"`, `to = "last words."`, `after = <seconds>` to
