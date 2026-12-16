@@ -375,6 +375,11 @@ def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
       if beat['inserts'] and angle not in recorded:
         # the inserts are this angle's picture: no section-long placeholder under them
         beat['clips'].pop(angle, None)
+    # two inserts on one track: the earlier one stops where the next one starts
+    beat['inserts'].sort(key=lambda i: (i['angle'], i['offset']))
+    for a, b in zip(beat['inserts'], beat['inserts'][1:]):
+      if a['angle'] == b['angle']:
+        a['until'] = b['offset']
     inserted = {i['angle'] for i in beat['inserts']}
     beat['missing'] = [planned_primary] if planned_primary not in recorded and planned_primary not in inserted else []
     if audio_angles and not any(l in recorded for l in audio_angles):

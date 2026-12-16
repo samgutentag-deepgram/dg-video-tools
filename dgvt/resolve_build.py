@@ -298,7 +298,7 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
       # screen inserts: over the picture from their words, for their own length, then back
       for ins in beat.get('inserts', []):
         at = to_frames(ins['offset'], fps)
-        room = length - at
+        room = min(length, to_frames(ins['until'], fps) if 'until' in ins else length) - at
         if room <= 0:
           continue
         end = min(ins['out'], ins['in'] + to_source(ins['clip'], room))
