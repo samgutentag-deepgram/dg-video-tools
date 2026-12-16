@@ -27,6 +27,7 @@
   dgvt brand    status|fetch|publish              the brand pack (official textures and props)
   dgvt doctor                                     is everything this needs reachable
 """
+import subprocess
 import argparse
 import json
 import pathlib
@@ -238,6 +239,38 @@ def _graphics(rb, project, data, plan, fps):
   plan['graphics_tracks'] = max(1, peak)
 
 
+def _match_project_fps(rb, project, brand, takes=None):
+  """Timelines run at the Resolve project's frame rate, so a project set to the camera's rate
+  (23.976 for the a6400) keeps every timeline, offset and graphic on it. Warns when the face
+  takes were shot at another rate."""
+  from fractions import Fraction
+  from . import graphics
+  text = str(project.GetSetting('timelineFrameRate') or brand['formats']['landscape']['fps'])
+  text = text.replace(' DF', '')
+  fps = rb.fps_fraction(text)
+  for key in ('landscape', 'vertical'):
+    brand['formats'][key]['fps'] = text
+  rb.TIMELINE_FPS = fps
+  graphics.FPS = f'{fps.numerator}/{fps.denominator}'
+  rates = set()
+  segs = [seg for group in (takes or {}).values() for seg in group] if isinstance(takes, dict) else list(takes or [])
+  for path in sorted({seg.get('file') for seg in segs if isinstance(seg, dict) and seg.get('file')}):
+    if path and path.lower().endswith(('.mov', '.mp4')):
+      try:
+        out = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+                              'stream=r_frame_rate', '-of', 'csv=p=0', path], capture_output=True, text=True).stdout.strip()
+        if out:
+          rates.add(Fraction(out).limit_denominator(1001))
+      except (OSError, ValueError, ZeroDivisionError):
+        pass
+  other = [r for r in rates if abs(float(r) - float(fps)) > 0.01]
+  if other:
+    print(f'  WARNING: the Resolve project runs at {float(fps):.3f} fps but takes were shot at '
+          f'{", ".join(f"{float(r):.3f}" for r in sorted(other))}. Set the project to the camera rate '
+          '(Project Settings > Master Settings, possible only while it has no timelines).')
+  return fps
+
+
 def cmd_assemble(args):
   from .assemble import apply_takes, placeholder_plan
   brand = load_brand()
@@ -250,8 +283,8 @@ def cmd_assemble(args):
   if takes_file:
     print(f'takes from {takes_file}')
   rb, resolve, project = _open(args, data, brand)
+  fps = _match_project_fps(rb, project, brand, takes)
   plan = placeholder_plan(rb, project, data, manifest)
-  fps = rb.fps_fraction(brand['formats']['landscape']['fps'])
   report = apply_takes(rb, project, data, plan, takes, fps, trim=args.trim,
                        handle=brand['audio']['handle_seconds'])
   for beat_id, title, summary, detail in report:

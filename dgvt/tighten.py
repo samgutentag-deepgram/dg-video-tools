@@ -49,7 +49,8 @@ def segments(words, start, end, cues_at, after_last, before_first, plain=PLAIN):
   gaps = [(inside[i]['end'], inside[i + 1]['start']) for i in range(len(inside) - 1)]
 
   def hold_in(a, b, last=False):
-    return max([h for t, h in cues_at if a - 0.05 <= t <= (b if not last else a) + 0.05] + [0.0])
+    # cues in the same pause play one after another (two [PLAY] clips back to back), so their holds add up
+    return sum(h for t, h in cues_at if a - 0.05 <= t <= (b if not last else a) + 0.05)
 
   first, last = inside[0], inside[-1]
   out, cursor = [], max(before_first + 0.05, first['start'] - LEAD, start - 0.2)
@@ -129,7 +130,7 @@ def tighten(data, takes_path, vertical=False):
   plain = float(data['video'].get('pause', PLAIN))
   # a short-only section (D23) only ever plays in a short, so its pauses are held for 9:16 cards
   short = {b['id'] for b in data['beat'] if b.get('short_only')}
-  report, blocks = [], []
+  report, blocks, seen = [], [], set()
   for take in raw.get('take', []):
     clip = clips[take['clip']]
     words = heard.get(clip['file'], [])
@@ -141,6 +142,11 @@ def tighten(data, takes_path, vertical=False):
     after = next((w['start'] for w in words if w['start'] > inside[-1]['end'] + 0.01), inside[-1]['end'] + 30)
     before = max([w['end'] for w in words if w['end'] < inside[0]['start'] - 0.01] + [0.0])
     cues = time_cues(parts[take['beat']], [(start, end)], words)
+    # a section cut into several takes: each cue belongs to the take that said the line before
+    # it, and a cue that opens the section to the section's first take only
+    first = take['beat'] not in seen
+    seen.add(take['beat'])
+    cues = [c for c in cues if c.get('anchored', True) and (first or not c.get('opens'))]
     cues_at = [(start + c['offset'], hold_seconds(c, plays, vertical or take['beat'] in short)) for c in cues]
     pieces = []
     for piece in segments(words, start, end, [c for c in cues_at if c[1] > 0], after, before, plain):

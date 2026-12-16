@@ -110,7 +110,10 @@ def time_cues(parts, segments, words):
     else:
       known = [i for i in at if i < before]
       seconds = at[max(known)] if known else length * before / max(len(script), 1)
-    out.append({'offset': round(min(seconds, length), 3), 'type': part['type'], 'text': part['text']})
+    # anchored: this take said the script word right before the cue (or the cue opens the section),
+    # so the offset is a real moment in it and not a guess from another take's words
+    out.append({'offset': round(min(seconds, length), 3), 'type': part['type'], 'text': part['text'],
+                'anchored': before == 0 or (before - 1) in at, 'opens': before == 0})
   return out
 
 
@@ -487,7 +490,10 @@ def render_one(template, variables, out_dir):
       raise RuntimeError(f'missing clip {path}')
     return path, False
   folder, composition = _composition(template)
-  digest = hashlib.sha1(json.dumps([_template_digest(template), variables], sort_keys=True).encode()).hexdigest()[:10]
+  # the frame rate is part of the name (a 29.97 render does not stand in for 23.976), except at the
+  # long-standing default, so renders made before this keep their names
+  key = [_template_digest(template), variables] + ([FPS] if FPS != '30000/1001' else [])
+  digest = hashlib.sha1(json.dumps(key, sort_keys=True).encode()).hexdigest()[:10]
   out = out_dir / f'{template.replace("/", "-").replace(".html", "")}-{digest}.mov'
   if out.is_file():
     return out, False
@@ -613,6 +619,14 @@ def render_all(plan, video, out_dir, fps, plays=None, source_at=None):
   for beat in plan['beats']:
     beat['graphics'], beat['sounds'] = [], []
     cues = beat.get('cues', [])
+    # clips cued at the same moment play one after another, not on top of each other; done first so
+    # a waveform or voice card before the second clip lines up with where that clip now plays
+    busy = 0.0
+    for index, cue in enumerate(cues):
+      if cue['type'] == 'play' and cue['text'] in plays:
+        at = max(cue['offset'] + 0.3, busy + 0.4 if busy else 0.0)
+        busy = at + probe(plays[cue['text']])['duration']
+        cues[index] = dict(cue, offset=at - 0.3)
     for index, cue in enumerate(cues):
       if cue['type'] == 'play':
         if cue['text'] in plays:

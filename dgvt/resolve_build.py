@@ -184,6 +184,17 @@ def ensure_tracks(timeline, kind, count, names):
     timeline.SetTrackName(kind, index, name)
 
 
+def duration_of(item, fallback):
+  """An item's length on the timeline. Resolve sometimes answers None right after placing."""
+  value = item.GetDuration()
+  if value is None:
+    try:
+      value = item.GetEnd() - item.GetStart()
+    except TypeError:
+      value = None
+  return value if value is not None else fallback
+
+
 def place(media_pool, clip, track, record, start, end, media_type):
   # endFrame is exclusive in practice (21.1): 0..453 places 453 frames
   info = {'mediaPoolItem': clip, 'startFrame': start, 'endFrame': end,
@@ -207,7 +218,7 @@ def place_segments(media_pool, segments, track, start, length, media_type):
       break
     item = place(media_pool, clip, track, start + pos, src_in, src_out, media_type)
     items.append((item, framing))
-    pos += item.GetDuration()
+    pos += duration_of(item, to_timeline(clip, src_out - src_in))
   return pos, items
 
 
@@ -225,7 +236,7 @@ def place_graphics(media_pool, beat, base, cursor, fps, first_track, ends):
       ends.append(0)
       lane = len(ends) - 1
     item = place(media_pool, clip, first_track + lane, base + start, 0, length, 1)
-    ends[lane] = start + item.GetDuration()
+    ends[lane] = start + duration_of(item, length)
 
 
 def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
