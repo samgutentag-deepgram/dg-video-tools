@@ -564,8 +564,25 @@
         el.style.webkitMaskImage = m
         el.style.maskImage = m
       }
+      // a mask only paints inside the element's box, and the design system's display line heights
+      // (0.95) put descenders and accents outside it, so they stayed hidden until the sweep ended.
+      // Grow the box by padding and pull it back with an equal negative margin: nothing moves.
+      // Boxes with a fill or border are left alone, since the padding would show on them.
+      const room = el => {
+        const cs = getComputedStyle(el)
+        const filled = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none' ||
+          parseFloat(cs.borderTopWidth) || parseFloat(cs.borderBottomWidth) || cs.boxShadow !== 'none'
+        if (filled || !/px$/.test(cs.marginTop) || !/px$/.test(cs.marginBottom)) return
+        const size = Math.max(parseFloat(cs.fontSize), ...Array.from(el.querySelectorAll('*'), c => parseFloat(getComputedStyle(c).fontSize) || 0))
+        const e = 0.3 * size
+        Object.assign(el.style, {
+          paddingTop: parseFloat(cs.paddingTop) + e + 'px', paddingBottom: parseFloat(cs.paddingBottom) + e + 'px',
+          marginTop: parseFloat(cs.marginTop) - e + 'px', marginBottom: parseFloat(cs.marginBottom) - e + 'px',
+        })
+      }
       gsap.utils.toArray(targets).forEach((el, i) => {
         const s = { p: 0 }
+        room(el)
         paint(el, 0)
         tl.fromTo(s, { p: 0 }, { p: 1, duration: o.duration, ease: o.ease, onUpdate: () => paint(el, s.p) }, at + i * o.stagger)
       })
