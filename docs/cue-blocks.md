@@ -517,6 +517,7 @@ what the builder offers; any value the template accepts works in a block.
 
 | Field | Default | Takes | What it does |
 |---|---|---|---|
+| `style` | steps | steps, list | steps (cards with arrows between) or list (one card of bullets, no arrows, for a set rather than a progression) |
 | `direction` | vertical | vertical, horizontal | vertical or horizontal: a stack top to bottom with down arrows, or a row left to right with right arrows (before and after is two steps in a row) |
 | `steps` | Record\|Transcribe\|Cut\|Export | words on screen | Two to four steps, separated by \|, in order (\n inside a step for a line break). More than four keeps the first four |
 | `notes` | (empty) | words on screen | A note under each step, separated by \| in the same order; empty to hide |
