@@ -1,7 +1,7 @@
 <!doctype html>
 <html data-composition-variables='[
   {"id": "mode", "type": "string", "label": "What the frame holds: auto (from the media file: image or video), image or video. With no media and no mode, it shows an empty Media placeholder", "default": "auto"},
-  {"id": "media", "type": "string", "label": "Screenshot or inset video: a file path (absolute paths are linked in by render.py), empty for the placeholder", "default": ""},
+  {"id": "media", "type": "string", "label": "Screenshot or inset video: a file path, empty for the placeholder. A relative path is looked up in the project folder, then next to the script, then in the repo", "default": ""},
   {"id": "media_start", "type": "number", "label": "Inset video: start this far into the clip, seconds", "default": 0},
   {"id": "media_audio", "type": "number", "label": "Inset video: 1 keeps its sound, 0 mutes it", "default": 0},
   {"id": "progress", "type": "number", "label": "Inset video: 1 = a thin progress bar along the bottom of the clip that fills as it plays, 0 = none", "default": 1},

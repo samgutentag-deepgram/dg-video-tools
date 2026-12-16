@@ -641,7 +641,7 @@ Text slots (the default text is the slot name, so a render with no text shows wh
 | Variable | Default | What it does |
 |---|---|---|
 | `mode` | auto | What the frame holds: auto (from the media file: image or video), image or video. With no media and no mode, it shows an empty Media placeholder |
-| `media` |  | Screenshot or inset video: a file path (absolute paths are linked in by render.py), empty for the placeholder |
+| `media` |  | Screenshot or inset video: a file path, empty for the placeholder. A relative path is looked up in the project folder, then next to the script, then in the repo |
 | `media_start` | 0 | Inset video: start this far into the clip, seconds |
 | `media_audio` | 0 | Inset video: 1 keeps its sound, 0 mutes it |
 | `progress` | 1 | Inset video: 1 = a thin progress bar along the bottom of the clip that fills as it plays, 0 = none |
