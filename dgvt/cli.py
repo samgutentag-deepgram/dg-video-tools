@@ -893,6 +893,10 @@ def cmd_render_out(args):
       out, before, after = master(out_dir / f'{out_name}.mp4')
       print(f'  master {out.name}: {before["input_i"]:.1f} -> {after["input_i"]:.1f} LUFS, '
             f'peak {before["input_tp"]:+.1f} -> {after["input_tp"]:+.1f} dBTP')
+      if not args.no_subtitles:
+        from .subtitles import sidecar
+        srt, count = sidecar(out, data, paths.of(data).build / 'listen', vertical=height > width)
+        print(f'  subtitles {srt.name}: {count} captions')
 
 
 def cmd_brand(args):
@@ -1200,6 +1204,7 @@ def main(argv=None):
   p.add_argument('--timeline', help='render timelines whose name contains this; default: the newest 16x9 cut and every short')
   p.add_argument('--project', help='Resolve project name, default: the project folder name ("dgvt <id> <slug>" in an older project)')
   p.add_argument('--no-master', action='store_true', help='skip the -14 LUFS upload master')
+  p.add_argument('--no-subtitles', action='store_true', help='skip the .srt written beside each master')
   p.set_defaults(func=cmd_render_out)
 
   p = sub.add_parser('init', help='your settings: name and title for the graphics, and where the folders are')
