@@ -178,7 +178,13 @@ def slice_segments(segments, start, end):
   return out
 
 
-def resolve_piece(beat, piece, transcripts, fps, lead=0.12, tail=0.35):
+LEAD = 0.12   # seconds before a piece's first word; brand.toml [shorts] lead_seconds sets it
+
+
+def resolve_piece(beat, piece, transcripts, fps, lead=None, tail=0.35):
+  # a word's start in the transcript is where it is clearly heard, not where it begins:
+  # cut that close and the first word of a short loses its attack
+  lead = float(piece.get('lead', LEAD if lead is None else lead))
   words = beat_words(beat, transcripts, fps)
   total = float(beat['frames'] / fps)
   if not words:
