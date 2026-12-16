@@ -27,7 +27,7 @@ html, body { margin: 0; padding: 0; background: transparent; }
 #root * { box-sizing: border-box; }
 /* text wraps at word boundaries with balanced lines (no orphan word on the last line); K.fit shrinks
    only when the wrapped block is too tall, and never below the floor a template sets */
-#root * { text-wrap: balance; }
+#root * { text-wrap-style: balance; }  /* style only: the `text-wrap` shorthand would also force wrapping on and beat every nowrap */
 .abs { position: absolute; }
 .mono { font-family: var(--mono); }
 .nowrap { white-space: nowrap; }

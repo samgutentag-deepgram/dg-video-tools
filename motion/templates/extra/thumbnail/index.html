@@ -71,6 +71,13 @@ K.ready(() => {
     : `${esc(head.slice(0, i))}<span class="hero" data-c="accent">${esc(hero)}</span>${esc(head.slice(i + hero.length))}`
   if (head.includes('\n')) K.$('#hl').style.whiteSpace = 'pre-line'
   K.fit('#hl', 1066, 560)
+  // a tall headline centered on the frame climbs into the wordmark above it (top 134, 192 wide, about
+  // 37 tall): then it starts under the logo and fits the room left, short ones stay centered as frame 01
+  const logoBottom = 134 + 37 + 24
+  if (K.root.classList.contains('C') && v.logo && K.$('#hl').getBoundingClientRect().top < logoBottom) {
+    K.$('#headline').style.top = logoBottom + 'px'
+    K.fit('#hl', 1066, 720 - 20 - logoBottom)
+  }
   if (v.photo) {
     const img = document.createElement('img'); img.src = v.photo; K.$('#ph').appendChild(img)
   } else K.$('#ph').remove()
