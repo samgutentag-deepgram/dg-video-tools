@@ -1,0 +1,44 @@
+# dgvt capture plan: one changelog entry on the Deepgram docs site, read top to bottom.
+#
+#   python3 -m dgvt capture examples/changelog-2026-11-20.capture.toml --project <project folder>
+#   python3 -m dgvt capture examples/changelog-2026-11-20.capture.toml -o /tmp/changelog.mov --fps 23.976
+#
+# Point url at a local docs build (http://localhost:3000/changelog/2026/11/20) to capture a page
+# before it ships; the steps stay the same.
+
+url = "https://developers.deepgram.com/changelog/2026/11/20"
+
+# The site-wide announcement banner is not part of this entry, so it is out of every frame.
+hide = ["#fern-announcement"]
+
+# viewport = [1920, 1080]   # CSS pixels (the default)
+# scale = 2                 # device scale: 3840x2160 frames, sharp text (the default)
+# fps = "23.976"            # leave out to follow the project
+
+[[step]]
+hold = 2.0
+note = "the entry title, settled"
+
+[[step]]
+scroll_to = "#2026-11-20-deepgram-voice-agent"
+seconds = 2.5
+offset = 180
+note = "down to the first section"
+
+[[step]]
+highlight = "#2026-11-20-deepgram-voice-agent"
+padding = 10
+
+[[step]]
+hold = 2.0
+
+[[step]]
+unhighlight = true
+
+[[step]]
+scroll_to = "#2026-11-20-speech-to-text-and-text-to-speech"
+seconds = 3.0
+offset = 180
+
+[[step]]
+hold = 2.5

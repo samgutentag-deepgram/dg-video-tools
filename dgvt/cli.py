@@ -11,6 +11,7 @@
   dgvt site                                      save deepgram.com's headline font and paper shapes into brand/site
   dgvt collage  SHOTLIST   [--sections B05]       word-board B-roll (glass, paper, site shapes) for sections with no footage
   dgvt sheet    SHOTLIST                       print-ready shoot sheet, organized by pass
+  dgvt capture  PLAN.toml  [--project DIR | -o F] scripted browser take: a web page to ProRes in source/screen/
   dgvt transcript SHOTLIST [--shorts]          the cut as text, to read for flow
   dgvt transcribe FILE     [-o OUT]            one recording (a ramble) to source/00-transcript.md
   dgvt notes    SHOTLIST   [--done FRAME...]      your review markers on the cut, to fix one by one
@@ -532,6 +533,38 @@ def cmd_collage(args):
   print(f'Put them on the broll angle: dgvt assemble {args.shotlist} --takes {paths.of(data).broll}')
 
 
+def cmd_capture(args):
+  from . import capture
+  brand = load_brand()
+  try:
+    plan = capture.load_plan(args.plan)
+  except (OSError, capture.PlanError) as error:
+    raise SystemExit(f'capture plan: {error}')
+  if args.project:
+    root = paths.find_root(args.project)
+    if not root:
+      raise SystemExit(f'No project.toml at or above {args.project}')
+  else:
+    root = paths.find_root(pathlib.Path(args.plan).parent) or (None if args.output else paths.find_root('.'))
+  project = paths.Project(root) if root else None
+  try:
+    fps, source = capture.choose_fps(args.fps, plan, project, brand)
+  except capture.PlanError as error:
+    raise SystemExit(f'capture: {error}')
+  out = capture.output_path(plan, args.output, project)
+  land = brand['formats']['landscape']
+  size = (land['width'], land['height'])
+  color = plan['highlight']['color'] or brand['palette']['fuchsia']
+  width, height = plan['viewport']
+  print(f'capturing {plan["url"]}')
+  print(f'  {width}x{height} CSS px at scale {plan["scale"]:g}, {float(fps):.3f} fps (from {source}), '
+        f'out at {size[0]}x{size[1]} ProRes 422')
+  frames, seconds = capture.render(plan, out, fps, size, color, frames_dir=args.frames)
+  print(f'wrote {out}  ({frames} frames, {seconds:.2f}s)')
+  print('Add it to source/04-takes.toml as a browser take (set beat to its section):\n')
+  print(capture.takes_snippet(project, out, seconds))
+
+
 def cmd_site(args):
   from . import site
   for path in site.fetch():
@@ -1018,6 +1051,14 @@ def main(argv=None):
   p = sub.add_parser('guide', help='face cam safe-area overlay PNG for OBS')
   p.add_argument('-o', '--output', default=str(pathlib.Path(__file__).parent.parent / 'brand' / 'obs' / 'face-safe-area.png'))
   p.set_defaults(func=cmd_guide)
+
+  p = sub.add_parser('capture', help='record a web page from a TOML plan: smooth, repeatable, ProRes in source/screen/')
+  p.add_argument('plan', help='capture plan (.toml): url, hide, and [[step]] hold/scroll_to/highlight/click/...')
+  p.add_argument('--project', help='project folder to write into (default: the one holding the plan, or this folder)')
+  p.add_argument('-o', '--output', help='write this .mov instead of <project>/source/screen/<plan>.mov')
+  p.add_argument('--fps', help='frame rate, like 23.976 (default: the plan, then the Resolve project, then the takes)')
+  p.add_argument('--frames', help='also keep every frame as a PNG in this folder')
+  p.set_defaults(func=cmd_capture)
 
   p = sub.add_parser('collage', help='word-board B-roll for sections with no footage (HyperFrames)')
   p.add_argument('shotlist')

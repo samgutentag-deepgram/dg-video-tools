@@ -97,6 +97,14 @@ def _projects():
                f'mkdir -p "{root}", or pick another folder with python3 -m dgvt init')
 
 
+def _chrome():
+  from . import cdp
+  found = cdp.find_chrome()
+  return check('Google Chrome (dgvt capture)', found, found or 'not found',
+               'install Google Chrome, or set DGVT_CHROME to a Chrome or Chromium binary. '
+               'Only needed for dgvt capture', optional=True)
+
+
 def _resolve():
   probe = subprocess.run([sys.executable, '-c', 'from dgvt import resolve_build as rb; r = rb.connect(); '
                           'print(r.GetProductName(), r.GetVersionString())'],
@@ -112,7 +120,7 @@ def run(env_files=(), resolve=True):
   checks = [_python(), _settings(), _pillow(),
             _tool('ffmpeg', 'brew install ffmpeg'), _tool('ffprobe', 'brew install ffmpeg'),
             _tool('node', 'brew install node  (the motion templates render with it)'),
-            _motion(), _gh(), _kit(), _brand(), _deepgram(env_files), _projects()]
+            _motion(), _gh(), _kit(), _brand(), _deepgram(env_files), _projects(), _chrome()]
   if resolve:
     checks.append(_resolve())
   return checks

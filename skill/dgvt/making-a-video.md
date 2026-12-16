@@ -165,6 +165,34 @@ Read `clips.md`, look at `sheet.png`, and edit `source/04-takes.toml`:
 Show them a short table (section, picture, audio, length, anything missing) and wait for a yes
 before assembling, unless they said to go straight through.
 
+### Browser takes without a screen recording
+
+A web page (live docs, a local docs build on `localhost`, any site) can be recorded from a plan
+instead of by hand: no misclicks, scrolls at an even speed, and the same video every run.
+
+1. Write a capture plan (`.toml`). `examples/changelog-2026-11-20.capture.toml` is a full one;
+   the format is at the top of `dgvt/capture.py`. Top level: `url`, and `hide = [...]` for
+   anything that must not air (a site-wide banner, a cookie bar, a chat widget). Then `[[step]]`
+   blocks, each with one action:
+   - `hold = 2` seconds of the page as it is
+   - `scroll_to = "<selector>"` (or `"text=Some heading"`, or a pixel offset) with `seconds`,
+     `ease` (`in-out` by default) and `offset` (CSS px kept above it, clear of a sticky header)
+   - `highlight = "<selector>"` fades in a brand-color box that stays; `unhighlight = true` fades
+     it out
+   - `click`, `wait_for`, `goto`, `hide`: happen between two frames, so no load is ever on screen
+2. `python3 -m dgvt capture <plan.toml> --project <project>` writes
+   `source/screen/<plan name>.mov`: ProRes 422, 3840x2160 (a 1920x1080 page at scale 2), at the
+   Resolve project's frame rate (or the takes', or `--fps 23.976`).
+3. It prints a `[clips]` and `[[take]]` block for `source/04-takes.toml` with angle `browser`.
+   Set `beat` to the section, and trim `in`/`out` if the section is shorter. The shot list
+   must list `browser` in its angles (use `screen` instead if it does not split them).
+4. Look at a frame before using it: `--frames <folder>` keeps every frame as a PNG.
+
+It runs the Chrome already installed, headless, with a throwaway profile: your own windows and
+sign-ins are never touched, and a page behind a sign-in is not reachable. Pages that animate with
+scripts (not CSS) can still differ between runs; CSS animations and transitions are frozen at
+their end state.
+
 ## 6. Assemble
 
 `python3 -m dgvt assemble <shotlist>` builds the `v2` timeline beside the placeholder `v1`.
