@@ -14,7 +14,7 @@
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Steps: two to four review cards with a fuchsia arrow between each, stacked top to bottom or in a row left to right (two in a row is before and after). Each card sweeps in after the arrow that points to it; earlier steps sit at white 70% and the last one in full.">
+<meta name="description" content="Steps: two to four review cards with a fuchsia arrow between each, stacked top to bottom or in a row left to right (two in a row is before and after). Each card sweeps in after the arrow that points to it; earlier steps sit at white 70% and the last one in full. style: list draws one card with a bulleted list instead (no arrows, every item in full, up to 30 items in one to three columns).">
 <meta name="still" content="5">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
@@ -28,6 +28,9 @@
   .card.last .dg-title { color: var(--off-white); }
   .card.last .note { color: rgba(252,250,248,0.86); }
   .arrow { position: absolute; overflow: visible; }
+  .list { display: grid; grid-auto-flow: column; column-gap: 56px; row-gap: 10px; }
+  .list .item { font: 500 40px/1.2 var(--sans); color: var(--off-white); white-space: nowrap; display: flex; align-items: baseline; gap: 18px; }
+  .list .dot { width: 12px; height: 12px; border-radius: 6px; flex: none; transform: translateY(-6px); }
 </style>
 </head>
 <body>
@@ -39,6 +42,7 @@
 K.ready(() => {
   const v = K.vars()
   const split = s => String(s || '').split('|').map(t => t.trim().replace(/\\n/g, '\n'))
+  if (String(v.style || '').trim().toLowerCase() === 'list') return list(v, split)
   const steps = split(v.steps).filter(Boolean).slice(0, 4)
   const notes = split(v.notes)
   const labels = split(v.labels)
@@ -136,6 +140,57 @@ K.ready(() => {
   tl.to([...cards, ...arrows.map(a => a.svg)], { opacity: 0, duration: 0.45, ease: K.EASE.in, stagger: 0.04 }, T - 0.6)
   K.done(tl, T)
 })
+
+// style: list. One card: an eyebrow, then every item as a bullet, filled down then across in up
+// to three columns, the type shrinking until the card fits the area.
+function list(v, split) {
+  const items = split(v.steps).filter(Boolean).slice(0, 30)
+  const top = Number(v.top) || 64, bottom = Number(v.bottom) || 960
+  // the steps card's width default (600) is for one step card, so a list ignores it
+  const maxW = 1700
+  const cols = items.length > 20 ? 3 : items.length > 8 ? 2 : 1
+  const rows = Math.ceil(items.length / cols)
+  const card = document.createElement('div')
+  card.className = 'card dg-card'
+  if (v.eyebrow) {
+    const e = document.createElement('div')
+    e.className = 'dg-eyebrow'
+    e.dataset.c = 'accent'
+    e.textContent = String(v.eyebrow).replace('{n}', items.length)
+    card.appendChild(e)
+  }
+  const box = document.createElement('div')
+  box.className = 'list'
+  box.style.gridTemplateRows = `repeat(${rows}, auto)`
+  const color = K.color(v.accent)
+  const els = items.map(text => {
+    const it = document.createElement('div')
+    it.className = 'item'
+    it.innerHTML = `<span class="dot" style="background:${color}"></span><span></span>`
+    it.lastChild.textContent = text
+    box.appendChild(it)
+    return it
+  })
+  card.appendChild(box)
+  K.root.appendChild(card)
+  K.theme(v)
+  // a long list starts smaller so the card still sits beside the face, not over it
+  let size = items.length > 8 ? 38 : 48
+  const apply = () => els.forEach(e => { e.style.fontSize = size + 'px' })
+  apply()
+  while ((card.offsetWidth > maxW || card.offsetHeight > bottom - top) && size > 24) { size *= 0.95; apply() }
+  const x = Number(v.x) >= 0 && v.x !== undefined && v.x !== '' ? Number(v.x) : Math.round(960 - card.offsetWidth / 2)
+  Object.assign(card.style, { left: x + 'px', top: Math.round(top + (bottom - top - card.offsetHeight) / 2) + 'px' })
+  const T = Number(v.seconds)
+  const tl = gsap.timeline({ paused: true })
+  tl.fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: K.EASE.out }, 0.05)
+  if (card.firstChild !== box) K.sweep(tl, [card.firstChild], 0.2)
+  // the items arrive in reading order, all in by about a third of the way in
+  const step = Math.min(0.12, (T * 0.33) / Math.max(1, els.length))
+  els.forEach((e, i) => tl.fromTo(e, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: K.EASE.out }, 0.3 + i * step))
+  tl.to(card, { opacity: 0, duration: 0.45, ease: K.EASE.in }, T - 0.6)
+  K.done(tl, T)
+}
 </script>
 </body>
 </html>
