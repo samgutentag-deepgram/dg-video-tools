@@ -36,7 +36,7 @@ Where the script comes from:
 - **They have a script:** `dgvt new <id> --think` (a script with no code repo behind it), then copy the
   script to `source/01-script.md`. Without `--repo` or `--think`, `dgvt new` stops and asks. If the script already lives in
   a content repo, leave it there and point the project at it instead, in `project.toml`:
-  `[files]` then `script = "<path to script.md>"`. Run `dgvt plan <project folder>` so plan finds it.
+  `[files]` then `script = "<path to script.md>"`. Run `dgvt plan` on the project folder or on that script: both use the project's name and folders.
 - **They have a code file or a repo to show:** `dgvt new <id> --repo <repo>`, then draft
   `source/01-script.md` around the code with them. Read the code first; the script shows what
   the code does, in their words, not yours.
@@ -112,6 +112,8 @@ pass `--force` to write it again (your hand edits go), or carry the change over 
 ## 2. Placeholder cut (before a shoot, or to fill gaps after one)
 
 `python3 -m dgvt render <shotlist>` then `python3 -m dgvt build <shotlist>`. Resolve must be open.
+To check the motion graphics first, without Resolve, `python3 -m dgvt graphics <shotlist>` renders
+every cue's overlay into `build/graphics/` (`--sections B05` for one section).
 
 `render` never rewrites a placeholder file. Unchanged ones are reused, and a changed one goes
 to a new name (`<stem>.r2.mov`, `.r3.mov`, ...) that the manifest points at, so a Resolve

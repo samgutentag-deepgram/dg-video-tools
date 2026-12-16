@@ -130,7 +130,8 @@ with the snippet, W14) over the face or the screen, and keep the full screen for
 16:9 cut. Mark those sections `vertical = "snippet"` in the shot list with the lines to
 show.
 
-In the short, the piece gets a `[short.piece.popover]` in `shorts.toml`. The card centers
+In the short, the piece gets a `[short.piece.popover]` in `shorts.toml`, with the lines pasted
+into `code` or read from a file with `code_file` (and `lines = "12-30"` to pick some). The card centers
 on the frame, the picture behind it blurs, the captions move under it and the headline
 moves to the top. Snippets are 8 lines or fewer, about 33 characters wide.
 
