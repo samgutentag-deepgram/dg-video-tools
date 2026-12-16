@@ -473,6 +473,31 @@ def _timeline_named(project, name):
               if project.GetTimelineByIndex(i).GetName() == name)
 
 
+def _merge(base, over):
+  for key, value in over.items():
+    if isinstance(value, dict) and isinstance(base.get(key), dict):
+      _merge(base[key], value)
+    else:
+      base[key] = value
+
+
+def _project_shorts_overrides(brand, project_dir):
+  """A project's own [shorts] table in project.toml, laid over brand.toml's: a show whose
+  framing differs (a mic in front of the chest, a head high in frame) moves its headline and
+  captions without changing every other project's. Example:
+    [shorts.layouts.face_full]
+    headline_y = 1010
+    caption_y = 1180"""
+  import tomllib
+  path = pathlib.Path(project_dir) / 'project.toml'
+  if not path.is_file():
+    return
+  over = tomllib.loads(path.read_text()).get('shorts')
+  if over:
+    _merge(brand['shorts'], over)
+    print(f'  shorts: {path.name} overrides {", ".join(sorted(over))}')
+
+
 def cmd_shorts(args):
   from . import shorts as sh
   from .assemble import build_plan
@@ -485,6 +510,7 @@ def cmd_shorts(args):
   if not shorts_file.is_file():
     raise SystemExit(f'No {shorts_file}. Write one (see dgvt/shorts.py for the format).')
   wanted = sh.load(shorts_file)
+  _project_shorts_overrides(brand, project_dir)
   for index, short in enumerate(wanted):
     short['_index'] = index   # the texture rotation follows the file's order, even with --only
   if args.only:
