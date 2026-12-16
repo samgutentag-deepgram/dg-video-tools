@@ -561,6 +561,7 @@ what the builder offers; any value the template accepts works in a block.
 | `max_height` | 105 | number, 0 to 315 in the builder | Tallest bar, px |
 | `size` | 60 | number, 12 to 200 in the builder | Captions: size, px (a long line shrinks to fit the card) |
 | `max_chars` | 14 | number, 4 to 80 in the builder | Captions: longest line, characters |
+| `live` | 0 | 1 = bars move with the voice, 0 = off | 0 = the shape of the whole clip, filling white as it plays (pre-recorded audio); 1 = bars move with the voice, all white (live and streaming) |
 | `x` | -1 | number, -1 to 1920 in the builder | Card left edge, px; -1 = centered |
 | `y` | -1 | number, -1 to 1080 in the builder | Card top edge, px; -1 = low and centered in front of the speaker (bottom edge at 930) |
 | `scale` | 1 | 1 = the design size (480 px wide), 0 = off | Card size, 1 = the design size (480 px wide) |

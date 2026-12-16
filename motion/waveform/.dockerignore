@@ -1,10 +1,5 @@
 *
-!deploy/index.html
 !deploy/Caddyfile
-!demo.html
-!transcript-demo.html
+!visualizer.html
 !dg-waveform.js
-!dg-transcript.js
-!dg-materials.js
-!lab-help.js
 !samples

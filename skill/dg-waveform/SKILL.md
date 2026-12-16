@@ -1,86 +1,61 @@
 ---
 name: dg-waveform
-description: Make a Deepgram-style audio waveform, with optional word-highlighted captions, from a real audio file, as an alpha ProRes overlay for a video or as a drop-in element for a demo app or docs page. Uses the dg-waveform tool in dg-video-tools. Use when Sam asks for "a waveform for this clip", "an audio waveform overlay", "the voice card waveform", "the glass glyph waveform", "captions that highlight the spoken word", "karaoke captions for this audio", "a waveform on the demo page", or runs /dg-waveform.
+description: Make Mac's sound visualizer, the Deepgram audio waveform card, from a real audio file, as an alpha ProRes overlay for a video or as a drop-in element for a demo app or docs page. Two modes, pre-recorded (the clip's shape fills as it plays) and live (bars move with the voice, for streaming). Uses the dg-waveform tool in dg-video-tools. Use when Sam asks for "a waveform for this clip", "an audio waveform overlay", "Mac's sound visualizer", "the waveform card from the video", "a live waveform", "a waveform for the streaming demo", "a waveform on the demo page", or runs /dg-waveform.
 ---
 
 # dg-waveform
 
 Everything lives in `motion/waveform/` in the dg-video-tools repo (two folders up from this file;
-`readlink` the skill link if needed). Its `README.md` is the
-reference for every option; read it when you need a flag this page doesn't cover. Run commands
-from the repo root.
+`readlink` the skill link if needed). Its `README.md` has the details. Run commands from the repo root.
 
-## Placeholder rule, always
+## 1. Pick the mode by the story
 
-Every textured material (clay, stone, dark-stone, bakelite, aluminum, paper, vinyl, copper,
-bricks) is a **placeholder** until the design team sends real textures. Only the `glyph` and
-`card` presets are matched to the official Speak assets.
+| Story | Mode | It says |
+|---|---|---|
+| Recorded or batch audio: a TTS sample, a call clip, a file Deepgram transcribed | **pre-recorded** (`visualizer`, default) | "A finished recording, and here's where we are in it." The clip's shape fills white as it plays. |
+| Live audio or streaming: a voice agent, streaming transcription, a live mic | **live** (`visualizer-live`) | "This is happening right now." The bars move with the voice, all white. |
 
-- Default to a preset. Use a textured material only when Sam asks for one.
-- When you hand over anything textured, say in one line that it is a placeholder look.
-- Never edit or invent textures, colors or new materials to make a placeholder look better.
-  That goes on the design asks list (`~/Desktop/design-asks-waveform-materials.md`).
+Pick by what the viewer should believe, not by the file: a recording standing in for a live stream
+is **live**. If the story isn't clear from the request, ask which one in one line.
 
-## 0. Preflight (one check, a few seconds)
-
-1. `motion/waveform/` exists in the repo (it is on main).
-2. Audio path exists. Any format ffmpeg reads; a video file works too (its audio is used).
-3. Captions only: `DEEPGRAM_API_KEY` in the environment or `dg-video-tools/.env`.
-
-## 1. Pick the look
-
-| Need | Use |
-|---|---|
-| Voice sample, TTS demo, "voice agent" feel | `--preset card` (white pills, thin playhead) |
-| Speak chapter style, hero moment | `--preset glyph` (glass outline bars that touch) |
-| Sam names a material | `--material <name>`, say it's a placeholder |
-| Light footage behind it | presets are white; add `--panel frost` so they read |
-
-Styles (`--style`): `progress` (default, whole clip fills as it plays), `scroll`, `spectrum`, `level`.
+There are only these two modes. No captions, materials, colors or sizes: Mac's card is used as
+designed. Move or scale it, nothing else.
 
 ## 2a. Video overlay
 
 ```sh
-python3 motion/waveform/tools/waveform.py render <audio> --preset card
-python3 motion/waveform/tools/waveform.py render <audio> --preset card --captions --keyterm Deepgram
-python3 motion/waveform/tools/waveform.py render <audio> --preset glyph --silent --vertical
+python3 motion/waveform/tools/waveform.py render <audio>                           # pre-recorded
+python3 motion/waveform/tools/waveform.py render <audio> --preset visualizer-live  # live
 ```
 
-- About 15 s for a 10 s clip. Captions fetch the transcript once and save
-  `<audio>.transcript.json` next to the audio; reuse it with `--words`.
-- Pass `--keyterm` for every brand or product name in the audio (Deepgram, Flux, Nova, Aura).
-- Captions are 16:9 only. Move things with `--set cy=… --set caption_y=… --set width=…`.
-- Output is in `motion/renders/templates/extra/`: the `.mov` (ProRes 4444 alpha, 29.97 fps,
-  audio unless `--silent`) is the file for Resolve.
+- Any format ffmpeg reads; a video file works too (its audio is used). About 15 s per 10 s of audio.
+- `--vertical` for 9:16, `--silent` to leave the audio out, `--set x=… --set y=… --set scale=…` to
+  move it (default top right, 480 px wide).
+- Render from the main checkout, not a `.claude/` worktree (HyperFrames refuses hidden folders).
+- Output: `motion/renders/templates/extra/waveform-<clip>-<mode>.mov` (ProRes 4444 alpha, 29.97 fps).
 
 **Check before handing over:** read the `-check.png` next to the MOV (the still over dark and
-light). Bars visible, the right caption word lit, nothing outside the safe box. Then give Sam
-the MOV path and that check image (SendUserFile it if he's on another device).
+light): the card is there and the bars read. Then give Sam the MOV path and that image.
 
 ## 2b. Demo app or docs page
 
-1. Copy `dg-waveform.js` and `dg-transcript.js` into the app's static or public folder. Copy
-   `dg-materials.js` too only if a textured material is used (it is ~100 KB).
-2. Paste the markup from the README's "On a website" section. The first example there is the
-   `card` preset written as attributes.
-3. Captions: `python3 motion/waveform/tools/transcript.py <audio>` once, ship the JSON with the
-   audio, and point `<dg-transcript src=… for="<waveform id>">` at it. For live audio in an app,
-   feed it the app's own Deepgram word results instead (`el.tr.load(words)` takes a raw
-   `/v1/listen` response or a words array).
-4. Audio over a few minutes: ship `waveform.py peaks <audio>` output and add `peaks="…json"`.
-5. React or Next: load the scripts once on the client, render the tags as-is.
+1. Copy `dg-waveform.js` into the app's static or public folder.
+2. `<dg-waveform src="voice.mp3" controls>` for pre-recorded, or
+   `<dg-waveform preset="visualizer-live" src="voice.mp3" controls>` for live. For a real live
+   source call `el.startMic()`, or `el.listenToMedia()` for a playing `<audio>`/`<video>` (`for="id"`).
+3. Add `peaks="voice.json"` (from `waveform.py peaks <audio>`) so the bars match the video
+   exactly, and for audio over a few minutes.
+4. React or Next: load the script once on the client, render the tag as is.
 
-For a new demo app, the create-deepgram-demo skill owns the stack; this only supplies the
-waveform and caption elements.
+For a new demo app, the create-deepgram-demo skill owns the stack; this only supplies the element.
 
-## Try looks before rendering
+## See it
 
-`python3 motion/waveform/tools/serve.py` (skip it if port 8790 already answers), then
-http://localhost:8790/waveform/demo.html. The preset buttons and the all-materials gallery are
-there; any setting in the lab maps to a `--set` key.
+`python3 motion/waveform/tools/serve.py` (skip if port 8790 already answers), then
+http://localhost:8790/waveform/visualizer.html: both modes and a mic button.
 
 ## Don't
 
 - Don't commit renders (`motion/renders/` is ignored) or audio dropped into template `media/`.
-- Don't change `dg-waveform.js` from another session to fix a look. Note it for Sam instead;
-  the tool is parked waiting on design assets.
+- Don't add looks or options back. A change to the card is a change to Mac's design: it goes in
+  `motion/templates/extra/waveform/` first, then into `dg-waveform.js` (tests keep the two in step).
