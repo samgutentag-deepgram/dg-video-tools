@@ -79,6 +79,9 @@ def plan_graphics(short, plan, spans, length, video, fps, plays, source_at):
       if template is None:
         skipped.append((beat['id'], cue['text'], variables))
         continue
+      if template.startswith('lower-third/'):
+        notes.append((beat['id'], cue['text'], 'no lower thirds in a short: one layer of text at a time'))
+        continue
       vertical = _vertical(template)
       if vertical is None:
         skipped.append((beat['id'], cue['text'], f'{template} has no 9:16 version'))
@@ -164,20 +167,22 @@ def caption_pieces(windows, length, min_frames=0):
   return [(a, b) for a, b in pieces if b - a >= min_frames]
 
 
-def _hide_captions(rb, media_pool, timeline, base, length, windows, fps):
-  """In 9:16 a card covers the captions (about y 1100), so the captions step out while one is
-  up: the one captions clip build_short laid is cut into the stretches between cards."""
+def _hide_captions(rb, media_pool, timeline, base, length, windows, fps, name='Captions'):
+  """In 9:16 a card covers the captions (about y 1100), so the captions (and the headline) step
+  out while one is up: the one clip build_short laid on that track is cut into the stretches
+  between cards."""
   if not windows:
     return
   track = next((n for n in range(1, timeline.GetTrackCount('video') + 1)
-                if timeline.GetTrackName('video', n) == 'Captions'), None)
+                if timeline.GetTrackName('video', n) == name), None)
   items = (timeline.GetItemListInTrack('video', track) or []) if track else []
   if not items:
-    print('      no Captions track to cut around the cards; captions stay up under them')
+    if name == 'Captions':
+      print('      no Captions track to cut around the cards; captions stay up under them')
     return
   clip = items[0].GetMediaPoolItem()
   if not timeline.DeleteClips(items, False):
-    print('      could not cut the captions around the cards; captions stay up under them')
+    print(f'      could not cut the {name.lower()} around the cards; it stays up under them')
     return
   for start, end in caption_pieces(windows, min(length, rb.clip_frames(clip)), round(0.5 * fps)):
     rb.place(media_pool, clip, track, base + start, start, end, 1)
@@ -215,6 +220,7 @@ def add_to_short(rb, project, timeline, short, plan, spans, length, video, fps, 
       card_windows.append((frame, frame + frames))
     rb.place(media_pool, clip, track, base + frame, 0, frames, 1)
   _hide_captions(rb, media_pool, timeline, base, length, card_windows, fps)
+  _hide_captions(rb, media_pool, timeline, base, length, card_windows, fps, 'Headline')
   if nudge:
     nudge_clip = clips[str(nudge)]
     rb.place(media_pool, nudge_clip, first + 4, base + nudge_at, 0, min(rb.clip_frames(nudge_clip), length - nudge_at), 1)

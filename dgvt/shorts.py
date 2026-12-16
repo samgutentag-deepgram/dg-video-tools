@@ -364,7 +364,8 @@ def _headline(image, brand, rules, text, center_y, width, style='flat', grain=0)
 
 
 def render_overlay(brand, out_dir, short_id, headline, chunks, layouts_at, duration, part):
-  """One ProRes 4444 clip with alpha. part 'headline': the headline throughout; part 'captions':
+  """One ProRes 4444 clip with alpha. part 'headline': the headline for the hook (brand
+  [shorts] headline_seconds, or throughout when 0); part 'captions':
   captions word by word with the word being said in the accent color. Each gets its own track,
   so either can be muted or swapped in Resolve. `layouts_at(t)` -> the layout's settings at t."""
   cfg = brand['shorts']
@@ -375,7 +376,15 @@ def render_overlay(brand, out_dir, short_id, headline, chunks, layouts_at, durat
   for old in frames_dir.glob('*.png'):
     old.unlink()
 
+  # the headline is the hook: it shows for headline_seconds, and captions start after it, so
+  # there is one layer of text at a time. 0 keeps the headline up the whole short.
+  hook = float(cfg.get('headline_seconds', 0) or 0) if headline else 0.0
+  hook = min(hook, duration)
+  if hook and part == 'captions':
+    chunks = [c for c in chunks if c[0]['start'] >= hook]
   events = []   # (start, words or None, active index)
+  if hook and part == 'headline':
+    events.append((hook, None, None))
   for chunk in chunks:
     for index, word in enumerate(chunk):
       events.append((chunk[0]['start'] if index == 0 else word['start'], chunk, index))
@@ -396,13 +405,13 @@ def render_overlay(brand, out_dir, short_id, headline, chunks, layouts_at, durat
       continue
     layout = layouts_at(start)
     if part == 'headline':
-      key = layout['headline_y']
+      key = (layout['headline_y'], bool(hook) and start >= hook)
     else:
       key = (id(chunk) if chunk else None, active, layout['name'], layout['caption'])
     if key not in cache:
       image = Image.new('RGBA', size, (0, 0, 0, 0))
       draw = ImageDraw.Draw(image)
-      if part == 'headline' and headline:
+      if part == 'headline' and headline and (not hook or start < hook):
         _headline(image, brand, cfg['headline'], headline, layout['headline_y'], size[0],
                   cfg['look']['headline'], cfg['look']['grain'])
       if part == 'captions' and chunk:
