@@ -313,6 +313,7 @@ python3 -m dgvt setup</code></pre>
 <ul>
   <li><code>parent</code>, in <code>[project]</code>. Empty for most projects. A 9:16 video with its own script is its own project, named <code>&lt;name&gt;-vertical</code>, and <code>parent</code> names the project whose footage it reuses, like <code>parent = "2026-11-everything"</code>. Its takes file points into the parent's recordings (<code>../2026-11-everything/source/takes/...</code>) instead of copying them. The index page shows the two side by side, and <code>dgvt archive</code> moves them together.</li>
   <li>A <code>[status]</code> table: <code>state</code> (<code>active</code>, <code>published</code> or <code>archived</code>), <code>published</code> (the date it went out), <code>urls</code> (where it was published) and <code>archived_to</code> (its folder on the archive drive). <code>dgvt publish</code> and <code>dgvt archive</code> fill these in; you rarely touch them.</li>
+  <li>An optional <code>[files]</code> table, for a script that lives somewhere else, like a content repo: <code>script = "~/Developer/content/2026-12-roundup.md"</code>. Keep the one copy there. <code>dgvt plan</code> takes the project folder or that script's path, and either way it uses this project's name and folders. A relative path in a project file is read from the project folder.</li>
 </ul>
 
 <h3>A project's life</h3>
@@ -575,6 +576,7 @@ hero = 2          # the second word sits on a paper strip</code></pre>
 <h3>Step 3. Render the placeholders <span class="tag">dgvt render</span></h3>
 <pre><code>python3 -m dgvt render $P/source/02-shotlist.toml</code></pre>
 <p>One video file per section per angle in <code>build/placeholders/</code>: a branded card saying which section, which angle and what to say, with the scratch read under it. About a minute for three minutes of video. Each <code>[PLAY]</code> in a script leaves 6 seconds of silence, so a demo has room to run. Rendering again only rewrites files whose card or audio changed, which keeps Resolve from losing track of them. <code>--no-tts</code> makes silent placeholders if you have no Deepgram key handy.</p>
+<p>To look at the graphics before you build anything in Resolve, run <code>python3 -m dgvt graphics $P/source/02-shotlist.toml</code>. It renders every cue's overlay into <code>build/graphics/</code> on the placeholder timing and prints where each one lands. <code>--sections B05</code> renders one section. A cue's <code>media</code> path can be relative: dgvt looks in the project folder first, then next to the script.</p>
 
 <h3>Step 4. Build it in Resolve <span class="tag">dgvt build</span></h3>
 <pre><code>python3 -m dgvt build $P/source/02-shotlist.toml</code></pre>
@@ -652,6 +654,7 @@ punch = ["thirty one graphics"]   # optional: phrases, as spoken, where the face
 <p><strong>Caption styles.</strong> There are three: <code>outline</code>, outlined words over the picture; <code>glass</code>, words on a glass box; and <code>pill</code>, the spoken word on the official name-pill glass. Left alone, the layout picks: outline over a face, glass over a screen. To pick one for a whole section, put a one-line cue in that section of the script:</p>
 <pre><code>&gt; [CUE · captions: pill]</code></pre>
 <p>To pick one for a single piece of a short, add <code>captions = "pill"</code> to that <code>[[short.piece]]</code> in <code>03-shorts.toml</code>. The piece's setting wins over the script's.</p>
+<p><strong>Code cards.</strong> A piece can show a few lines of code over the picture with a <code>[short.piece.popover]</code> table. Paste the lines into <code>code</code>, or point at the file with <code>code_file = "app.py"</code> and pick lines with <code>lines = "12-30"</code>. The path is read next to <code>03-shorts.toml</code>, then from the project folder. Keep it to 8 lines or fewer, about 33 characters wide.</p>
 
 <h3>Step 12. Render and master <span class="tag">dgvt render-out</span></h3>
 <pre><code>python3 -m dgvt render-out $P/source/02-shotlist.toml</code></pre>
@@ -726,6 +729,7 @@ hero = 3</code></pre>
     <tr><td><code>new &lt;name&gt;</code></td><td>Dated project folder <code>&lt;yyyy-mm&gt;-&lt;name&gt;/</code> with <code>source/</code>, <code>build/</code> and <code>export/</code>, a git repository and <code>project.toml</code></td><td><code>--repo</code> or <code>--think</code>, <code>--title</code>, <code>--north-star</code>, <code>--long</code>, <code>--shorts</code>, <code>--asana</code>, <code>--root</code></td></tr>
     <tr><td><code>plan &lt;script&gt;</code></td><td>Drafts <code>source/02-shotlist.toml</code>, and checks every cue block</td><td><code>--id</code>, <code>--angles</code>, <code>-o</code> for another file, <code>--out</code> (placeholder folder), <code>--opener</code>, <code>--closer</code>, <code>--force</code> to overwrite</td></tr>
     <tr><td><code>render</code></td><td>Cards and scratch read into <code>build/placeholders/</code></td><td><code>--no-tts</code> for silent cards, <code>--env</code></td></tr>
+    <tr><td><code>graphics</code></td><td>Renders every cue's overlay into <code>build/graphics/</code> on the placeholder timing, without Resolve, to check them before a shoot. Run it after <code>render</code></td><td><code>--sections</code></td></tr>
     <tr><td><code>collage</code></td><td>Word-board B-roll into <code>source/broll/</code>, for sections with no footage</td><td><code>--sections</code></td></tr>
     <tr><td><code>build</code></td><td>Resolve project and the placeholder timeline</td><td><code>--replace</code>, <code>--version</code>, <code>--music</code>, <code>--full-vertical</code>, <code>--project</code>, <code>--fresh</code> (deletes this video's Resolve project and builds it from scratch)</td></tr>
     <tr><td><code>sheet</code></td><td>Print-ready shoot sheet, <code>build/shoot-sheet.html</code></td><td><code>-o</code>, <code>--notes</code> (default <code>source/sheet-notes.md</code>)</td></tr>
