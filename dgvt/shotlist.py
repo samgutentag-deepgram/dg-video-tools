@@ -41,7 +41,7 @@ def _slug(text):
 def plan(script_path, video_id=None, out_dir=None, opener=None, closer=None, angles=None):
   given = pathlib.Path(script_path).expanduser().resolve()
   # a project folder means its script, which project.toml may keep outside the folder
-  root = given if given.is_dir() else paths.find_root(given.parent)
+  root = paths.root_for(given)
   script_path = paths.Project(given).script if given.is_dir() else given
   text = script_path.read_text()
   title = script.parse_title(text)
@@ -165,6 +165,35 @@ def keep_video(new_text, old_text):
   last = max(i for i in range(start, end) if _key(lines[i]) in DERIVED_VIDEO_KEYS)
   lines[last + 1:last + 1] = [_line(key, value, raw) for key, value in kept.items()]
   return '\n'.join(lines)
+
+
+# top-level tables `dgvt plan` writes; any other table in a shot list was added by hand
+PLANNED_TABLES = ('video', 'bumpers', 'angles', 'beat')
+
+
+def keep_hand_tables(new_text, old_text):
+  """Carry tables `dgvt plan` never writes ([plays] and the like) from an existing shot list
+  into a freshly planned one, as written, comments and all. Hand-set bumper paths survive too
+  when the new plan has none."""
+  blocks, current, notes = [], None, []
+  for line in old_text.split('\n'):
+    header = re.match(r'\s*\[\[?\s*([A-Za-z0-9_-]+)', line)
+    if header:
+      # comment lines just above a header belong to that table
+      current = None if header.group(1) in PLANNED_TABLES else list(notes)
+      if current is not None:
+        blocks.append(current)
+    if current is not None:
+      current.append(line)
+    notes = notes + [line] if line.lstrip().startswith('#') else []
+  kept = '\n'.join('\n'.join(b).rstrip() for b in blocks)
+  old_bumpers = tomllib.loads(old_text).get('bumpers', {})
+  lines = new_text.split('\n')
+  for key in ('opener', 'closer'):
+    if old_bumpers.get(key) and f'{key} = ""' in lines:
+      lines[lines.index(f'{key} = ""')] = f'{key} = {_q(old_bumpers[key])}'
+  text = '\n'.join(lines)
+  return f'{text.rstrip()}\n\n{kept}\n' if kept else text
 
 
 def _key(line):

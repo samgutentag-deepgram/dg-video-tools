@@ -3,6 +3,7 @@
   dgvt new      ID [--repo PATH | --think]        start projects/<yyyy-mm>-ID: source/ build/ export/, git
   dgvt plan     SCRIPT.md  [-o shotlist.toml]     draft a shot list from a script
   dgvt render   SHOTLIST   [--no-tts]             cards + scratch read -> one .mov per section per angle
+  dgvt graphics SHOTLIST   [--sections B05]       render the cue overlays, no Resolve: check them before a shoot
   dgvt build    SHOTLIST   [--fresh]              Resolve project, bins, the 16x9 placeholder timeline
   dgvt ingest   SHOTLIST   --clips DIR            transcribe recordings, contact sheet, draft 04-takes.toml
   dgvt assemble SHOTLIST   [--takes-file T] [--takes DIR]
@@ -87,13 +88,14 @@ def cmd_plan(args):
                        opener=args.opener, closer=args.closer,
                        angles=args.angles.split(',') if args.angles else None)
   given = pathlib.Path(args.script).expanduser().resolve()
-  root = given if given.is_dir() else paths.find_root(given.parent)
+  root = paths.root_for(given)
   default = paths.Project(root).shotlist if root else given.with_name('shotlist.toml')
   target = pathlib.Path(args.output or default)
   if target.exists() and not args.force:
     raise SystemExit(f'{target} exists. Edit it, or pass --force to overwrite.')
   if target.exists():
-    text = shotlist.keep_video(text, target.read_text())
+    old = target.read_text()
+    text = shotlist.keep_hand_tables(shotlist.keep_video(text, old), old)
   target.write_text(text)
   print(f'wrote {target}')
 
@@ -186,6 +188,42 @@ def _source_at(rb, fps):
   return source_at
 
 
+def _graphics_report(jobs, fresh, skipped, out_dir):
+  from . import graphics
+  print(f'  graphics: {len(jobs)} placed ({fresh} rendered, {len(jobs) - fresh} cached) in {out_dir}')
+  for beat_id, text, why in skipped:
+    print(f'    {beat_id} skipped "{text}": {why}')
+  for entry in jobs:
+    if entry['template'] in graphics.NEEDS_TEXT and 'url' not in entry['vars']:
+      print(f'    {entry["template"]} has its sample text ("{entry["text"]}" names no words to show)')
+
+
+def cmd_graphics(args):
+  """Render every cue's overlay from the placeholder timing, without Resolve: the graphics to
+  check before a shoot. `assemble` renders them again on the real takes' timing."""
+  from . import graphics
+  from .resolve_build import fps_fraction
+  from .tighten import plays_of
+  data = shotlist.load(args.shotlist)
+  manifest = _manifest(data)
+  fps = fps_fraction(load_brand()['formats']['landscape']['fps'])
+  beats = []
+  for entry in manifest['beats']:
+    seconds = graphics.probe(entry['clips'][entry['primary']])['duration']
+    beats.append(dict(entry, frames=round(seconds * fps)))
+  plan = {'beats': beats}
+  _long_video_only(data, plan)
+  if args.sections:
+    plan['beats'] = [b for b in plan['beats'] if b['id'] in args.sections.split(',')]
+  out_dir = paths.of(data).graphics
+  jobs, fresh, skipped = graphics.render_all(plan, data['video'], out_dir, fps,
+                                             plays=plays_of(data, paths.of(data).root))
+  _graphics_report(jobs, fresh, skipped, out_dir)
+  for beat in plan['beats']:
+    for entry in beat['graphics']:
+      print(f'    {beat["id"]} +{entry["offset"]:5.1f}s  {pathlib.Path(entry["file"]).name}')
+
+
 def _graphics(rb, project, data, plan, fps):
   """Render each cue's template and import it, so the build lays it over the picture."""
   from . import graphics
@@ -194,12 +232,7 @@ def _graphics(rb, project, data, plan, fps):
   out_dir = paths.of(data).graphics
   jobs, fresh, skipped = graphics.render_all(plan, data['video'], out_dir, fps, plays=plays_of(data, project_dir),
                                              source_at=_source_at(rb, fps))
-  print(f'  graphics: {len(jobs)} placed ({fresh} rendered, {len(jobs) - fresh} cached) in {out_dir}')
-  for beat_id, text, why in skipped:
-    print(f'    {beat_id} skipped "{text}": {why}')
-  for entry in jobs:
-    if entry['template'] in graphics.NEEDS_TEXT and 'url' not in entry['vars']:
-      print(f'    {entry["template"]} has its sample text ("{entry["text"]}" names no words to show)')
+  _graphics_report(jobs, fresh, skipped, out_dir)
   if not jobs:
     return
   media_pool = project.GetMediaPool()
@@ -964,6 +997,11 @@ def main(argv=None):
   p.add_argument('--no-tts', action='store_true', help='silent placeholders at the script timings')
   p.add_argument('--env', action='append', help='extra .env file to look for DEEPGRAM_API_KEY in')
   p.set_defaults(func=cmd_render)
+
+  p = sub.add_parser('graphics', help='render the cue overlays from placeholder timing, no Resolve needed')
+  p.add_argument('shotlist')
+  p.add_argument('--sections', help='only these section ids, comma-separated')
+  p.set_defaults(func=cmd_graphics)
 
   for command, func, default in (('build', cmd_build, 'v1'), ('assemble', cmd_assemble, 'v2'),
                                  ('conform', cmd_assemble, 'v2')):

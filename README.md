@@ -158,7 +158,11 @@ Orange steps need you. Blue steps the agent runs.
 3. **Build the practice edit.** Say "build the template for this script". dgvt makes a
    placeholder card for each section with a computer voice reading your script, then lays them
    out in Resolve so you can watch the whole video before you film anything. Resolve must be
-   open. (`dgvt render`, then `dgvt build`.)
+   open. (`dgvt render`, then `dgvt build`.) To check only the motion graphics, without
+   Resolve, run `dgvt graphics` after `dgvt render`: it renders every cue's overlay into
+   `build/graphics/` on the placeholder timing. A cue's media path can be relative to the
+   project folder or to the script's own folder, so a script kept in a content repo still finds
+   its screenshots.
 
 4. **Get ready to film.** Say "what do I need to shoot" and "make the prompter paste". You get a
    printable shoot list, one checklist per setup (you on camera, then each screen recording),

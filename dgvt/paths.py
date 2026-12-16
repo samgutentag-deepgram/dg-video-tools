@@ -146,6 +146,22 @@ def find_root(start):
   return None
 
 
+def root_for(given, cwd=None):
+  """The project a script (or project folder) given to `dgvt plan` belongs to, or None.
+
+  A project that names this script in its [files] table owns it, even when the script sits in a
+  content repo far from the project: the project you are standing in is checked first, then the
+  nearest project.toml above the script."""
+  given = pathlib.Path(given).expanduser().resolve()
+  if given.is_dir():
+    return given
+  near = find_root(given.parent)
+  for root in (find_root(cwd or pathlib.Path.cwd()), near):
+    if root and 'script' in _moved(root) and Project(root).script.resolve() == given:
+      return root
+  return near
+
+
 def of(data):
   """The project a loaded shot list belongs to."""
   if '_project' in data:
