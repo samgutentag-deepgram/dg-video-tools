@@ -86,10 +86,32 @@ class PrompterTest(unittest.TestCase):
       prompter.build('# just a title\n\nno sections here\n')
 
 
+class BySectionTest(unittest.TestCase):
+  def test_one_chapter_per_section_split_only_at_playbacks(self):
+    chs, _ = prompter.build(SCRIPT, by='section', play_seconds=9)
+    cues = [c['cue'] for c in chs]
+    self.assertEqual(sum(1 for c in cues if c.startswith('STOP')), 1)
+    self.assertIn('stay quiet 9 s', next(c for c in cues if c.startswith('STOP')))
+    middle = [c for c in chs if c['section'] == chs[-1]['section'] and not c['cue'].startswith('STOP')]
+    self.assertEqual(len(middle), 2)   # before and after the playback
+    self.assertTrue(middle[-1]['text'].endswith('the last words.'))
+
+  def test_project_toml_sets_the_default(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      root = pathlib.Path(tmp)
+      (root / 'project.toml').write_text('[prompter]\nby = "section"\nplay_seconds = 7\n')
+      (root / 'source').mkdir()
+      (root / 'source' / '01-script.md').write_text(SCRIPT)
+      PrompterCommandTest().run_cmd(root, play_seconds=None)
+      text = (root / 'build' / 'prompter.md').read_text()
+      self.assertIn('stay quiet 7 s', text)
+      self.assertIn('this is the opening, with code and a link. and a second line.', text)
+
+
 class PrompterCommandTest(unittest.TestCase):
   def run_cmd(self, script, **kwargs):
     args = argparse.Namespace(script=str(script), output=None, plain=False, copy=False, check=False,
-                              wpm=200, play_seconds=4.0)
+                              wpm=200, play_seconds=4.0, by=None)
     for key, value in kwargs.items():
       setattr(args, key, value)
     with contextlib.redirect_stdout(io.StringIO()) as out:

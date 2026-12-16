@@ -127,6 +127,9 @@ Resolve). To use the changed ones, build a new timeline: `build --version v2`, o
    Open it in Chrome once.
 3. `python3 -m dgvt prompter <project folder> --copy` writes `build/prompter.md` and puts it on the
    clipboard. They paste it into Camera Hub, Text Mode, autoscroll off. `--plain` gives words only.
+   `--by section` gives one chapter per section, split only where a clip plays, with a stop that
+   says how long to stay quiet. A project that always reads that way sets it in `project.toml`:
+   `[prompter]` with `by = "section"` and `play_seconds = 20` (the longest clip).
 
 ## 4. Ingest (after a shoot)
 

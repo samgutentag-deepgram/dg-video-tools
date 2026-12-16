@@ -14,6 +14,10 @@ The bracketed line is not read aloud. A chapter with no words is a place to stop
 quiet while something plays. A `[CUE · ...]` line or a cue block changes the bracketed line for
 the words after it; a cue block shows its short name, not its settings.
 
+`by_section` joins every spoken stretch of a section into one chapter, for a presenter who reads a
+section through rather than graphic by graphic. A playback still splits it: the words before, a
+stop chapter that says how long to stay quiet, then the words after.
+
 The words come from the same parser `dgvt plan` uses, so only spoken text reaches the glass:
 the Prompter blockquote of a prompter piece, the Spoken blockquote of a beat, the blockquote of
 a role section. Backticks, bold, italics and links are stripped, because they would land on the
@@ -93,12 +97,28 @@ def chapters(beats, wpm=WPM, play_seconds=PLAY_SECONDS):
   return out
 
 
+def by_section(chs, play_seconds=PLAY_SECONDS):
+  """One chapter per section, split only where something plays."""
+  out = []
+  for c in chs:
+    if not c['text']:
+      out.append({**c, 'cue': f"STOP · {c['cue']} · stay quiet {play_seconds:g} s",
+                  'text': '(pause while it plays)'})
+      continue
+    prev = out[-1] if out else None
+    if prev and prev['section'] == c['section'] and not prev['cue'].startswith('STOP'):
+      prev['text'] += ' ' + c['text']
+    else:
+      out.append({**c, 'cue': c['section']})
+  return out
+
+
 def render(chs, plain=False):
   """The paste. `plain` leaves out the bracketed lines and the playbacks: words only."""
   blocks = []
   for c in chs:
     if plain:
-      if c['text']:
+      if c['text'] and not c['cue'].startswith('STOP'):
         blocks.append(c['text'])
       continue
     head = f"[{fmt_time(c['time'])} · {c['cue']}]"
@@ -123,9 +143,9 @@ def report(chs, beats, wpm=WPM):
   lines = []
   total = 0
   for i, c in enumerate(chs, 1):
-    n = len(c['text'].split())
+    n = 0 if c['cue'].startswith('STOP') else len(c['text'].split())
     total += n
-    kind = 'stop here' if not c['text'] else f'{n:3d} words'
+    kind = 'stop here' if not c['text'] or c['cue'].startswith('STOP') else f'{n:3d} words'
     lines.append(f"  {i:2d}  [{fmt_time(c['time'])}]  {kind}  {c['cue'][:60]}")
   end = chs[-1]['time'] + len(chs[-1]['text'].split()) * 60.0 / wpm if chs else 0
   lines.append(f'\n  {len(chs)} chapters, {total} spoken words, about {fmt_time(end)} at {wpm} words a minute')
@@ -133,9 +153,10 @@ def report(chs, beats, wpm=WPM):
   return '\n'.join(lines)
 
 
-def build(text, wpm=WPM, play_seconds=PLAY_SECONDS):
-  """(chapters, beats) for a script's text."""
+def build(text, wpm=WPM, play_seconds=PLAY_SECONDS, by='stretch'):
+  """(chapters, beats) for a script's text. `by` is 'stretch' (a chapter per graphic) or 'section'."""
   beats = script_mod.parse(text)
   if not beats:
     raise SystemExit('no sections found. Headings look like `## [P] Title · 0:00-0:06` or `## CAMERA · Title`.')
-  return chapters(beats, wpm=wpm, play_seconds=play_seconds), beats
+  chs = chapters(beats, wpm=wpm, play_seconds=play_seconds)
+  return (by_section(chs, play_seconds) if by == 'section' else chs), beats

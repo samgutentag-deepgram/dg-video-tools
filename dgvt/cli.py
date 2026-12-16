@@ -484,6 +484,18 @@ def cmd_sheet(args):
   print(f'wrote {out}' + ('' if notes.is_file() else f'  (no {notes.name}: add one for this video\'s own notes)'))
 
 
+def _prompter_settings(root):
+  """project.toml's [prompter] table (by, play_seconds), so a project keeps its own defaults."""
+  if not root:
+    return {}
+  import tomllib
+  try:
+    with open(pathlib.Path(root) / 'project.toml', 'rb') as f:
+      return tomllib.load(f).get('prompter', {})
+  except (OSError, tomllib.TOMLDecodeError):
+    return {}
+
+
 def cmd_prompter(args):
   from . import prompter
   given = pathlib.Path(args.script).expanduser().resolve()
@@ -491,7 +503,10 @@ def cmd_prompter(args):
   script_path = paths.Project(given).script if given.is_dir() else given
   if not script_path.is_file():
     raise SystemExit(f'no script at {script_path}')
-  chs, beats = prompter.build(script_path.read_text(), wpm=args.wpm, play_seconds=args.play_seconds)
+  settings = _prompter_settings(root)
+  play = args.play_seconds if args.play_seconds is not None else float(settings.get('play_seconds', 4.0))
+  chs, beats = prompter.build(script_path.read_text(), wpm=args.wpm, play_seconds=play,
+                              by=args.by or settings.get('by', 'stretch'))
   if args.check:
     print(f'{script_path}\n')
     print(prompter.report(chs, beats, wpm=args.wpm))
@@ -962,7 +977,10 @@ def main(argv=None):
   p.add_argument('--copy', action='store_true', help='also put the paste on the clipboard (macOS)')
   p.add_argument('--check', action='store_true', help='print a chapter report and write nothing')
   p.add_argument('--wpm', type=int, default=200, help='pace for the chapter times, default 200 words a minute')
-  p.add_argument('--play-seconds', type=float, default=4.0, help='seconds allowed per playback, default 4')
+  p.add_argument('--play-seconds', type=float, help='seconds allowed per playback, default 4 '
+                 '(project.toml [prompter] play_seconds)')
+  p.add_argument('--by', choices=('stretch', 'section'), help='a chapter per spoken stretch (default) or per '
+                 'section, split only at playbacks. project.toml [prompter] by sets the default')
   p.set_defaults(func=cmd_prompter)
 
   p = sub.add_parser('transcribe', help='transcribe one recording, like an unscripted ramble, to markdown')
