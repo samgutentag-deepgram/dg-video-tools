@@ -48,7 +48,6 @@
     <div id="kicker" data-c="accent"></div>
     <div id="title" class="display"></div>
   </div>
-  <video id="logo-anim" src="assets/official/logo/logo-white.webm" data-start="2.8" muted playsinline></video>
   <div class="grain"></div>
   <audio id="music" src="" data-start="0" data-fade-in="0.05" data-fade-out="0.6"></audio>
 </div>
@@ -87,7 +86,7 @@ K.ready(() => {
   const logoAt = TT + 0.15
   const T = withLogo ? logoAt + Number(v.logo_seconds) : TT
   if (withLogo) K.logoEnd(v, logoAt)
-  else { K.$('#logo-anim').remove(); K.$('#sting')?.remove() }
+  else { K.$('#logo-anim')?.remove(); K.$('#sting')?.remove() }
 
   const tl = gsap.timeline({ paused: true })
   K.felt(tl, v, T)
