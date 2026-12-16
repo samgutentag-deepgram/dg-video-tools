@@ -30,7 +30,9 @@ def connect():
 
 
 def fps_fraction(text):
-  return Fraction(30000, 1001) if text == '29.97' else Fraction(text)
+  # the NTSC rates are fractions, not their rounded decimals: 23.976 is 24000/1001, not 2997/125
+  ntsc = {'29.97': Fraction(30000, 1001), '23.976': Fraction(24000, 1001), '59.94': Fraction(60000, 1001)}
+  return ntsc.get(str(text).strip(), None) or Fraction(text)
 
 
 def to_frames(seconds, fps):

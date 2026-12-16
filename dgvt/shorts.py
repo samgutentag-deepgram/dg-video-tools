@@ -412,7 +412,8 @@ def render_overlay(brand, out_dir, short_id, headline, chunks, layouts_at, durat
   concat.write_text('\n'.join(listing) + '\n')
   # a new name for every distinct overlay: overwriting a file Resolve already imported
   # leaves it showing Media Offline over the whole short
-  digest = hashlib.sha1('\n'.join(listing).encode())
+  # the frame rate is part of the name: a 29.97 overlay placed on a 23.976 timeline runs short
+  digest = hashlib.sha1('\n'.join(listing + [str(fmt['fps'])]).encode())
   for path in sorted(set(cache.values())):
     digest.update(path.read_bytes())
   out = pathlib.Path(out_dir) / f'{short_id}-{part}-{digest.hexdigest()[:8]}.mov'

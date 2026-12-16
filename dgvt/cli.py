@@ -491,7 +491,9 @@ def cmd_shorts(args):
     wanted = [s for s in wanted if s['id'] in args.only]
   takes, _ = _gather_takes(data, args)
   rb, resolve, project = _open(args, data, brand)
-  fps = rb.fps_fraction(brand['formats']['vertical']['fps'])
+  # shorts run at the project's rate, like the 16x9 cut: a 23.976 project with 29.97 frame
+  # math places every piece, caption and graphic at the wrong time
+  fps = _match_project_fps(rb, project, brand, takes)
   plan, _ = build_plan(rb, project, data, _manifest(data), takes, fps, trim=True,
                        handle=brand['audio']['handle_seconds'])
   transcripts = sh.Transcripts(where.ingest, env_files=args.env or [],
