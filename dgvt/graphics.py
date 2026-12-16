@@ -140,11 +140,13 @@ def hold_seconds(part, plays, vertical=False):
     return SHOWCASE_SECONDS - 0.5
   if low.startswith('thumbnail'):
     return 3.5
-  if low.startswith('before and after'):
+  # cards that sit beside the face (steps, comparisons, before and after) get no hold in 16:9: a
+  # hold is a freeze of the face, and the face never freezes where it shows (Sam, 2026-12-15)
+  if vertical and low.startswith('before and after'):
     return 3.0
-  if low.startswith('steps'):
+  if vertical and low.startswith('steps'):
     return 4.0
-  if low.startswith(('flowchart', 'comparison', 'compare')):
+  if vertical and low.startswith(('flowchart', 'comparison', 'compare')):
     return 4.0
   if vertical and low.startswith(('pop-over', 'popover', 'code card')):
     # 9:16 cards sit over the face, so they get a beat of their own

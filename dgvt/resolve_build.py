@@ -259,7 +259,7 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
     item = place(media_pool, clip, 1, base + cursor, 0, length, 1)
     placed = item.GetDuration()
     place(media_pool, clip, 1, base + cursor, 0, length, 2)
-    timeline.AddMarker(cursor, colors['bumper'], label, '', 1)
+    timeline.AddMarker(cursor, colors['bumper'], label, '', 1, 'dgvt')
     cursor += placed
 
   # RULES 1d: the video opens on the talking head, and the title card (the opener bumper,
@@ -270,7 +270,7 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
     bumper(plan['opener'], 'Opener')
   plan['span'] = [cursor, cursor]
   if plan.get('opening_issue'):
-    timeline.AddMarker(cursor + 2, 'Red', 'OPENS WITHOUT YOUR FACE', plan['opening_issue'], 1)
+    timeline.AddMarker(cursor + 2, 'Red', 'OPENS WITHOUT YOUR FACE', plan['opening_issue'], 1, 'dgvt')
 
   def lay_segments(segments, track, start, length, media_type):
     return place_segments(media_pool, segments, track, start, length, media_type)
@@ -298,23 +298,23 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
     if audio:
       lay_segments(audio, 1, base + cursor, length, 2)
     note = beat['cue'] or ''
-    timeline.AddMarker(cursor, colors.get(beat['kind'], 'Blue'), f'{beat["id"]} {beat["title"]}', note, 1)
+    timeline.AddMarker(cursor, colors.get(beat['kind'], 'Blue'), f'{beat["id"]} {beat["title"]}', note, 1, 'dgvt')
     if beat.get('missing'):
       # a second marker on the next frame, so it doesn't replace the section marker
       timeline.AddMarker(cursor + 1, 'Red', f'{beat["id"]} MISSING {" ".join(beat["missing"])}',
-                         'No real take yet for: ' + ', '.join(beat['missing']), 1)
+                         'No real take yet for: ' + ', '.join(beat['missing']), 1, 'dgvt')
     if not vertical:
       for t in beat.get('uncovered', []):
         # RULES 12: a jump cut with no B-roll or transition over it. At least 2 frames in, so
         # it never replaces the section or MISSING marker
         timeline.AddMarker(cursor + max(2, to_frames(t, fps)), colors.get('jump', 'Cocoa'), f'{beat["id"]} UNCOVERED JUMP CUT',
-                           'RULES 12: cover this cut with B-roll or a transition, 0.5 s past each side', 1)
+                           'RULES 12: cover this cut with B-roll or a transition, 0.5 s past each side', 1, 'dgvt')
     for cue in beat.get('cues', []):
       frame = cursor + to_frames(cue['offset'], fps)
       if frame < cursor + length:
         label = 'PLAY' if cue['type'] == 'play' else 'CUE'
         timeline.AddMarker(frame, colors['demo' if cue['type'] == 'play' else 'cue'],
-                           f'{beat["id"]} {label}', cue['text'], 1)
+                           f'{beat["id"]} {label}', cue['text'], 1, 'dgvt')
     if not vertical:
       place_graphics(media_pool, beat, base, cursor, fps, len(tracks) + 1, plan.setdefault('gfx_ends', []))
       for sound in beat.get('sounds', []):
@@ -342,6 +342,14 @@ def build_timelines(resolve, project, brand, data, plan, version, replace, full_
 
   land = brand['formats']['landscape']
   name = f'{video["id"]} {video["slug"]} {land["label"]} {version}'
+  # the editor's review markers (dgvt notes) survive a rebuild: read them off the old timeline
+  kept = []
+  old = _find_timeline(project, name) if replace else None
+  if old:
+    from . import notes
+    for frame, m in sorted((old.GetMarkers() or {}).items()):
+      if not notes.is_ours(frame, m, old):
+        kept.append((frame, m))
   timeline = landscape = new_timeline(project, media_pool, name, land, replace)
   gfx_tracks = max(1, plan.get('graphics_tracks', 1))
   ensure_tracks(timeline, 'video', len(letters) + gfx_tracks,
@@ -349,6 +357,12 @@ def build_timelines(resolve, project, brand, data, plan, version, replace, full_
                 + [f'GFX {n}' for n in range(2, gfx_tracks + 1)])
   ensure_tracks(timeline, 'audio', 3, ['Dialog', 'Music', 'Voices'])
   length = lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical=False)
+  for frame, m in kept:
+    note = (m.get('note') or '') + ' [kept from the last build; the cut may have moved under it]'
+    timeline.AddMarker(min(frame, max(length - 1, 0)), m.get('color') or 'Blue', m.get('name') or 'Note',
+                       note.strip(), m.get('duration') or 1, m.get('customData') or '')
+  if kept:
+    print(f'  kept {len(kept)} review marker(s) from the timeline this replaced')
   made.append((name, length))
   plan['landscape'] = timeline
 

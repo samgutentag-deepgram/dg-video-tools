@@ -687,7 +687,7 @@ def build_short(rb, project, brand, data, plan, short, transcripts, fps, out_dir
       rb.place_segments(media_pool, shot['audio'], 1, base + pos, shot['audio_frames'], 2)
     if shot['marker']:
       timeline.AddMarker(pos, brand['marker_colors'].get(shot['beat']['kind'], 'Blue'),
-                         f'{shot["beat"]["id"]} {shot["beat"]["title"]}', shot['layout'], 1)
+                         f'{shot["beat"]["id"]} {shot["beat"]["title"]}', shot['layout'], 1, 'dgvt')
     pos += shot['frames']
   for track_index, part in ((5, 'headline'), (6, 'captions')):
     clip = overlay_clips[str(overlays[part])]

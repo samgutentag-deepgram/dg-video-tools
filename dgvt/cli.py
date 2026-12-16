@@ -13,7 +13,8 @@
   dgvt sheet    SHOTLIST                       print-ready shoot sheet, organized by pass
   dgvt transcript SHOTLIST [--shorts]          the cut as text, to read for flow
   dgvt transcribe FILE     [-o OUT]            one recording (a ramble) to source/00-transcript.md
-  dgvt status   SHOTLIST   [--takes-file T] [--takes DIR]
+  dgvt notes    SHOTLIST   [--done FRAME...]      your review markers on the cut, to fix one by one
+dgvt status   SHOTLIST   [--takes-file T] [--takes DIR]
                                                  which sections have real takes yet
   dgvt master   RENDER.mp4 [-o OUT]               upload master: the whole mix at -14 LUFS, peaks under -1 dBTP
   dgvt render-out SHOTLIST [--timeline T]     render from Resolve to <project>/export, then the upload master
@@ -269,6 +270,36 @@ def _match_project_fps(rb, project, brand, takes=None):
           f'{", ".join(f"{float(r):.3f}" for r in sorted(other))}. Set the project to the camera rate '
           '(Project Settings > Master Settings, possible only while it has no timelines).')
   return fps
+
+
+def cmd_notes(args):
+  """Your markers on a cut, to fix one by one; --done removes the ones that are fixed."""
+  from . import notes, resolve_build as rb
+  brand = load_brand()
+  data = shotlist.load(args.shotlist)
+  rb_, resolve, project = _open(args, data, brand)
+  timeline = None
+  for index in range(1, project.GetTimelineCount() + 1):
+    t = project.GetTimelineByIndex(index)
+    if args.timeline is None or args.timeline in t.GetName():
+      timeline = t
+  if timeline is None:
+    raise SystemExit(f'no timeline matching "{args.timeline}"' if args.timeline else 'the project has no timelines')
+  if args.done:
+    gone = notes.done(timeline, [int(f) for f in args.done])
+    resolve.GetProjectManager().SaveProject()
+    print(f'  removed {gone} marker(s) from "{timeline.GetName()}"')
+    return
+  found = notes.read(timeline)
+  if args.json:
+    print(json.dumps(found, indent=1))
+    return
+  print(f'  {len(found)} note(s) on "{timeline.GetName()}"')
+  for n in found:
+    text = ' / '.join(x for x in (n['name'], n['note']) if x)
+    print(f"  {n['timecode']}  frame {n['frame']:<6} {n['section'][:28]:<28} {text}")
+    for track, item in n['under']:
+      print(f'        {track}: {item}')
 
 
 def cmd_assemble(args):
@@ -1030,6 +1061,14 @@ def main(argv=None):
   p.add_argument('--takes-file')
   p.add_argument('--takes')
   p.set_defaults(func=cmd_transcript)
+
+  p = sub.add_parser('notes', help="your Resolve markers on a cut, with what sits under each, to fix one by one")
+  p.add_argument('shotlist')
+  p.add_argument('--timeline', help='part of the timeline name; default the last one')
+  p.add_argument('--project', help='Resolve project name, default the project folder name')
+  p.add_argument('--json', action='store_true')
+  p.add_argument('--done', nargs='+', metavar='FRAME', help='remove these markers once their fixes are in')
+  p.set_defaults(func=cmd_notes)
 
   p = sub.add_parser('status', help='which sections have real takes')
   p.add_argument('shotlist')

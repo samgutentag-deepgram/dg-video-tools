@@ -173,6 +173,21 @@ a real voice. Every cut opens on the person on camera, never on an AI voice (RUL
 `WARNING (RULES 1d)` or red marker before calling a cut ready. Sections without a real take keep
 their placeholder and get a red **MISSING** marker.
 
+### Notes on the cut
+
+Review the cut in Resolve. Wherever something is off, park the playhead, press **M**, and type
+what's wrong in the marker ("lower third too early", "clipped word", "wrong card"). Then:
+
+1. `python3 -m dgvt notes <shotlist>` lists every marker the editor added, with its timecode, the
+   section it sits in and what is on each video track under it. dgvt's own markers are left out.
+2. Fix each note where it lives (the script, the shot list, the takes file, a graphic), never by
+   hand on the timeline, so the fix survives the next build.
+3. **Ask the editor before rebuilding.** `--replace` deletes the timeline and its hand edits;
+   review markers are carried over to the new one, but trims and moved clips are not.
+4. `python3 -m dgvt notes <shotlist> --done FRAME ...` removes a marker once its fix is in.
+
+Once the cut is locked, duplicate the timeline before any hand polish.
+
 ## 7. Shorts
 
 20 to 45 seconds each, about 30, from sections with real narration (RULES 1b, 1c, 1d).
