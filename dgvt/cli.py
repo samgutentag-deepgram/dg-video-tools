@@ -227,7 +227,10 @@ def _graphics(rb, project, data, plan, fps):
       if slot == 'opener':
         plan['opener_after'] = beat['id']
       else:
-        plan['music_into_closer'] = 1.0
+        # a short sign-off (8 s or less) keeps the bed under all of it, fading out at its end;
+        # a long end screen gets 1 s of bed, then plays on in silence or on its own music
+        seconds = plan[slot][1] / float(fps)
+        plan['music_into_closer'] = seconds if seconds <= 8 else 1.0
   # enough graphics tracks for the most graphics on screen at once
   spans, start = [], 0.0
   for beat in plan['beats']:
