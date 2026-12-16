@@ -1,7 +1,7 @@
 # Keeping dgvt aligned with the design system
 
-Date: 2026-12-11. Status: plan for review, no code changed. Revised the same day with pictures and
-Sam's direction below.
+Date: 2026-12-11. Status: done (2026-12-14), all five steps and the step 4 leftovers merged. Revised
+on 2026-12-11 with pictures and Sam's direction below.
 
 **Direction (Sam, 2026-12-11):** dgvt's kit was built on the fly; the design system is the approved
 source. When in doubt, dgvt moves to match the design system. dgvt keeps its own value only where the
@@ -261,18 +261,18 @@ C. dgvt keeps its own copy
 
 Each step is its own pull request. Steps 2 and 3 wait for step 1.
 
-**Status (2026-12-11):** steps 1 to 4 are done.
+**Status (2026-12-14):** all five steps are done.
 
 - Step 1: brand kit v1.3.0.
 - Step 2: dgvt pull request 1.
 - Step 3: dgvt pull request 2. All 27 preview renders match main frame for frame.
 - Step 4: brand kit v1.4.0 and dgvt pull request 3.
+- Step 5: dgvt pull request 5.
+- Step 4 leftovers, dgvt pull request 6 (Sam's answers DS21 to DS23): the thumbnail, big text and
+  title card titles move from 1.1 to the display line height, 0.95; the showcase's label and caption
+  move to Medium 500; the voice card's description stays at 400.
 
-Step 5 is open. Left out of step 4, each for a later pass:
-
-- The titles that set their own 1.1 line height: thumbnail, big text and title card.
-- The showcase's mono caps label and caption.
-- The voice card's description.
+The glass panel is still deferred (DS4).
 
 **Staying aligned:** when the design system ships a release, Sam runs
 `scripts/sync-design-system <version>` in the brand kit. If a matched color changed, the build fails

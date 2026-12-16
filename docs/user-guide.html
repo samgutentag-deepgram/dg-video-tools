@@ -786,7 +786,7 @@ hero = 3</code></pre>
   <dt>Resolve shows "Media Offline" on a placeholder.</dt>
   <dd>A file it had imported changed underneath it. Run <code>build --fresh</code>: it deletes the Resolve project named after the project folder (or an older one named <code>dgvt &lt;id&gt; &lt;slug&gt;</code>) and builds it again from scratch. It refuses to delete any other Resolve project.</dd>
   <dt>The builder's preview is empty.</dt>
-  <dd>The brand pack or the motion packages are missing. Run <code>dgvt brand status</code> to see which, then <code>dgvt setup</code>, and refresh the page. If <code>gh</code> cannot see the repo, download <code>dgvt-brand-pack.zip</code> from the repo's <code>brand-pack</code> release page and run <code>dgvt setup --file</code> with its path.</dd>
+  <dd>The brand pack or the motion packages are missing. Run <code>dgvt brand status</code> to see which, then <code>dgvt setup</code>, and refresh the page. If <code>gh</code> cannot see the repo, download <code>devrel-brand-media.zip</code> from the brand kit repo's latest media release page (<code>samgutentag-deepgram/devrel-brand-kit</code>) and run <code>dgvt setup --file</code> with its path.</dd>
   <dt>Can Claude run all of this?</dt>
   <dd>Yes. The <code>dgvt</code> skill (<code>skill/dgvt/SKILL.md</code>, with the video steps in <code>skill/dgvt/making-a-video.md</code>) walks a new teammate through setup one fix at a time, runs these commands, and does the judgment between them: which clip is which angle, which take is the keeper, where the vertical crop sits. Ask it in plain words: "build the template for this script" or "make the video from these clips".</dd>
 </dl>
