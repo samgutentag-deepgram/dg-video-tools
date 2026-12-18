@@ -366,11 +366,12 @@ def bug_spans(length, logo_spans, min_frames=2):
   return spans
 
 
-def lay_bug(timeline, media_pool, clip, track, length, logo_spans):
+def lay_bug(timeline, media_pool, clip, track, length, logo_spans, fps=24):
   """The logo bug on its own top track for the whole 16:9 cut (Mac's note, Sam 2026-12-17), a
-  still held over every stretch with no logo of its own on screen."""
+  still held over every stretch with no logo of its own on screen. A stretch under 1.5 s (between
+  two code cards, say) is left empty, so the bug never flashes on for a moment."""
   base = timeline.GetStartFrame()
-  spans = bug_spans(length, logo_spans)
+  spans = bug_spans(length, logo_spans, min_frames=round(1.5 * float(fps)))
   for start, end in spans:
     # a still lands at Resolve's standard still length whatever endFrame asks for (21.2), so it is
     # set to its stretch afterward, before the next one goes on the track
@@ -408,7 +409,7 @@ def build_timelines(resolve, project, brand, data, plan, version, replace, full_
   plan['logo_spans'], plan['gfx_ends'] = [], []
   length = lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical=False)
   if bug:
-    spans = lay_bug(timeline, media_pool, bug, len(letters) + gfx_tracks + 1, length, plan['logo_spans'])
+    spans = lay_bug(timeline, media_pool, bug, len(letters) + gfx_tracks + 1, length, plan['logo_spans'], fps)
     print(f'  logo bug: {len(spans)} stretch(es) on the Logo bug track, '
           f'{len(plan["logo_spans"])} gap(s) where a logo is already on screen')
   for frame, m in kept:
