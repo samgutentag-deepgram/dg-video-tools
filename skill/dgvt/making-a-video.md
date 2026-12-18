@@ -202,6 +202,22 @@ sign-ins are never touched, and a page behind a sign-in is not reachable. Pages 
 scripts (not CSS) can still differ between runs; CSS animations and transitions are frozen at
 their end state.
 
+### Terminal demos: a VHS `.tape`
+
+A terminal demo can be replayed the same way from a [VHS](https://github.com/charmbracelet/vhs)
+tape instead of recorded in OBS. `dgvt capture <demo.tape> --project <project>` runs `vhs` on it
+and wraps the result to `source/screen/<tape name>.mov` with the same ProRes 422, 3840x2160,
+23.976 fps as every other capture (`--fps` to change the rate), then prints a `[[take]]` block
+with angle `terminal`.
+
+- The tape needs an `Output <name>.mp4` line; dgvt wraps that file. A relative path is fine: VHS
+  runs in a throwaway folder, so nothing lands in the project but the `.mov`.
+- VHS runs under a clean environment (HOME, USER, PATH, LANG, TERM, plus `DEEPGRAM_API_KEY` when
+  set). That keeps the Deepgram CLI out of agent mode, which it switches on when it sees
+  `AI_AGENT` or `CLAUDECODE`. The key is passed through, never printed.
+- With a `$` prompt, wait on it with `Wait /\$$/`: a bare `Wait` looks for `>`.
+- An existing capture is never overwritten. `vhs` missing? `brew install vhs`.
+
 ## 6. Assemble
 
 `python3 -m dgvt assemble <shotlist>` builds the `v2` timeline beside the placeholder `v1`.

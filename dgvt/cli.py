@@ -13,6 +13,7 @@
   dgvt collage  SHOTLIST   [--sections B05]       word-board B-roll (glass, paper, site shapes) for sections with no footage
   dgvt sheet    SHOTLIST                       print-ready shoot sheet, organized by pass
   dgvt capture  PLAN.toml  [--project DIR | -o F] scripted browser take: a web page to ProRes in source/screen/
+  dgvt capture  DEMO.tape  [--project DIR | -o F] terminal demo replayed by VHS, wrapped to ProRes the same way
   dgvt transcript SHOTLIST [--shorts]          the cut as text, to read for flow
   dgvt transcribe FILE     [-o OUT]            one recording (a ramble) to source/00-transcript.md
   dgvt notes    SHOTLIST   [--done FRAME...]      your review markers on the cut, to fix one by one
@@ -603,20 +604,45 @@ def cmd_collage(args):
   print(f'Put them on the broll angle: dgvt assemble {args.shotlist} --takes {paths.of(data).broll}')
 
 
-def cmd_capture(args):
-  from . import capture
-  brand = load_brand()
-  try:
-    plan = capture.load_plan(args.plan)
-  except (OSError, capture.PlanError) as error:
-    raise SystemExit(f'capture plan: {error}')
+def _capture_project(args):
   if args.project:
     root = paths.find_root(args.project)
     if not root:
       raise SystemExit(f'No project.toml at or above {args.project}')
   else:
     root = paths.find_root(pathlib.Path(args.plan).parent) or (None if args.output else paths.find_root('.'))
-  project = paths.Project(root) if root else None
+  return paths.Project(root) if root else None
+
+
+def cmd_capture_tape(args):
+  """A .tape plan: VHS replays the terminal demo, ffmpeg wraps it like every other capture."""
+  from . import capture, tape
+  brand = load_brand()
+  if args.frames:
+    raise SystemExit('--frames works on browser plans only; a .tape renders through VHS.')
+  project = _capture_project(args)
+  fps = capture.parse_fps(args.fps) if args.fps else tape.DEFAULT_FPS
+  out = capture.output_path({'name': pathlib.Path(args.plan).stem}, args.output, project)
+  land = brand['formats']['landscape']
+  size = (land['width'], land['height'])
+  print(f'capturing {args.plan} with vhs')
+  print(f'  out at {size[0]}x{size[1]} ProRes 422, {float(fps):.3f} fps')
+  seconds = tape.render(args.plan, out, fps, size)
+  print(f'wrote {out}  ({seconds:.2f}s)')
+  print('Add it to source/04-takes.toml as a terminal take (set beat to its section):\n')
+  print(capture.takes_snippet(project, out, seconds, angle='terminal'))
+
+
+def cmd_capture(args):
+  from . import capture, tape
+  if tape.is_tape(args.plan):
+    return cmd_capture_tape(args)
+  brand = load_brand()
+  try:
+    plan = capture.load_plan(args.plan)
+  except (OSError, capture.PlanError) as error:
+    raise SystemExit(f'capture plan: {error}')
+  project = _capture_project(args)
   try:
     fps, source = capture.choose_fps(args.fps, plan, project, brand)
   except capture.PlanError as error:
@@ -1134,8 +1160,8 @@ def main(argv=None):
   p.add_argument('-o', '--output', default=str(pathlib.Path(__file__).parent.parent / 'brand' / 'obs' / 'face-safe-area.png'))
   p.set_defaults(func=cmd_guide)
 
-  p = sub.add_parser('capture', help='record a web page from a TOML plan: smooth, repeatable, ProRes in source/screen/')
-  p.add_argument('plan', help='capture plan (.toml): url, hide, and [[step]] hold/scroll_to/highlight/click/...')
+  p = sub.add_parser('capture', help='record a web page (.toml plan) or a terminal demo (.tape, via VHS) to ProRes in source/screen/')
+  p.add_argument('plan', help='capture plan: .toml (url, hide, [[step]] hold/scroll_to/...) or a VHS .tape with an mp4 Output')
   p.add_argument('--project', help='project folder to write into (default: the one holding the plan, or this folder)')
   p.add_argument('-o', '--output', help='write this .mov instead of <project>/source/screen/<plan>.mov')
   p.add_argument('--fps', help='frame rate, like 23.976 (default: the plan, then the Resolve project, then the takes)')
