@@ -31,5 +31,19 @@ class SubtitleTests(unittest.TestCase):
       self.assertLessEqual(end, start)
 
 
+
+class InitialismTest(unittest.TestCase):
+  def test_us_with_periods_does_not_end_a_caption(self):
+    from dgvt.subtitles import ends_sentence
+    self.assertFalse(ends_sentence('U.S.'))
+    self.assertFalse(ends_sentence('e.g.'))
+    self.assertTrue(ends_sentence('endpoint.'))
+    self.assertTrue(ends_sentence('ready?'))
+    words = [{'w': w, 'start': i * 0.3, 'end': i * 0.3 + 0.25}
+             for i, w in enumerate("and there's a new U.S. endpoint with a deadline.".split())]
+    self.assertEqual(len(blocks(words)), 1)
+
+
+
 if __name__ == '__main__':
   unittest.main()

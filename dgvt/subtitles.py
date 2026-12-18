@@ -15,6 +15,12 @@ PAUSE = 0.6
 MAX_SECONDS = 6.0
 
 
+def ends_sentence(word):
+  """A word that closes a sentence. An initialism with periods ("U.S.", "e.g.") does not, or the
+  caption would break between "U.S." and "endpoint"."""
+  return bool(re.search(r'[.?!]$', word)) and not re.fullmatch(r'(?:[A-Za-z]\.){2,}', word)
+
+
 def blocks(words, line=42):
   """Caption blocks as lists of lines, each a list of words: fill a line to `line` characters,
   then a second, then start a new block. A sentence end, a pause or 6 seconds ends one early."""
@@ -37,7 +43,7 @@ def blocks(words, line=42):
       else:
         lines.append([])
     lines[-1].append(w)
-    if re.search(r'[.?!]$', w['w']) and sum(len(ln) for ln in lines) >= 3:
+    if ends_sentence(w['w']) and sum(len(ln) for ln in lines) >= 3:
       close()
   close()
   return out
