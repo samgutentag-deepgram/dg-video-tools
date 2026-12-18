@@ -75,8 +75,8 @@ The shared pieces live in `assets/kit.css` and `assets/kit.js`:
   and without it the display stack falls back to Work Sans. Mono caps labels keep code tokens as
   written (`K.keepCode`).
 - **Logo bug** (`K.bug`, from `K.done`): the brand kit's off-white wordmark, small at the bottom right
-  of every 16:9 graphic (Mac, brand review 2026-12-17). `logo_bug` 0 turns it off; a template opts out
-  with `data-logo-bug="0"` on `#root`. Motion uses the site's fast-out, long-settle easing
+  of every 16:9 graphic (Mac, brand review 2026-12-17), right edge on the action-safe line. `logo_bug` 0
+  turns it off; a template opts out with `data-logo-bug="0"` on `#root`. Motion uses the site's fast-out, long-settle easing
   (`K.EASE.out`). Text moves by whole lines or words, never single letters.
 
 The Voice Textures come from the Speak 2026 Figma library: `python3 motion/templates/tools/official_textures.py`

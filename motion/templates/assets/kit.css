@@ -102,6 +102,7 @@ html, body { margin: 0; padding: 0; background: transparent; }
 .dg-code { text-transform: none; }
 
 /* The logo bug: the official off-white wordmark, small, bottom right, on every 16:9 graphic (Mac,
-   brand review 2026-12-17). Placed where Mac's storyboard puts it (71 x 14 at 546, 328 in a 640 x 360
-   frame, scaled to 1920 x 1080). Never drawn: always the brand kit's file. K.done adds it. */
-.dg-bug { position: absolute; left: 1638px; top: 984px; width: 213px; height: auto; z-index: 45; pointer-events: none; }
+   brand review 2026-12-17). Sized and set on the bottom line
+   from Mac's storyboard (71 x 14 at 546, 328 in a 640 x 360 frame, scaled to 1920 x 1080), then moved
+   left so its right edge sits on the 5% action-safe line at 1824 (Sam, 2026-12-17). Never drawn: always the brand kit's file. K.done adds it. */
+.dg-bug { position: absolute; left: 1611px; top: 984px; width: 213px; height: auto; z-index: 45; pointer-events: none; }
