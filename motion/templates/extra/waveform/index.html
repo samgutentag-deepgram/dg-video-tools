@@ -10,17 +10,18 @@
   {"id": "max_height", "type": "number", "label": "Tallest bar, px", "default": 105},
   {"id": "size", "type": "number", "label": "Captions: size, px (a long line shrinks to fit the card)", "default": 60},
   {"id": "max_chars", "type": "number", "label": "Captions: longest line, characters", "default": 14},
-  {"id": "live", "type": "number", "label": "0 = the shape of the whole clip, filling white as it plays (pre-recorded audio); 1 = bars move with the voice, all white (live and streaming)", "default": 0},
+  {"id": "live", "type": "number", "label": "1 = bars move with the voice, all white, like dg-waveform\u2019s live mode (the default since Mac\u2019s brand review, 2026-12-17); 0 = the shape of the whole clip, filling white as it plays", "default": 1},
   {"id": "x", "type": "number", "label": "Card left edge, px; -1 = centered", "default": -1},
   {"id": "y", "type": "number", "label": "Card top edge, px; -1 = low and centered in front of the speaker (bottom edge at 930)", "default": -1},
   {"id": "scale", "type": "number", "label": "Card size, 1 = the design size (480 px wide)", "default": 1},
   {"id": "lead_seconds", "type": "number", "label": "Seconds before the clip starts playing (dgvt passes 0.4, so the card is in before the voice)", "default": 0},
   {"id": "entrance", "type": "number", "label": "1 = rise in and fade out, 0 = on for the whole clip", "default": 1},
-  {"id": "seconds", "type": "number", "label": "Length, seconds; 0 = the audio length plus lead_seconds", "default": 0}
+  {"id": "seconds", "type": "number", "label": "Length, seconds; 0 = the audio length plus lead_seconds", "default": 0},
+  {"id": "logo_bug", "type": "number", "label": "1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off", "default": 1}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="A real waveform of the clip as a sound visualizer card: 20 glass bars, low and centered, filling white as the clip plays. captions = 1 adds a caption line under the bars from a Deepgram transcript, the spoken word in pink, then white once said.">
+<meta name="description" content="A real waveform of the clip as a sound visualizer card: 20 white bars, low and centered, moving with the voice (live = 0 shows the whole clip's shape filling white instead). captions = 1 adds a caption line under the bars from a Deepgram transcript, the spoken word in pink, then white once said.">
 <meta name="still" content="5.0">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">

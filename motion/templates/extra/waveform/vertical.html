@@ -10,7 +10,7 @@
   {"id": "max_height", "type": "number", "label": "Tallest bar, px", "default": 105},
   {"id": "size", "type": "number", "label": "Captions: size, px (a long line shrinks to fit the card)", "default": 60},
   {"id": "max_chars", "type": "number", "label": "Captions: longest line, characters", "default": 14},
-  {"id": "live", "type": "number", "label": "0 = the shape of the whole clip, filling white as it plays (pre-recorded audio); 1 = bars move with the voice, all white (live and streaming)", "default": 0},
+  {"id": "live", "type": "number", "label": "1 = bars move with the voice, all white, like dg-waveform\u2019s live mode (the default since Mac\u2019s brand review, 2026-12-17); 0 = the shape of the whole clip, filling white as it plays", "default": 1},
   {"id": "x", "type": "number", "label": "Card left edge, px", "default": 180},
   {"id": "y", "type": "number", "label": "Card top edge, px", "default": 1221},
   {"id": "scale", "type": "number", "label": "Card size, 1 = the design size (480 px wide)", "default": 1.5},
@@ -20,7 +20,7 @@
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="A real waveform of the clip as a sound visualizer card: 20 glass bars, top right, filling white as the clip plays. captions = 1 adds a caption line under the bars from a Deepgram transcript, the spoken word in pink, then white once said.">
+<meta name="description" content="A real waveform of the clip as a sound visualizer card: 20 white bars, top right, moving with the voice (live = 0 shows the whole clip's shape filling white instead). captions = 1 adds a caption line under the bars from a Deepgram transcript, the spoken word in pink, then white once said.">
 <meta name="still" content="5.0">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="style.css">

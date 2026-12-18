@@ -3,6 +3,8 @@
 // the bars from a Deepgram transcript, the spoken word in pink, then white once said (the old
 // waveform-captions template, folded in 2026-12-09). Everything runs off the timeline clock so
 // every frame is the same on every render. Data: tools/waveform.py peaks and tools/transcript.py.
+// live = 1, the default since Mac's brand review (2026-12-17, "use soundwave that moves"): the bars
+// move with the voice from the spectrum, as dg-waveform's live mode does. live = 0 keeps the filling shape.
 
 // One height per bar from the peaks overview: the average loudness of its slice of the clip, placed
 // between the quietest and loudest slice, then eased (power 1.5 into an S-curve) so quiet slices
