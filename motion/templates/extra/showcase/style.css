@@ -8,9 +8,10 @@
 
 #frame { position: absolute; }
 #frame.media { border-radius: 15px; overflow: hidden; background: var(--off-black); }
-/* a thin dark rim and a soft drop shadow, so a picture with purple or light edges doesn't melt into
-   the gradient behind it. Drawn as a box-shadow: it sits outside the frame and is never clipped */
-#frame.media { box-shadow: 0 0 0 6px rgba(26,26,26,0.92), 0 18px 48px rgba(0,0,0,0.35); }
+/* a thin dark rim, so a picture with purple or light edges doesn't melt into the gradient behind it.
+   Drawn as a box-shadow spread: it sits outside the frame and is never clipped. No drop shadow (Mac,
+   brand review frame 13, 2026-12-17: no drop shadows on cards). */
+#frame.media { box-shadow: 0 0 0 6px rgba(26,26,26,0.92); }
 #frame.media img, #frame.media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 #frame .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font: 400 40px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(252,250,248,0.45);
