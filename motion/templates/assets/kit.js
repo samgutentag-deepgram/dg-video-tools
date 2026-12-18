@@ -96,8 +96,9 @@
     // Mono caps labels must not uppercase code. Inside any element drawn with text-transform:
     // uppercase, a code token keeps its case: a word in backticks (the backticks are dropped), a
     // --flag or -f, anything with _ = ( ) { } < > $ in it, and dg, the Deepgram CLI. URLs and plain
-    // words still go to caps. Safe to call more than once; theme and done both call it.
-    CODE_TOKEN: /`([^`]+)`|(?<![\w.])(?:--?[a-z][\w-]*|[\w.-]*[_=(){}<>$][\w.=(){}<>$:\/-]*|dg)(?![\w.])/g,
+    // words still go to caps. A plural acronym (SDKs, APIs, URLs) keeps its lowercase s, so it never
+    // reads SDKS. Safe to call more than once; theme and done both call it.
+    CODE_TOKEN: /`([^`]+)`|(?<![\w.])(?:--?[a-z][\w-]*|[\w.-]*[_=(){}<>$][\w.=(){}<>$:\/-]*|dg)(?![\w.])|(?<![\w.])[A-Z]{2,}s(?!\w)/g,
     keepCode(scope) {
       const base = scope && scope.querySelectorAll ? scope : root
       const capped = Array.from(base.querySelectorAll('*'))
