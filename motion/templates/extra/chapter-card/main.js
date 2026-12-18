@@ -28,8 +28,9 @@ function build(v) {
   lines.forEach(s => { s.style.fontSize = '' })
   K.theme(v)
   // 16:9: Figma sets a one-line chapter with the eyebrow's caps at y 292 and the title's at y 499,
-  // which centers that block on y 478; longer titles keep the same center
-  const cy = K.vertical ? Number(v.center_y) : 478
+  // which centers that block on y 478; longer titles keep the same center. With no eyebrow the title
+  // sits alone, centered on the frame (Mac, brand review frame 10, 2026-12-17)
+  const cy = K.vertical ? Number(v.center_y) : (kick ? 478 : K.H / 2)
   block.style.top = Math.round(cy - block.offsetHeight / 2) + 'px'
 
   const T = Number(v.seconds)
