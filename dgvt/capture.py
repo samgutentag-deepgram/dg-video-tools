@@ -295,6 +295,8 @@ def choose_fps(flag, plan, project, brand, resolve_rate=_resolve_rate, takes_rat
 
 
 def output_path(plan, out, project):
+  """Where a capture lands: -o, else <project>/source/screen/<plan name>.mov. `plan` only needs
+  a 'name' (a .tape passes {'name': its stem})."""
   if out:
     return pathlib.Path(out).expanduser()
   if project is None:
@@ -306,10 +308,10 @@ def output_path(plan, out, project):
   return project.screen / f'{plan["name"]}.mov'
 
 
-def takes_snippet(project, out, seconds):
+def takes_snippet(project, out, seconds, angle='browser'):
   clip = out.stem.replace(' ', '-')
   file = project.rel(out) if project is not None else str(out)
-  return (f'[clips.{clip}]\nfile = "{file}"\nangle = "browser"\n\n'
+  return (f'[clips.{clip}]\nfile = "{file}"\nangle = "{angle}"\n\n'
           f'[[take]]\nbeat = "B00"        # the section it plays in\nclip = "{clip}"\n'
           f'in = 0.0\nout = {seconds:.3f}\nnote = "scripted capture: {out.name}"')
 
