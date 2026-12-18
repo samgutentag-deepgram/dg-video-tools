@@ -40,6 +40,13 @@ class SettingsTest(unittest.TestCase):
     self.assertEqual(out['role'], 'Deepgram')
     self.assertEqual(out['links'], '')
 
+  def test_outro_matches_the_end_card_mock(self):
+    out = settings.outro({'name': 'Ada', 'title': 'Senior Developer Advocate', 'company': 'Deepgram',
+                          'handle': '@ada', 'links': 'developers.deepgram.com', 'photo': '~/ada.png'})
+    self.assertEqual(out['role'], 'Senior Developer Advocate | Deepgram')
+    self.assertEqual(out['photo'], str(pathlib.Path('~/ada.png').expanduser()))
+    self.assertEqual(out['next_label'], '')
+
   def test_project_presenter_wins(self):
     self.init(name='Ada', title='Developer Advocate')
     project = self.dir / 'project'
@@ -62,7 +69,7 @@ class SettingsTest(unittest.TestCase):
 
   def test_init_asks_with_current_values_as_defaults(self):
     self.init(name='Ada', title='Developer Advocate')
-    answers = iter(['', 'Staff Advocate', '', '-', '', '', '', ''])
+    answers = iter(['', 'Staff Advocate', '', '-', '', '', '', '', ''])
     doctor.init({'presenter': {}, 'folders': {}}, ask=True, read=lambda prompt: next(answers))
     who = settings.presenter()
     self.assertEqual((who['name'], who['title'], who['handle']), ('Ada', 'Staff Advocate', ''))

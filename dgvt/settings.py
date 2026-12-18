@@ -7,6 +7,7 @@
   company = "Deepgram"
   handle = "@ada"
   links = "developers.deepgram.com"
+  photo = "~/Pictures/ada.png"   # optional: the headshot on the end card's speaker card
 
   [folders]
   projects = "~/Movies/dgvt-projects"
@@ -21,9 +22,10 @@ import pathlib
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PRESENTER_KEYS = ('name', 'title', 'company', 'handle', 'links')
+PRESENTER_KEYS = ('name', 'title', 'company', 'handle', 'links', 'photo')
 DEFAULTS = {
-  'presenter': {'name': '', 'title': '', 'company': 'Deepgram', 'handle': '', 'links': 'developers.deepgram.com'},
+  'presenter': {'name': '', 'title': '', 'company': 'Deepgram', 'handle': '', 'links': 'developers.deepgram.com',
+                'photo': ''},
   'folders': {'projects': '~/Movies/dgvt-projects', 'archive': '/Volumes/VideoArchive/dgvt-archive', 'music': ''},
 }
 
@@ -80,11 +82,13 @@ def band(who):
 
 
 def outro(who):
-  """The outro card's fields."""
-  role = ', '.join(v for v in (who['title'], who['company']) if v)
+  """The outro card's fields, as Mac's end card mock sets them (brand review, 2026-12-17): the role
+  and company on one mono line split by a bar, the links and handle under it, no next label."""
+  role = ' | '.join(v for v in (who['title'], who['company']) if v)
   links = '\n'.join(v for v in (who['links'], who['handle']) if v)
+  photo = str(pathlib.Path(who['photo']).expanduser()) if who.get('photo') else ''
   return {'headline': 'Thanks for watching', 'name': who['name'], 'role': role, 'links': links,
-          'next_label': 'Watch next'}
+          'photo': photo, 'next_label': ''}
 
 
 def _quote(value):

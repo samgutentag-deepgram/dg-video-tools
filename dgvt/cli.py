@@ -991,7 +991,7 @@ def cmd_doctor(args):
 
 def cmd_init(args):
   from . import doctor
-  given = {'presenter': {k: getattr(args, k) for k in ('name', 'title', 'company', 'handle', 'links')},
+  given = {'presenter': {k: getattr(args, k) for k in ('name', 'title', 'company', 'handle', 'links', 'photo')},
            'folders': {k: getattr(args, k) for k in ('projects', 'archive', 'music')}}
   ask = not args.yes and sys.stdin.isatty()
   path = doctor.init(given, ask=ask, force=args.force)
@@ -1211,6 +1211,7 @@ def main(argv=None):
   for key, words in (('name', 'your name, as it goes on the lower third'), ('title', 'your title'),
                      ('company', 'company, default Deepgram'), ('handle', 'social handle for the outro, like @you'),
                      ('links', 'link on the outro, default developers.deepgram.com'),
+                     ('photo', 'headshot on the end card speaker card, a portrait PNG'),
                      ('projects', 'projects folder'), ('archive', 'archive folder'),
                      ('music', 'music folder with music.toml, default the brand pack\'s')):
     p.add_argument(f'--{key}', help=words)

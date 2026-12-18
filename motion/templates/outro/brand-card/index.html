@@ -4,24 +4,26 @@
   {"id": "name", "type": "string", "label": "Name", "default": "Name"},
   {"id": "role", "type": "string", "label": "Role", "default": "Role"},
   {"id": "links", "type": "string", "label": "Link lines, one per \\n (mono caps)", "default": "Link one\nLink two"},
+  {"id": "photo", "type": "string", "label": "End screen: headshot on the speaker card, a portrait with a clear background (it sits on a fuchsia to off-white tile); empty for the tile alone. dgvt fills it from the presenter photo setting", "default": ""},
   {"id": "next_label", "type": "string", "label": "End screen: mono eyebrow over where YouTube puts its end-screen videos, empty to hide", "default": "Next label"},
-  {"id": "centered", "type": "number", "label": "0 = the end screen (type at the left, the right side left clear for YouTube end-screen videos, logo bottom left), 1 = the short centered sign-off that ends on the logo animation", "default": 0},
+  {"id": "centered", "type": "number", "label": "0 = the end screen: Mac\u2019s end card (Thanks for watching large at the left, the glass speaker card under it, logo bottom right) held for seconds, the right side left clear for YouTube end-screen videos; 1 = the sign-off: the same card for text_seconds, then the logo animation", "default": 0},
   {"id": "guides", "type": "number", "label": "1 = draw where the end-screen videos go, dashed (placement check only, never for a real render)", "default": 0},
-  {"id": "text_seconds", "type": "number", "label": "Centered: how long the text holds before the logo, seconds", "default": 3},
-  {"id": "logo_seconds", "type": "number", "label": "Centered: how much of the logo animation to play, seconds (0 = no logo)", "default": 3},
+  {"id": "text_seconds", "type": "number", "label": "Sign-off (centered 1): how long the card holds before the logo, seconds", "default": 3},
+  {"id": "logo_seconds", "type": "number", "label": "Sign-off (centered 1): how much of the logo animation to play, seconds (0 = no logo)", "default": 3},
   {"id": "logo_sting", "type": "number", "label": "1 = the logo animation sound under the logo, 0 = silent (default: our generated bumpers are picture only)", "default": 0},
   {"id": "wobble", "type": "number", "label": "How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong", "default": 0},
   {"id": "seconds", "type": "number", "label": "End screen only: length, seconds", "default": 20},
   {"id": "texture", "type": "string", "label": "Voice Texture: a to d with pink, teal, amber, green or rose (c-pink: the design review ends on fuchsia), or an old felt name; empty for transparent", "default": "c-pink"},
   {"id": "grain", "type": "number", "label": "Grain strength 0 to 1 (0 = off)", "default": 0.35},
-  {"id": "logo", "type": "string", "label": "End screen: static wordmark file at the bottom left (dark version = off-white wordmark)", "default": "assets/logo/deepgram-logo-2026-dark.svg"},
+  {"id": "logo", "type": "string", "label": "End screen: the wordmark file at the bottom right, where the logo bug sits (dark version = off-white wordmark); logo_bug 0 hides it", "default": "assets/logo/deepgram-logo-2026-dark.svg"},
   {"id": "music", "type": "string", "label": "Music file, empty for none (default: picture only, no audio track; dgvt or a person can set one)", "default": ""},
   {"id": "music_offset", "type": "number", "label": "Start this far into the track, seconds", "default": 40},
-  {"id": "music_volume", "type": "number", "label": "Music gain (1 = as is)", "default": 0.8}
+  {"id": "music_volume", "type": "number", "label": "Music gain (1 = as is)", "default": 0.8},
+  {"id": "logo_bug", "type": "number", "label": "1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off", "default": 1}
 ]'>
 <head>
 <meta charset="utf-8">
-<meta name="description" content="The outro on the fuchsia Voice Texture. Default is the end screen from Mac's design review: Thanks for watching, the name block and links at the left, the wordmark bottom left, and the right side left clear for YouTube end-screen videos (no boxes drawn), 20 s. centered = 1 is the short sign-off, centered, ending on the logo animation.">
+<meta name="description" content="The outro on the fuchsia Voice Texture. Default is the end screen from Mac's brand review mock (2026-12-17): Thanks for watching large at the left in Perfektta, a glass speaker card with headshot, name, role and links under it, the wordmark bottom right, and the right side left clear for YouTube end-screen videos (no boxes drawn), 20 s. centered = 1 is the sign-off: the same card for text_seconds, then the logo animation.">
 <meta name="still" content="8">
 <link rel="stylesheet" href="assets/kit.css">
 <style>
@@ -30,15 +32,39 @@
   #headline { font-size: 150px; color: var(--off-white); }
   .hl { white-space: nowrap; }
   #who { margin-top: 95px; display: flex; flex-direction: column; align-items: inherit; }
+  #info { display: flex; flex-direction: column; align-items: inherit; }
+  #photo { display: none; }
   #name { font: 600 48px/1.12 var(--sans); color: var(--off-white); }
   #role { font: 500 48px/1.12 var(--sans); color: var(--off-white); }
   #links { margin-top: 36px; font: 500 25px/1.5 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; white-space: pre-line; color: var(--off-white); }
-  /* end screen, Figma frame 35: headline at 102,80 (850 wide), the name block at 102,445 (495 wide) */
-  .es #card { left: 102px; width: 850px; top: 80px; align-items: flex-start; text-align: left; }
-  .es #who { position: absolute; left: 0; top: 365px; width: 495px; margin-top: 0; }
+  /* End screen, Mac's mock (brand review Figma node 105:626, 2026-12-17), a 647 x 364 frame scaled by
+     2.967 to 1920 x 1080. Headline: Perfektta SemiBold 63.5 -> 188 px, 85% leading, -3% tracking,
+     trimmed to cap height and baseline, caps at 90,211. */
+  .es #card { left: 90px; width: 1000px; top: 211px; align-items: flex-start; text-align: left; }
+  .es #headline { font-size: 188px; line-height: 0.85; text-box: trim-both cap alphabetic; }
+  /* the speaker card: 292 x 106 at 30,228 -> 866 x 315 at 89,677; padding 30/34, 44 between photo and
+     text, radius 6.1 -> 18. The glass panel's fill and blur from the brand kit; the blur is real here
+     because the texture is in the same frame. A hairline rim as Mac draws it, no drop shadow. */
+  .es #who { position: absolute; left: 89px; top: 677px; width: 866px; height: 315px; margin: 0; padding: 34px 30px;
+    flex-direction: row; align-items: center; gap: 44px; border-radius: 18px; background: var(--dg-glass-panel-fill);
+    backdrop-filter: blur(var(--dg-glass-panel-blur)); -webkit-backdrop-filter: blur(var(--dg-glass-panel-blur));
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.22); }
+  /* the photo tile: 92 x 88 -> 273 x 261, radius 11, fuchsia down to 55% then off-white, the portrait
+     placed as Mac crops it */
+  .es #photo { display: block; position: relative; flex: none; width: 273px; height: 261px; border-radius: 11px; overflow: hidden;
+    background: linear-gradient(var(--dg-fuchsia) 55%, var(--dg-off-white)); }
+  .es #photo img { position: absolute; left: -31px; top: 5px; width: 359px; height: auto; }
+  .es #info { align-items: flex-start; gap: 24px; width: 460px; }
+  /* name: Perfektta SemiBold 22.7 -> 67 px, 85% leading, -3%; role and links: Azeret Mono Medium
+     6.8 -> 20 px, 125% leading, 3% tracking, caps */
+  .es #name { font: var(--dg-font-weight-semibold) 67px/0.85 var(--display); letter-spacing: -0.03em; width: 389px;
+    text-box: trim-both cap alphabetic; }
+  .es #role, .es #links { margin: 0; font: var(--dg-font-weight-medium) 20px/1.25 var(--mono); letter-spacing: 0.03em;
+    text-transform: uppercase; text-box: trim-both cap alphabetic; }
   .slot { position: absolute; border-radius: 24px; }
   #eyebrow { left: 1114px; top: 78px; font: var(--dg-font-weight-medium) 20px/1.15 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; color: var(--off-white); }
-  #wordmark { left: 108px; top: 921px; width: 329px; }
+  /* the wordmark sits exactly where the kit's logo bug does (.dg-bug), bottom right, as in the mock */
+  #wordmark { left: 1638px; top: 984px; width: 213px; }
   /* the animation's wordmark is 470 px wide, centered on 974,538: scale it to Figma's 775 and center it */
   #logo-anim { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
                transform-origin: 974px 538px; transform: translate(-14px, 2px) scale(1.649); }
@@ -49,7 +75,7 @@
   <div class="felt"></div>
   <div id="card" class="abs">
     <div id="headline" class="display"></div>
-    <div id="who"><div id="name"></div><div id="role"></div><div id="links"></div></div>
+    <div id="who"><div id="photo"></div><div id="info"><div id="name"></div><div id="role"></div><div id="links"></div></div></div>
   </div>
   <img id="wordmark" class="abs" alt="">
   <div class="grain"></div>
@@ -68,65 +94,68 @@ const SLOTS = {
 
 K.ready(() => {
   const v = K.vars()
-  // the end screen is the default; centered is the short sign-off (endscreen is the old name, inverted)
+  // Both endings use Mac's mock (brand review, 2026-12-17): the end screen holds it for `seconds`;
+  // the sign-off (centered 1; endscreen is the old name, inverted) holds it for text_seconds and then
+  // ends on the logo animation. The .es class carries the mock's layout.
   const es = v.endscreen !== undefined ? Number(v.endscreen) === 1 : Number(v.centered) !== 1
-  if (es) K.root.classList.add('es')
+  K.root.classList.add('es')
   const card = K.$('#card')
   K.text('#name', v.name)
   K.text('#role', v.role)
   K.text('#links', v.links)
   ;['name', 'role', 'links'].forEach(k => { if (!v[k]) K.$('#' + k).remove() })
   const head = K.$('#headline')
-  const inner = es ? 850 : 1400
-  const lines = K.wrapLines(v.headline, head, inner, 3).slice(0, 3).map(t => {
+  const lines = K.wrapLines(v.headline, head, 760, 2).slice(0, 2).map(t => {
     const d = document.createElement('div')
     d.className = 'hl'
     d.textContent = t
     head.appendChild(d)
     return d
   })
-  const size = Math.min(...lines.map(s => K.fit(s, inner)))
+  const size = Math.min(...lines.map(s => K.fit(s, 1000)))
   head.style.fontSize = size + 'px'
   lines.forEach(s => { s.style.fontSize = '' })
-  ;['#name', '#role'].forEach(s => K.$(s) && K.fit(s, es ? 495 : inner, null, 32))
 
+  // the speaker card sits on the frame, not under the headline: it keeps Mac's place
+  const who = K.$('#who')
+  K.root.insertBefore(who, card.nextSibling)
+  const photo = String(v.photo || '').trim()
+  if (photo) {
+    const img = document.createElement('img')
+    img.alt = ''
+    img.src = photo
+    K.$('#photo').appendChild(img)
+  }
+  // the role and links fit the card's text column on one line each; a long name wraps to two lines
+  ;['#role', '#links'].forEach(s => K.$(s) && K.fit(s, 460, null, 14))
   const slots = []
-  if (es) {
-    // a longer headline pushes the name block down rather than under it
-    const who = K.$('#who')
-    who.style.top = Math.max(365, head.offsetHeight + 60) + 'px'
-    if (v.next_label) {
-      const label = document.createElement('div')
-      label.id = 'eyebrow'
-      label.className = 'abs'
-      label.textContent = v.next_label
-      K.root.insertBefore(label, card)
-      slots.push(label)
+  if (es && v.next_label) {
+    const label = document.createElement('div')
+    label.id = 'eyebrow'
+    label.className = 'abs'
+    label.textContent = v.next_label
+    K.root.insertBefore(label, card)
+    slots.push(label)
+  }
+  // one wordmark: this one, at the bug's place, instead of the kit's bug on top of it. The sign-off
+  // fades it with the type, before the logo animation builds.
+  K.root.dataset.logoBug = '0'
+  if (Number(v.logo_bug) === 0 || !v.logo) K.$('#wordmark').remove()
+  else K.$('#wordmark').src = v.logo
+  // no boxes drawn where the end-screen videos go: YouTube's elements change over time, and an
+  // empty box that the platform doesn't fill reads as broken. guides draws them for a check.
+  if (es && Number(v.guides) === 1) {
+    for (const [k, [x, y, w, h]] of Object.entries(SLOTS)) {
+      const g = document.createElement('div')
+      g.className = 'abs'
+      Object.assign(g.style, {
+        left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', zIndex: 50, borderRadius: '24px',
+        border: '3px dashed rgba(252,250,248,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+        font: '500 20px "Azeret Mono", monospace', color: 'rgba(252,250,248,0.7)',
+      })
+      g.textContent = k === 'videoA' ? 'End-screen video' : 'End-screen video or playlist'
+      K.root.appendChild(g)
     }
-    // no boxes drawn where the end-screen videos go: YouTube's elements change over time, and an
-    // empty box that the platform doesn't fill reads as broken. guides draws them for a check.
-    // the links go before they would run into the wordmark
-    const links = K.$('#links')
-    if (links && card.offsetTop + who.offsetTop + who.offsetHeight > 921 - 40) links.remove()
-    K.$('#wordmark').src = v.logo
-    K.$('#logo-anim')?.remove()
-    K.$('#sting')?.remove()
-    if (Number(v.guides) === 1) {
-      for (const [k, [x, y, w, h]] of Object.entries(SLOTS)) {
-        const g = document.createElement('div')
-        g.className = 'abs'
-        Object.assign(g.style, {
-          left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', zIndex: 50, borderRadius: '24px',
-          border: '3px dashed rgba(252,250,248,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          font: '500 20px "Azeret Mono", monospace', color: 'rgba(252,250,248,0.7)',
-        })
-        g.textContent = k === 'videoA' ? 'End-screen video' : 'End-screen video or playlist'
-        K.root.appendChild(g)
-      }
-    }
-  } else {
-    card.style.top = Math.round((1080 - card.offsetHeight) / 2) + 'px'
-    K.$('#wordmark').remove()
   }
   K.theme(v)
 
@@ -135,7 +164,7 @@ K.ready(() => {
   const logoAt = TT + 0.15
   const T = es ? Number(v.seconds) : (withLogo ? logoAt + Number(v.logo_seconds) : TT)
   if (withLogo) K.logoEnd(v, logoAt)
-  else if (!es) { K.$('#logo-anim')?.remove(); K.$('#sting')?.remove() }
+  else { K.$('#logo-anim')?.remove(); K.$('#sting')?.remove() }
   K.music(v)
 
   const tl = gsap.timeline({ paused: true })
@@ -144,11 +173,11 @@ K.ready(() => {
   K.grain(tl, v, T)
   const type = [...lines, ...['#name', '#role', '#links', '#wordmark', '#eyebrow'].map(s => K.$(s))].filter(Boolean)
   K.sweep(tl, type, 0.2, { stagger: 0.08 })
-  const boxes = slots.filter(d => d.classList.contains('slot'))
-  boxes.forEach((d, i) => tl.fromTo(d, { opacity: 0 }, { opacity: 1, duration: 0.7, ease: K.EASE.out }, 0.5 + i * 0.12))
+  // the speaker card fades in under its text (a sweep mask on the card would cut its blur)
+  tl.fromTo(who, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: K.EASE.out }, 0.3)
   // out: everything fades just before the logo builds (end screen: at the very end); the texture holds
   const outAt = es ? T - 0.55 : TT - 0.45
-  tl.to([...type, ...boxes], { opacity: 0, duration: 0.4, ease: K.EASE.in }, outAt)
+  tl.to([...type, ...slots, who], { opacity: 0, duration: 0.4, ease: K.EASE.in }, outAt)
 
   K.done(tl, T)
 })

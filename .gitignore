@@ -10,6 +10,8 @@ brand/official
 brand/intro
 brand/music
 brand/pack.json
+# presenter headshots for the end card (settings [presenter] photo): personal, kept out of git
+brand/presenters
 
 # per-template links to outside media (render.py link_media)
 motion/templates/*/*/media/
