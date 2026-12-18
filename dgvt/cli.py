@@ -20,7 +20,7 @@
 dgvt status   SHOTLIST   [--takes-file T] [--takes DIR]
                                                  which sections have real takes yet
   dgvt master   RENDER.mp4 [-o OUT]               upload master: the whole mix at -14 LUFS, peaks under -1 dBTP
-  dgvt render-out SHOTLIST [--timeline T]     render from Resolve to <project>/export (shorts in export/shorts), then the master
+  dgvt render-out SHOTLIST [--timeline T]     render from Resolve to <project>/export (shorts in export/shorts/<id>/), then the master
   dgvt migrate  [--apply] [--rename-resolve]      move older projects into source/ build/ export/ (logs/)
   dgvt clean    ID... | --every [--all]           delete renders dgvt makes again; asks first
   dgvt index                                      rebuild projects/index.html, every project on one page
@@ -875,7 +875,7 @@ def newest_cut(names):
 
 
 def cmd_render_out(args):
-  """Render timelines to <project>/export (shorts to export/shorts) as H.264 MP4, then make each one's upload master."""
+  """Render timelines to <project>/export (each short to export/shorts/<id>/) as H.264 MP4, then make each one's upload master."""
   import time
   from . import resolve_build as rb
   from .master import master
@@ -890,13 +890,13 @@ def cmd_render_out(args):
   targets = _render_targets(project, args.timeline)
   if not targets:
     raise SystemExit(f'No timeline to render in "{name}"' + (f' matching "{args.timeline}"' if args.timeline else ''))
-  shorts = [t for t in targets if ' short ' in t.GetName()]
   for timeline in targets:
     title = timeline.GetName()
     if ' short ' in title:
       short_id = title.rsplit(' short ', 1)[1]
-      out_name = f'{slug}-9x16' if len(shorts) == 1 else f'{slug}-{short_id}-9x16'
-      out_dir = export / 'shorts'
+      # one folder per short, named by its id, so a single render keeps the id in its name too
+      out_name = f'{slug}-{short_id}-9x16'
+      out_dir = export / 'shorts' / short_id
     else:
       out_name = f'{slug}-16x9'
       out_dir = export
