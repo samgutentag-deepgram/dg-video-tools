@@ -531,7 +531,8 @@ def _purge_frame_cache():
   return bool(stale)
 
 
-def render_one(template, variables, out_dir):
+def render_one(template, variables, out_dir, resolution=None):
+  """resolution: a hyperframes preset such as '4k', drawn at a higher pixel density from the same layout."""
   if template.startswith('file:'):
     path = pathlib.Path(template[5:])
     if not path.is_file():
@@ -540,7 +541,7 @@ def render_one(template, variables, out_dir):
   folder, composition = _composition(template)
   # the frame rate is part of the name (a 29.97 render does not stand in for 23.976), except at the
   # long-standing default, so renders made before this keep their names
-  key = [_template_digest(template), variables] + ([FPS] if FPS != '30000/1001' else [])
+  key = [_template_digest(template), variables] + ([FPS] if FPS != '30000/1001' else []) + ([resolution] if resolution else [])
   digest = hashlib.sha1(json.dumps(key, sort_keys=True).encode()).hexdigest()[:10]
   out = out_dir / f'{template.replace("/", "-").replace(".html", "")}-{digest}.mov'
   if out.is_file():
@@ -551,6 +552,8 @@ def render_one(template, variables, out_dir):
          '--quiet', '-o', str(tmp)]
   if composition:
     cmd += ['-c', composition]
+  if resolution:
+    cmd += ['--resolution', resolution]
   if variables:
     cmd += ['--variables', json.dumps(variables)]
   result = subprocess.run(cmd, cwd=MOTION, capture_output=True, text=True)
