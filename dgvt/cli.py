@@ -233,9 +233,14 @@ def _graphics(rb, project, data, plan, fps):
   jobs, fresh, skipped = graphics.render_all(plan, data['video'], out_dir, fps, plays=plays_of(data, project_dir),
                                              source_at=_source_at(rb, fps))
   _graphics_report(jobs, fresh, skipped, out_dir)
+  media_pool = project.GetMediaPool()
+  if data['video'].get('logo_bug', True) is not False:
+    # the logo bug on its own track for the whole cut; `logo_bug = false` in [video] leaves it off
+    still = str(graphics.logo_bug_still(out_dir))
+    plan['logo_bug'] = rb.import_into(media_pool, rb.folder(media_pool, media_pool.GetRootFolder(), 'Graphics'),
+                                      [still]).get(still)
   if not jobs:
     return
-  media_pool = project.GetMediaPool()
   imported = rb.import_into(media_pool, rb.folder(media_pool, media_pool.GetRootFolder(), 'Graphics'),
                             sorted({e['file'] for e in jobs}))
   for entry in jobs:

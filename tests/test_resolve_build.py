@@ -47,5 +47,28 @@ class FreshTest(unittest.TestCase):
     self.assertEqual(resolve.manager.names, {'My wedding edit'})
 
 
+
+class BugSpansTest(unittest.TestCase):
+  def test_whole_cut_without_logos(self):
+    self.assertEqual(rb.bug_spans(1000, []), [(0, 1000)])
+
+  def test_gaps_over_title_and_end_card(self):
+    self.assertEqual(rb.bug_spans(1000, [(900, 1000), (100, 220)]), [(0, 100), (220, 900)])
+
+  def test_overlapping_logos_and_slivers(self):
+    # two logo spans that overlap make one gap; a 1-frame sliver between them is dropped
+    self.assertEqual(rb.bug_spans(500, [(0, 50), (40, 120), (121, 200)]), [(200, 500)])
+
+
+class OwnLogoTest(unittest.TestCase):
+  def test_which_graphics_keep_their_own_logo(self):
+    from dgvt import graphics
+    for t in ('intro/title-card', 'outro/brand-card', 'extra/showcase', graphics.OFFICIAL_INTRO):
+      self.assertTrue(graphics.own_logo(t), t)
+    for t in ('popover/callout', 'extra/chapter-card', 'extra/steps'):
+      self.assertFalse(graphics.own_logo(t), t)
+
+
+
 if __name__ == '__main__':
   unittest.main()

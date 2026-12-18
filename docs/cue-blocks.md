@@ -176,10 +176,13 @@ What changed on every graphic, from Mac's notes on the November recap:
   titles, callout messages, the stat label and the end card headline. Body text stays Work Sans;
   code and labels stay Azeret Mono. `dgvt site` saves the font into `brand/site/fonts`; without it
   the graphics fall back to Work Sans.
-- **The logo bug:** every 16:9 graphic carries the small off-white Deepgram wordmark at the bottom
-  right. `logo_bug: 0` turns it off for one block. It fades out as a closing logo animation
-  starts, so the wordmark is never on screen twice, and it replaces the title card's small
-  wordmark over the title. Transitions, the thumbnail and every 9:16 graphic have none.
+- **The logo bug:** the small off-white Deepgram wordmark sits at the bottom right of the whole
+  16:9 cut, on its own top track (`Logo bug`), not only while a graphic is up (Sam, 2026-12-17).
+  `dgvt assemble` leaves a gap wherever a logo is already on screen: the title card, the official
+  intro, the end card, and the showcase, which draws the off-black wordmark on its light edge.
+  The graphics under the track leave their own bug off. `logo_bug = false` in the shot list's
+  `[video]` table leaves the track out. A graphic rendered on its own (the builder, `render.py`)
+  still draws its bug, and `logo_bug: 0` turns that off. Every 9:16 graphic has none.
 - **Mono caps keep code as written.** Eyebrows, links and other mono caps labels uppercase their
   words but leave code alone: `dg`, a `--flag` or `-f`, and anything with `_ = ( ) { } < > $` in
   it. Put any other code in backticks (`` title: `dg mcp` changes ``): the backticks are dropped

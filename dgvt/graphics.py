@@ -449,6 +449,31 @@ def video_texture(video):
 # Graphics that are their own stretch of the timeline, not an overlay.
 BUMPERS = {'intro/title-card': 'opener', OFFICIAL_INTRO: 'opener', 'outro/brand-card': 'closer'}
 
+# The logo bug rides its own track for the whole 16:9 cut (Sam, 2026-12-17), so the graphics under it
+# leave theirs off. These show a logo of their own (the title card, the official intro, the end card)
+# or need the off-black one on a light edge (the showcase): they keep it, and the track gaps over them.
+OWN_LOGO = (*BUMPERS, 'extra/showcase')
+LOGO_BUG = 'internal/logo-bug'
+
+
+def own_logo(template):
+  return template in OWN_LOGO
+
+
+def logo_bug_still(out_dir):
+  """The logo bug alone on a transparent 1920x1080 PNG, from the kit, so its spot never drifts
+  from the one the graphics used."""
+  mov, _ = render_one(LOGO_BUG, {}, out_dir)
+  png = mov.with_suffix('.png')
+  if not png.is_file():
+    tmp = png.with_suffix('.part.png')
+    result = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '1.0', '-i', str(mov), '-frames:v', '1',
+                             '-pix_fmt', 'rgba', str(tmp)], capture_output=True, text=True)
+    if result.returncode != 0 or not tmp.is_file():
+      raise RuntimeError(f'no logo bug still from {mov.name}: {result.stderr.strip()[-300:]}')
+    tmp.rename(png)
+  return png
+
 
 # Templates rendered with their sample text: the cue names the graphic but not its words.
 NEEDS_TEXT = set()
@@ -707,6 +732,8 @@ def render_all(plan, video, out_dir, fps, plays=None, source_at=None):
         # a different prop per graphic, the same ones on every rerun of this video
         seed = int(hashlib.sha1(f'{video["id"]}|{beat["id"]}|{cue["text"]}'.encode()).hexdigest(), 16) % 1000
         variables = {'prop_seed': seed, **variables}
+      if not own_logo(template) and not template.startswith('file:') and 'logo_bug' in _declared(template):
+        variables = dict(variables, logo_bug=0)
       place = placement(cue)
       entry = {'template': template, 'vars': variables, 'offset': max(0.0, cue['offset'] + place['at']),
                'text': cue['text'], 'side': place['side'], 'planned': planned_seconds(template, variables)}

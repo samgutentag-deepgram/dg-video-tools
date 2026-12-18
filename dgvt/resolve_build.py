@@ -224,9 +224,11 @@ def place_segments(media_pool, segments, track, start, length, media_type):
   return pos, items
 
 
-def place_graphics(media_pool, beat, base, cursor, fps, first_track, ends):
+def place_graphics(media_pool, beat, base, cursor, fps, first_track, ends, logo_spans=None):
   """Rendered cue graphics over the picture, each on the lowest graphics track free at its
-  frame. ends holds where each graphics track is busy until."""
+  frame. ends holds where each graphics track is busy until. A graphic with a logo of its own
+  adds its frames to logo_spans, where the logo bug track leaves a gap."""
+  from .graphics import own_logo
   for entry in beat.get('graphics', []):
     clip = entry.get('clip')
     if clip is None:
@@ -239,6 +241,8 @@ def place_graphics(media_pool, beat, base, cursor, fps, first_track, ends):
       lane = len(ends) - 1
     item = place(media_pool, clip, first_track + lane, base + start, 0, length, 1)
     ends[lane] = start + duration_of(item, length)
+    if logo_spans is not None and own_logo(entry['template']):
+      logo_spans.append((start, ends[lane]))
 
 
 def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
@@ -262,6 +266,8 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
     placed = item.GetDuration()
     place(media_pool, clip, 1, base + cursor, 0, length, 2)
     timeline.AddMarker(cursor, colors['bumper'], label, '', 1, 'dgvt')
+    # the title card and the end card show the logo themselves
+    plan.setdefault('logo_spans', []).append((cursor, cursor + placed))
     cursor += placed
 
   # RULES 1d: the video opens on the talking head, and the title card (the opener bumper,
@@ -330,7 +336,8 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
         timeline.AddMarker(frame, colors['demo' if cue['type'] == 'play' else 'cue'],
                            f'{beat["id"]} {label}', cue['text'], 1, 'dgvt')
     if not vertical:
-      place_graphics(media_pool, beat, base, cursor, fps, len(tracks) + 1, plan.setdefault('gfx_ends', []))
+      place_graphics(media_pool, beat, base, cursor, fps, len(tracks) + 1, plan.setdefault('gfx_ends', []),
+                     plan.setdefault('logo_spans', []))
       for sound in beat.get('sounds', []):
         if sound.get('clip') is not None:
           place(media_pool, sound['clip'], 3, base + cursor + to_frames(sound['offset'], fps), 0,
@@ -344,6 +351,33 @@ def lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical):
     # the bed fades out over the first moment of the outro, under the outro's own music
     plan['span'][1] = min(cursor, plan['span'][1] + to_frames(plan['music_into_closer'], fps))
   return cursor
+
+
+def bug_spans(length, logo_spans, min_frames=2):
+  """The stretches of a `length`-frame timeline the logo bug covers: all of it, except where a
+  logo is already on screen. Gaps shorter than min_frames are dropped."""
+  spans, at = [], 0
+  for start, end in sorted((max(0, s), min(length, e)) for s, e in logo_spans):
+    if start - at >= min_frames:
+      spans.append((at, start))
+    at = max(at, end)
+  if length - at >= min_frames:
+    spans.append((at, length))
+  return spans
+
+
+def lay_bug(timeline, media_pool, clip, track, length, logo_spans):
+  """The logo bug on its own top track for the whole 16:9 cut (Mac's note, Sam 2026-12-17), a
+  still held over every stretch with no logo of its own on screen."""
+  base = timeline.GetStartFrame()
+  spans = bug_spans(length, logo_spans)
+  for start, end in spans:
+    # a still lands at Resolve's standard still length whatever endFrame asks for (21.2), so it is
+    # set to its stretch afterward, before the next one goes on the track
+    item = place(media_pool, clip, track, base + start, 0, 1, 1)
+    if not item.SetEnd(base + end):
+      raise SystemExit(f'Could not stretch the logo bug to frame {end}')
+  return spans
 
 
 def build_timelines(resolve, project, brand, data, plan, version, replace, full_vertical=False):
@@ -366,11 +400,17 @@ def build_timelines(resolve, project, brand, data, plan, version, replace, full_
         kept.append((frame, m))
   timeline = landscape = new_timeline(project, media_pool, name, land, replace)
   gfx_tracks = max(1, plan.get('graphics_tracks', 1))
-  ensure_tracks(timeline, 'video', len(letters) + gfx_tracks,
+  bug = plan.get('logo_bug')
+  ensure_tracks(timeline, 'video', len(letters) + gfx_tracks + (1 if bug else 0),
                 [data['angles'][l]['name'] for l in letters] + ['GFX titles']
-                + [f'GFX {n}' for n in range(2, gfx_tracks + 1)])
+                + [f'GFX {n}' for n in range(2, gfx_tracks + 1)] + (['Logo bug'] if bug else []))
   ensure_tracks(timeline, 'audio', 3, ['Dialog', 'Music', 'Voices'])
+  plan['logo_spans'], plan['gfx_ends'] = [], []
   length = lay_out(timeline, media_pool, brand, plan, fps, tracks, vertical=False)
+  if bug:
+    spans = lay_bug(timeline, media_pool, bug, len(letters) + gfx_tracks + 1, length, plan['logo_spans'])
+    print(f'  logo bug: {len(spans)} stretch(es) on the Logo bug track, '
+          f'{len(plan["logo_spans"])} gap(s) where a logo is already on screen')
   for frame, m in kept:
     note = (m.get('note') or '') + ' [kept from the last build; the cut may have moved under it]'
     timeline.AddMarker(min(frame, max(length - 1, 0)), m.get('color') or 'Blue', m.get('name') or 'Note',
