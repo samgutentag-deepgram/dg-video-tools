@@ -28,6 +28,7 @@ note = "down to the first section"
 [[step]]
 highlight = "#2026-11-20-deepgram-voice-agent"
 padding = 10
+cursor = true               # a pointer glides onto the heading first; the box turns on as it lands
 
 [[step]]
 hold = 2.0

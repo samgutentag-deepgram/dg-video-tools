@@ -23,6 +23,9 @@ A plan:
 
   [[step]]
   highlight = "pre code"                            # fades in a box around it, stays until unhighlight
+  cursor = true                                     # optional: a pointer glides onto it first, and the
+                                                    # box turns on as it lands (or cursor = [x, y], the
+                                                    # start in CSS px; cursor_seconds = 1.0, the move)
   [[step]]
   hold = 2
   [[step]]
@@ -41,6 +44,7 @@ frames, so the viewer sees the page before and after, never a load.
 """
 import base64
 import json
+import math
 import pathlib
 import subprocess
 import sys
@@ -54,12 +58,17 @@ from . import cdp, paths
 TIMED = ('hold', 'scroll_to', 'highlight', 'unhighlight')
 INSTANT = ('goto', 'wait_for', 'click', 'hide')
 ACTIONS = TIMED + INSTANT
-MODIFIERS = {'seconds', 'ease', 'offset', 'within', 'timeout', 'fade', 'padding', 'note'}
+MODIFIERS = {'seconds', 'ease', 'offset', 'within', 'timeout', 'fade', 'padding', 'note', 'cursor', 'cursor_seconds'}
 EASES = ('linear', 'in', 'out', 'in-out')
 NAMED_RATES = {'23.976': Fraction(24000, 1001), '29.97': Fraction(30000, 1001),
                '59.94': Fraction(60000, 1001), '47.952': Fraction(48000, 1001)}
 DEFAULT_SCROLL_SECONDS = 2.0
 DEFAULT_FADE = 0.4
+# the optional cursor on a highlight step (Mac, brand review frame 21, 2026-12-17): it glides in from
+# low on the right, where nothing is usually highlighted, over CURSOR_SECONDS, then the box fades in
+CURSOR_SECONDS = 1.0
+CURSOR_FROM = (0.72, 0.9)   # start, as a fraction of the viewport
+CURSOR_PRESS = 0.2          # seconds of the little press as it lands
 
 
 class PlanError(ValueError):
@@ -153,10 +162,16 @@ def _step(n, raw):
       raise PlanError(f'step {n}: highlight is a selector')
     fade = float(raw.get('fade', DEFAULT_FADE if action == 'highlight' else 0.3))
     step['fade'] = fade
-    step['seconds'] = float(raw.get('seconds', fade))
+    step['cursor'] = _cursor(n, action, raw)
+    step['cursor_seconds'] = float(raw.get('cursor_seconds', CURSOR_SECONDS)) if step['cursor'] else 0.0
+    if step['cursor'] and step['cursor_seconds'] <= 0:
+      raise PlanError(f'step {n}: cursor_seconds is how long the cursor moves, above zero')
+    needed = fade + step['cursor_seconds']
+    step['seconds'] = float(raw.get('seconds', needed))
     step['padding'] = raw.get('padding')
-    if step['seconds'] < fade:
-      raise PlanError(f'step {n}: seconds ({step["seconds"]}) is shorter than the fade ({fade})')
+    if step['seconds'] < needed:
+      what = 'the cursor move and the fade' if step['cursor'] else 'the fade'
+      raise PlanError(f'step {n}: seconds ({step["seconds"]}) is shorter than {what} ({needed:g})')
   else:
     if action == 'hide':
       value = [value] if isinstance(value, str) else value
@@ -175,6 +190,23 @@ def _step(n, raw):
   return step
 
 
+def _cursor(n, action, raw):
+  """A highlight step's cursor: None, True (start low right) or an [x, y] start in CSS px."""
+  if 'cursor_seconds' in raw and not raw.get('cursor'):
+    raise PlanError(f'step {n}: cursor_seconds needs cursor = true')
+  value = raw.get('cursor')
+  if value is None or value is False:
+    return None
+  if action != 'highlight':
+    raise PlanError(f'step {n}: cursor goes on a highlight step')
+  if value is True:
+    return True
+  if (isinstance(value, list) and len(value) == 2
+          and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value)):
+    return [float(v) for v in value]
+  raise PlanError(f'step {n}: cursor is true, or [x, y] where it starts in CSS px')
+
+
 def ease(kind, p):
   p = min(1.0, max(0.0, p))
   if kind == 'linear':
@@ -184,6 +216,17 @@ def ease(kind, p):
   if kind == 'out':
     return 1 - (1 - p) ** 3
   return 4 * p * p * p if p < 0.5 else 1 - (-2 * p + 2) ** 3 / 2
+
+
+def cursor_at(now, move):
+  """Where a highlight step's cursor is `now` seconds in: it fades in over its first 0.2 s, glides
+  (in-out) for `move` seconds, then presses once as it lands, when the box starts to fade in."""
+  p = ease('in-out', now / move) if move else 1.0
+  alpha = min(1.0, now / 0.2)
+  scale = 1.0
+  if move <= now < move + CURSOR_PRESS:
+    scale = 1.0 - 0.12 * math.sin(math.pi * (now - move) / CURSOR_PRESS)
+  return {'p': p, 'alpha': alpha, 'scale': scale}
 
 
 def frame_spans(steps, fps):
@@ -324,8 +367,9 @@ PAGE_JS = r"""
       const box = scroller(within);
       return Math.max(0, Math.min(y, box.scrollHeight - box.clientHeight));
     },
-    frame(y, within, boxes, color) {
+    frame(y, within, boxes, color, cursor) {
       const o = this.ensure();
+      this.pointer(cursor);
       if (y !== null) {
         const box = scroller(within);
         if (box === document.scrollingElement || box === document.documentElement) window.scrollTo(0, y);
@@ -344,6 +388,26 @@ PAGE_JS = r"""
           `box-shadow:0 0 0 6px ${color}33;opacity:${alpha};`;
       });
       return true;
+    },
+    // the cursor: a plain arrow, black with a white edge, its tip at a point that glides from where
+    // it starts to the middle of the target, eased by the caller (p 0..1); press shrinks it a little
+    pointer(c) {
+      let d = document.getElementById('__dgvt_cursor');
+      if (!c || c.alpha <= 0) { if (d) d.style.display = 'none'; return; }
+      if (!d) {
+        d = document.createElement('div'); d.id = '__dgvt_cursor';
+        d.innerHTML = '<svg width="30" height="44" viewBox="0 0 30 44" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M2 2 L2 36 L10.5 28.5 L16.5 42 L22 39.5 L16 26.5 L27.5 26.5 Z" fill="#000" stroke="#fff" ' +
+          'stroke-width="2.5" stroke-linejoin="round"/></svg>';
+        document.documentElement.appendChild(d);
+      }
+      const el = find(c.sel);
+      let tx = c.from[0], ty = c.from[1];
+      if (el) { const r = el.getBoundingClientRect(); tx = r.left + r.width / 2; ty = r.top + r.height / 2; }
+      const x = c.from[0] + (tx - c.from[0]) * c.p, y = c.from[1] + (ty - c.from[1]) * c.p;
+      d.style.cssText = `position:fixed;display:block;left:${x - 2}px;top:${y - 2}px;pointer-events:none;` +
+        `z-index:2147483647;opacity:${c.alpha};transform:scale(${c.scale});transform-origin:2px 2px;` +
+        `filter:drop-shadow(0 2px 3px rgba(0,0,0,0.35));`;
     },
   };
 })();
@@ -371,6 +435,7 @@ class Session:
     self.y = None
     self.within = None
     self.boxes = []          # [selector, alpha, padding]
+    self.cursor = None       # {sel, from, p, alpha, scale} while a highlight step's cursor is up
 
   def install(self):
     self.page.evaluate(PAGE_JS)
@@ -478,7 +543,7 @@ class Session:
 
   def draw(self, y):
     self.page.evaluate(f'window.__dgvt.frame({json.dumps(y)}, {json.dumps(self.within)}, '
-                       f'{json.dumps(self.boxes)}, {json.dumps(self.color)})')
+                       f'{json.dumps(self.boxes)}, {json.dumps(self.color)}, {json.dumps(self.cursor)})')
 
   def shoot(self):
     data = self.page.send('Page.captureScreenshot', format='png', fromSurface=True,
@@ -543,17 +608,28 @@ def render(plan, out, fps, size, color, frames_dir=None, log=print, chrome=None)
           pad = step['padding'] if step['padding'] is not None else plan['highlight']['padding']
           session.boxes.append([value, 0.0, pad])
           box = session.boxes[-1]
+          move = step['cursor_seconds']
+          if step['cursor']:
+            origin = step['cursor'] if step['cursor'] is not True else [width * CURSOR_FROM[0], height * CURSOR_FROM[1]]
+            session.cursor = {'sel': value, 'from': origin, 'p': 0.0, 'alpha': 0.0, 'scale': 1.0}
         elif action == 'unhighlight':
           fading = [list(b) for b in session.boxes]
+          cursor_alpha = session.cursor['alpha'] if session.cursor else 0.0
         for i in range(count):
           t = (i + 1) / count if count else 1.0
           if action == 'scroll_to':
             session.y = start + (end - start) * ease(step['ease'], t)
           elif action == 'highlight':
-            box[1] = min(1.0, ((i + 1) / fps) / step['fade']) if step['fade'] else 1.0
+            now = float((i + 1) / fps)
+            lit = now - move
+            box[1] = (min(1.0, lit / step['fade']) if step['fade'] else 1.0) if lit >= 0 else 0.0
+            if step['cursor']:
+              session.cursor.update(cursor_at(now, move))
           elif action == 'unhighlight':
             alpha = max(0.0, 1 - ((i + 1) / fps) / step['fade']) if step['fade'] else 0.0
             session.boxes = [[sel, a * alpha, pad] for sel, a, pad in fading]
+            if session.cursor:
+              session.cursor['alpha'] = cursor_alpha * alpha
           if changing or last is None:
             session.draw(session.y)
             last = session.shoot()
@@ -570,8 +646,11 @@ def render(plan, out, fps, size, color, frames_dir=None, log=print, chrome=None)
           session.y = end
         elif action == 'highlight':
           box[1] = 1.0
+          if step['cursor']:
+            session.cursor.update(p=1.0, alpha=1.0, scale=1.0)
         elif action == 'unhighlight':
           session.boxes = []
+          session.cursor = None
         if changing:
           last = None
       encoder.stdin.close()

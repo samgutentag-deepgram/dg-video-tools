@@ -49,12 +49,35 @@ class PlanTest(unittest.TestCase):
       ({'url': 'x', 'step': [{'hold': -1}]}, 'above zero'),
       ({'url': 'x', 'viewport': [1920], 'step': [{'hold': 1}]}, 'viewport'),
       ({'url': 'x', 'step': [{'highlight': 'a', 'seconds': 0.1, 'fade': 0.5}]}, 'shorter than the fade'),
+      ({'url': 'x', 'step': [{'highlight': 'a', 'cursor': True, 'seconds': 1.0}]}, 'shorter than the cursor move'),
+      ({'url': 'x', 'step': [{'hold': 1}, {'unhighlight': True, 'cursor': True}]}, 'goes on a highlight step'),
+      ({'url': 'x', 'step': [{'highlight': 'a', 'cursor': 'left'}]}, 'cursor is true'),
+      ({'url': 'x', 'step': [{'highlight': 'a', 'cursor_seconds': 2}]}, 'needs cursor = true'),
     ]
     for raw, words in cases:
       with self.subTest(words=words):
         with self.assertRaises(capture.PlanError) as caught:
           capture.parse_plan(raw)
         self.assertIn(words, str(caught.exception))
+
+  def test_a_highlight_cursor_is_opt_in_and_takes_its_move_time(self):
+    plain = capture.parse_plan({'url': 'x', 'step': [{'highlight': 'a'}]})['steps'][0]
+    self.assertIsNone(plain['cursor'])
+    self.assertEqual(plain['seconds'], capture.DEFAULT_FADE)
+    moved = capture.parse_plan({'url': 'x', 'step': [{'highlight': 'a', 'cursor': True}]})['steps'][0]
+    self.assertIs(moved['cursor'], True)
+    self.assertAlmostEqual(moved['seconds'], capture.CURSOR_SECONDS + capture.DEFAULT_FADE)
+    placed = capture.parse_plan({'url': 'x', 'step': [
+      {'highlight': 'a', 'cursor': [100, 200], 'cursor_seconds': 0.5}]})['steps'][0]
+    self.assertEqual(placed['cursor'], [100.0, 200.0])
+    self.assertAlmostEqual(placed['seconds'], 0.5 + capture.DEFAULT_FADE)
+
+  def test_the_cursor_glides_then_presses_as_it_lands(self):
+    start, end = capture.cursor_at(0.0, 1.0), capture.cursor_at(1.0, 1.0)
+    self.assertEqual((start['p'], start['alpha']), (0.0, 0.0))
+    self.assertEqual(end['p'], 1.0)
+    self.assertLess(capture.cursor_at(1.1, 1.0)['scale'], 1.0)
+    self.assertEqual(capture.cursor_at(1.5, 1.0)['scale'], 1.0)
 
   def test_example_plan_parses(self):
     example = pathlib.Path(__file__).resolve().parent.parent / 'examples' / 'changelog-2026-11-20.capture.toml'
@@ -188,6 +211,26 @@ class RenderTest(unittest.TestCase):
       self.assertNotEqual(top, (255, 0, 0), 'the hidden banner is still in frame')
       self.assertTrue((folder / 'a.mov').stat().st_size > 0)
       self.assertFalse((folder / 'a.partial.mov').exists())
+
+  def test_the_cursor_lands_before_the_box_shows(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      folder = pathlib.Path(tmp)
+      (folder / 'page.html').write_text(PAGE)
+      p = capture.parse_plan({
+        'url': (folder / 'page.html').as_uri(), 'viewport': [160, 90], 'scale': 1, 'settle': 0,
+        'preload': False, 'hide': ['#banner', '.spinner'],
+        'step': [{'highlight': '#2026-one', 'cursor': [150, 80], 'cursor_seconds': 0.5, 'fade': 0.25}]})
+      frames = folder / 'f'
+      count, _ = capture.render(p, folder / 'c.mov', Fraction(24), (160, 90), '#E042FF',
+                                frames_dir=frames, log=lambda *a: None)
+      shots = sorted(frames.glob('*.png'))
+      self.assertEqual(count, 18)   # 0.75 s at 24 fps
+      pink = lambda f: sum(1 for px in Image.open(f).convert('RGB').get_flattened_data()
+                           if px[0] > 200 and px[1] < 120 and px[2] > 200)
+      dark = lambda f: sum(1 for px in Image.open(f).convert('RGB').get_flattened_data() if max(px) < 40)
+      self.assertEqual(pink(shots[5]), 0, 'the box showed before the cursor landed')
+      self.assertGreater(pink(shots[-1]), 0, 'the box never showed')
+      self.assertGreater(dark(shots[5]), dark(shots[0]), 'no cursor drawn while it moves')
 
 
 if __name__ == '__main__':

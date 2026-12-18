@@ -186,7 +186,8 @@ instead of by hand: no misclicks, scrolls at an even speed, and the same video e
    - `scroll_to = "<selector>"` (or `"text=Some heading"`, or a pixel offset) with `seconds`,
      `ease` (`in-out` by default) and `offset` (CSS px kept above it, clear of a sticky header)
    - `highlight = "<selector>"` fades in a brand-color box that stays; `unhighlight = true` fades
-     it out
+     it out. `cursor = true` on the highlight step moves a pointer onto it first and turns the box
+     on as it lands (`cursor_seconds`, default 1.0)
    - `click`, `wait_for`, `goto`, `hide`: happen between two frames, so no load is ever on screen
 2. `python3 -m dgvt capture <plan.toml> --project <project>` writes
    `source/screen/<plan name>.mov`: ProRes 422, 3840x2160 (a 1920x1080 page at scale 2), at the
