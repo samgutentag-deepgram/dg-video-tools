@@ -168,6 +168,44 @@ doesn't render as a template (shorts-only cues like `headline` and `captions`) a
 | `comparison: "Before: x \| y", "After: z \| w"` | `cue extra`, `type: comparison`, `left_title: Before`, `left_items: x\|y`, ... |
 | `big text, "One take", "start to finish."` | `cue extra`, `type: big-text`, `value: One take`, `label: ...` |
 
+## After the 2026-12-17 brand review
+
+What changed on every graphic, from Mac's notes on the November recap:
+
+- **Headlines are Perfektta**, the design system's display face: headlines, bullets, chapter
+  titles, callout messages, the stat label and the end card headline. Body text stays Work Sans;
+  code and labels stay Azeret Mono. `dgvt site` saves the font into `brand/site/fonts`; without it
+  the graphics fall back to Work Sans.
+- **The logo bug:** every 16:9 graphic carries the small off-white Deepgram wordmark at the bottom
+  right. `logo_bug: 0` turns it off for one block. It fades out as a closing logo animation
+  starts, so the wordmark is never on screen twice, and it replaces the title card's small
+  wordmark over the title. Transitions, the thumbnail and every 9:16 graphic have none.
+- **Mono caps keep code as written.** Eyebrows, links and other mono caps labels uppercase their
+  words but leave code alone: `dg`, a `--flag` or `-f`, and anything with `_ = ( ) { } < > $` in
+  it. Put any other code in backticks (`` title: `dg mcp` changes ``): the backticks are dropped
+  and the words keep their case.
+- **A chapter card with no `label`** centers its title on the frame.
+- **Showcase pictures** have no drop shadow, only the thin dark rim.
+
+### Over a screen capture: the cursor
+
+A callout over a `dgvt capture` recording (the x402 changelog entry in the November recap) can show
+a pointer that moves onto the thing being talked about, with the highlight box turning on as it
+lands. The cursor belongs to the capture, because the box is drawn there: add `cursor = true` to the
+plan's `highlight` step.
+
+```toml
+[[step]]
+highlight = "#2026-11-20-deepgram-on-aws-marketplace-with-x402"
+padding = 10
+cursor = true          # or [x, y]: where it starts, in CSS px (default: low on the right)
+cursor_seconds = 1.0   # how long it moves (default 1.0); the box then fades in over `fade`
+```
+
+The step takes `cursor_seconds` plus `fade` (1.4 s by default), and the cursor stays on the target
+until an `unhighlight` step fades it out with the box. Leave `cursor` out and nothing changes.
+Re-run `dgvt capture` on the plan to get the new take.
+
 ## The set, after the 2026-12-09 review
 
 One template per job, so there is one obvious pick:
@@ -181,13 +219,17 @@ One template per job, so there is one obvious pick:
   Heads up, Docs, a site), the message, and an optional `url`, shown whole in large mono caps.
   `highlight: 1` fills it in Deepgram pink with a warning mark, so keep that for the one thing
   that must not be missed. A quote is just quote marks in the message.
-- **The outro:** the end screen by default (space for YouTube's end-screen videos, which YouTube
-  draws itself). `centered: 1` is the full centered card.
+- **The outro:** Mac's end card: Thanks for watching large at the left, a glass speaker card with
+  your headshot, name, role and links, and the wordmark bottom right. By default it holds as the
+  end screen (space for YouTube's end-screen videos, which YouTube draws itself); `centered: 1` is
+  the sign-off, the same card for `text_seconds` and then the logo animation. dgvt fills the
+  headshot from the presenter's `photo` setting (`dgvt init --photo <png>`).
 - **A voice:** the voice card. Followed by a `[PLAY]`, it holds for the clip and its bar fills
   over exactly the clip. A voice with no official avatar gets an official artifact, picked by its
   name.
-- **A voice clip's sound:** the waveform card (`waveform`), the bars only by default.
-  `captions: 1` (or the cue `waveform with captions`) adds a caption line under the bars, each
+- **A voice clip's sound:** the waveform card (`waveform`), the bars only by default. The bars
+  move with the voice (`live: 1`, the default since the 2026-12-17 brand review); `live: 0` shows
+  the whole clip's shape filling white instead. `captions: 1` (or the cue `waveform with captions`) adds a caption line under the bars, each
   word turning white as it is spoken. It needs a `[PLAY]` right after it.
 - **A number:** the stat, a square card top-right (counts up, or down with `from`).
 - **Full screens:** big text (any words), the quote (`*marked*` words in pink), and the showcase
@@ -230,7 +272,7 @@ what the builder offers; any value the template accepts works in a block.
 | `title` | Title | words on screen | Title, centered, up to 3 lines: wraps on its own, or break with \n. Best under 30 characters |
 | `kicker` | (empty) | words on screen | Small mono line above the title, like Episode 03; empty to hide (the design review shows none) |
 | `accent` | off_white | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Kicker color (brand name or hex) |
-| `wordmark` | 1 | 1 = the small Deepgram wordmark above the title, 0 = title only | 1 = the small Deepgram wordmark above the title, 0 = title only |
+| `wordmark` | 1 | 1 = the small Deepgram wordmark above the title when logo_bug is 0 (the bug replaces it otherwise), 0 = title only | 1 = the small Deepgram wordmark above the title when logo_bug is 0 (the bug replaces it otherwise), 0 = title only |
 | `columns` | 1 | 1 = the two paper columns at the left and right edges (multiply), 0 = the texture alone | 1 = the two paper columns at the left and right edges (multiply), 0 = the texture alone |
 | `title_seconds` | 2.6 | number, 0 to 30 in the builder | How long the title holds before the logo, seconds |
 | `logo` | 1 | 1 = end on the official logo animation, 0 = title only | 1 = end on the official logo animation, 0 = title only |
@@ -242,6 +284,7 @@ what the builder offers; any value the template accepts works in a block.
 | `music` | (empty) | text | Music file, empty for none (default: picture only, no audio track; dgvt or a person can set one) |
 | `music_offset` | 0 | number, 0 to 30 in the builder | Start this far into the track, seconds |
 | `music_volume` | 0.9 | number, 0 to 2 in the builder | Music gain (1 = as is) |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 ### Outro (`cue outro`)
 
@@ -253,20 +296,22 @@ what the builder offers; any value the template accepts works in a block.
 | `name` | Name | words on screen | Name |
 | `role` | Role | words on screen | Role |
 | `links` | Link one\nLink two | words on screen | Link lines, one per \n (mono caps) |
+| `photo` | (empty) | text | End screen: headshot on the speaker card, a portrait with a clear background (it sits on a fuchsia to off-white tile); empty for the tile alone. dgvt fills it from the presenter photo setting |
 | `next_label` | Next label | words on screen | End screen: mono eyebrow over where YouTube puts its end-screen videos, empty to hide |
-| `centered` | 0 | 1 = the short centered sign-off that ends on the logo animation, 0 = off | 0 = the end screen (type at the left, the right side left clear for YouTube end-screen videos, logo bottom left), 1 = the short centered sign-off that ends on the logo animation |
+| `centered` | 0 | 1 = the sign-off: the same card for text_seconds, 0 = off | 0 = the end screen: Mac’s end card (Thanks for watching large at the left, the glass speaker card under it, logo bottom right) held for seconds, the right side left clear for YouTube end-screen videos; 1 = the sign-off: the same card for text_seconds, then the logo animation |
 | `guides` | 0 | 1 = draw where the end-screen videos go, 0 = off | 1 = draw where the end-screen videos go, dashed (placement check only, never for a real render) |
-| `text_seconds` | 3 | number, 0 to 30 in the builder | Centered: how long the text holds before the logo, seconds |
-| `logo_seconds` | 3 | number, 0 to 30 in the builder | Centered: how much of the logo animation to play, seconds (0 = no logo) |
+| `text_seconds` | 3 | number, 0 to 30 in the builder | Sign-off (centered 1): how long the card holds before the logo, seconds |
+| `logo_seconds` | 3 | number, 0 to 30 in the builder | Sign-off (centered 1): how much of the logo animation to play, seconds (0 = no logo) |
 | `logo_sting` | 0 | 1 = the logo animation sound under the logo, 0 = silent (default: our generated bumpers are picture only) | 1 = the logo animation sound under the logo, 0 = silent (default: our generated bumpers are picture only) |
 | `wobble` | 0 | 1 = strong, 0 = off | How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong |
 | `seconds` | 20 | number, 0 to 40 in the builder | End screen only: length, seconds |
 | `texture` | c-pink | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture: a to d with pink, teal, amber, green or rose (c-pink: the design review ends on fuchsia), or an old felt name; empty for transparent |
 | `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (0 = off) |
-| `logo` | assets/logo/deepgram-logo-2026-dark.svg | text | End screen: static wordmark file at the bottom left (dark version = off-white wordmark) |
+| `logo` | assets/logo/deepgram-logo-2026-dark.svg | text | End screen: the wordmark file at the bottom right, where the logo bug sits (dark version = off-white wordmark); logo_bug 0 hides it |
 | `music` | (empty) | text | Music file, empty for none (default: picture only, no audio track; dgvt or a person can set one) |
 | `music_offset` | 40 | number, 0 to 80 in the builder | Start this far into the track, seconds |
 | `music_volume` | 0.8 | number, 0 to 2 in the builder | Music gain (1 = as is) |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 ### Lower thirds (`cue lower-third`)
 
@@ -285,6 +330,7 @@ what the builder offers; any value the template accepts works in a block.
 | `y` | 1000 | number, 0 to 1080 in the builder | Card bottom edge, px; a taller card grows upward |
 | `width` | 0 | number, 0 to 1920 in the builder | Card width, px; 0 = the Figma width for the kind (16:9: 803 name, 605 tag). Longer text wraps to two lines, then shrinks |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 ### Pop-overs (`cue popover`)
 
@@ -305,6 +351,7 @@ what the builder offers; any value the template accepts works in a block.
 | `kind_color` | (empty) | (empty), fuchsia, off_white, off_black, brass, bakelite and 7 more | Title color, empty for the accent |
 | `width` | 827 | number, 0 to 1920 in the builder | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; text wraps and shrinks to fit |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 **`type: quote-card`** (16:9 and 9:16). Takes `side`.
 
@@ -315,6 +362,7 @@ what the builder offers; any value the template accepts works in a block.
 | `accent` | fuchsia | fuchsia, off_white, off_black, brass, bakelite, clay, led, glass, phosphor, light_gray, pure_black, pure_white | Color of the *marked* words (brand name or hex) |
 | `center_y` | 731 | number, 0 to 1920 in the builder | 9:16 only: center of the quote, px |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 **`type: stat-count`** (16:9 and 9:16). Takes `side`.
 
@@ -333,6 +381,7 @@ what the builder offers; any value the template accepts works in a block.
 | `count_seconds` | 1.2 | number, 0 to 30 in the builder | Count time, seconds |
 | `width` | 425 | number, 0 to 1920 in the builder | 16:9 only: card width, px (the review card is 425) |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 **`type: terminal-oneliner`** (16:9 and 9:16). Takes `side`.
 
@@ -351,6 +400,7 @@ what the builder offers; any value the template accepts works in a block.
 | `ok_color` | (empty) | (empty), fuchsia, off_white, off_black, brass, bakelite and 7 more | Result line color, empty for off-white 70% |
 | `width` | 387 | number, 0 to 1920 in the builder | 16:9 only: card width, px. 440 to 600 makes a narrow card for the side band beside a face; a long command wraps at its spaces |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 **`type: voice-card`** (16:9 and 9:16). Takes `side`.
 
@@ -369,6 +419,7 @@ what the builder offers; any value the template accepts works in a block.
 | `y` | 55 | number, 0 to 1080 in the builder | 16:9 only: top edge, px |
 | `center_y` | 731 | number, 0 to 1920 in the builder | 9:16 only: card center, px (between headline and captions) |
 | `seconds` | 5 | number, 0 to 30 in the builder | On screen, seconds |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 ### Transitions (`cue transition`)
 
@@ -412,6 +463,7 @@ what the builder offers; any value the template accepts works in a block.
 | `seconds` | 4 | number, 0 to 30 in the builder | On screen, seconds |
 | `texture` | d-pink | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture: a to d with pink, teal, amber, green or rose (d-pink, the design review callout), or an old felt name, empty for transparent |
 | `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (0 = off) |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 **`type: caption-styles`** (9:16).
 
@@ -440,6 +492,7 @@ what the builder offers; any value the template accepts works in a block.
 | `wobble` | 0.35 | number, 0 to 1 in the builder | How much the texture warps and drifts, like the haze in the official logo animation: 0 = still, 0.35 = subtle, 1 = strong |
 | `fade_in` | 0 | number, 0 to 10 in the builder | Seconds the whole card fades in over what is under it, 0 for a cut. dgvt sets it when the card follows a transition |
 | `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (0 = off) |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 **`type: comparison`** (16:9).
 
@@ -456,6 +509,7 @@ what the builder offers; any value the template accepts works in a block.
 | `seconds` | 7 | number, 0 to 30 in the builder | On screen, seconds |
 | `top` | 64 | number, 0 to 192 in the builder | Top of the area the columns are centered in, px |
 | `bottom` | 960 | number, 0 to 1080 in the builder | Bottom of that area, px (960 keeps it above the player controls) |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 **`type: flowchart`** (16:9).
 
@@ -477,6 +531,7 @@ what the builder offers; any value the template accepts works in a block.
 | `seconds` | 7 | number, 0 to 30 in the builder | On screen, seconds |
 | `top` | 64 | number, 0 to 192 in the builder | Top of the area the chart is centered in, px |
 | `bottom` | 960 | number, 0 to 1080 in the builder | Bottom of that area, px (960 keeps it above the player controls) |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 **`type: handoff-chip`** (16:9).
 
@@ -491,6 +546,7 @@ what the builder offers; any value the template accepts works in a block.
 | `seconds` | 6 | number, 0 to 30 in the builder | On screen, seconds |
 | `texture` | (empty) | (empty), a-pink, a-teal, a-amber, a-green, a-rose and 15 more | Voice Texture backdrop (d-pink etc.); empty to sit over footage |
 | `grain` | 0.35 | number, 0 to 1 in the builder | Grain strength 0 to 1 (only with a texture backdrop) |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 **`type: showcase`** (16:9 and 9:16).
 
@@ -512,6 +568,7 @@ what the builder offers; any value the template accepts works in a block.
 | `blur` | 36 | number, 0 to 100 in the builder | Backdrop blur, px |
 | `dim` | 0.55 | number, 0 to 1 in the builder | Blur background: smoked layer strength 0 to 1 when there is no backdrop |
 | `seconds` | 8 | number, 0 to 30 in the builder | On screen, seconds (fade in and out included) |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 **`type: steps`** (16:9). Takes `side`.
 
@@ -529,6 +586,7 @@ what the builder offers; any value the template accepts works in a block.
 | `x` | 96 | number, 0 to 1920 in the builder | Vertical only: left edge, px; -1 = centered. A horizontal row is always centered |
 | `top` | 64 | number, 0 to 192 in the builder | Top of the area the cards are centered in, px |
 | `bottom` | 960 | number, 0 to 1080 in the builder | Bottom of that area, px (960 keeps it above the player controls) |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 **`type: thumbnail`** (16:9). Left out, dgvt fills headline with the video title and leaves photo empty (no cutout of you in a video, RULES 12).
 
@@ -561,12 +619,13 @@ what the builder offers; any value the template accepts works in a block.
 | `max_height` | 105 | number, 0 to 315 in the builder | Tallest bar, px |
 | `size` | 60 | number, 12 to 200 in the builder | Captions: size, px (a long line shrinks to fit the card) |
 | `max_chars` | 14 | number, 4 to 80 in the builder | Captions: longest line, characters |
-| `live` | 0 | 1 = bars move with the voice, 0 = off | 0 = the shape of the whole clip, filling white as it plays (pre-recorded audio); 1 = bars move with the voice, all white (live and streaming) |
+| `live` | 1 | 1 = bars move with the voice, 0 = off | 1 = bars move with the voice, all white, like dg-waveform’s live mode (the default since Mac’s brand review, 2026-12-17); 0 = the shape of the whole clip, filling white as it plays |
 | `x` | -1 | number, -1 to 1920 in the builder | Card left edge, px; -1 = centered |
 | `y` | -1 | number, -1 to 1080 in the builder | Card top edge, px; -1 = low and centered in front of the speaker (bottom edge at 930) |
 | `scale` | 1 | 1 = the design size (480 px wide), 0 = off | Card size, 1 = the design size (480 px wide) |
 | `lead_seconds` | 0 | number, 0 to 30 in the builder | Seconds before the clip starts playing (dgvt passes 0.4, so the card is in before the voice) |
 | `entrance` | 1 | 1 = rise in and fade out, 0 = on for the whole clip | 1 = rise in and fade out, 0 = on for the whole clip |
 | `seconds` | 0 | number, 0 to 30 in the builder | Length, seconds; 0 = the audio length plus lead_seconds |
+| `logo_bug` | 1 | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic, 0 = off | 1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off |
 
 <!-- FIELDS END -->
