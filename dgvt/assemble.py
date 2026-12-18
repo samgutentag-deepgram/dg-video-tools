@@ -347,14 +347,17 @@ def apply_takes(rb, project, data, plan, takes, fps, trim=True, handle=0.25):
     # they are dropped, since the scratch read's timing no longer fits
     beat['cues'] = []
     voice = mine.get(beat['audio_angle'], [])
-    heard = words.get(voice[0]['file']) if voice else None
+    # the take that holds the words: a section may open on a silent freeze (a lead under its
+    # chapter card), which has no transcript of its own
+    said = next((s['file'] for s in voice if words.get(s['file'])), voice[0]['file'] if voice else None)
+    heard = words.get(said) if said else None
     parts = next((b.get('part', []) for b in data['beat'] if b['id'] == beat['id']), [])
     if heard:
       from .graphics import time_cues
-      beat['cues'] = time_cues(parts, [(s['in'], s['out'], s['file'] == voice[0]['file']) for s in voice], heard)
+      beat['cues'] = time_cues(parts, [(s['in'], s['out'], s['file'] == said) for s in voice], heard)
     # where the picture jumps, for the RULES 12 check once the graphics are placed
     beat['jump_cuts'] = jump_cuts(mine[beat['primary']], paths.of(data).ingest / 'holds')
-    beat['inserts'], spans = [], [(s['in'], s['out'], s['file'] == voice[0]['file']) for s in voice] if voice else []
+    beat['inserts'], spans = [], [(s['in'], s['out'], s['file'] == said) for s in voice] if voice else []
     for (beat_id, key), segs in inserts.items():
       if beat_id != beat['id']:
         continue
