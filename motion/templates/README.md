@@ -69,9 +69,14 @@ The shared pieces live in `assets/kit.css` and `assets/kit.js`:
 - **Logo animation** (`K.logoEnd`): Mac's logo animation (white wordmark with alpha, played as
   `assets/official/logo/logo-white.webm`) and its sting (`logo-sting.wav`). Intros and outros end on it.
 - **Grain** (`.grain`, `K.grain`): film grain that moves 12 times a second; `grain` 0 turns it off.
-- **Type**: headlines in Work Sans SemiBold (`.display`: 90% leading, -3% tracking), body in
-  Work Sans, code and labels in Azeret Mono. Design sets headlines in Perfektta, which is
-  design-team only; we keep its metrics in Work Sans. Motion uses the site's fast-out, long-settle easing
+- **Type**: headlines in Perfektta SemiBold (`.display` and `.dg-title`: the design system's display
+  face, 95% leading, -3% tracking), body in Work Sans, code and labels in Azeret Mono. Mac cleared
+  Perfektta for dgvt and Sam confirmed it on 2026-12-17; `dgvt site` saves it into `brand/site/fonts`,
+  and without it the display stack falls back to Work Sans. Mono caps labels keep code tokens as
+  written (`K.keepCode`).
+- **Logo bug** (`K.bug`, from `K.done`): the brand kit's off-white wordmark, small at the bottom right
+  of every 16:9 graphic (Mac, brand review 2026-12-17). `logo_bug` 0 turns it off; a template opts out
+  with `data-logo-bug="0"` on `#root`. Motion uses the site's fast-out, long-settle easing
   (`K.EASE.out`). Text moves by whole lines or words, never single letters.
 
 The Voice Textures come from the Speak 2026 Figma library: `python3 motion/templates/tools/official_textures.py`

@@ -14,6 +14,11 @@
 @font-face { font-family: 'Azeret Mono'; src: url('fonts/AzeretMono-Regular.ttf'); font-weight: 400; }
 @font-face { font-family: 'Azeret Mono'; src: url('fonts/AzeretMono-Medium.ttf'); font-weight: 500; }
 @font-face { font-family: 'Azeret Mono'; src: url('fonts/AzeretMono-Bold.ttf'); font-weight: 700; }
+/* Perfektta, the design system's display face (--dg-font-family-display). Cleared for dgvt by Mac,
+   confirmed by Sam 2026-12-17. `dgvt site` saves it into brand/site/fonts (kept out of git); without
+   it the display stack falls back to Work Sans. SemiBold is the only weight the brand uses. */
+@font-face { font-family: 'Perfektta'; src: url('site/fonts/Perfektta-SemiBold.woff2') format('woff2'); font-weight: 600; }
+@font-face { font-family: 'Perfektta'; src: url('site/fonts/Perfektta-Regular.woff2') format('woff2'); font-weight: 400; }
 
 :root {
   --fuchsia: var(--dg-fuchsia); --off-white: var(--dg-off-white); --off-black: var(--dg-off-black);
@@ -33,9 +38,11 @@ html, body { margin: 0; padding: 0; background: transparent; }
 .nowrap { white-space: nowrap; }
 
 /* ---- Brand materials (2026 kit p14, deepgram.com). Site assets: `dgvt site`; felt: `dgvt textures`. */
-/* Headlines: the design system's display style, Work Sans SemiBold, 95% leading, -3% tracking. Design
-   sets these in Perfektta, which is design-team only, so we keep its metrics in Work Sans. */
-:root { --display: 'Work Sans', sans-serif; }
+/* Headlines: the design system's display style, Perfektta SemiBold (Work Sans if the font file is
+   missing), 95% leading, -3% tracking. Headlines, bullets, chapter titles, callout messages, stat
+   labels and the end card headline use it (Mac's brand review, 2026-12-17); body text stays Work Sans
+   and code and labels stay Azeret Mono. */
+:root { --display: var(--dg-font-family-display); }
 .display { font-family: var(--display); font-weight: var(--dg-font-weight-semibold);
   line-height: var(--dg-typography-display-sm-line-height); letter-spacing: var(--dg-font-letter-spacing-display); }
 /* a kit felt gradient, full frame; K.felt picks the texture and pushes in slowly */
@@ -79,7 +86,7 @@ html, body { margin: 0; padding: 0; background: transparent; }
 /* eyebrow: the design system's label-mono-caps, Azeret Mono Medium 20, caps, 3% tracking, fuchsia
    (painted with data-c) */
 .dg-eyebrow { font: var(--dg-font-weight-medium) 20px/1.75 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; }
-/* card headline: Perfektta SemiBold 80 in design, kept in Work Sans SemiBold at the display style */
+/* card headline: Perfektta SemiBold 80, the display style */
 .dg-title { font-family: var(--display); font-weight: var(--dg-font-weight-semibold); font-size: 80px;
   line-height: var(--dg-typography-display-sm-line-height); letter-spacing: var(--dg-font-letter-spacing-display); }
 .dg-body { font: 400 45px/1.1 var(--sans); }
@@ -89,3 +96,12 @@ html, body { margin: 0; padding: 0; background: transparent; }
 /* 9:16 versions of the same cards read from a phone: a little larger */
 .v .dg-eyebrow { font-size: 26px; }
 .v .dg-link { font-size: 24px; }
+
+/* Mono caps labels keep code as written: K.keepCode wraps `dg`, --flags, snake_case and the like in
+   .dg-code so text-transform never turns them into DG or --FLAG (Mac's brand review, 2026-12-17). */
+.dg-code { text-transform: none; }
+
+/* The logo bug: the official off-white wordmark, small, bottom right, on every 16:9 graphic (Mac,
+   brand review 2026-12-17). Placed where Mac's storyboard puts it (71 x 14 at 546, 328 in a 640 x 360
+   frame, scaled to 1920 x 1080). Never drawn: always the brand kit's file. K.done adds it. */
+.dg-bug { position: absolute; left: 1638px; top: 984px; width: 213px; height: auto; z-index: 45; pointer-events: none; }

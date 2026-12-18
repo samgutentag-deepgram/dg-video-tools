@@ -54,6 +54,7 @@
     ready(fn) {
       const faces = ['400', '500', '600', '700', '800', '900'].map(w => `${w} 100px "Work Sans"`)
         .concat(['400', '500', '700'].map(w => `${w} 100px "Azeret Mono"`))
+        .concat(['400', '600'].map(w => `${w} 100px "Perfektta"`))
       Promise.all(faces.map(f => document.fonts.load(f).catch(() => null)))
         .then(() => fn(), () => fn())
     },
@@ -78,6 +79,7 @@
     // Call it after building any elements that carry these attributes.
     theme(v, scope) {
       const base = scope || document
+      K.keepCode(base)
       // a variable name resolves to its value; anything else is taken as a brand name or hex
       const pick = name => (name in v ? (v[name] === '' ? null : K.color(v[name])) : K.color(name))
       const rules = [['c', 'color'], ['bg', 'background'], ['bd', 'borderColor'], ['fill', 'fill'], ['stroke', 'stroke']]
@@ -88,6 +90,41 @@
           if (prop === 'fill' || prop === 'stroke') el.setAttribute(prop, val)
           else el.style[prop] = val
         })
+      }
+    },
+
+    // Mono caps labels must not uppercase code. Inside any element drawn with text-transform:
+    // uppercase, a code token keeps its case: a word in backticks (the backticks are dropped), a
+    // --flag or -f, anything with _ = ( ) { } < > $ in it, and dg, the Deepgram CLI. URLs and plain
+    // words still go to caps. Safe to call more than once; theme and done both call it.
+    CODE_TOKEN: /`([^`]+)`|(?<![\w.])(?:--?[a-z][\w-]*|[\w.-]*[_=(){}<>$][\w.=(){}<>$:\/-]*|dg)(?![\w.])/g,
+    keepCode(scope) {
+      const base = scope && scope.querySelectorAll ? scope : root
+      const capped = Array.from(base.querySelectorAll('*'))
+        .filter(el => !el.closest('.dg-code') && getComputedStyle(el).textTransform === 'uppercase')
+      for (const el of capped) {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+        const nodes = []
+        while (walker.nextNode()) nodes.push(walker.currentNode)
+        for (const node of nodes) {
+          if (node.parentElement.closest('.dg-code')) continue
+          const text = node.textContent
+          K.CODE_TOKEN.lastIndex = 0
+          if (!K.CODE_TOKEN.test(text)) continue
+          K.CODE_TOKEN.lastIndex = 0
+          const frag = document.createDocumentFragment()
+          let at = 0
+          for (const m of text.matchAll(K.CODE_TOKEN)) {
+            if (m.index > at) frag.appendChild(document.createTextNode(text.slice(at, m.index)))
+            const span = document.createElement('span')
+            span.className = 'dg-code'
+            span.textContent = m[1] != null ? m[1] : m[0]
+            frag.appendChild(span)
+            at = m.index + m[0].length
+          }
+          if (at < text.length) frag.appendChild(document.createTextNode(text.slice(at)))
+          node.replaceWith(frag)
+        }
       }
     },
 
@@ -525,6 +562,7 @@
     // start set later from script was ignored and the logo always came in at the template's default.
     // v.logo_sting 1 adds the animation's own sound through <audio id="sting">.
     logoEnd(v, at) {
+      K.logoAt = Number(at)
       const vid = document.createElement('video')
       vid.id = 'logo-anim'
       vid.muted = true
@@ -594,9 +632,32 @@
       return tl
     },
 
+    // The logo bug (Mac, brand review 2026-12-17): the brand kit's off-white wordmark, small at the
+    // bottom right of every 16:9 graphic. It fades in with the graphic, and out at its end or as
+    // the closing logo animation starts, so the wordmark is never on screen twice. Off for 9:16,
+    // for a template whose #root says data-logo-bug="0" (transitions, the thumbnail), and for a
+    // block that sets logo_bug: 0. A template whose bottom right is light sets data-logo-bug-on=
+    // "light" and gets the off-black wordmark instead (brand rules: off-white on dark, off-black on light).
+    bug(tl, seconds) {
+      const v = K.vars()
+      if (K.vertical || root.dataset.logoBug === '0' || Number(v.logo_bug) === 0) return null
+      const img = document.createElement('img')
+      img.className = 'dg-bug'
+      img.alt = ''
+      img.src = `assets/logo/deepgram-logo-2026-${root.dataset.logoBugOn === 'light' ? 'light' : 'dark'}.svg`
+      root.appendChild(img)
+      const end = Math.min(Number(seconds), K.logoAt != null ? K.logoAt : Infinity)
+      const fade = Math.min(0.4, end / 4)
+      tl.fromTo(img, { opacity: 0 }, { opacity: 1, duration: fade, ease: 'none' }, 0)
+      tl.to(img, { opacity: 0, duration: fade, ease: 'none' }, Math.max(fade, end - fade))
+      return img
+    },
+
     // finish: hold to the full length and hand the paused timeline to HyperFrames
     done(tl, seconds) {
       const total = Number(seconds)
+      K.keepCode(root)
+      K.bug(tl, total)
       tl.set({}, {}, total)
       root.setAttribute('data-duration', String(total))
       const a = document.getElementById('music')

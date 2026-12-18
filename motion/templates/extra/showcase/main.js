@@ -39,6 +39,8 @@ function build(v) {
     const top = K.color(ALIASES[String(v.color).trim().toLowerCase()] || v.color, K.PALETTE.led)
     // a plain string, not a custom property: runtime custom properties do not reach rendered frames
     bg.style.background = `linear-gradient(180deg, ${top} 0%, ${top} ${SOLID * 100}%, ${K.PALETTE.off_white} 100%)`
+    // the gradient ends in off-white, so the logo bug in that corner takes the off-black wordmark
+    K.root.dataset.logoBugOn = 'light'
     bd.remove(); smoke.remove()
   } else {
     bg.remove()

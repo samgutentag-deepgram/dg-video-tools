@@ -6,7 +6,8 @@
 # from there, so a brand color changes in the kit and nowhere else.
 
 [fonts]
-# Perfektta is design-team only, so Work Sans stands in for headlines (kit p12)
+# Placeholder cards only. Motion graphics and the shorts headline set headlines in Perfektta, the design
+# system's display face (cleared by Mac, confirmed by Sam 2026-12-17; saved by `dgvt site`).
 headline = "WorkSans-Medium.ttf"
 body = "WorkSans-Regular.ttf"
 mono = "AzeretMono-Medium.ttf"
@@ -131,7 +132,7 @@ stroke_color = "off_black"
 box_opacity = 0.80            # over a screen: solid box behind the line
 
 [shorts.headline]
-font = "WorkSans-Bold.ttf"
+font = "Perfektta-SemiBold.woff2"   # the display face (brand review, 2026-12-17); from brand/site/fonts, Work Sans SemiBold without it
 size = 54
 max_words = 7
 top_y = 290                   # below the 270 px top band

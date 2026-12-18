@@ -242,7 +242,7 @@ unless `--replace` is passed.
 
 | Role | Face | Card size at 1080p |
 |---|---|---|
-| Headline | Work Sans Medium (stands in for Perfektta, which is design-team only) | 66 px |
+| Headline | Perfektta SemiBold in motion graphics and shorts (cleared 2026-12-17); Work Sans Medium on placeholder cards | 66 px |
 | Body | Work Sans Regular | 27 px |
 | Labels, code, timecode, file names | Azeret Mono Medium or Bold | 17 to 33 px |
 

@@ -247,8 +247,16 @@ def chunk_words(words, rules):
   return chunks
 
 
+# Perfektta, the display face, is not in the brand kit's fonts: `dgvt site` saves it into brand/site/fonts.
+# Pillow reads its WOFF2 as is. Without it, headlines fall back to Work Sans SemiBold.
+FONT_FALLBACK = 'WorkSans-SemiBold.ttf'
+
+
 def _font(name, size):
-  return ImageFont.truetype(str(BRAND_DIR / 'fonts' / name), size)
+  for folder in (BRAND_DIR / 'fonts', BRAND_DIR / 'site' / 'fonts'):
+    if (folder / name).is_file():
+      return ImageFont.truetype(str(folder / name), size)
+  return ImageFont.truetype(str(BRAND_DIR / 'fonts' / FONT_FALLBACK), size)
 
 
 # caption treatments, by the names the script and the caption-styles template use

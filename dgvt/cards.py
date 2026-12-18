@@ -170,7 +170,7 @@ def render(brand, out_path, *, video, beat, angle_letter, angle, primary, start_
   draw.text((width / 2, y), meta, font=meta_font, fill=glow_rgb, anchor='ma')
   y += 100 * unit
 
-  # Work Sans always: Perfektta is design-team only, even when `dgvt site` saved a copy into brand/site.
+  # placeholder slates stay in Work Sans: they are a shooting aid, never in a finished video
   title_font = _font(brand, 'headline', int(132 * unit))
   for line in _wrap(draw, beat['title'], title_font, inner, 3):
     draw.text((width / 2, y), line, font=title_font, fill=off_white, anchor='ma')

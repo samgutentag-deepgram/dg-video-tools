@@ -11,7 +11,8 @@
   {"id": "width", "type": "number", "label": "Card width, px; a horizontal row narrows its cards to fit the frame", "default": 600},
   {"id": "x", "type": "number", "label": "Vertical only: left edge, px; -1 = centered. A horizontal row is always centered", "default": 96},
   {"id": "top", "type": "number", "label": "Top of the area the cards are centered in, px", "default": 64},
-  {"id": "bottom", "type": "number", "label": "Bottom of that area, px (960 keeps it above the player controls)", "default": 960}
+  {"id": "bottom", "type": "number", "label": "Bottom of that area, px (960 keeps it above the player controls)", "default": 960},
+  {"id": "logo_bug", "type": "number", "label": "1 = the logo bug: the small Deepgram wordmark at the bottom right that Mac asked for on every 16:9 graphic; 0 = off", "default": 1}
 ]'>
 <head>
 <meta charset="utf-8">
@@ -30,7 +31,8 @@
   .card.last .note { color: rgba(252,250,248,0.86); }
   .arrow { position: absolute; overflow: visible; }
   .list { display: grid; grid-auto-flow: column; column-gap: 56px; row-gap: 10px; }
-  .list .item { font: 500 40px/1.2 var(--sans); color: var(--off-white); white-space: nowrap; display: flex; align-items: baseline; gap: 18px; }
+  /* bullets in the display face, Perfektta (brand review, 2026-12-17) */
+  .list .item { font: var(--dg-font-weight-semibold) 40px/1.2 var(--display); color: var(--off-white); white-space: nowrap; display: flex; align-items: baseline; gap: 18px; }
   .list .dot { width: 12px; height: 12px; border-radius: 6px; flex: none; transform: translateY(-6px); }
 </style>
 </head>
