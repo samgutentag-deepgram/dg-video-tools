@@ -153,6 +153,24 @@ def _find_timeline(project, name):
   return None
 
 
+def version_of(name):
+  """The NN of a name ending in _vNN, else 0."""
+  import re
+  m = re.search(r'_v(\d+)$', name)
+  return int(m.group(1)) if m else 0
+
+
+def next_versioned(project, base):
+  """('<base>_vNN' one past the highest in the project, the newest existing one or None). Old
+  versions stay, so every rebuild is kept (Sam, 2026-12-19)."""
+  import re
+  names = [project.GetTimelineByIndex(i).GetName() for i in range(1, project.GetTimelineCount() + 1)]
+  ours = [n for n in names if re.fullmatch(re.escape(base) + r'_v\d+', n)]
+  latest = max(ours, key=version_of) if ours else (base if base in names else None)
+  top = max((version_of(n) for n in ours), default=0)
+  return f'{base}_v{top + 1:02d}', latest
+
+
 def new_timeline(project, media_pool, name, fmt, replace):
   old = _find_timeline(project, name)
   if old:
@@ -381,7 +399,7 @@ def lay_bug(timeline, media_pool, clip, track, length, logo_spans, fps=24):
   return spans
 
 
-def build_timelines(resolve, project, brand, data, plan, version, replace, full_vertical=False):
+def build_timelines(resolve, project, brand, data, plan, version, replace, full_vertical=False, bump=False):
   media_pool = project.GetMediaPool()
   video = data['video']
   fps = fps_fraction(brand['formats']['landscape']['fps'])
@@ -393,7 +411,13 @@ def build_timelines(resolve, project, brand, data, plan, version, replace, full_
   name = f'{video["id"]} {video["slug"]} {land["label"]} {version}'
   # the editor's review markers (dgvt notes) survive a rebuild: read them off the old timeline
   kept = []
-  old = _find_timeline(project, name) if replace else None
+  if bump:
+    # a new _vNN timeline next to the old ones; markers come from the newest
+    name, latest = next_versioned(project, name)
+    old = _find_timeline(project, latest) if latest else None
+    replace = False
+  else:
+    old = _find_timeline(project, name) if replace else None
   if old:
     from . import notes
     for frame, m in sorted((old.GetMarkers() or {}).items()):
@@ -417,7 +441,7 @@ def build_timelines(resolve, project, brand, data, plan, version, replace, full_
     timeline.AddMarker(min(frame, max(length - 1, 0)), m.get('color') or 'Blue', m.get('name') or 'Note',
                        note.strip(), m.get('duration') or 1, m.get('customData') or '')
   if kept:
-    print(f'  kept {len(kept)} review marker(s) from the timeline this replaced')
+    print(f'  kept {len(kept)} review marker(s) from "{old.GetName()}"')
   made.append((name, length))
   plan['landscape'] = timeline
 
@@ -425,6 +449,8 @@ def build_timelines(resolve, project, brand, data, plan, version, replace, full_
     # the whole video at 9:16, for checking the crop. The vertical deliverables are shorts.
     vert = brand['formats']['vertical']
     name = f'{video["id"]} {video["slug"]} {vert["label"]} {version}'
+    if bump:
+      name = next_versioned(project, name)[0]
     timeline = new_timeline(project, media_pool, name, vert, replace)
     ensure_tracks(timeline, 'video', 2, ['Picture', 'GFX captions'])
     ensure_tracks(timeline, 'audio', 1, ['Dialog'])

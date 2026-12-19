@@ -144,7 +144,7 @@ def cmd_build(args):
   plan = placeholder_plan(rb, project, data, manifest)
   _long_video_only(data, plan)
   made, fps = rb.build_timelines(resolve, project, brand, data, plan, args.version, args.replace,
-                                 full_vertical=args.full_vertical)
+                                 full_vertical=args.full_vertical, bump=args.bump)
   for timeline, frames in made:
     print(f'  {timeline}: {float(frames / fps):.1f}s')
   _music_16x9(rb, project, brand, data, plan, fps, args.music)
@@ -324,7 +324,9 @@ def cmd_notes(args):
   timeline = None
   for index in range(1, project.GetTimelineCount() + 1):
     t = project.GetTimelineByIndex(index)
-    if args.timeline is None or args.timeline in t.GetName():
+    # the newest _vNN wins among matches, else the last one made
+    if (args.timeline is None or args.timeline in t.GetName()) and \
+       (timeline is None or rb.version_of(t.GetName()) >= rb.version_of(timeline.GetName())):
       timeline = t
   if timeline is None:
     raise SystemExit(f'no timeline matching "{args.timeline}"' if args.timeline else 'the project has no timelines')
@@ -385,7 +387,7 @@ def cmd_assemble(args):
   if plan['opening_issue']:
     print(f'  WARNING (RULES 1d): {plan["opening_issue"]}')
   made, fps = rb.build_timelines(resolve, project, brand, data, plan, args.version, args.replace,
-                                 full_vertical=args.full_vertical)
+                                 full_vertical=args.full_vertical, bump=args.bump)
   for timeline, frames in made:
     print(f'  {timeline}: {float(frames / fps):.1f}s')
   _music_16x9(rb, project, brand, data, plan, fps, args.music)
@@ -866,7 +868,8 @@ def newest_cut(names):
   if not cuts:
     return None
   def rank(cut):
-    number = re.match(r'v(\d+)', cut[0].rsplit(' 16x9', 1)[1].strip())
+    suffix = cut[0].rsplit(' 16x9', 1)[1].strip()
+    number = re.search(r'_v(\d+)$', suffix) or re.match(r'v(\d+)', suffix)
     return (int(number.group(1)) if number else 0, cut[1])
   name = max(cuts, key=rank)[0]
   if len(cuts) > 1:
@@ -898,7 +901,8 @@ def cmd_render_out(args):
       out_name = f'{slug}-{short_id}-9x16'
       out_dir = export / 'shorts' / short_id
     else:
-      out_name = f'{slug}-16x9'
+      number = rb.version_of(title)
+      out_name = f'{slug}-16x9' + (f'_v{number:02d}' if number else '')
       out_dir = export
     out_dir.mkdir(parents=True, exist_ok=True)
     project.SetCurrentTimeline(timeline)
@@ -1077,6 +1081,8 @@ def main(argv=None):
     p.add_argument('--project', help='Resolve project name, default: the project folder name ("dgvt <id> <slug>" in an older project)')
     p.add_argument('--version', default=default, help=f'timeline name suffix, default {default}')
     p.add_argument('--replace', action='store_true', help='replace timelines with the same name')
+    p.add_argument('--bump', action='store_true',
+                   help='keep every build: make "<name>_v01", "_v02" and so on, carrying markers from the newest')
     p.add_argument('--music', help='music track by use tag or file name (default: the shot list\'s '
                    'music, else "default"); "none" for no bed')
     p.add_argument('--full-vertical', action='store_true',
